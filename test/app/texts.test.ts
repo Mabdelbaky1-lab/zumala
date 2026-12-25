@@ -3,18 +3,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { TEXTS } from '../../src/app/texts.ts'
 import type { Lang } from '../../src/lib/index.ts'
+import { NUMBERS, textsOf } from './every-text.ts'
 
-type Say = (...values: unknown[]) => unknown
-const NUMBERS = [0, 1, 2, 3, 11, 100]
-
-/** Every text of a language with its place. A text with values is said with every number. */
-function textsOf(value: unknown, place: string): [string, string][] {
-  if (typeof value === 'string') return [[place, value]]
-  if (typeof value === 'function') return NUMBERS.flatMap(n => textsOf((value as Say)(n, 86, 54, false), `${place}(${n})`))
-  assert.ok(typeof value === 'object' && value !== null, `${place} is no text`)
-  return Object.entries(value).flatMap(([key, inside]) => textsOf(inside, place ? `${place}.${key}` : key))
-}
-const en = new Map(textsOf(TEXTS.en, '')), ar = new Map(textsOf(TEXTS.ar, '')), both: [Lang, Map<string, string>][] = [['en', en], ['ar', ar]]
+const en = new Map(textsOf(TEXTS.en)), ar = new Map(textsOf(TEXTS.ar)), both: [Lang, Map<string, string>][] = [['en', en], ['ar', ar]]
 
 test('both languages have the same texts, and none of them is empty', () => {
   assert.deepEqual([...ar.keys()], [...en.keys()])

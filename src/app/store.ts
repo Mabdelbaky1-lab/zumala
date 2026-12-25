@@ -1,0 +1,212 @@
+// What the page knows: the list, the office, the look, the pictures, and what is worked out from them.
+// It knows nothing of the page itself. Whoever shows something reads it here, and is told when it changes.
+import {
+  browserKit, checkPeople, designsOf, detailsFor, fieldsIn, forPerson, layout, ListError, loadFonts, loadLogo, loadPicture, occasionOf, pause, SAMPLE_OFFICE, SAMPLE_PEOPLE, START, today,
+  type Both, type Design, type Given, type Kit, type Loaded, type Office, type Page, type Person, type Pictures, type Problem, type Project, type SavedPicture,
+} from '../lib/index.ts'
+import type { Doc, Store, View } from './contract.ts'
+import { OPEN } from './open.ts'
+
+/** What somebody sees who was never here: our own office, with one person on the desk. */
+export const SAMPLE = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true } as const satisfies Project
+export const FIRST_VIEW: Omit<View, 'lang'> = { tab: 'all', person: 'p2', together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list' }
+
+const STEPS = 20      // of Undo
+const ONE_WORD = 1000 // ms. Two changes in the same place that follow each other this quickly are one step.
+const AT_ONCE = 200   // ms of work for the first answer about a list, so that it does not appear without its circles
+const PIECE = 40      // ms of work after a change, before whoever types gets a turn
+
+/** What a step of Undo brings back. whose: every office has a number of its own, because what went out belongs to one of them. */
+type Step = { doc: Doc; pictures: Pictures; whose: number }
+/** A page with everything that it was made from. It is right as long as all of that is the same. */
+type Laid = { person: Person; office: Office; photo: Loaded | undefined; logo: Loaded | undefined; page: Page }
+type What = Parameters<Store['on']>[0]
+
+/** kit: how texts are measured. tell: gets the message of a change, to be shown with "Undo". */
+export function createStore(start: { doc: Doc; view: View; pictures: Pictures }, kit: Kit = browserKit(start.pictures), tell: (said: Both) => void = () => {}): Store {
+  const { pictures } = start, past: Step[] = [], future: Step[] = [], laid = new WeakMap<Design, Map<string, Laid>>()
+  const listeners: Record<What, Set<() => void>> = { doc: new Set(), view: new Set(), pictures: new Set(), problems: new Set() }
+  let { doc, view } = start, problems: readonly Problem[] = [], made: { doc: Doc; day: string; designs: Design[] } | undefined
+  let whose = 0, offices = 0, run = 0, last = { places: '', at: 0 }
+  const news = (what: What): void => { for (const act of [...listeners[what]]) act() }
+
+  // ---- changes and steps
+
+  const now = (): Step => ({ doc, pictures: new Map(pictures), whose })
+
+  /** Before every change. places: where it is, so that a word that is typed becomes one step and not ten. */
+  function remember(places: string): void {
+    const at = Date.now()
+    if (!past.length || places !== last.places || at - last.at > ONE_WORD) past.push(now())
+    if (past.length > STEPS) past.shift()
+    future.length = 0
+    last = { places, at }
+  }
+
+  /** another: the list of another office. What was remarked about the old one says nothing about it. */
+  function become(next: Doc, another = false): void {
+    const { person } = view, place = doc.people.findIndex(({ id }) => id === person)
+    doc = next
+    if (!doc.people.some(({ id }) => id === person)) view = { ...view, person: (doc.people[Math.max(place, 0)] ?? doc.people.at(-1))?.id ?? '' } // the neighbour of somebody who left
+    if (another) checkAtOnce()
+    else void check()
+    news('doc')
+    if (view.person !== person) news('view')
+  }
+
+  function step(from: Step[], to: Step[]): boolean {
+    const then = from.pop()
+    if (!then) return false
+    to.push(now())
+    last = { places: '', at: 0 }
+    const another = then.whose !== whose, moved = [...then.pictures].filter(([name, picture]) => pictures.get(name) !== picture)
+    for (const [name, picture] of moved) pictures.set(name, picture)
+    whose = then.whose
+    become(withGiven(then.doc, another ? then.doc.given : doc.given), another) // what went out has gone out, so a step back does not take it back
+    if (moved.length) news('pictures')
+    return true
+  }
+
+  // ---- what is worked out
+
+  function designs(): Design[] {
+    const { settings, office, people } = doc, day = today()
+    if (made?.day === day && made.doc.settings === settings && made.doc.office === office && made.doc.people === people) return made.designs
+    const known = new Map(made?.designs.map(design => [JSON.stringify(design), design])) // a design that comes out the same stays the same, and so do its pages
+    const all = designsOf(settings, office, people, day).filter(({ kind }) => OPEN.certificate || kind !== 'certificate').map(design => known.get(JSON.stringify(design)) ?? design)
+    made = { doc, day, designs: all }
+    return all
+  }
+
+  function pageOf(person: Person, design: Design): Page {
+    const { office } = doc, photo = pictures.get(person.photo ?? ''), logo = pictures.get(office.logo ?? ''), pages = laid.get(design) ?? new Map<string, Laid>(), known = pages.get(person.id)
+    if (known?.person === person && known.office === office && known.photo === photo && known.logo === logo) return known.page
+    const page = layout(forPerson(design, person), detailsFor(person, design, office), kit)
+    laid.set(design, pages.set(person.id, { person, office, photo, logo, page }))
+    return page
+  }
+  /** What this person really gets: a certificate only when ticked. */
+  const outgoing = (person: Person): Page[] => designs().filter(({ only }) => !only || only.includes(person.id)).map(design => pageOf(person, design))
+
+  /** Lays out whoever is not laid out yet, for about so many milliseconds. True when nobody is left. */
+  function layOut(ms: number): boolean {
+    const end = Date.now() + ms
+    for (const person of doc.people) {
+      outgoing(person)
+      if (Date.now() > end) return false
+    }
+    return true
+  }
+
+  /** The old answer stays until the new one is complete, and a newer change drops a run that is not finished. */
+  async function check(): Promise<void> {
+    const mine = ++run
+    do {
+      await pause()
+      if (mine !== run) return
+    } while (!layOut(PIECE))
+    answer()
+  }
+  function checkAtOnce(): void {
+    run++
+    problems = []
+    if (layOut(AT_ONCE)) answer()
+    else void check()
+  }
+  function answer(): void {
+    const { people, office, sample } = doc
+    const found = checkPeople(people, { shown: fieldsIn(designs()), home: office.home, sample, hasPicture: name => pictures.has(name), pages: outgoing })
+    if (JSON.stringify(found) === JSON.stringify(problems)) return
+    problems = found
+    news('problems')
+  }
+  checkAtOnce()
+
+  return {
+    get doc() { return doc },
+    get view() { return view },
+    pictures,
+
+    change(next, said) {
+      const another = doc.sample && next.sample === false, to = { ...(another ? withGiven(doc) : doc), ...next }, places = placesOf(withGiven(doc), withGiven(to)).join()
+      if (places) remember(places)
+      else if (to.given === doc.given) return
+      if (another) whose = ++offices
+      become(to, another)
+      if (said) tell(said)
+    },
+    show(next) {
+      const to = { ...view, ...next }
+      if (!placesOf(view, to).length) return
+      view = to
+      news('view')
+    },
+    undo: () => step(past, future),
+    redo: () => step(future, past),
+
+    async putPicture(file, what) {
+      const picture = await (what === 'logo' ? loadLogo : loadPicture)(file).catch(() => { throw new ListError(what) })
+      let number = Date.now() // so no picture ever had this name, not even one that went out last year. That is how the next download sees who needs a new card.
+      while (pictures.has(`${what}-${number}`)) number++
+      pictures.set(`${what}-${number}`, picture)
+      news('pictures')
+      return `${what}-${number}`
+    },
+    placePicture(name, place) {
+      const picture = pictures.get(name)
+      if (!picture) return
+      remember(name)
+      pictures.set(name, { ...picture, ...place })
+      void check()
+      news('pictures')
+    },
+
+    async open(project, saved, forget = false) {
+      const loaded = await prepare(project, saved)
+      if (forget) {
+        past.length = future.length = 0
+        pictures.clear()
+      } else remember('')
+      for (const [name, picture] of loaded) pictures.set(name, picture)
+      whose = ++offices
+      become({ ...project, sample: project.sample ?? false }, true)
+      news('pictures')
+    },
+    toSave() {
+      const { sample, ...project } = doc, used = new Set([doc.office.logo, ...doc.people.map(({ photo }) => photo)])
+      return {
+        project: { ...project, ...(sample && { sample }) },
+        pictures: new Map([...pictures].filter(([name]) => used.has(name)).map(([name, { file, middle, zoom }]) => [name, { file, ...(middle && { middle }), ...(zoom && { zoom }) }])),
+      }
+    },
+
+    designs,
+    pages: person => designs().map(design => ({ design, page: pageOf(person, design) })),
+    problems: () => problems,
+    coming: () => occasionOf(doc.settings),
+    job: more => ({ people: doc.people, office: doc.office, designs: designs(), pictures, kit, language: view.lang, ...more }),
+    on(what, act) {
+      listeners[what].add(act)
+      return () => { listeners[what].delete(act) }
+    },
+  }
+}
+
+/** Whatever a saved list needs before anything of it is laid out: the handwritten letters if it uses them, and its pictures. One that cannot be read is left out, and the list says whose photo is missing. */
+export async function prepare({ office, settings }: Project, saved: ReadonlyMap<string, SavedPicture>): Promise<Pictures> {
+  if (settings.greeting.hand || settings.certificate.hand) await loadFonts(true)
+  const loaded = await Promise.all([...saved].map(async ([name, { file, middle, zoom }]) => {
+    const picture = await (name === office.logo ? loadLogo : loadPicture)(file, true).catch(() => undefined)
+    return picture && ([name, { ...picture, ...(middle && { middle }), ...(zoom && { zoom }) }] as const)
+  }))
+  return new Map(loaded.filter(entry => entry !== undefined))
+}
+
+const withGiven = ({ given: _, ...rest }: Doc, given?: Given): Doc => ({ ...rest, ...(given && { given }) })
+
+/** Where two states differ: ".people.4.mobile". What is the same object is not looked into, so this is quick for a long list. */
+function placesOf(a: unknown, b: unknown, place = ''): string[] {
+  if (a === b) return []
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return [place]
+  return Object.keys({ ...a, ...b }).flatMap(key => placesOf(a[key as never], b[key as never], `${place}.${key}`))
+}

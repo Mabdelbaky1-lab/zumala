@@ -3,6 +3,7 @@
 // (sentence, question), files that cannot be read (TROUBLE), rows that were left out (LEFT_OUT, hiddenRows), letters that were put right (mendedIn), names of details
 // (FIELD_NAMES), of parts (partName) and of files (FILE_NAMES), and tidied, changedIn, inDays, MOON, nextOccasion, whiteOn, ADJUSTED, making and messageForAll.
 import type { Lang } from '../lib/index.ts'
+import { OPEN } from './open.ts'
 
 const EN = new Intl.PluralRules('en'), AR = new Intl.PluralRules('ar')
 const nf = (n: number): string => n.toLocaleString('en-US')
@@ -226,7 +227,7 @@ const en = {
   undo: 'Undo',
   lookP: {
     h: 'Logo and colour',
-    sub: 'Set once for signatures, cards, greetings and certificates.',
+    sub: OPEN.certificate ? 'Set once for signatures, cards, greetings and certificates.' : 'Set once for signatures, cards and greetings.',
     company: 'Company',
     nameEn: 'Name in English',
     nameAr: 'Name in Arabic',
@@ -466,7 +467,7 @@ const en = {
     each: {
       h: 'For each person',
       f: (n: number) => enN(n, 'folder', 'folders'),
-      p: 'Each with the name of the person: signature, card, greeting and contact, and the certificate if there is one.',
+      p: `Each with the name of the person: signature, card, greeting and contact${OPEN.certificate ? ', and the certificate if there is one' : ''}.`,
       where: 'For anyone who cannot open the staff page.',
       phone: 'So many folders need a computer.',
     },
@@ -745,7 +746,7 @@ const ar: Texts = {
   undo: 'تراجع',
   lookP: {
     h: 'الشعار واللون',
-    sub: 'اضبطهما مرة واحدة، ويظهران في التواقيع والبطاقات والتهاني والشهادات.',
+    sub: `اضبطهما مرة واحدة، ويظهران في التواقيع والبطاقات والتهاني${OPEN.certificate ? ' والشهادات' : ''}.`,
     company: 'الجهة',
     nameEn: 'الاسم بالإنجليزية',
     nameAr: 'الاسم بالعربية',
@@ -980,7 +981,7 @@ const ar: Texts = {
     each: {
       h: 'لكل موظف',
       f: n => arN(n, 'مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا', 'مجلد'),
-      p: 'مجلد باسم كل موظف: التوقيع والبطاقة والتهنئة وجهة الاتصال، والشهادة إن وُجدت.',
+      p: `مجلد باسم كل موظف: التوقيع والبطاقة والتهنئة وجهة الاتصال${OPEN.certificate ? '، والشهادة إن وُجدت' : ''}.`,
       where: 'لمن لا يستطيع فتح صفحة الموظفين.',
       phone: 'هذا العدد من المجلدات يحتاج إلى جهاز كمبيوتر.',
     },
