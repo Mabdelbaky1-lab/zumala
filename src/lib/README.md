@@ -7,7 +7,7 @@ TypeScript for the browser and for Node, without any package. About 5,500 lines 
 This library was joined from two parts that grew side by side: **core** (lists, checks, files, outputs) and **looks** (designs, type, colours, words). Chapter 13 says what came from where and why, and what was repaired after that. This guide says what the library can do. The specification decides what version 1 shows, and what it adds to the library is not in here yet.
 
 ```
-npm test                234 unit tests, about 25 seconds, no browser needed
+npm test                235 unit tests, about 25 seconds, no browser needed
 npm run types           type check over src, examples and test (needs TypeScript in node_modules, or its path in TYPESCRIPT)
 npm run build           dist/core.js, dist/everyone.js and dist/proof.html, made by Node alone
 npm run check           headless Chrome: all looks on screen, in the mail, PNG and PDF agree, the files for everyone are complete, and the browser is really closed at the end
@@ -90,7 +90,7 @@ All of it comes from `src/index.ts`, with its types. What is not there may chang
 | --- | --- |
 | `openList(bytes: Uint8Array): Promise<List>` | An .xlsx, CSV or text file. What it is follows from its first bytes, never from its name. `List = { kind: 'excel' \| 'text', encoding?, sheets, other? }`. `other`: the same file read in another way, only in real doubt: show both and ask "Which one can you read?". Throws a `ListError`. |
 | `openText(text: string): List` | The same for pasted text: tabs, commas, semicolons, or one column of names. |
-| `mainSheet({ sheets }): Promise<{ sheet, table, reading }>` | The sheet that was open when the file was saved, if it has at least half as many names as the fullest one; else the sheet with the most names. Its rows and what its columns are. `table.hiddenRows`: rows that a filter in Excel hides are left out and counted, so tell the person. `table.mended`: in how many cells letters were put right that another program had garbled (`Ù‡Ø¯Ù‰` and `ظ‡ط¯ظ‰` are both هدى), so tell the person that, too. What cannot be put right for certain is never guessed: the name gets the circle `name.lost`. Throws `no-names`. |
+| `mainSheet({ sheets }): Promise<{ sheet, table, reading }>` | The sheet that was open when the file was saved, if it has at least half as many names as the fullest one; else the sheet with the most names. Its rows and what its columns are. `table.hiddenRows`: rows that a filter in Excel hides are left out and counted, so tell the person (`hiddenRows(n)`) and offer them (`INCLUDE_HIDDEN`): `sheet.read(true)` takes them in. `table.mended`: in how many cells letters were put right that another program had garbled (`Ù‡Ø¯Ù‰` and `ظ‡ط¯ظ‰` are both هدى), so tell the person that, too (`mendedIn(n)`). What cannot be put right for certain is never guessed: the name gets the circle `name.lost`. Throws `no-names`. |
 | `readColumns(rows): Reading` | `{ firstRow, columns: [{ use, heading, because: 'heading' \| 'content' \| 'nothing', examples }] }`. To correct a column, change its `use`. `because: 'content'` means: ask "Is this right?". `private` columns are never taken in. A heading that only says "number" («الرقم», "No.", "#") is decided by its cells: staff number, mobile number, or 1, 2, 3, which is left out. |
 | `takePeople(rows, reading): { people, leftOut }` | The people, and the rows that are none: `{ row, why }`, in words by `LEFT_OUT[why]`. |
 | `rowsOf(people, headings): string[][]` | The list as rows, for `writeXlsx`. |
@@ -228,7 +228,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | Type | What it is |
 | --- | --- |
 | `Lang`, `Dir`, `Both` | `'ar' \| 'en'`, `'rtl' \| 'ltr'`, a text in both languages: `{ ar, en }` |
-| `Sheet`, `Table` | `{ name, hidden, read(): Promise<Table> }`, `{ rows: string[][], hiddenRows }` |
+| `Sheet`, `Table` | `{ name, hidden, front?, read(withHidden?): Promise<Table> }`, `{ rows: string[][], hiddenRows, mended }` |
 | `Reading`, `Column`, `Use` | What `readColumns` found. `Use`: a `Field`, `name`, `title` or `dept` (the letters decide about the language), `first`, `father`, `grandfather`, `family` (put together to one name), `skip`, `private`. |
 | `Taken`, `LeftOut`, `Matched`, `Changed` | The results of `takePeople`, `matchPhotos` and `changedSince`. `LeftOut.why`: `no-name`, `total`, `heading-again`, `no-person` (a line that stands alone, such as the name of a department). |
 | `ListTrouble` | Why a file cannot be used: `old-excel`, `locked`, `broken`, `big`, `empty`, `not-a-list`, `no-names`, `photo`, `logo`, `not-saved-here`, `newer`. |
@@ -551,7 +551,7 @@ The library follows the looks. The specification decides which way the page goes
 
 Measured on 25 December 2026 on one Mac (Apple M5, macOS 27.3, Node 26.13, Chrome 159), which was busy with other work.
 
-- **234 unit tests** pass, and the type check finds nothing in 79 files. Two tests send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks.
+- **235 unit tests** pass, and the type check finds nothing in 79 files. Two tests send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks.
 - **Same place, same order, in all real looks**: three signatures, three cards with backs, three greetings in both shapes for five occasions, two certificates and the poster, in Arabic, in English and in both. The browser's own text engine sets every line a second time as normal page text, and the two are compared by their ink. At most 1 pixel is allowed.
 
 | Output | Lines compared | Moved by at most, Chrome 159 | Moved by at most, Safari's engine (macOS 27.3) |

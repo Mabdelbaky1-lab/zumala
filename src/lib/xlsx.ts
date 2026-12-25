@@ -6,7 +6,8 @@ import { openZip, ZipWriter, type Zip } from './zip.ts'
 
 /** mended: how many cells had garbled letters and were repaired. */
 export type Table = { rows: string[][]; hiddenRows: number; mended: number }
-export type Sheet = { name: string; hidden: boolean; front?: boolean; read(): Promise<Table> } // front: the one that Excel shows when the file is opened
+/** front: the one that Excel shows when the file is opened. read(true) also takes the rows that are hidden in Excel, by a filter for example. */
+export type Sheet = { name: string; hidden: boolean; front?: boolean; read(withHidden?: boolean): Promise<Table> }
 
 export async function openXlsx(bytes: Uint8Array): Promise<Sheet[]> {
   const zip = openZip(bytes)
@@ -27,10 +28,10 @@ export async function openXlsx(bytes: Uint8Array): Promise<Sheet[]> {
     const path = target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '')
     sheets.push({
       name: tag.attribute('name') ?? '', hidden: (tag.attribute('state') ?? 'visible') !== 'visible', front: sheets.length === front,
-      async read() {
+      async read(withHidden = false) {
         texts ??= sharedTexts(zip)
         formats ??= cellFormats(zip)
-        return readSheet((await xml(zip, path)) ?? '', await texts, await formats, from1904)
+        return readSheet((await xml(zip, path)) ?? '', await texts, await formats, from1904, withHidden)
       },
     })
   }
@@ -92,7 +93,7 @@ function dateOf(days: number, from1904: boolean): string {
 
 const EXCEL_ROWS = 1_048_576 // a sheet cannot have more
 
-function readSheet(xml: string, texts: string[], formats: Format[], from1904: boolean): Table {
+function readSheet(xml: string, texts: string[], formats: Format[], from1904: boolean, withHidden: boolean): Table {
   const rows: string[][] = [], hidden = new Set<number>()
   let row = -1, column = -1, type = '', format = asIs, inline = '', merged = 0
   for (const tag of tagsOf(xml)) {
@@ -117,6 +118,7 @@ function readSheet(xml: string, texts: string[], formats: Format[], from1904: bo
       if (merged > MOST_ROWS * MOST_COLUMNS) throw new ListError('broken') // merged areas never overlap, so together they fit into the sheet
     }
   }
+  if (withHidden) hidden.clear()
   const all = Array.from(rows, cells => Array.from(cells ?? [], cell => cell ?? ''))
   const taken = all.filter((_, i) => !hidden.has(i))
   return { ...mendRows(tidy(taken)), hiddenRows: all.filter((cells, i) => hidden.has(i) && cells.some(Boolean)).length }

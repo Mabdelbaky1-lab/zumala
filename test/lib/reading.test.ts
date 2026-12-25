@@ -136,7 +136,8 @@ test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hid
     ['هدى الحربي\r', '', '', ''], ['هدى الحربي\r', '0501234567', '', ''],
   ])
   assert.equal(hiddenRows, 1)
-  const list = await openList(bytes)
+  const list = await openList(bytes), everything = await list.sheets[0]!.read(true) // a filter that somebody forgot to clear
+  assert.deepEqual([everything.rows.length, everything.rows[2], everything.hiddenRows], [5, ['هدى الحربي\r', '', '', ''], 0])
   assert.deepEqual(list.sheets.map(s => [s.name, s.hidden]), [['الموظفون', false], ['Old', true]])
   assert.deepEqual((await list.sheets[1]!.read()).rows, [['1']])
 })

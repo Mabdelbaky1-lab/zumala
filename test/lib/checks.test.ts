@@ -7,7 +7,7 @@ import { fileName } from '../../src/lib/files.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { detailsOf, FIELDS, languageOf, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
-import { ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, inDays, LEFT_OUT, MOON, namesFound, noName, PROGRAMS, question, sentence, tidied, TROUBLE } from '../../src/lib/say.ts'
+import { ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, mendedIn, MOON, namesFound, noName, PROGRAMS, question, sentence, tidied, TROUBLE } from '../../src/lib/say.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { nextNumber } from '../../src/lib/staff.ts'
 import { card, dressed, mail, pageOf, paper, text } from './kit.ts'
@@ -338,7 +338,7 @@ test('every remark is a full sentence in both languages', () => {
 
 test('every other text of the tool is there in both languages, and Arabic numbers are said the way people say them', () => {
   const files = (Object.keys(FILE_NAMES.ar) as (keyof typeof FILE_NAMES.ar)[]).map(key => ({ ar: FILE_NAMES.ar[key], en: FILE_NAMES.en[key] }))
-  for (const both of [...Object.values(EVERYONE), ...Object.values(LEFT_OUT), ADJUSTED, MOON, noName('X'), ...files, ...PROGRAMS.flatMap(({ steps, note }) => [...steps, ...(note ? [note] : [])]), ...[1, 2, 7, 45, 100].flatMap(n => [colleagues(n), namesFound(n), inDays(n), tidied(n)])]) {
+  for (const both of [...Object.values(EVERYONE), ...Object.values(LEFT_OUT), ADJUSTED, INCLUDE_HIDDEN, MOON, noName('X'), ...files, ...PROGRAMS.flatMap(({ steps, note }) => [...steps, ...(note ? [note] : [])]), ...[1, 2, 7, 45, 100].flatMap(n => [colleagues(n), namesFound(n), inDays(n), tidied(n), hiddenRows(n), mendedIn(n)])]) {
     assert.match(both.ar, /[\u0600-\u06FF]/, both.en)
     assert.match(both.en, /^[^\u0600-\u06FF]+$/, both.en)
     assert.doesNotMatch(both.ar + both.en, /undefined|null|NaN|#/, both.en)

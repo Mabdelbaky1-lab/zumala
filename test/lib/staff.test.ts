@@ -7,7 +7,7 @@ import { layout } from '../../src/lib/layout.ts'
 import { packageName, piecesIn, type Contents } from '../../src/lib/package.ts'
 import { detailsOf, firstNameOf, nameOf, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
-import { changedIn, making, messageForAll, tidied } from '../../src/lib/say.ts'
+import { changedIn, hiddenRows, making, mendedIn, messageForAll, tidied } from '../../src/lib/say.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { messageFor, signatureOf, type Signature } from '../../src/lib/signature.ts'
 import { byName, changedSince, find, givenNow, newSince, nextNumber, takeOver, tidyCount, webFrom, PIECES } from '../../src/lib/staff.ts'
@@ -57,6 +57,13 @@ test('how many numbers were tidied, in words', () => {
   assert.equal(tidyCount(SAMPLE_PEOPLE, 'SA'), 0)
   assert.equal(tidied(1).en, 'Your list is in. 1 phone number was tidied.')
   assert.match(tidied(12).ar, /12 رقم جوال/)
+})
+
+test('what the page says about rows that Excel hides, and about letters that were garbled', () => {
+  assert.deepEqual([1, 3].map(n => hiddenRows(n).en), ['One row is hidden in Excel and was left out.', '3 rows are hidden in Excel and were left out.'])
+  assert.deepEqual([1, 2, 3, 12, 100].map(n => hiddenRows(n).ar), ['صف واحد مخفي في إكسل، فلم يُنقل.', 'صفّان مخفيّان في إكسل، فلم يُنقلا.', '3 صفوف مخفية في إكسل، فلم تُنقل.', '12 صفًا مخفيًا في إكسل، فلم تُنقل.', '100 صف مخفي في إكسل، فلم تُنقل.'])
+  assert.deepEqual([1, 4].map(n => mendedIn(n).en), ['Garbled letters in 1 cell were put right.', 'Garbled letters in 4 cells were put right.'])
+  assert.deepEqual([1, 2, 4, 30].map(n => mendedIn(n).ar), ['صُحّحت حروف مشوّهة في خلية واحدة.', 'صُحّحت حروف مشوّهة في خليتين.', 'صُحّحت حروف مشوّهة في 4 خلايا.', 'صُحّحت حروف مشوّهة في 30 خلية.'])
 })
 
 test('a new list over the old one: the same people keep their photo, their languages and what was called right', () => {

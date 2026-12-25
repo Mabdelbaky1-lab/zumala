@@ -8,6 +8,9 @@ const PLACES = { darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google 
 export const CHROME = process.env.CHROME ?? PLACES[process.platform] ?? 'google-chrome'
 const QUIET = ['--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-background-networking', '--disable-component-update',
   '--mute-audio', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars']
+/** Chrome puts the next frame into a picture, and a page where nothing moves may have none for seconds. With this one it always has. */
+const HEARTBEAT = '(function beat() { requestAnimationFrame(beat) })()'
+const PATIENCE = 180_000
 const wait = ms => new Promise(done => setTimeout(done, ms))
 
 export async function chrome() {
@@ -15,8 +18,9 @@ export async function chrome() {
   await mkdir(dist, { recursive: true })
   const profile = await mkdtemp(join(dist, '.chrome-'))
   const child = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...QUIET, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
-  const kill = () => child.kill('SIGKILL')
+  const kill = () => child.kill('SIGKILL'), stop = () => process.exit(1)
   process.on('exit', kill)
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, stop) // else Chrome would go on without its test
   const address = await new Promise((done, failed) => {
     let said = ''
     child.on('error', failed)
@@ -28,14 +32,17 @@ export async function chrome() {
   await new Promise((done, failed) => { socket.onopen = done; socket.onerror = failed })
   let count = 0
   const send = (method, params = {}, sessionId) => new Promise((done, failed) => {
-    open.set(++count, { done, failed })
-    socket.send(JSON.stringify({ id: count, method, params, sessionId }))
+    const id = ++count, late = setTimeout(() => { open.delete(id); failed(new Error(`Chrome has not answered ${method} for ${PATIENCE / 1000} seconds: ${JSON.stringify(params).slice(0, 200)}`)) }, PATIENCE)
+    open.set(id, { done, failed, late })
+    socket.send(JSON.stringify({ id, method, params, sessionId }))
   })
   socket.onmessage = ({ data }) => {
     const { id, result, error, ...event } = JSON.parse(data)
     if (!id) return listeners.forEach(({ method, sessionId, act }) => method === event.method && sessionId === event.sessionId && act(event.params))
-    error ? open.get(id).failed(new Error(error.message)) : open.get(id).done(result)
+    const { done, failed, late } = open.get(id) ?? {}
+    clearTimeout(late)
     open.delete(id)
+    error ? failed?.(new Error(error.message)) : done?.(result)
   }
   const on = (method, act, sessionId) => listeners.push({ method, sessionId, act })
 
@@ -61,6 +68,7 @@ export async function chrome() {
       for (const part of ['Page', 'Runtime', 'Network', 'Log']) await tell(`${part}.enable`)
       const size = (width, height, deviceScaleFactor = 1) => tell('Emulation.setDeviceMetricsOverride', { width: Math.ceil(width), height: Math.ceil(height), deviceScaleFactor, mobile })
       await size(w, h, scale)
+      await tell('Page.addScriptToEvaluateOnNewDocument', { source: HEARTBEAT, worldName: 'driver' }) // a world of its own: the page cannot see it
       if (first) await tell('Page.addScriptToEvaluateOnNewDocument', { source: first })
       const loaded = new Promise(done => on('Page.loadEventFired', done, sessionId))
       await tell('Page.navigate', { url: address })
@@ -91,6 +99,8 @@ export async function chrome() {
       if (child.exitCode === null) await Promise.race([new Promise(done => child.on('exit', done)), wait(3000).then(kill)])
       child.stderr.destroy() // a program that Chrome has woken, such as its updater, may still hold this pipe, and Node would wait for it
       process.off('exit', kill)
+      for (const signal of ['SIGINT', 'SIGTERM']) process.off(signal, stop)
+      for (const { late } of open.values()) clearTimeout(late)
       await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     },
   }

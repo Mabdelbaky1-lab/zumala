@@ -218,6 +218,13 @@ export const LEFT_OUT: Record<LeftOut['why'], Both> = {
 /** What tidying did while the list came in. n: phone numbers that are now written in one way. */
 export const tidied = (n: number): Both => both(`وصلت قائمتك، وتوحّدت كتابة ${count(n, 'رقم جوال واحد', 'رقمي جوال', '# أرقام جوال', '# رقم جوال')}.`, `Your list is in. ${n === 1 ? '1 phone number was' : `${n} phone numbers were`} tidied.`)
 
+/** Rows that are hidden in Excel. Somebody may have wanted that, or forgotten a filter, so the page says it and offers them: INCLUDE_HIDDEN. */
+export const hiddenRows = (n: number): Both => both(`${count(n, 'صف واحد مخفي في إكسل، فلم يُنقل', 'صفّان مخفيّان في إكسل، فلم يُنقلا', '# صفوف مخفية في إكسل، فلم تُنقل', '# صفًا مخفيًا في إكسل، فلم تُنقل')}.`, `${n === 1 ? 'One row is hidden in Excel and was' : `${n} rows are hidden in Excel and were`} left out.`)
+export const INCLUDE_HIDDEN = both('إضافة الصفوف المخفية', 'Include hidden rows')
+
+/** Letters that another program had garbled, and that are right again. n: cells. */
+export const mendedIn = (n: number): Both => both(`صُحّحت حروف مشوّهة في ${count(n, 'خلية واحدة', 'خليتين', '# خلايا', '# خلية')}.`, `Garbled letters in ${n} ${n === 1 ? 'cell' : 'cells'} were put right.`)
+
 /** What is different since the last download, beside the name. */
 export const changedIn = (fields: Changed['what']): Both => {
   const names: Partial<Record<Changed['what'][number], Both>> = { new: { ar: 'جديد', en: 'new' }, languages: both('لغة أخرى', 'other languages'), letters: both('خط آخر على البطاقة', 'other letters on the card'), titleAr: { ar: 'مسمى جديد', en: 'new job title' }, titleEn: { ar: 'مسمى جديد', en: 'new job title' }, nameAr: both('اسم جديد', 'new name'), nameEn: both('اسم جديد', 'new name'),
