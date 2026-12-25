@@ -19,6 +19,7 @@ import { bare, fold, withoutMarks, type Lang } from '../../src/lib/text.ts'
 import { FACES } from '../../src/lib/type.ts'
 import { letters, nameSign, weave } from '../../src/lib/weave.ts'
 import { certificate, certificateWords, CLOTH, DAYS, FOUND, greetingWords, hours, type Certificate, type Facts } from '../../src/lib/words.ts'
+import { crc32 } from '../../src/lib/zip.ts'
 import { COLOUR, daysOf, dressed, each, EVERYONE, inside, PAGES, pageOf, paper, textsOf, titleOf, touch, VERSIONS } from './kit.ts'
 
 const MADE: Certificate[] = ['thanks', 'attended', 'finished'], FEW = [EVERYONE[1]!, EVERYONE[6]!, EVERYONE[28]!] // an everyday name, nobody's photo, the longest
@@ -358,12 +359,14 @@ test('the names of the font families stand in one place, and no look names a fon
 
 // ---- nothing moves without somebody seeing it
 
-/** Where every text of every look stands. After a wanted change: PLACES=write node --test test/looks.test.ts, and then look at what is different. */
-test('every text stands where it stood before', () => {
-  const file = new URL('places.txt', import.meta.url), round = (n: number) => +n.toFixed(2)
+/** Where every text of every look stands, and a number for every drawing, which is another one after the smallest change. After a wanted change: PLACES=write node --test test/lib/looks.test.ts, and then look at what is different. */
+test('every text stands where it stood before, and every drawing is the same', () => {
+  const file = new URL('places.txt', import.meta.url), round = (n: number) => +n.toFixed(2), sum = (marks: Mark[]) => crc32(new TextEncoder().encode(JSON.stringify(marks))).toString(16)
   const lines = PAGES.flatMap(look => daysOf(look).flatMap(day => VERSIONS.map(version => {
     const page = layout(dressed(look, { version, ...(day && { day }) }), detailsOf({ ...SAMPLE_PEOPLE[1]!, photo: 'p' }, { ...SAMPLE_OFFICE, logo: 'wide' }), paper)
-    return `${[titleOf(look), day, version].filter(Boolean).join(', ')}: ${textsOf(page).map(({ id, lines, size }) => `${id} ${round(lines[0]!.x)} ${round(lines[0]!.base)} ${round(size)}${lines.length > 1 ? ` x${lines.length}` : ''}`).join(' | ')}`
+    const places = textsOf(page).map(({ id, lines, size }) => `${id} ${round(lines[0]!.x)} ${round(lines[0]!.base)} ${round(size)}${lines.length > 1 ? ` x${lines.length}` : ''}`)
+    const drawings = page.items.flatMap(item => (item.kind === 'drawing' ? [`${item.id} #${sum(item.marks)}`] : []))
+    return `${[titleOf(look), day, version].filter(Boolean).join(', ')}: ${[...places, ...drawings].join(' | ')}`
   })))
   if (process.env.PLACES === 'write') writeFileSync(file, lines.join('\n') + '\n')
   assert.deepEqual(lines, readFileSync(file, 'utf8').trimEnd().split('\n'))
