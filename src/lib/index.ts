@@ -32,6 +32,8 @@ export { layout } from './layout.ts'
 export { browserKit, copy, draw, loadFonts, loadLogo, loadPicture, pause, pngOf, save } from './browser.ts'
 export { frameOf, moved, offers, panelFor, partAt, partsIn, photoMoved, resized } from './click.ts'
 export { POSTER_FROM, teamCloth, teamSheets } from './poster.ts'
+export { bandToSave, letterSigns, ribbon, wovenName } from './ribbon.ts'
+export { letters } from './weave.ts'
 
 // 5. What goes out
 export { packageName, packageZip, piecesIn, sizesOf } from './package.ts'

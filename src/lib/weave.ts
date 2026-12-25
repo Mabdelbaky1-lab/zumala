@@ -88,6 +88,12 @@ function outline(grid: Grid, t: number, at: (c: number, r: number) => string): s
   return d
 }
 
+/** The sign of one letter, in the middle of a square. */
+export function letterSign(letter: string, box: Box, colours: string[]): Mark[] {
+  const sign = LETTERS[letter]!, side = '.'.repeat((17 - sign[0]!.length) / 2), empty = '.'.repeat(17)
+  return stitch(middle([empty, empty, ...sign.map(row => side + row + side), empty, empty], 1), box, colours)
+}
+
 export type Sides = 0 | 1 | 2 | 3
 const SLIM = 0.86 // a sign may be a little narrower than its threads are high
 
