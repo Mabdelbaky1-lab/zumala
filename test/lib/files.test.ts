@@ -2,13 +2,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
+import type { Change } from '../../src/lib/change.ts'
 import { readColumns } from '../../src/lib/columns.ts'
 import { contactCard } from '../../src/lib/contact.ts'
 import { fileName, unique } from '../../src/lib/files.ts'
 import { mainSheet, openList, openText, type List } from '../../src/lib/list.ts'
 import { ListError } from '../../src/lib/list-error.ts'
 import { rowsOf, takePeople } from '../../src/lib/people.ts'
-import { detailsOf, FIELDS, type Field, type Person } from '../../src/lib/person.ts'
+import { detailsOf, FIELDS, type Field, type Office, type Person } from '../../src/lib/person.ts'
 import { matchPhotos } from '../../src/lib/photos.ts'
 import { isProject, openProject, saveProject, type Project } from '../../src/lib/project.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
@@ -142,33 +143,49 @@ test('Arabic from an old Windows and from an old Unix: the encoding is found, an
 
 // ---- the project file
 
-const SETTINGS: Settings = {
-  ...START,
+// Required: whoever adds something new to a person, a change or the settings hears from "npm run types" that it is missing here
+type All<Part extends keyof Settings> = { [Key in Part]: Required<Settings[Key]> }
+const SETTINGS: Required<Settings> & All<'signature' | 'card' | 'greeting' | 'certificate'> = {
+  colour: '#b3203d',
   second: '#f2b84b',
   plate: true,
+  nameInLogo: true,
+  signature: { look: 'axis', version: 'en' },
   card: { look: 'axis', version: 'ar', exact: true },
-  greeting: { look: 'cloth', shape: 'upright', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: false, hand: true },
+  greeting: {
+    look: 'cloth', version: 'both', shape: 'upright', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: false, hand: true,
+  },
   certificate: {
     look: 'axis',
+    version: 'both',
     kind: 'finished',
-    facts: { ar: { course: 'السلامة', hours: '6 ساعات' }, en: { course: 'Safety' } },
+    facts: { ar: { course: 'السلامة', hours: '6 ساعات' }, en: { reason: 'Ten years', place: 'Riyadh' } },
     date: '2026-12-23',
     signer: 'p1',
     people: ['p2', 'p3'],
+    hand: true,
   },
   texts: { 'greeting.fitr': { greetingAr: 'عيدكم مبارك' }, card: { foundEn: 'Is this your card?' } },
   changes: {
-    'card.axis.front': { nameAr: { scale: 1.2, dx: 3, color: 'brand' }, logo: { hidden: true } },
+    'card.axis.front': {
+      photo: { dx: 3, dy: -2.5, scale: 1.2, color: 'brand', hidden: false, corners: 0.25, oneLine: false } satisfies Required<Change>,
+      logo: { hidden: true },
+    },
     'greeting.cloth': { greetingAr: { color: '#112233', oneLine: true } },
   },
 }
+const HUDA: Required<Person> = {
+  id: 'p1', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq', titleAr: 'مديرة العمليات', titleEn: 'Operations Manager', deptAr: 'العمليات',
+  deptEn: 'Operations', number: '0102', mobile: '+966 00 123 4518', phone: '+966 00 123 4500', ext: '18', email: 'huda.w@example.com',
+  photo: 'photo-1', version: 'ar', short: { nameAr: 'هدى', nameEn: 'Huda' }, smaller: true, right: { 'phone.short': '+966 00 123 456' },
+}
+const OFFICE: Required<Office> = {
+  officeAr: 'غيمة للمظلات', officeEn: 'Ghaima Shades', addressAr: 'شارع المثال 12، الرياض', addressEn: '12 Sample Street, Riyadh',
+  web: 'www.example.com', officePhone: '+966 00 123 4500', logo: 'logo-1', home: 'KW', pictureFolder: 'https://www.example.com/mail',
+}
 const PROJECT: Project = {
-  people: [
-    { ...PEOPLE[0]!, short: { nameAr: 'هدى' }, version: 'ar', smaller: true, right: { 'phone.short': '+966 00 123 456' } },
-    ...PEOPLE.slice(1),
-    { id: newId(PEOPLE), nameEn: 'Somebody New' },
-  ],
-  office: { officeAr: 'غيمة للمظلات', home: 'SA', pictureFolder: 'https://www.example.com/mail' },
+  people: [HUDA, ...PEOPLE.slice(1), { id: newId(PEOPLE), nameEn: 'Somebody New' }],
+  office: OFFICE,
   settings: SETTINGS,
   given: {
     signature: { day: '2026-12-01', people: PEOPLE, look: 1234567 },
