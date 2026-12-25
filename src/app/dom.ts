@@ -1,5 +1,5 @@
 // The door to everything that writes into the page. The screens take their helpers from here.
-import { draw, type Lang, type Page, type Pictures } from '../lib/index.ts'
+import { draw, type Both, type Lang, type Page, type Pictures } from '../lib/index.ts'
 import { h } from './element.ts'
 import { TEXTS, type Texts } from './texts.ts'
 
@@ -12,6 +12,9 @@ export const ROOMY = '(min-width: 1280px)'
 
 /** Everything that the page says, in its language. */
 export const words = (): Texts => TEXTS[document.documentElement.lang as Lang]
+
+/** The same words in both languages, for a message: it can stay on the page while the language changes. */
+export const both = (say: (texts: Texts) => string): Both => ({ ar: say(TEXTS.ar), en: say(TEXTS.en) })
 
 /** A phone number, an address: it is read from the left, also inside Arabic, and never broken. */
 export const ltr = (text: string): HTMLElement => h('bdi', { dir: 'ltr' }, text)

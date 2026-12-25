@@ -2,7 +2,7 @@
 import { loadFonts, samplePictures } from '../lib/index.ts'
 import type { Desk, Frame, More, Others, Store } from './contract.ts'
 import { mountDesk } from './desk/index.ts'
-import { isTyping, note } from './dom.ts'
+import { both, isTyping, note } from './dom.ts'
 import { mountFrame } from './frame/index.ts'
 import { keep, kept } from './kept.ts'
 import { mountMore } from './more/index.ts'
@@ -22,7 +22,7 @@ async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: 
   const lang = root.lang === 'ar' ? 'ar' : 'en', person = own ? own.project.people[0]?.id ?? '' : FIRST_VIEW.person
   let message: { close(): void } | undefined
   const store = createStore({ doc, view: { ...FIRST_VIEW, lang, person }, pictures }, undefined, said => {
-    message = note(said, { label: { ar: TEXTS.ar.undo, en: TEXTS.en.undo }, act: () => store.undo() })
+    message = note(said, { label: both(t => t.undo), act: () => store.undo() })
   })
   store.on('doc', () => message?.close()) // its "Undo" would take back something else now
   store.on('view', () => dress(store)) // before the parts, so that the direction is right when they draw

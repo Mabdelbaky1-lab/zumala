@@ -2,9 +2,8 @@
 // sample office.
 import { openProject, samplePictures, saveProject, type Project, type SavedPicture } from '../lib/index.ts'
 import type { Store } from './contract.ts'
-import { note } from './dom.ts'
+import { both, note } from './dom.ts'
 import { FIRST_VIEW, SAMPLE } from './store.ts'
-import { TEXTS } from './texts.ts'
 
 // Other projects of the same owner live at the same address, so the names of everything that is kept begin like this.
 const NAME = 'zumala'
@@ -98,7 +97,7 @@ export function keep(store: Store, at = 0): { stop(): void } {
     timer = 0
     at = Math.max(Date.now(), at + 1)
     try { await write(store.toSave(), at) } catch {
-      if (!isTold) note({ ar: TEXTS.ar.notes.noStore, en: TEXTS.en.notes.noStore })
+      if (!isTold) note(both(t => t.notes.noStore))
       isTold = true
     }
   }

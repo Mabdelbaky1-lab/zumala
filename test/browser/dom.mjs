@@ -303,6 +303,7 @@ await onStage(async ({ open }) => {
     await play(({ ltr, other }) => [ltr('+966 00 123 4518'), other('هدى', 'ar'), other('Huda', 'en')].map(e => e.outerHTML)),
     ['<bdi dir="ltr">+966 00 123 4518</bdi>', '<bdi lang="ar" dir="rtl">هدى</bdi>', '<bdi lang="en" dir="ltr">Huda</bdi>'],
   )
+  assert.deepEqual(await play(({ both }) => both(text => text.people(3))), { ar: '3 موظفين', en: '3 people' })
 
   // ---- paint(): sharp, and with a name
   assert.deepEqual(await play(({ h, paint, store }) => {
