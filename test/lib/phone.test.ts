@@ -1,3 +1,4 @@
+// Phone numbers the way people type them, and what a card shows, a phone dials and the checks may call wrong.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { homeOf, readPhone, toDial, type Country, type Phone } from '../../src/lib/phone.ts'

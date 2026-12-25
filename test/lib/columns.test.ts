@@ -1,3 +1,4 @@
+// Which column holds what, from its heading or from its cells, and which rows are people.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { isNationalId, readColumns, readHeading } from '../../src/lib/columns.ts'
