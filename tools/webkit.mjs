@@ -11,7 +11,7 @@ export async function webkit() {
   mkdirSync(cache, { recursive: true })
   if (!existsSync(program) || statSync(program).mtimeMs < statSync(source).mtimeMs) {
     const fresh = `${program}-${process.pid}` // under a name of its own until it is complete: several checks may start beside each other
-    execFileSync('swiftc', ['-O', '-module-cache-path', cache, source, '-o', fresh], { env: { ...process.env, TMPDIR: cache } })
+    execFileSync('swiftc', ['-O', '-module-cache-path', cache, source, '-o', fresh])
     renameSync(fresh, program)
   }
   const child = spawn(program, { stdio: ['pipe', 'pipe', 'ignore'] }), waiting = []
