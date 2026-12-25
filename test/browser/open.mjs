@@ -13,9 +13,9 @@ async function fontRules() {
   return rules.replace(FILE, (_, name) => `url(data:font/woff2;base64,${files.get(name)})`)
 }
 
-/** A page with window.proof, see proof.ts. sample: what the check says about the list of the sample office. */
-export async function openProof(browser) {
-  const page = await browser.page(await proofPage())
+/** A page with window.proof, see proof.ts. how: for browser.page(). sample: what the check says about the list of the sample office. */
+export async function openProof(browser, how) {
+  const page = await browser.page(await proofPage(), how)
   await page.run(`proof.useFonts(${JSON.stringify(await fontRules())})`)
   return { page, sample: await page.run('proof.start()') }
 }

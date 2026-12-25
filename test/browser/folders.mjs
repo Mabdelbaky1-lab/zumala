@@ -29,7 +29,7 @@ function everyFile(language, people, ticked) {
     ...people.flatMap((name, i) => [...piece, ...(i < ticked ? [certificate] : []), contact].map(file => `${one}/${name}/${file}`)), handOver, ...kept.map(file => `${next}/${file}`)]
 }
 
-const browser = await (process.argv[2] === 'webkit' ? webkit() : chrome())
+const safari = process.argv[2] === 'webkit', browser = await (safari ? webkit() : chrome())
 try {
   const { page: office } = await openProof(browser)
 
@@ -94,6 +94,14 @@ try {
   assert.deepEqual(some.names, everyFile('en', two, 0), 'only the people who are new')
   assert.equal((await pagesIn(some, '2 For the print shop/Staff cards.pdf')).length, 4, 'a front and a back for each of them')
   console.log(`Everything in one ZIP: ${zip.names.length} files in 6 folders, sizes foretold within ${Math.ceil(Math.max(...begun.map(entry => Math.abs(sizes[entry] / real[entry] - 1))) * 100)} %, progress and stop work.`)
+
+  assert.deepEqual(await office.run('proof.edges()'), [], 'a dark piece has no light line at its edge')
+
+  if (!safari) { // Many people open a link behind the page that they are reading. A photo must not wait there until somebody looks at it.
+    const { page: behind } = await openProof(browser, { behind: true }), { zip } = await behind.run("proof.everything(3, 'en')")
+    assert.ok(openZip(bytesOf(zip)).names.length > 20 && await behind.run('document.hidden'))
+    console.log('The same in a tab that nobody has looked at yet.')
+  }
 
   assert.equal(await office.run('typeof hacked'), 'undefined')
   assert.deepEqual(office.log, [])

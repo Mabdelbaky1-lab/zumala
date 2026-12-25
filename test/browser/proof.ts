@@ -2,12 +2,12 @@
 import { cases } from './cases.ts'
 import { nameLooks, readNames, sampleStory, tryNames } from './names.ts'
 import { start, useFonts } from './office.ts'
-import { everyone, everything, folders, measure } from './outputs.ts'
+import { edges, everyone, everything, folders, measure } from './outputs.ts'
 import { describe, pdf, picture, show, showSignature, showWitness } from './witness.ts'
 
 Object.assign(window, { proof: {
   useFonts, start, cases: () => cases().map(({ name }) => name),
   describe, showWitness, showSignature, picture, pdf, show,
   readNames, nameLooks, tryNames, sampleStory,
-  everyone, folders, everything, measure,
+  everyone, folders, everything, edges, measure,
 } })

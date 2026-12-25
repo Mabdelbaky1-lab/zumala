@@ -1,11 +1,12 @@
 // The files that the office gives away, made in a real browser: the page for everyone, the folders, the one ZIP with everything. And how long they take.
-import { loadPicture, pngOf } from '../../src/lib/browser.ts'
+import { draw, loadPicture, pngOf } from '../../src/lib/browser.ts'
 import { checkPeople } from '../../src/lib/checks.ts'
 import { contactCard } from '../../src/lib/contact.ts'
 import type { Design } from '../../src/lib/design.ts'
 import { everyonePage, type EveryoneParts, type Font } from '../../src/lib/everyone.ts'
 import { cardsZip, contactsFile, foldersZip, greetingsZip, pagesOf, printPdf, signaturesOf, webPicturesZip, type Job } from '../../src/lib/handover.ts'
 import { packageZip, sizesOf, type Contents, type Entry } from '../../src/lib/package.ts'
+import type { Page } from '../../src/lib/page.ts'
 import { detailsOf, FIELDS, type Office, type Person } from '../../src/lib/person.ts'
 import { openProject, saveProject } from '../../src/lib/project.ts'
 import { designsOf, START, type Settings } from '../../src/lib/settings.ts'
@@ -61,6 +62,15 @@ export async function everything(count: number, language: Lang, some: number[] =
   const sizes = await sizesOf(all, contents), stop = new AbortController()
   const stopped = await packageZip({ ...all, signal: stop.signal, progress: () => stop.abort() }, contents).then(() => 'finished', error => (error as Error).name)
   return { zip: await base64(await packageZip(all, contents, entry => { begun.push(entry) })), sizes, steps, begun, stopped }
+}
+
+/** A black page at sizes that end in the middle of a pixel, as on most screens. Gives those whose picture is not black everywhere: a light line stands at the edge. */
+export function edges(): string[] {
+  const black = (w: number, h: number, bleed: number): Page => ({ kind: 'card', unit: 'mm', w, h, bleed, items: [{ kind: 'shape', id: 'ground', box: { x: -bleed, y: -bleed, w: w + 2 * bleed, h: h + 2 * bleed }, fill: '#000000', radius: 0 }] })
+  return [black(53.98, 85.6, 3), black(745, 40, 0), black(297, 210, 3)].flatMap(page => [1.1, 1.25, 1.5, 1.75, 2.625, 300 / 25.4].filter(scale => {
+    const canvas = draw(page, here.pictures, { scale, bleed: 0 }), { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height)
+    return data.some((value, i) => i % 4 < 3 && value)
+  }).map(scale => `${page.w} x ${page.h}, ${scale.toFixed(3)} times as large`))
 }
 
 // ---- how long it takes with many people

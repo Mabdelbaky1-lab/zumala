@@ -76,13 +76,16 @@ export type Drawing = {
 
 /** For print there is no transparency: PDF files want none, and Safari changes such pictures in private windows. */
 export function draw(page: Page, pictures: Pictures, { dpi, scale = dpi ? dpi / 25.4 : 1, bleed = page.bleed }: Drawing = {}): HTMLCanvasElement {
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round((page.w + 2 * bleed) * scale)
-  canvas.height = Math.round((page.h + 2 * bleed) * scale)
+  const canvas = document.createElement('canvas'), w = (page.w + 2 * bleed) * scale, h = (page.h + 2 * bleed) * scale
+  canvas.width = Math.round(w)
+  canvas.height = Math.round(h)
   const pen = canvas.getContext('2d', { ...PLAIN, alpha: false })!
   pen.fillStyle = '#ffffff'
   pen.fillRect(0, 0, canvas.width, canvas.height)
   paint(page, pen as Pen<CanvasImageSource>, { scale, bleed, picture: (name, ink) => pictureOf(pictures, name, ink)?.image })
+  // Most pages end in the middle of a pixel. It would stay half white, a light line beside a dark card, so it takes the colour of its neighbour.
+  if (canvas.width > w) pen.drawImage(canvas, canvas.width - 2, 0, 1, canvas.height, canvas.width - 1, 0, 1, canvas.height)
+  if (canvas.height > h) pen.drawImage(canvas, 0, canvas.height - 2, canvas.width, 1, 0, canvas.height - 1, canvas.width, 1)
   return canvas
 }
 
