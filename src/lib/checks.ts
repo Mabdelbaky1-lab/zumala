@@ -14,7 +14,7 @@ import { clean, fold, hasArabic, hasLatin, tidyName } from './text.ts'
 export type Code =
   | 'name.ar.missing' | 'name.en.missing' | 'name.ar.letters' | 'name.en.letters' | 'name.en.form' | 'name.lost' | 'name.long' | 'person.twice'
   | 'number.missing' | 'number.twice' | 'number.zero'
-  | 'phone.missing' | 'phone.short' | 'phone.long' | 'phone.letter' | 'phone.damaged' | 'mobile.twice'
+  | 'phone.missing' | 'phone.short' | 'phone.long' | 'phone.letter' | 'phone.damaged' | 'phone.example' | 'mobile.twice'
   | 'email.missing' | 'email.broken' | 'email.twice' | 'email.domain'
   | 'title.missing' | 'photo.missing' | 'photo.unknown' | 'photo.small' | 'text.long'
   | 'words.long' | 'logo.small' | 'logo.busy' | 'code.small' | 'parts.touch' | 'parts.overlap' | 'signature.long' // about a look and not about a person
@@ -38,6 +38,7 @@ export type Problem = {
 export type Scope = {
   shown: Field[]                                 // only what is printed somewhere is checked
   home?: Country
+  sample?: boolean                               // our own sample is open, or a file that was made from it: its example numbers are right
   hasPicture?: (name: string) => boolean         // is there a picture with this name?
   pages?: (person: Person) => Page[]             // the finished pages of a person. Only they show what does not fit.
 }
@@ -45,7 +46,7 @@ export type Scope = {
 const MOST = 0.8 // of all people have it, so the others were probably forgotten
 const MANY = 5   // people with the same number, with a long name or without an e-mail address: no slip of the pen any more, but one question about all of them
 
-export function checkPeople(people: Person[], { shown, home, hasPicture, pages }: Scope): Problem[] {
+export function checkPeople(people: Person[], { shown, home, sample, hasPicture, pages }: Scope): Problem[] {
   const problems: Problem[] = [], use = (field: Field) => shown.includes(field)
   const add = (code: Code, person: Person, field: Field, more: Partial<Problem> = {}) => problems.push({ code, person: person.id, field, sure: true, ...(person[field] && { value: person[field] }), ...more })
 
@@ -61,12 +62,13 @@ export function checkPeople(people: Person[], { shown, home, hasPicture, pages }
     if (use('number') && isCut(person.number ?? '')) add('phone.damaged', person, 'number')
     for (const field of ['mobile', 'phone'] as const) {
       if (!use(field) || !person[field]) continue
-      const { state, by, digits, country } = readPhone(person[field], home)
+      const { state, by, digits, country } = readPhone(person[field], home, sample)
       if (state === 'damaged') add('phone.damaged', person, field)
+      if (state === 'example') add('phone.example', person, field, { ...(country && { country }) })
       if (state === 'short' || state === 'long') add(`phone.${state}`, person, field, { count: by, ...(digits && { digits }), ...(country && { country }) })
       if (state === 'unsure' && LETTER.test(person[field])) {
         const better = person[field].replace(/o/gi, '0').replace(/[il]/gi, '1')
-        add('phone.letter', person, field, readPhone(better, home).state === 'fine' ? { fix: better } : {})
+        add('phone.letter', person, field, readPhone(better, home, sample).state === 'fine' ? { fix: better } : {})
       }
     }
     if (use('email') && person.email && !isEmail(person.email)) {
@@ -195,7 +197,7 @@ function gather(problems: Problem[], people: Person[]): Problem[] {
   for (const group of groupBy(different, topic).values()) {
     const first = group[0]!, all = first.code === 'parts.touch' || (first.code === 'name.long' || first.code === 'name.en.form' ? group.length > MANY : group.length >= MANY && group.length > people.length * 0.6)
     if (all && first.person) {
-      const { code, field, sure, parts, why } = first
+      const { code, field, parts, why } = first, sure = first.sure && code !== 'phone.example' // a whole list of examples is a try, and no mistake
       out.push({ code, field, sure, ...(parts && { parts }), ...(code === 'name.en.form' && { why }), others: [...new Set(group.map(p => p.person!))] })
     } else out.push(...group)
   }

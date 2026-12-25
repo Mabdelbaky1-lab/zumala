@@ -35,7 +35,7 @@ export { teamCloth, teamSheets } from './poster.ts'
 
 // 5. What goes out
 export { packageName, packageZip, piecesIn, sizesOf } from './package.ts'
-export { contactsFile, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip } from './handover.ts'
+export { contactsFile, detailsFor, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip } from './handover.ts'
 export { messageFor } from './signature.ts'
 export { everyonePage } from './everyone.ts'
 export { calendarOf } from './calendar.ts'

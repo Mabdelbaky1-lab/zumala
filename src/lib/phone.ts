@@ -40,7 +40,7 @@ export const PLANS: Record<Country, Plan> = {
 }
 
 export type Phone = {
-  state: 'empty' | 'fine' | 'short' | 'long' | 'damaged' | 'unsure' // unsure: not checked, and never marked as wrong
+  state: 'empty' | 'fine' | 'example' | 'short' | 'long' | 'damaged' | 'unsure' // example: +966 00 …, which nobody has. unsure: not checked, and never marked as wrong
   by: number          // digits missing (short) or too many (long)
   show: string        // how to print it: "+966 50 123 4567". Anything that is not surely right stays as typed.
   dial?: string       // for a link: "+966501234567"
@@ -57,8 +57,8 @@ const CUT = /^(#{2,}|\d(?:[.,]\d+)?e\+\d{1,3})$/i
 export const isCut = (text: string): boolean => CUT.test(latinDigits(clean(text)).replace(/\s/g, ''))
 const ABROAD = /^[\s(]*(?:\+|00)/
 
-/** Reads a number the way a person would who works in the home country. */
-export function readPhone(typed: string, home: Country = 'SA'): Phone {
+/** Reads a number the way a person would who works in the home country. sample: our own sample is open, and there an example number is right. */
+export function readPhone(typed: string, home: Country = 'SA', sample = false): Phone {
   const show = clean(typed), as = (state: Phone['state'], by = 0): Phone => ({ state, by, show })
   let rest = latinDigits(show)
   if (!rest) return as('empty')
@@ -73,8 +73,8 @@ export function readPhone(typed: string, home: Country = 'SA'): Phone {
   if (!found) return as('unsure')
 
   const { country, national } = found, { code } = PLANS[country]
-  const samples = /^00/.test(national) // +966 00 123 4567 cannot be dialled. It is for examples like ours.
-  const match = samples ? { ...PLANS[country].rules[0]!, kind: undefined } : PLANS[country].rules.find(r => r.begins.test(national))
+  const example = /^00/.test(national) // +966 00 123 4567: no country of the table gives such a number to anybody
+  const match = example ? { ...PLANS[country].rules[0]!, kind: undefined } : PLANS[country].rules.find(r => r.begins.test(national))
   if (!match) return { ...as('unsure'), country }
   const by = national.length - match.digits
   const digits: [number, number] = [national.length, match.digits]
@@ -83,9 +83,9 @@ export function readPhone(typed: string, home: Country = 'SA'): Phone {
   const local = match.kind === 'other' // 9200 and 800 numbers are dialled without a country code
   const grouped = group(national, match.groups), typedInArabic = /[\u0660-\u0669\u06F0-\u06F9]/.test(show)
   return {
-    state: 'fine', by: 0, country, digits, ...(match.kind && { kind: match.kind }), ...(extension && { extension: extension[1]! }),
+    state: example && !sample ? 'example' : 'fine', by: 0, country, digits, ...(match.kind && { kind: match.kind }), ...(extension && { extension: extension[1]! }),
     dial: local ? national : `+${code}${national}`,
-    show: typedInArabic || samples ? show : (local ? grouped : `+${code} ${grouped}`) + tail,
+    show: typedInArabic || example ? show : (local ? grouped : `+${code} ${grouped}`) + tail,
   }
 }
 
@@ -126,7 +126,7 @@ function group(digits: string, sizes: number[]): string {
 /** The home country: the one that most numbers of the list belong to. A number typed without its code says more. */
 export function homeOf(numbers: string[]): Country {
   const votes = COUNTRIES.map(country => numbers.reduce((sum, number) => {
-    const phone = readPhone(number, country)
+    const phone = readPhone(number, country, true) // an example number has a country too
     return phone.state === 'fine' && phone.country === country ? sum + (ABROAD.test(latinDigits(number)) ? 1 : 2) : sum
   }, 0))
   return COUNTRIES[votes.indexOf(Math.max(...votes))]!

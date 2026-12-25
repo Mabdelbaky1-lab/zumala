@@ -2,7 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { contactCard } from '../../src/lib/contact.ts'
-import { contactsFile, isWebFolder, pagesOf, type Job } from '../../src/lib/handover.ts'
+import { contactsFile, detailsFor, isWebFolder, pagesOf, type Job } from '../../src/lib/handover.ts'
+import { forPerson } from '../../src/lib/design.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { packageName, piecesIn, type Contents } from '../../src/lib/package.ts'
 import { detailsOf, firstNameOf, nameOf, type Person } from '../../src/lib/person.ts'
@@ -163,6 +164,14 @@ test('who gets which page: one back for all, both shapes of a greeting, and a ce
   assert.equal(kinds(SAMPLE_PEOPLE[2]!).filter(kind => kind === 'certificate').length, 0)
   const back = (person: Person) => of(person).find(({ design }) => design.part === 'back')!.page
   assert.deepEqual(back(SAMPLE_PEOPLE[1]!), back(SAMPLE_PEOPLE[2]!))
+})
+
+test('what a page says about a person: the short name on card and greeting, the whole name everywhere else, and nobody on the back of a card', () => {
+  const huda: Person = { ...SAMPLE_PEOPLE[1]!, short: { nameEn: 'Huda W.' }, smaller: true }, designs = designsOf({ ...START, certificate: { ...START.certificate, people: ['p2'] } }, SAMPLE_OFFICE, [huda], DAY)
+  const names = Object.fromEntries(designs.map(design => [[design.kind, design.part].filter(Boolean).join(' '), detailsFor(huda, design, SAMPLE_OFFICE).nameEn]))
+  assert.deepEqual(names, { signature: 'Huda Al-Warraq', 'card front': 'Huda W.', 'card back': undefined, 'greeting square': 'Huda W.', 'greeting upright': 'Huda W.', certificate: 'Huda Al-Warraq' })
+  assert.equal(detailsFor(huda, designs.find(({ part }) => part === 'back')!, SAMPLE_OFFICE).officeEn, 'Ghaima Shades')
+  for (const { design, page } of pagesOf(huda, { designs, office: SAMPLE_OFFICE, kit: paper })) assert.deepEqual(page, layout(forPerson(design, huda), detailsFor(huda, design, SAMPLE_OFFICE), paper), 'a screen that lays out one page gets the same page')
 })
 
 test('a folder on the web must be a safe address, or the pictures of a signature stay out', () => {

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { homeOf, readPhone, toDial, type Country, type Phone } from '../../src/lib/phone.ts'
 
-const check = (typed: string, home: Country = 'SA') => { const p = readPhone(typed, home); return p.state === 'fine' ? p.show : p.state + (p.by ? ' ' + p.by : '') }
+const check = (typed: string, home?: Country, sample?: boolean) => { const p = readPhone(typed, home, sample); return p.state === 'fine' ? p.show : p.state + (p.by ? ' ' + p.by : '') }
 
 test('one Saudi number in all the ways people write it', () => {
   for (const typed of ['0501234567', '501234567', '050 123 4567', '050-123-4567', '+966501234567', '+966 50 123 4567', '00966501234567', '966501234567', '+966 0501234567', '966 050 123 4567', '(+966) 50 1234567', '\u200E+966 50 123 4567\u200F'])
@@ -61,9 +61,14 @@ test('a number that Excel destroyed is named, never guessed', () => {
   for (const typed of ['9.66E+11', '9.66501E+11', '5.01235E+08', '9,66E+11', '٩.٦٦E+11', '########']) assert.equal(check(typed), 'damaged', typed)
 })
 
-test('our example numbers cannot be dialled, but their length is still checked', () => {
-  assert.equal(check('+966 00 123 4518'), '+966 00 123 4518')
-  assert.equal(check('+966 00 123 456'), 'short 1')
+test('an example number is right in our own sample and has a name everywhere else, and its length is checked in both', () => {
+  for (const typed of ['+966 00 123 4518', '+971 00 123 4518', '+965 0012 3456']) assert.deepEqual([check(typed), check(typed, 'SA', true)], ['example', typed])
+  assert.equal(check('966001234518'), 'example', 'without the plus')
+  for (const sample of [false, true]) assert.deepEqual([check('+966 00 123 456', 'SA', sample), check('+966 00 123 45678', 'SA', sample)], ['short 1', 'long 1'])
+  const typed = '+966 00 123 4518 ext 7', { state, ...own } = readPhone(typed), { state: right, ...ours } = readPhone(typed, 'SA', true)
+  assert.deepEqual([state, right], ['example', 'fine'])
+  assert.deepEqual(own, ours, 'it is printed and dialled as it was typed, like in the sample')
+  for (const typed of ['0501234567', '0112345678', '920012345', '+44 20 7946 0958']) assert.deepEqual(readPhone(typed), readPhone(typed, 'SA', true), typed)
 })
 
 test('digits stay as they were typed', () => {
@@ -84,5 +89,6 @@ test('the home country follows from the list', () => {
   assert.equal(homeOf(['01001234567', '01112345678']), 'EG')
   assert.equal(homeOf(['+97450123456', '55123456']), 'QA')
   assert.equal(homeOf(['0790123456']), 'JO')
+  assert.equal(homeOf(['+971 00 123 4567', '+971 00 123 4568']), 'AE', 'example numbers have a country too')
   assert.equal(homeOf([]), 'SA')
 })

@@ -12,11 +12,11 @@ import { designsOf, START } from '../../src/lib/settings.ts'
 import { nextNumber } from '../../src/lib/staff.ts'
 import { card, dressed, mail, pageOf, paper, text } from './kit.ts'
 
-/** Eight people without a single mistake. Every test spoils one thing and looks for exactly that. */
+/** Eight people without a single mistake, with the numbers of our sample. Every test spoils one thing and looks for exactly that. */
 const office = (): Person[] => SAMPLE_PEOPLE.slice(0, 6).concat(SAMPLE_PEOPLE.slice(12, 14)).map(({ nameAr, nameEn }, i) => ({
   id: `p${i + 1}`, nameAr, nameEn, titleAr: 'محاسب', titleEn: 'Accountant', number: `010${i + 1}`, mobile: `+966 00 123 450${i}`, email: `${nameEn!.split(' ')[0]!.toLowerCase()}@example.com`, photo: `p${i + 1}.jpg`,
 }))
-const find = (change: (people: Person[]) => void, more = {}): Problem[] => { const people = office(); change(people); return checkPeople(people, { shown: [...FIELDS], ...more }) }
+const find = (change: (people: Person[]) => void, more = {}): Problem[] => { const people = office(); change(people); return checkPeople(people, { shown: [...FIELDS], sample: true, ...more }) }
 const codes = (problems: Problem[]) => problems.map(({ person = 'list', code, field, sure }) => `${person} ${code} ${field}${sure ? '' : ' ?'}`)
 
 test('a clean list gives no remark at all', () => {
@@ -84,6 +84,22 @@ test('the same trouble everywhere is one remark, not thirty', () => {
   assert.deepEqual(toFix([remark!]), [remark], 'one cause: one thing to fix, and nobody has to go through eight people')
 })
 
+test('an example number in a list of one’s own: a circle for one person, and one line without a count when most of the list has them', () => {
+  const own = (change: (people: Person[]) => void) => find(people => { people.forEach((person, i) => { person.mobile = `050123450${i}` }); change(people) }, { sample: false })
+  assert.deepEqual(own(() => {}), [])
+  const [one, ...rest] = own(p => { p[3]!.mobile = '+966 00 123 4503' })
+  assert.deepEqual([codes([one!]), one!.country, rest], [['p4 phone.example mobile'], 'SA', []])
+  assert.deepEqual(sentence(one!), {
+    label: { ar: 'رقم للتجربة', en: 'Example number' }, reason: { ar: 'هذا رقم للتجربة، ولا يصل إلى أحد.', en: 'This is an example number. Nobody can be reached on it.' },
+    help: { ar: 'بعد \u200E+966 لا يبدأ أي رقم حقيقي بالصفر.', en: 'After +966 a real number never begins with 0.' }, keep: { ar: 'الرقم صحيح كما هو', en: 'It is right as it is' },
+  })
+  assert.equal(toFix([one!]).length, 1)
+  const list = find(() => {}, { sample: false }), [all] = list
+  assert.deepEqual([codes(list), all!.others!.length, toFix(list)], [['list phone.example mobile ?'], 8, []])
+  assert.deepEqual(sentence(all!).reason, { ar: 'أرقام الجوال في هذه القائمة للتجربة، ولا تصل إلى أحد.', en: 'The mobile numbers in this list are examples. Nobody can be reached on them.' })
+  assert.deepEqual(codes(find(p => { p[3]!.mobile = '+966 00 123 456' }, { sample: false })), ['list phone.example mobile ?', 'p4 phone.short mobile'], 'a digit too few is still said')
+})
+
 test('one mistake in most of the list is never silent: it comes first, and its words speak about all of them', () => {
   const all = (change: (person: Person) => void) => (people: Person[]) => people.forEach(change), nothing = { hasPicture: () => false }
   const cases: [Code, (people: Person[]) => void][] = [
@@ -95,7 +111,7 @@ test('one mistake in most of the list is never silent: it comes first, and its w
   for (const [code, change] of cases) {
     const people = office()
     change(people)
-    const problems = checkPeople(people, { shown: [...FIELDS] }), found = toFix(problems)
+    const problems = checkPeople(people, { shown: [...FIELDS], sample: true }), found = toFix(problems)
     assert.deepEqual(found.map(({ code, person }) => [code, person]), [[code, undefined]], change.toString())
     assert.deepEqual([nextToFix(problems, people), nextToFix(problems, people, people.at(-1)!.id)], [found[0], found[0]])
     const { label, ...words } = sentence(found[0]!, people)
@@ -113,8 +129,8 @@ test('one mistake in most of the list is never silent: it comes first, and its w
 test('a detail that more than five people do not have is one question that names some of them, and one answer settles it', () => {
   const people = Array.from({ length: 5 }, (_, round) => office().map((person, i): Person => ({ ...person, id: `p${round}${i}`, nameEn: `${person.nameEn} ${'BCDEF'[round]}`, nameAr: `${person.nameAr} ${'بتثجح'[round]}`, number: `0${round + 1}0${i}`, mobile: `+966 00 123 4${round}5${i}`, email: `${round}${i}@example.com` }))).flat()
   const without = (count: number) => people.map((person, i) => (i < count ? { ...person, email: undefined, photo: undefined } as Person : person))
-  assert.equal(checkPeople(without(5), { shown: [...FIELDS] }).filter(({ person }) => person).length, 10, 'up to five: a circle for each')
-  const problems = checkPeople(without(6), { shown: [...FIELDS] })
+  assert.equal(checkPeople(without(5), { shown: [...FIELDS], sample: true }).filter(({ person }) => person).length, 10, 'up to five: a circle for each')
+  const problems = checkPeople(without(6), { shown: [...FIELDS], sample: true })
   assert.deepEqual(problems.map(({ code, person, sure, others }) => [code, person, sure, others!.length]), [['email.missing', undefined, false, 6], ['photo.missing', undefined, false, 6]])
   assert.deepEqual(toFix(problems), [])
   const { reason } = sentence(problems[0]!, people)
@@ -125,7 +141,7 @@ test('a detail that more than five people do not have is one question that names
 })
 
 test('a list in one language is no mistake thirty times over: one remark says what follows from it, and the pages follow', () => {
-  const people = office().map(({ nameEn, titleEn, ...person }) => person), problems = checkPeople(people, { shown: [...FIELDS] })
+  const people = office().map(({ nameEn, titleEn, ...person }) => person), problems = checkPeople(people, { shown: [...FIELDS], sample: true })
   assert.deepEqual(codes(problems), ['list name.en.missing nameEn ?'])
   assert.match(sentence(problems[0]!, people).reason.en, /Arabic names only, so everything is made in Arabic/)
   assert.equal(languageOf(people), 'ar')
@@ -146,7 +162,7 @@ test('a wrong column with thousands of equal names does not stop the page', () =
 })
 
 test('a certain correction is offered, but never made', () => {
-  const fix = (change: (people: Person[]) => void) => { const people = office(); change(people); const before = structuredClone(people), [problem] = checkPeople(people, { shown: [...FIELDS] }); assert.deepEqual(people, before); return problem!.fix }
+  const fix = (change: (people: Person[]) => void) => { const people = office(); change(people); const before = structuredClone(people), [problem] = checkPeople(people, { shown: [...FIELDS], sample: true }); assert.deepEqual(people, before); return problem!.fix }
   assert.equal(fix(p => { p[5]!.email = 'lina @example,com' }), 'lina@example.com')
   assert.equal(fix(p => { p[4]!.number = '105' }), '0105')
   assert.equal(fix(p => { p[5]!.email = 'lina@exmaple.com' }), 'lina@example.com')
@@ -155,7 +171,7 @@ test('a certain correction is offered, but never made', () => {
 })
 
 test('a program wrote all English names in capitals: one question for all of them', () => {
-  const people = office().map(person => ({ ...person, nameEn: person.nameEn!.toUpperCase() })), [remark, ...rest] = checkPeople(people, { shown: [...FIELDS] })
+  const people = office().map(person => ({ ...person, nameEn: person.nameEn!.toUpperCase() })), [remark, ...rest] = checkPeople(people, { shown: [...FIELDS], sample: true })
   assert.deepEqual([remark!.code, remark!.person, remark!.others!.length, rest], ['name.en.form', undefined, 8, []])
   assert.equal(sentence(remark!, people).reason.en, 'These English names are all in capital letters.')
   assert.equal(sentence(remark!, people).take!.en, 'Write them all like Huda Al-Warraq')
@@ -245,7 +261,7 @@ test('a logo that is a photo is one question about the logo', () => {
 
 // ---- working through the remarks
 
-const sample = (people = SAMPLE_PEOPLE) => checkPeople(people, { shown: [...FIELDS], home: 'SA', hasPicture: () => true, pages: person => designsOf(START, SAMPLE_OFFICE, people, '2026-12-24').map(design => layout(design, detailsOf(person, SAMPLE_OFFICE), { ...paper, picture: name => (name.includes('Ramesh') ? { w: 180, h: 240 } : { w: 900, h: 1200 }) })) })
+const sample = (people = SAMPLE_PEOPLE) => checkPeople(people, { shown: [...FIELDS], home: 'SA', sample: true, hasPicture: () => true, pages: person => designsOf(START, SAMPLE_OFFICE, people, '2026-12-24').map(design => layout(design, detailsOf(person, SAMPLE_OFFICE), { ...paper, picture: name => (name.includes('Ramesh') ? { w: 180, h: 240 } : { w: 900, h: 1200 }) })) })
 test('the sample office has exactly the mistakes that its story tells, and the arrow leads from one to the next', () => {
   const problems = sample(), left = toFix(problems)
   assert.deepEqual(codes(problems).filter(code => !code.includes('?')).sort(), ['p12 phone.short mobile', 'p18 number.twice number', 'p19 number.twice number', 'p25 photo.small photo', 'p29 name.long nameAr', 'p7 photo.missing photo', 'p9 name.ar.missing nameAr'])
@@ -312,7 +328,7 @@ test('the circle goes around the part that shows the mistake', () => {
 
 // ---- the words
 
-const ALL: Code[] = ['name.ar.missing', 'name.en.missing', 'name.ar.letters', 'name.en.letters', 'name.en.form', 'name.lost', 'name.long', 'person.twice', 'number.missing', 'number.twice', 'number.zero', 'phone.missing', 'phone.short', 'phone.long', 'phone.letter', 'phone.damaged', 'mobile.twice',
+const ALL: Code[] = ['name.ar.missing', 'name.en.missing', 'name.ar.letters', 'name.en.letters', 'name.en.form', 'name.lost', 'name.long', 'person.twice', 'number.missing', 'number.twice', 'number.zero', 'phone.missing', 'phone.short', 'phone.long', 'phone.letter', 'phone.damaged', 'phone.example', 'mobile.twice',
   'email.missing', 'email.broken', 'email.twice', 'email.domain', 'title.missing', 'photo.missing', 'photo.unknown', 'photo.small', 'text.long', 'words.long', 'logo.small', 'logo.busy', 'code.small', 'parts.touch', 'parts.overlap', 'signature.long']
 test('every remark is a full sentence in both languages', () => {
   const people: Person[] = [{ id: 'p1', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq' }, { id: 'p2', nameAr: 'خالد الحداد', nameEn: 'Khalid Al-Haddad' }]

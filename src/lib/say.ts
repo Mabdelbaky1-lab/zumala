@@ -90,6 +90,8 @@ const SENTENCES: Record<Code, (v: Values) => Said> = {
   'phone.letter': ({ field, fix }) => ({ label: { ar: 'فيه حرف', en: 'Letter in the number' }, reason: both(`في ${line(field).ar} حرف.`, `There is a letter in ${line(field).en.toLowerCase()}.`), keep: { ar: 'الرقم صحيح كما هو', en: 'It is right as it is' }, ...(fix && { take: both(`استخدام \u202A${fix}\u202C`, `Use ${fix}`) }) }),
   'phone.damaged': () => ({ label: both('اختصره إكسل', 'Cut short by Excel'), reason: both('اختصر إكسل هذا الرقم وضاعت بقيته.', 'Excel shortened this number and the rest of it is gone.'),
     help: both('وسّع العمود في إكسل وانسخ القائمة من جديد، أو افتح ملف ‎.xlsx نفسه هنا.', 'Make the column wider in Excel and copy the list again, or open the .xlsx file itself here.') }),
+  'phone.example': ({ country = 'SA' }) => ({ label: both('رقم للتجربة', 'Example number'), reason: both('هذا رقم للتجربة، ولا يصل إلى أحد.', 'This is an example number. Nobody can be reached on it.'),
+    help: both(`بعد \u200E+${PLANS[country].code} لا يبدأ أي رقم حقيقي بالصفر.`, `After +${PLANS[country].code} a real number never begins with 0.`), keep: { ar: 'الرقم صحيح كما هو', en: 'It is right as it is' } }),
   'mobile.twice': ({ names, alone }) => ({ label: both('رقم جوال مكرر؟', 'Same mobile twice?'), reason: both(`رقم الجوال نفسه لدى ${names.ar}. هل هذا مقصود؟`, `${names.en} ${alone ? 'has' : 'have'} the same mobile number. Is that right?`), keep: AS_IS }),
   'email.missing': () => ({ label: both('بلا بريد إلكتروني', 'No e-mail'), reason: both('لدى معظم الموظفين بريد إلكتروني، وهذا الصف بلا بريد.', 'Most people have an e-mail address, this row has none.'), keep: EMPTY }),
   'email.broken': ({ why, fix }) => ({ label: { ar: 'البريد يبدو خطأ', en: 'E-mail looks wrong' }, reason: why === 'at' ? { ar: 'لا توجد علامة @ في هذا البريد.', en: 'There is no @ in this e-mail address.' } : why === 'space' ? { ar: 'في هذا البريد مسافة زائدة.', en: 'There is a space in this e-mail address.' } : both('عنوان البريد هذا غير مكتمل.', 'This is not a complete e-mail address.'),
@@ -121,6 +123,7 @@ const ONE_CAUSE = { reason: both('يبدو أنه خطأ واحد في القا�
 const FOR_ALL: Partial<Record<Code, (said: Said, name: Both) => Omit<Said, 'label'>>> = {
   'name.ar.letters': () => ONE_CAUSE, 'name.en.letters': () => ONE_CAUSE, 'phone.short': () => ONE_CAUSE, 'phone.long': () => ONE_CAUSE, 'phone.letter': () => ONE_CAUSE, 'email.broken': () => ONE_CAUSE,
   'phone.damaged': ({ help }) => ({ reason: both('اختصر إكسل هذه الأرقام وضاعت بقيتها.', 'Excel shortened these numbers and the rest of them is gone.'), ...(help && { help }) }),
+  'phone.example': (_, name) => ({ reason: both(`أرقام ${name.ar} في هذه القائمة للتجربة، ولا تصل إلى أحد.`, `The ${name.en.toLowerCase()} numbers in this list are examples. Nobody can be reached on them.`) }),
   'name.lost': () => ({ reason: both('ضاعت أحرف هذه الأسماء حين حُفظ الملف.', 'The letters of these names were lost when the file was saved.'), help: both('احفظ القائمة بصيغة ‎.xlsx وافتحها من جديد.', 'Save the list as .xlsx and open it again.') }),
   'person.twice': () => ({ reason: both('معظم الموظفين مكتوبون أكثر من مرة.', 'Most people are in the list more than once.'), help: both('ربما لُصقت القائمة مرتين.', 'Perhaps it was pasted twice.'), keep: ALL_RIGHT }),
   'number.twice': ({ reason }) => ({ reason, help: both('ربما ليس هذا عمود الرقم الوظيفي.', 'Perhaps this column does not hold the staff numbers.'), keep: ALL_RIGHT }),
@@ -134,7 +137,7 @@ const HEADINGS: Partial<Record<Code, Both>> = {
   'name.ar.letters': both('أسماء ليست بأحرف عربية', 'Names not in Arabic letters'), 'name.en.letters': both('أسماء ليست بأحرف إنجليزية', 'Names not in English letters'),
   'name.lost': both('أسماء ضاعت أحرفها', 'Names that lost their letters'), 'name.long': both('أسماء أطول من البطاقة', 'Names too long for the card'), 'person.twice': both('أسماء مكررة', 'Names in the list twice'),
   'number.twice': both('أرقام وظيفية مكررة', 'Staff numbers used twice'), 'phone.short': both('أرقام ناقصة', 'Numbers too short'), 'phone.long': both('أرقام أطول من اللازم', 'Numbers too long'),
-  'phone.letter': both('أرقام فيها أحرف', 'Numbers with letters in them'), 'phone.damaged': both('أرقام اختصرها إكسل', 'Numbers cut short by Excel'),
+  'phone.letter': both('أرقام فيها أحرف', 'Numbers with letters in them'), 'phone.damaged': both('أرقام اختصرها إكسل', 'Numbers cut short by Excel'), 'phone.example': both('أرقام للتجربة', 'Example numbers'),
   'mobile.twice': both('رقم جوال مشترك بينهم', 'Sharing one mobile number'), 'email.twice': both('بريد مشترك بينهم', 'Sharing one e-mail address'), 'email.broken': both('عناوين بريد فيها خطأ', 'E-mail addresses that look wrong'),
   'photo.unknown': both('صور غير موجودة', 'Photos not found'), 'photo.small': both('صور صغيرة', 'Photos too small'), 'text.long': both('نصوص أطول من مكانها', 'Texts too long for their place'),
 }
@@ -176,7 +179,7 @@ export function question(problem: Problem, person: Person): Both | undefined {
       : ask('مسماك الوظيفي بالإنجليزية لنضعه على بطاقتك في الشركة.', 'what is your job title in English? We need it for your staff card.')
     case 'phone.missing': return ask(`${which.ar} في توقيع بريدك.`, `which ${which.en} should be in your e-mail signature?`)
     case 'phone.short': return ask(`${which.ar} في توقيع بريدك، فالرقم المسجل عندنا ${wrong.ar}.`, `which ${which.en} should be in your e-mail signature? The one we have is ${wrong.en.toLowerCase()}.`)
-    case 'phone.long': case 'phone.letter': case 'phone.damaged':
+    case 'phone.long': case 'phone.letter': case 'phone.damaged': case 'phone.example':
       return ask(`${which.ar} في توقيع بريدك، فالرقم المسجل عندنا فيه خطأ.`, `which ${which.en} should be in your e-mail signature? The one we have looks wrong.`)
     case 'email.missing': return ask('عنوان البريد المطلوب في توقيعك.', 'which e-mail address should be in your signature?')
     case 'email.broken': case 'email.domain': return ask('عنوان البريد المطلوب في توقيعك، فالعنوان المسجل عندنا يبدو خطأ.', 'which e-mail address should be in your signature? The one we have looks wrong.')

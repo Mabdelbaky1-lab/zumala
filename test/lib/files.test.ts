@@ -94,8 +94,8 @@ test('a project file brings everything back', async () => {
   assert.deepEqual([[...pictures.keys()], logo.middle, logo.zoom, await bytesOf(logo.file)], [['شعار'], { x: 0.4, y: 0.3 }, 1.5, Uint8Array.of(1, 2, 3)])
   assert.ok(isProject(saved))
   assert.ok(!isProject(await writeXlsx([['x']], { sheet: 'x' })) && !isProject(Uint8Array.of(80, 75)), 'an Excel file is a ZIP too, and still no project')
-  const start: Project = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START }
-  assert.deepEqual((await openProject(await bytesOf(await saveProject(start, new Map())))).project, start, 'the sample too, and nothing appears that was not there')
+  const start: Project = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true }
+  assert.deepEqual((await openProject(await bytesOf(await saveProject(start, new Map())))).project, start, 'the sample too, and it is still known as the sample')
 })
 
 const open = async (data: unknown) => {
@@ -109,7 +109,7 @@ test('a project file from a stranger: only what we know, only in the right form'
     settings: { colour: 'red;} body{', second: 'url(x)', plate: 'yes', signature: { look: 5, version: 'evil' }, card: 'x', greeting: { look: 'cloth', shape: 'round', day: 'evil', dates: { fitr: '2027-99-99', evil: '2027-01-01' } },
       certificate: { kind: 'evil', facts: { ar: { reason: 1, evil: 'x' } }, people: 'x', date: 'soon' }, texts: { card: { foundEn: 'ok', evil: 'x' }, '<b>': { foundEn: 'x' }, constructor: { foundEn: 'x' } },
       changes: { 'card.weave.front': { nameAr: { scale: -1, color: 'url(x)', dx: 1e99, dy: 2, hidden: 'yes', corners: 7 }, '<b>': { dy: 1 }, toString: { dy: 1 } } } },
-    given: { signature: { day: 'soon', people: [], look: 1 }, card: { day: '2026-12-01', people: 'x', look: 'evil' }, evil: { day: '2026-12-01' } }, pictures: [{ name: 'x' }],
+    given: { signature: { day: 'soon', people: [], look: 1 }, card: { day: '2026-12-01', people: 'x', look: 'evil' }, evil: { day: '2026-12-01' } }, pictures: [{ name: 'x' }], sample: 'yes',
   })
   assert.deepEqual(project, {
     office: { web: 'x'.repeat(300) }, people: [{ id: 'p1', nameAr: 'هدى' }, { id: 'p2' }, { id: 'p3' }, { id: 'p10004', nameAr: 'هدى' }],

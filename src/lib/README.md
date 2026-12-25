@@ -61,7 +61,7 @@ type Settings = {                                // what the office has chosen. 
 }
 type Change  = { dx?: number; dy?: number; scale?: number; color?: Colour; hidden?: boolean; corners?: number; oneLine?: boolean }
 
-type Project = { people: Person[]; office: Office; settings: Settings; given?: Given }            // the saved file
+type Project = { people: Person[]; office: Office; settings: Settings; given?: Given; sample?: true } // the saved file. sample: made from our own sample
 type Given   = Partial<Record<'signature' | 'card' | 'greeting', { day: string; people: Person[]; look: number }>> // what went out last, piece by piece
 
 type Pictures = Map<string, Loaded>              // photos and logo, by name
@@ -96,7 +96,7 @@ All of it comes from `src/index.ts`, with its types. What is not there may chang
 | `rowsOf(people, headings): string[][]` | The list as rows, for `writeXlsx`. |
 | `matchPhotos(fileNames, people): { found: Map<id, fileName>, unsure: string[] }` | A whole folder of photos, matched by staff number, name in both languages, or the first part of the e-mail address. |
 | `homeOf(numbers: string[]): Country` | The country that most mobile numbers belong to. The person must be able to change it: 05x and seven digits is a mobile number in Saudi Arabia and in the Emirates. |
-| `readPhone(typed, home = 'SA'): Phone` | `{ state: 'empty' \| 'fine' \| 'short' \| 'long' \| 'damaged' \| 'unsure', by, show, dial?, extension?, country?, kind?, digits? }`. `digits: [8, 9]` is "8 of 9 digits". |
+| `readPhone(typed, home = 'SA', sample = false): Phone` | `{ state: 'empty' \| 'fine' \| 'example' \| 'short' \| 'long' \| 'damaged' \| 'unsure', by, show, dial?, extension?, country?, kind?, digits? }`. `digits: [8, 9]` is "8 of 9 digits". A number like +966 00 123 4567 is an `'example'`: nobody has it. With `sample` it is `'fine'`. |
 | `takeOver(people, before): Person[]` | A new list over an old one. Whoever is found again by staff number, e-mail or name keeps id, photo, languages, short name and what was called right. |
 | `tidyCount(people, home?): number` | How many phone numbers are now written in one way. In words: `tidied(n)`. |
 | `webFrom(people): string \| undefined` | The web address of the office, as the e-mail addresses say it. |
@@ -113,7 +113,7 @@ All of it comes from `src/index.ts`, with its types. What is not there may chang
 
 | Call | Result |
 | --- | --- |
-| `checkPeople(people, { shown, home?, hasPicture?, pages? }): Problem[]` | All remarks, each one once, in the order of the list. `shown`: `fieldsIn(designs)`, because only what is printed is checked. `pages(person)`: the finished pages of a person, which show what does not fit. They are the slow part, so keep them in a `WeakMap`. |
+| `checkPeople(people, { shown, home?, sample?, hasPicture?, pages? }): Problem[]` | All remarks, each one once, in the order of the list. `sample`: true only while our own sample is open (`project.sample`), because its numbers are examples. `shown`: `fieldsIn(designs)`, because only what is printed is checked. `pages(person)`: the finished pages of a person, which show what does not fit. They are the slow part, so keep them in a `WeakMap`. |
 | `checkPage(page, personId?): Problem[]` | One page alone, for example while a part is being moved. |
 | `checkLogo(loaded): Problem[]` | "This logo could not be taken off its background." |
 | `sentence(problem, people = []): Said` | `{ label, reason, help?, keep?, take? }`, each in both languages. `label` stands beside the circle. `keep` is the button that leaves it as it is, `take` the button that takes over `problem.fix`. A remark about many people has a heading for many in `label`, with their number: "Numbers too short: 30". |
@@ -157,6 +157,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `loadPicture(file, ours = false): Promise<Loaded>` | Turns, shrinks (1,000 pixels) and saves a picture anew, so the place where a photo was taken disappears. Throws when it is no picture: `TROUBLE.photo`. `ours`: it comes out of a project file. |
 | `loadLogo(file, ours = false): Promise<Loaded & { logo }>` | The logo without its white box and its margin. `logo.colours`: up to three colours, the first one for `settings.colour`, the second for `settings.second`. `logo.ground`: `clear`, `box`, `tile` or `busy`. |
 | `pagesOf(person, { designs, office, kit }): { design, page }[]` | All pages of one person. |
+| `detailsFor(person, design, office): Details` | What one page says about a person: the short name on a card and a greeting, and nobody on the back of a card. `layout(forPerson(design, person), detailsFor(person, design, office), kit)` is one page of `pagesOf`. |
 | `layout(design, details, kit): Page` | One page alone. |
 | `draw(page, pictures, { scale?, dpi?, bleed? }): HTMLCanvasElement` | The preview. Use `scale: devicePixelRatio * zoom`, and `bleed: 0` for a card as it will look after cutting. |
 | `pngOf(page, pictures, drawing?): Promise<Uint8Array>` | "Save this picture". |

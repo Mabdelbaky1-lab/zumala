@@ -6,7 +6,7 @@ import { fileName, unique } from './files.ts'
 import { layout, type Kit } from './layout.ts'
 import type { ImageItem, Page } from './page.ts'
 import { PdfWriter, type RawPicture } from './pdf.ts'
-import { detailsOf, nameOf, numberOf, type Office, type Person } from './person.ts'
+import { detailsOf, nameOf, numberOf, type Details, type Office, type Person } from './person.ts'
 import { pixelsOf } from './png.ts'
 import { FILE_NAMES } from './say.ts'
 import { outlookFile, signatureOf, type Signature } from './signature.ts'
@@ -33,12 +33,13 @@ export const PRINT_DPI = { card: 600, certificate: 300, poster: 200 }
 export const dpiFor = ({ kind, w, h }: Pick<Page, 'kind' | 'w' | 'h'>, bleed = 0): number =>
   Math.min(PRINT_DPI[kind as keyof typeof PRINT_DPI], Math.floor(25.4 * Math.sqrt(16_700_000 / ((w + 2 * bleed) * (h + 2 * bleed)))))
 
-/** Every page of one person. The previews, the checks and all files start here. The back of a card names nobody, so it is the same for everyone. */
-export function pagesOf(person: Person, { designs, office, kit }: Pick<Job, 'designs' | 'office' | 'kit'>): { design: Design; page: Page }[] {
-  const whole = detailsOf(person, office), short = person.short ? detailsOf({ ...person, ...person.short }, office) : whole, nobody = detailsOf({ id: '' }, office)
-  return designs.filter(({ only }) => !only || only.includes(person.id)).map(design => ({
-    design, page: layout(forPerson(design, person), design.part === 'back' ? nobody : design.kind === 'card' || design.kind === 'greeting' ? short : whole, kit) }))
-}
+/** What a page says about a person: on a card and a greeting the short name, if there is one. The back of a card names nobody, so it is the same for everyone. */
+export const detailsFor = (person: Person, { kind, part }: Pick<Design, 'kind' | 'part'>, office: Office): Details =>
+  detailsOf(part === 'back' ? { id: '' } : kind === 'card' || kind === 'greeting' ? { ...person, ...person.short } : person, office)
+
+/** Every page of one person. The previews, the checks and all files start here. */
+export const pagesOf = (person: Person, { designs, office, kit }: Pick<Job, 'designs' | 'office' | 'kit'>): { design: Design; page: Page }[] =>
+  designs.filter(({ only }) => !only || only.includes(person.id)).map(design => ({ design, page: layout(forPerson(design, person), detailsFor(person, design, office), kit) }))
 
 // ---- the signature and its pictures
 

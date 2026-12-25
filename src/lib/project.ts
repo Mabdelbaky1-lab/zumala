@@ -11,7 +11,8 @@ import { PIECES, type Given } from './staff.ts'
 import { CERTIFICATE_WORDS, type Certificate, type Facts } from './words.ts'
 import { openZip, ZipWriter } from './zip.ts'
 
-export type Project = { people: Person[]; office: Office; settings: Settings; given?: Given }
+/** sample: it was made from our own sample, whose example numbers are right. */
+export type Project = { people: Person[]; office: Office; settings: Settings; given?: Given; sample?: true }
 export type SavedPicture = { file: Blob; middle?: { x: number; y: number }; zoom?: number }
 
 const FORMAT = 1, MOST_PEOPLE = 10_000, MOST_BYTES = 500_000_000, LONGEST = 300, WORDS = 1000
@@ -47,7 +48,7 @@ export async function openProject(bytes: Uint8Array): Promise<{ project: Project
   return { pictures, project: {
     people: readPeople(data.people), settings: readSettings(settings),
     office: { ...pick(office, [...OFFICE_FIELDS, 'pictureFolder'] as const), ...(Object.hasOwn(PLANS, String(home)) && { home }) },
-    ...(last.length && { given: Object.fromEntries(last) }),
+    ...(last.length && { given: Object.fromEntries(last) }), ...yes(data, 'sample'),
   } }
 }
 
