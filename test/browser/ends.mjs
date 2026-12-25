@@ -49,8 +49,9 @@ else {
     })
     assert.ok(done, 'the check did its work')
     assert.equal(code, 0, 'and then it ended by itself')
-    assert.ok(Date.now() - done < 5000, 'without waiting for the other program')
-    console.log(`A check ends ${Date.now() - done} ms after its work, also when a program that Chrome has started lives on.`)
+    const after = Date.now() - done
+    assert.ok(after < 2000, `without waiting for anybody, but it took ${after} ms`)
+    console.log(`A check ends ${after} ms after its work, also when a program that Chrome has started lives on.`)
   } finally {
     try { process.kill(Number(await readFile(sleeper, 'utf8'))) } catch { /* it never began, or it has ended */ }
     await rm(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })

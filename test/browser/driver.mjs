@@ -53,6 +53,7 @@ try {
   await page.drop(at('plain'), ...files)
   assert.deepEqual(await seen(), ['file list.csv 4', 'drop list.csv,قائمة.txt'])
   assert.deepEqual(await page.run('[navigator.language, new Date(0).toLocaleDateString(undefined, { month: "long" }), new Date(0).getHours()]'), ['ar', 'يناير', 3], 'language and time zone are the ones that were asked for')
+  assert.equal(await page.run('!!document.createElement("canvas").getContext("webgl")'), false, 'the processor paints, so the same page is the same picture every time')
 
   // Going on, going back to the start, and somebody else at the same computer
   await page.run('sessionStorage.setItem("x", 1), localStorage.setItem("x", 1)')

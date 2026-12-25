@@ -8,7 +8,8 @@ import { join } from 'node:path'
 
 const PLACES = { darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }
 export const CHROME = process.env.CHROME ?? PLACES[process.platform] ?? 'google-chrome'
-const QUIET = ['--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-background-networking', '--disable-component-update',
+// The processor paints the pages. The graphics card gets a few points of a letter wrong in about one of 40 pictures.
+const QUIET = ['--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-background-networking', '--disable-component-update',
   '--mute-audio', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars',
   '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1'] // there is no other site than this computer, so no test can lean on one
 /** Chrome puts the next frame into a picture, and a page where nothing moves may have none for seconds. With this one it always has. */
@@ -183,8 +184,9 @@ export async function chrome() {
     async close() {
       child.removeAllListeners('exit')
       const ended = child.exitCode === null && new Promise(done => child.on('exit', done))
-      await Promise.race([send('Browser.close').catch(() => {}), wait(3000)])
-      await Promise.race([ended, wait(3000).then(kill)])
+      const late = () => new Promise(done => setTimeout(done, 3000).unref()) // unref: nobody stays for it when Chrome has ended before
+      await Promise.race([send('Browser.close').catch(() => {}), late()])
+      await Promise.race([ended, late().then(kill)])
       for (const pipe of child.stdio) pipe?.destroy() // a program that Chrome has woken, such as its updater, may still hold them, and Node would wait for it
       process.off('exit', kill)
       for (const signal of ['SIGINT', 'SIGTERM']) process.off(signal, stop)
