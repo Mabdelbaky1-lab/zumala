@@ -522,15 +522,15 @@ Seen on 25 December 2026 on one Mac (Apple M5, macOS 27.3, Node 26.13, Chrome 15
 | Mail (HTML of the signatures) | 1,471 | 1.0 px | 1.0 px |
 | Pictures (PNG) | 1,541 | 1.0 px | 1.0 px |
 | PDF against the picture | 99 pages | the same pixels | the same pixels |
-| Joined letters | 580 words | at most 0.82 % of the ink differs | at most 1.79 % |
+| Joined letters | 580 words | at most 0.77 % of the ink differs | at most 1.79 % |
 
 Made on purpose: letters that are not joined, in 259 words, and phone numbers without their direction marks, in 13 lines. All were found. It takes about 90 seconds.
 
 **The names, `npm run names`.** 200 invented names of two to four parts, built the way names are in an office in Riyadh, in every look, in Arabic, in English and in both, for five occasions, with and without a photo: 105,600 pages in about a minute. No letter leaves its place, no two parts touch, and every name is large enough to be read, but for eight names on the narrow card Weave with two languages (seven when there is no photo, one beside a photo). The page says so about each of them, and offers a shorter form.
 
-**Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. The same check finds 209 places when one rule after the other is taken away.
+**Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. A photo from a phone loses the note of the place where it was taken. The same check finds 209 places when one rule after the other is taken away.
 
-**Words, `npm run words`.** 7,724 texts in the program, 968 on the page, 2,392 on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
+**Words, `npm run words`.** 7,768 texts in the program, everything that the page shows, 2,392 texts on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
 
 **The files, `node test/browser/folders.mjs`.** Everything for five difficult people is there, in the right size, under names that Windows and macOS accept, in Chrome and in the engine of Safari. The sizes that are told before the download are right within 12 %. Seven logos lose their white box and their margin, and keep their colours. The programs of macOS open the ZIP, the PDF (cards of 53.98 × 85.60 mm with 3 mm around them), the pictures and the Excel file, and Python reads the ZIP too.
 
