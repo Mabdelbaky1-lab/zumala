@@ -6,12 +6,14 @@ import { checkPage, checkPeople } from '../../src/lib/checks.ts'
 import { readColumns } from '../../src/lib/columns.ts'
 import { contactCard } from '../../src/lib/contact.ts'
 import { layout } from '../../src/lib/layout.ts'
-import { openText } from '../../src/lib/list.ts'
+import { ListError } from '../../src/lib/list-error.ts'
+import { mainSheet, openList, openText } from '../../src/lib/list.ts'
 import { OCCASIONS } from '../../src/lib/occasions.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import { detailsOf, FIELDS, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE } from '../../src/lib/sample.ts'
 import { signatureOf } from '../../src/lib/signature.ts'
+import { writeXlsx } from '../../src/lib/xlsx.ts'
 import { dressed, PAGES, paper, titleOf, VERSIONS } from './kit.ts'
 
 let seed = 7
@@ -54,4 +56,17 @@ test('nonsense instead of a list: it is read, or refused with a reason', async (
     const { rows } = await openText(text + '\nx').sheets[0]!.read(), { people } = takePeople(rows, readColumns(rows))
     assert.ok(Array.isArray(checkPeople(people, { shown: [...FIELDS] })))
   }
+})
+
+test('an Excel file with one damaged byte is read or refused with a reason, wherever that byte is', async () => {
+  const good = await writeXlsx([['Name', 'Mobile'], ['Huda Al-Warraq', '0500000001'], ['خالد الحداد', '0500000002']])
+  const seen = new Set<string>()
+  for (let i = 0; i < good.length; i++) {
+    const bytes = good.slice()
+    bytes[i]! ^= 1 + random(255)
+    seen.add(await openList(bytes).then(mainSheet).then(() => 'read', error => (error instanceof ListError ? error.trouble : `${i}: ${error}`)))
+  }
+  const reasons = ['read', 'broken', 'locked', 'big', 'empty', 'not-a-list', 'no-names']
+  assert.deepEqual([...seen].filter(said => !reasons.includes(said)), [])
+  for (const said of ['read', 'broken', 'locked']) assert.ok(seen.has(said), said)
 })

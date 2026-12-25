@@ -15,7 +15,7 @@ export type Sheet = { name: string; hidden: boolean; front?: boolean; read(withH
 export async function openXlsx(bytes: Uint8Array): Promise<Sheet[]> {
   const zip = openZip(bytes)
   const book = await xml(zip, 'xl/workbook.xml')
-  if (!book) throw new ListError(zip.names.includes('EncryptedPackage') ? 'locked' : 'not-a-list')
+  if (!book) throw new ListError('not-a-list')
 
   const targets = new Map<string, string>()
   for (const tag of tagsOf((await xml(zip, 'xl/_rels/workbook.xml.rels')) ?? ''))
@@ -32,9 +32,9 @@ export async function openXlsx(bytes: Uint8Array): Promise<Sheet[]> {
     sheets.push({
       name: tag.attribute('name') ?? '', hidden: (tag.attribute('state') ?? 'visible') !== 'visible', front: sheets.length === front,
       async read(withHidden = false) {
-        texts ??= sharedTexts(zip)
-        formats ??= cellFormats(zip)
-        return readSheet((await xml(zip, path)) ?? '', await texts, await formats, from1904, withHidden)
+        // All three at once: whichever of them is damaged, its error arrives here and not as one that nobody waits for
+        const [sheet = '', known, shown] = await Promise.all([xml(zip, path), texts ??= sharedTexts(zip), formats ??= cellFormats(zip)])
+        return readSheet(sheet, known, shown, from1904, withHidden)
       },
     })
   }

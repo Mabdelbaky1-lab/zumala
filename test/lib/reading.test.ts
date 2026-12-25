@@ -168,6 +168,14 @@ test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hid
   assert.deepEqual((await list.sheets[1]!.read()).rows, [['1']])
 })
 
+test('Excel files that other programs wrote: notes between the cells, text as it is, letters as numbers, yes and no, whole dates', async () => {
+  const { rows } = await read(await office(`<worksheet><!-- made by <c> --><sheetData>
+    <row><c t="inlineStr"><is><t><![CDATA[Huda & <Co>]]></t></is></c><c t="str"><v>&#1607;&#x62F;&#x649; &nbsp;</v></c><c t="b"><v>1</v></c><c t="b"><v>0</v></c><c t="d"><v>2026-12-24T00:00:00</v></c><c><v>12.5</v></c></row>
+    <row><c r="A2" t="s"><v>99</v></c><c r="B2" t="str"><v>x</v></c><c r="ZZZ2" t="str"><v>far away</v></c></row></sheetData>
+    <mergeCells><mergeCell ref="B2"/><mergeCell ref="C2:D2"/></mergeCells></worksheet>`))
+  assert.deepEqual(rows, [['Huda & <Co>', 'هدى &nbsp;', 'TRUE', 'FALSE', '2026-12-24', '12.5'], ['', 'x', '', '', '', '']])
+})
+
 test('Excel: only its format tells a date from a number', async () => {
   const shown = async (value: number, format: string, book = '') => (await read(await workbook({
     'xl/workbook.xml': `<workbook>${book}<sheets><sheet name="A" sheetId="1"/></sheets></workbook>`,
@@ -214,6 +222,9 @@ test('files that cannot be read say why', async () => {
   assert.equal(await trouble(utf8('<html><table>')), 'old-excel')
   assert.equal(await trouble(utf8('%PDF-1.7')), 'not-a-list')
   assert.equal(await trouble(await workbook({ 'word/document.xml': '<w/>' })), 'not-a-list')
+  assert.equal(await trouble(await workbook({ 'xl/workbook.xml': '<workbook/>' })), 'empty')
+  assert.equal(await trouble(utf8(' \n\t\n')), 'empty')
+  assert.equal(await trouble(new Uint8Array(30_000_001).fill(65)), 'big')
   assert.equal(await trouble(good.slice(0, good.length - 30)), 'broken')
   assert.equal(await trouble(good.map((byte, i) => (i > 60 && i < 90 ? 0xff : byte))), 'broken')
   assert.equal(await trouble(await office('<!DOCTYPE x [<!ENTITY a "aaaa">]><worksheet>&a;</worksheet>')), 'broken')
