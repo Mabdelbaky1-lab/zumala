@@ -51,6 +51,13 @@ test('names in parts are put together, in each language', () => {
   assert.deepEqual(list, [{ id: 'p1', nameAr: 'هدى سعد الحربي', nameEn: 'Huda Al-Harbi', email: 'huda@example.com' }])
 })
 
+test('an Arabic name that lost letters stays an Arabic name, and does not push the English one out', () => {
+  const lost = new TextDecoder('windows-1252').decode(new TextEncoder().encode('الحداد').subarray(0, -1)) // "Ø§Ù„Ø\u00ADØ¯Ø§Ø"
+  const expected = [{ id: 'p1', nameAr: lost.replaceAll('\u00AD', ''), nameEn: 'Khalid' }]
+  for (const headings of ['الاسم,Name', 'الاسم الأول,First Name']) assert.deepEqual(people(`${headings}\n${lost},Khalid`).people, expected, headings)
+  assert.deepEqual(people(`${lost} ${lost},Khalid Al-Haddad`).uses, ['nameAr', 'nameEn'])
+})
+
 test('both languages in one cell are parted, a mixed job title is not', () => {
   assert.deepEqual(byLanguage('هدى الحربي / Huda Al-Harbi'), { ar: 'هدى الحربي', en: 'Huda Al-Harbi' })
   assert.deepEqual(byLanguage('Huda Al-Harbi\nهدى الحربي'), { ar: 'هدى الحربي', en: 'Huda Al-Harbi' })

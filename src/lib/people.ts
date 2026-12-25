@@ -1,5 +1,6 @@
 // Rows -> people, with the columns as a person confirmed them.
 import { NAME_PARTS, type NamePart, type Reading } from './columns.ts'
+import { wasArabic } from './decode.ts'
 import { FIELDS, type Field, type Person } from './person.ts'
 import { isCut, readPhone } from './phone.ts'
 import { clean, fold, hasArabic, hasLatin } from './text.ts'
@@ -53,7 +54,7 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
         const { ar, en } = byLanguage(text, use === 'name')
         put(`${use}Ar`, ar)
         put(`${use}En`, en)
-      } else if (NAME_PARTS.includes(use as NamePart)) parts[hasArabic(text) ? 'Ar' : 'En'][use as NamePart] ||= clean(text)
+      } else if (NAME_PARTS.includes(use as NamePart)) parts[wasArabic(text) ? 'Ar' : 'En'][use as NamePart] ||= clean(text)
       else put(use as Field, clean(text))
     })
     for (const language of ['Ar', 'En'] as const) put(`name${language}`, NAME_PARTS.map(part => parts[language][part] ?? '').filter(Boolean).join(' '))
@@ -73,7 +74,7 @@ export function byLanguage(cell: string, isName = false): { ar: string; en: stri
     const words = whole.split(' ')
     return { ar: words.filter(hasArabic).join(' '), en: words.filter(word => !hasArabic(word) && hasLatin(word)).join(' ') }
   }
-  return hasArabic(whole) ? { ar: whole, en: '' } : { ar: '', en: whole }
+  return wasArabic(whole) ? { ar: whole, en: '' } : { ar: '', en: whole }
 }
 
 /** The list the other way round: rows for an Excel file that a person can go on working with. */

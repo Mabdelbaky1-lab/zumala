@@ -63,6 +63,8 @@ export function mend(text: string): string | undefined {
 
 /** Text that is still garbled, because more of it was lost than can be put right. */
 export const isGarbled = (text: string): boolean => pairsIn(text, 'windows-1252') > 1 || pairsIn(text, 'windows-1256') > 1
+/** "Ø¨Ø¯Ø±" too: it was Arabic once, and must not take the place of the English name. */
+export const wasArabic = (text: string): boolean => hasArabic(text) || isGarbled(text)
 
 /** The text again, read as UTF-8 this time. Only when nothing but Arabic, Western letters and usual signs comes out. */
 function asUtf8(text: string, wrong: Wrong): string | undefined {

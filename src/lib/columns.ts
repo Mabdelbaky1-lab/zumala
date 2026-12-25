@@ -1,4 +1,5 @@
 // Which column is what. First by the heading, in Arabic or English; if there is none, by what the cells hold.
+import { isGarbled, wasArabic } from './decode.ts'
 import type { Field } from './person.ts'
 import { looksLikePhone, readPhone } from './phone.ts'
 import { fold, hasArabic, hasLatin } from './text.ts'
@@ -148,7 +149,7 @@ function guess(columns: Column[]): void {
     else if (share(cell => JOB.test(fold(cell))) > 0.3) set('title')
     else if (share(cell => DEPARTMENT.test(fold(cell))) > 0.3) set('dept')
     else if (different > 0.8 && share(cell => cell.split(/\s+/).length > 1) > 0.5) {
-      const arabic = share(hasArabic), english = share(hasLatin)
+      const arabic = share(wasArabic), english = share(cell => hasLatin(cell) && !isGarbled(cell))
       set(arabic > 0.8 && english < 0.2 ? 'nameAr' : english > 0.8 && arabic < 0.2 ? 'nameEn' : 'name')
     }
   }
@@ -163,7 +164,7 @@ function onlyOnce(columns: Column[]): void {
     const { use, examples } = column
     if (use === 'skip' || use === 'private') continue
     const both = ['name', 'title', 'dept', ...NAME_PARTS].includes(use)
-    const key = both ? use + (examples.filter(hasArabic).length * 2 > examples.length ? 'Ar' : 'En') : use
+    const key = both ? use + (examples.filter(wasArabic).length * 2 > examples.length ? 'Ar' : 'En') : use
     if (seen.has(key)) column.use = 'skip'
     seen.add(key)
   }
