@@ -22,6 +22,8 @@ function fileOf(image: CanvasImageSource, w: number, h: number, type: string): s
 
 /** The logo as an office would choose it: from a file. */
 export async function logoSeen(file: string, type: string) {
-  const { w, h, logo: { ground, pale, colours } } = await loadLogo(new Blob([Uint8Array.from(atob(file), letter => letter.charCodeAt(0))], { type }))
+  const {
+    w, h, logo: { ground, pale, colours },
+  } = await loadLogo(new Blob([Uint8Array.from(atob(file), letter => letter.charCodeAt(0))], { type }))
   return { ground, pale, colours, size: [w, h] }
 }

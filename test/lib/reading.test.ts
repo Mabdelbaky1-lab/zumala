@@ -40,23 +40,41 @@ const as = (encoding: string, bytes: Uint8Array) => new TextDecoder(encoding).de
 
 test('names that another program garbled are repaired', () => {
   // Windows in English reads UTF-8 as windows-1252 (Ù‡Ø¯Ù‰), Windows in Arabic as windows-1256 (ظ‡ط¯ظ‰)
-  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض', 'فهد يوسف الشريف', 'صالح الفلاح', 'محمد حافظ', 'آلاء إبراهيم', 'Huda هدى', 'مكتب ٢٠٣']) for (const encoding of ['windows-1252', 'windows-1256']) {
-    const garbled = as(encoding, utf8(name))
-    assert.equal(mend(garbled), name, `${encoding} ${garbled}`)
-    // ح and ف hide an invisible sign, and some programs drop it on the way. At the end of a text a letter may just as well have been cut off, and nobody guesses names.
-    const without = garbled.replace(/[\u0080-\u009F\u00AD]/g, ''), open = without !== garbled && (/ح$/.test(name) || (/ف$/.test(name) && encoding === 'windows-1252'))
-    assert.equal(mend(without), open ? undefined : name, `${encoding}, invisible signs lost: ${garbled}`)
-    if (open) assert.ok(isGarbled(without), without)
+  for (const name of [
+    'هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض', 'فهد يوسف الشريف', 'صالح الفلاح', 'محمد حافظ',
+    'آلاء إبراهيم', 'Huda هدى', 'مكتب ٢٠٣',
+  ]) {
+    for (const encoding of ['windows-1252', 'windows-1256']) {
+      const garbled = as(encoding, utf8(name))
+      assert.equal(mend(garbled), name, `${encoding} ${garbled}`)
+      // ح and ف hide an invisible sign, and some programs drop it on the way. At the end of a text a letter may just as well
+      // have been cut off, and nobody guesses names.
+      const without = garbled.replace(/[\u0080-\u009F\u00AD]/g, '')
+      const open = without !== garbled && (/ح$/.test(name) || (/ف$/.test(name) && encoding === 'windows-1252'))
+      assert.equal(mend(without), open ? undefined : name, `${encoding}, invisible signs lost: ${garbled}`)
+      if (open) assert.ok(isGarbled(without), without)
+    }
   }
-  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض']) assert.equal(mend(as('windows-1252', in1256(name))), name) // an old Arabic file on an English Windows
-  for (const text of ['Sales – North', 'José Muñoz', 'Head of “People”', 'Al\u00A0Harbi']) assert.equal(mend(as('windows-1252', utf8(text))), text)
+  // An old Arabic file on an English Windows
+  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض']) {
+    assert.equal(mend(as('windows-1252', in1256(name))), name)
+  }
+  for (const text of ['Sales – North', 'José Muñoz', 'Head of “People”', 'Al\u00A0Harbi']) {
+    assert.equal(mend(as('windows-1252', utf8(text))), text)
+  }
 })
 
 test('real names and texts are never taken for garbled ones', () => {
-  const names = ['José Muñoz', 'Zoë', 'هدى', 'Huda', 'Çağrı Öztürk', 'Åsa Öberg', 'Øystein Ødegård', 'Ørsted', 'CAFÉ®', 'MÜ»', '????', '', 'ط', '3ط،', 'طط', '«ع»', 'أ. د. صالح طلال', 'شركة طلال® للتقنية',
-    'پروین چنگیزی', 'گلناز ژاله', 'ہما ڈار', 'م/ هدى – الإدارة', 'ه‍.', 'عُمَر بن عبدالعزيز', 'مكتب ٢٠٣، الدور ٣', 'ظکطشک', 'طط؛']
+  const names = [
+    'José Muñoz', 'Zoë', 'هدى', 'Huda', 'Çağrı Öztürk', 'Åsa Öberg', 'Øystein Ødegård', 'Ørsted', 'CAFÉ®', 'MÜ»', '????', '',
+    'ط', '3ط،', 'طط', '«ع»', 'أ. د. صالح طلال', 'شركة طلال® للتقنية', 'پروین چنگیزی', 'گلناز ژاله', 'ہما ڈار',
+    'م/ هدى – الإدارة', 'ه‍.', 'عُمَر بن عبدالعزيز', 'مكتب ٢٠٣، الدور ٣', 'ظکطشک', 'طط؛',
+  ]
   for (const name of names) assert.equal(mend(name), undefined, name)
-  const texts = [...SAMPLE_PEOPLE.flatMap(person => Object.values(person)), ...Object.values(SAMPLE_OFFICE)].filter(value => typeof value === 'string')
+  const texts = [
+    ...SAMPLE_PEOPLE.flatMap(person => Object.values(person)),
+    ...Object.values(SAMPLE_OFFICE),
+  ].filter(value => typeof value === 'string')
   assert.ok(texts.length > 150)
   for (const text of texts) assert.equal(mend(text), undefined, text)
 })
@@ -68,7 +86,9 @@ test('what cannot be repaired is at least seen', () => {
     assert.ok(isGarbled(cut), cut)
     assert.ok([undefined, 'حفص'].includes(mend(short)), short) // too little is left to be sure, but never a wrong name
   }
-  for (const text of ['عبد الرحمن', 'طلال', 'ط، ظ، ع', 'مكتب ط»', 'José Muñoz', 'Øystein', 'CAFÉ®', 'چنگیز', '', 'Huda']) assert.ok(!isGarbled(text), text)
+  for (const text of ['عبد الرحمن', 'طلال', 'ط، ظ، ع', 'مكتب ط»', 'José Muñoz', 'Øystein', 'CAFÉ®', 'چنگیز', '', 'Huda']) {
+    assert.ok(!isGarbled(text), text)
+  }
 })
 
 test('a garbled list is repaired as a whole, pasted or in an Excel file, and says how much was repaired', async () => {
@@ -109,13 +129,18 @@ const workbook = async (parts: Record<string, string>) => {
 const office = (sheet: string, more: Record<string, string> = {}) => workbook({
   'xl/workbook.xml': '<x:workbook xmlns:x="m" xmlns:r="r"><x:sheets><x:sheet name="الموظفون" sheetId="1" r:id="rId7"/><x:sheet name="Old" sheetId="2" state="hidden" r:id="rId8"/></x:sheets></x:workbook>',
   'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId7" Target="worksheets/sheet1.xml"/><Relationship Id="rId8" Target="/xl/worksheets/two.xml"/></Relationships>',
-  'xl/worksheets/sheet1.xml': sheet, 'xl/worksheets/two.xml': '<worksheet><sheetData><row><c><v>1</v></c></row></sheetData></worksheet>', ...more,
+  'xl/worksheets/sheet1.xml': sheet,
+  'xl/worksheets/two.xml': '<worksheet><sheetData><row><c><v>1</v></c></row></sheetData></worksheet>',
+  ...more,
 })
 const read = async (bytes: Uint8Array, sheet = 0) => (await openList(bytes)).sheets[sheet]!.read()
 
 test('a number that Excel only showed as ######## is kept as a sign of trouble, and never printed', async () => {
-  const { table, reading } = await mainSheet(openText('الرقم الوظيفي\tالاسم\tالجوال\tالهاتف\n########\tهدى الوراق\t########\t9.66E+11\n0102\tماجد السقا\t-\t##\n0103\tعبير النجار\t0501234567\t#\n')), { people } = takePeople(table.rows, reading)
-  assert.deepEqual(people.map(({ number, mobile, phone }) => [number, mobile, phone]), [['########', '########', '9.66E+11'], ['0102', undefined, '##'], ['0103', '0501234567', undefined]])
+  const { table, reading } = await mainSheet(openText('الرقم الوظيفي\tالاسم\tالجوال\tالهاتف\n########\tهدى الوراق\t########\t9.66E+11\n0102\tماجد السقا\t-\t##\n0103\tعبير النجار\t0501234567\t#\n'))
+  const { people } = takePeople(table.rows, reading)
+  assert.deepEqual(people.map(({ number, mobile, phone }) => [number, mobile, phone]), [
+    ['########', '########', '9.66E+11'], ['0102', undefined, '##'], ['0103', '0501234567', undefined],
+  ])
   const { number, mobile, phone } = detailsOf(people[0]!)
   assert.deepEqual([number, mobile, phone], ['', '', ''])
 })
@@ -143,7 +168,8 @@ test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hid
 })
 
 test('several sheets: the one that is open wins over a longer old one, but not when it holds no names or only a few', async () => {
-  const sheet = (names: number) => `<worksheet><sheetData><row>${['الاسم', 'الجوال'].map(cell => `<c t="str"><v>${cell}</v></c>`).join('')}</row>${Array.from({ length: names }, (_, i) => `<row><c t="str"><v>هدى ${'أبتثجحخدذر'[i]}</v></c><c/></row>`).join('')}</sheetData></worksheet>`
+  const sheet = (names: number) =>
+    `<worksheet><sheetData><row>${['الاسم', 'الجوال'].map(cell => `<c t="str"><v>${cell}</v></c>`).join('')}</row>${Array.from({ length: names }, (_, i) => `<row><c t="str"><v>هدى ${'أبتثجحخدذر'[i]}</v></c><c/></row>`).join('')}</sheetData></worksheet>`
   const taken = async (open: number, ...names: number[]) => (await mainSheet(await openList(await workbook({
     'xl/workbook.xml': `<workbook><bookViews><workbookView activeTab="${open}"/></bookViews><sheets>${names.map((_, i) => `<sheet name="${i}" sheetId="${i + 1}" r:id="r${i}"/>`).join('')}</sheets></workbook>`,
     'xl/_rels/workbook.xml.rels': `<Relationships>${names.map((_, i) => `<Relationship Id="r${i}" Target="worksheets/${i}.xml"/>`).join('')}</Relationships>`,
@@ -164,7 +190,8 @@ test('an exported list comes back exactly, and nothing in it can become a formul
 })
 
 test('files that cannot be read say why', async () => {
-  const trouble = (bytes: Uint8Array) => openList(bytes).then(l => l.sheets[0]!.read()).then(() => 'fine', e => (e instanceof ListError ? e.trouble : 'crash: ' + e))
+  const trouble = (bytes: Uint8Array) =>
+    openList(bytes).then(l => l.sheets[0]!.read()).then(() => 'fine', e => (e instanceof ListError ? e.trouble : 'crash: ' + e))
   const old = Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
   const locked = new Uint8Array(600); locked.set(old); locked.set(inUtf16('EncryptedPackage'), 512)
   const good = await office('<worksheet/>')
@@ -177,7 +204,9 @@ test('files that cannot be read say why', async () => {
   assert.equal(await trouble(good.slice(0, good.length - 30)), 'broken')
   assert.equal(await trouble(good.map((byte, i) => (i > 60 && i < 90 ? 0xff : byte))), 'broken')
   assert.equal(await trouble(await office('<!DOCTYPE x [<!ENTITY a "aaaa">]><worksheet>&a;</worksheet>')), 'broken')
-  assert.equal(await trouble(await office('<worksheet><sheetData><row r="99999999"><c><v>1</v></c></row></sheetData></worksheet>')), 'broken')
+  assert.equal(
+    await trouble(await office('<worksheet><sheetData><row r="99999999"><c><v>1</v></c></row></sheetData></worksheet>')),
+    'broken')
 })
 
 test('too many rows are refused and never cut off, but empty rows do no harm', async () => {
@@ -185,7 +214,8 @@ test('too many rows are refused and never cut off, but empty rows do no harm', a
   assert.equal((await openText(lines(10_000)).sheets[0]!.read()).rows.length, 10_000)
   assert.throws(() => openText(lines(10_001)), { trouble: 'big' })
   assert.equal((await openText(lines(3) + '\n,\n"",""'.repeat(9_000)).sheets[0]!.read()).rows.length, 3)
-  const sheet = (last: string) => office(`<worksheet><sheetData><row r="1"><c r="A1"><v>7</v></c></row><row r="20000">${last}</row></sheetData></worksheet>`)
+  const sheet = (last: string) =>
+    office(`<worksheet><sheetData><row r="1"><c r="A1"><v>7</v></c></row><row r="20000">${last}</row></sheetData></worksheet>`)
   assert.deepEqual((await read(await sheet('<c r="A20000" s="1"/>'))).rows, [['7']])
   await assert.rejects(read(await sheet('<c r="A20000"><v>8</v></c>')), { trouble: 'big' })
 })
@@ -202,7 +232,8 @@ test('files that were made to freeze the page are stopped', async () => {
 })
 
 test('a cell ends after 300 letters, and no list takes much longer than a usual one of its size', async () => {
-  const heads = 'Name,Job title,E-mail,Staff number\n', { table } = await mainSheet(openText(`${heads}${'Huda '.repeat(1_000_000)},${'ط¨'.repeat(200)}`))
+  const heads = 'Name,Job title,E-mail,Staff number\n'
+  const { table } = await mainSheet(openText(`${heads}${'Huda '.repeat(1_000_000)},${'ط¨'.repeat(200)}`))
   assert.deepEqual(table.rows[1]!.map(cell => cell.length), [300, 200, 0, 0]) // letters are counted after garbled ones are put right
 
   const listOf = (unit: string) => (Array(20).fill(`"a${unit.repeat(280 / unit.length)} b"`).join(',') + '\n').repeat(1000)
@@ -214,11 +245,15 @@ test('a cell ends after 300 letters, and no list takes much longer than a usual 
   const forText = (text: string) => time(async () => mainSheet(openText(text)))
   await forText(listOf('هدى ')) // the first one is always slow
   const usual = await forText(listOf('هدى '))
-  for (const unit of ['#', '@', '@.', 'a.', 'x/', '٠', ' ', ',', '(', '-']) for (const text of [heads + unit.repeat(4_000_000), listOf(unit)])
-    assert.ok((await forText(text)) < 30 * usual, unit)
+  for (const unit of ['#', '@', '@.', 'a.', 'x/', '٠', ' ', ',', '(', '-']) {
+    for (const text of [heads + unit.repeat(4_000_000), listOf(unit)])
+      assert.ok((await forText(text)) < 30 * usual, unit)
+  }
   const sheets = await openXlsx(await office('<worksheet><sheetData><row r="1"><c r="A1" t="str"><v>هدى</v></c></row><row r="10000"><c r="A10000"><v>1</v></c></row></sheetData><mergeCell ref="A1:GR10000"/></worksheet>'))
   const opened = await time(() => sheets[0]!.read())
-  assert.ok((await time(() => mainSheet({ sheets }))) < 4 * opened, 'two million cells: to understand them takes no longer than to read them')
+  assert.ok(
+    (await time(() => mainSheet({ sheets }))) < 4 * opened,
+    'two million cells: to understand them takes no longer than to read them')
 })
 
 test('a large file goes into the ZIP in steps, so the page can breathe', async () => {
@@ -235,7 +270,11 @@ test('a large file goes into the ZIP in steps, so the page can breathe', async (
 })
 
 test('what is packed already is not packed again', async () => {
-  const sizeOf = async (name: string) => { const zip = new ZipWriter(); await zip.add({ name, data: new Uint8Array(100_000) }); return zip.finish().size }
+  const sizeOf = async (name: string) => {
+    const zip = new ZipWriter()
+    await zip.add({ name, data: new Uint8Array(100_000) })
+    return zip.finish().size
+  }
   for (const kind of ['png', 'jpg', 'jpeg', 'pdf', 'xlsx', 'woff2', 'zumala']) assert.ok(await sizeOf(`a.${kind}`) > 100_000, kind)
   assert.ok(await sizeOf('a.html') < 1000)
 })

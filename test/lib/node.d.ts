@@ -22,6 +22,10 @@ declare module 'node:fs' {
   export function readdirSync(folder: URL): string[]
 }
 declare module 'node:zlib' { export function inflateSync(data: Uint8Array): Uint8Array }
-interface Buffer extends Uint8Array { toString(encoding?: 'latin1'): string; indexOf(part: string | number, from?: number): number; readUInt32BE(at: number): number }
+interface Buffer extends Uint8Array {
+  toString(encoding?: 'latin1'): string
+  indexOf(part: string | number, from?: number): number
+  readUInt32BE(at: number): number
+}
 declare const Buffer: { from(data: Uint8Array | ArrayBuffer | string, encoding?: 'latin1'): Buffer }
 declare const process: { env: Record<string, string | undefined> }

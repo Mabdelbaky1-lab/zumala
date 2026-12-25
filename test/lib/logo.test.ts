@@ -14,7 +14,10 @@ const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16
 const far = (a: string, b: string) => Math.max(...rgb(a).map((value, i) => Math.abs(value - rgb(b)[i]!)))
 const disc = (X: number, Y: number, r: number) => (x: number, y: number) => r + 0.5 - Math.hypot(x - X, y - Y)
 
-/** ground: a colour, nothing, or a colour for every place. parts: how much of a colour covers a pixel, 0 to 1. dirt: around the edges, as in a JPG. */
+/**
+ * ground: a colour, nothing, or a colour for every place. parts: how much of a colour covers a pixel, 0 to 1. dirt: around the
+ * edges, as in a JPG.
+ */
 function make(width: number, height: number, ground: string | null | ((x: number, y: number) => RGB), parts: Part[], dirt = 0): Pixels {
   const data = new Uint8ClampedArray(width * height * 4)
   let seed = 7
@@ -45,9 +48,13 @@ test('a white box and a wide margin go away, and the colour stays exactly the sa
 })
 
 test('dirt in the empty part of a JPG does not become specks on a dark card', () => {
-  const logo = readLogo(make(300, 200, '#ffffff', [['#1c50a8', disc(150, 100, 40)]], 24)), { width, height } = logo.sign!, white = oneColour(logo, '#ffffff')
+  const logo = readLogo(make(300, 200, '#ffffff', [['#1c50a8', disc(150, 100, 40)]], 24))
+  const { width, height } = logo.sign!
+  const white = oneColour(logo, '#ffffff')
   let specks = 0
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (Math.hypot(x - width / 2, y - height / 2) > 44 && at(white, x, y)[3]! > 12) specks++
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) if (Math.hypot(x - width / 2, y - height / 2) > 44 && at(white, x, y)[3]! > 12) specks++
+  }
   assert.equal(specks, 0)
 })
 
@@ -69,27 +76,45 @@ test('a clean PNG stays as it is, only the empty margin goes', () => {
 test('a white logo is found, and on a light card the layout asks for it in the colour of the company', () => {
   const { pale, colours } = readLogo(make(240, 160, null, [['#ffffff', disc(120, 80, 30)]]))
   assert.deepEqual([pale, colours], [true, []])
-  const asked: (string | undefined)[] = [], picture = (name: string, ink?: string) => { if (name === 'l') asked.push(ink); return { w: 480, h: 300, pale: name === 'l' && !ink } }
-  const logo = layout(dressed(pageOf('card', 'weave', 'front')), detailsOf(SAMPLE_PEOPLE[1]!, { ...SAMPLE_OFFICE, logo: 'l' }), { ...paper, picture }).items.find(({ id }) => id === 'logo')
+  const asked: (string | undefined)[] = []
+  const picture = (name: string, ink?: string) => {
+    if (name === 'l') asked.push(ink)
+    return { w: 480, h: 300, pale: name === 'l' && !ink }
+  }
+  const logo = layout(
+    dressed(pageOf('card', 'weave', 'front')),
+    detailsOf(SAMPLE_PEOPLE[1]!, { ...SAMPLE_OFFICE, logo: 'l' }),
+    { ...paper, picture }).items.find(({ id }) => id === 'logo')
   assert.equal(asked.at(-1), palette(COLOUR).brandText)
   assert.equal(logo?.kind === 'image' && logo.ink, palette(COLOUR).brandText)
 })
 
 test('a photo is left alone, and never becomes a white rectangle', () => {
-  const logo = readLogo(make(200, 150, (x, y) => [120 + x * 0.6, 100 + y * 0.8, 70 + ((x * 7 + y * 3) % 40)], [['#1f5136', disc(100, 75, 40)]]))
+  const logo = readLogo(make(
+    200,
+    150,
+    (x, y) => [120 + x * 0.6, 100 + y * 0.8, 70 + ((x * 7 + y * 3) % 40)],
+    [['#1f5136', disc(100, 75, 40)]]))
   assert.deepEqual([logo.ground, logo.colours], ['busy', []])
   assert.equal(oneColour(logo, '#ffffff'), logo.own)
 })
 
 test('two parts that touch can be told apart in one colour, and one flat colour stays full', () => {
-  const two = oneColour(readLogo(make(240, 160, '#ffffff', [['#0e6f78', disc(90, 80, 40)], ['#f2b84b', disc(150, 80, 40)]])), '#ffffff'), y = two.height >> 1, light = at(two, two.width - 20, y)[3]!
+  const two = oneColour(readLogo(make(240, 160, '#ffffff', [['#0e6f78', disc(90, 80, 40)], ['#f2b84b', disc(150, 80, 40)]])), '#ffffff')
+  const y = two.height >> 1
+  const light = at(two, two.width - 20, y)[3]!
   assert.ok(at(two, 20, y)[3]! > 250)
   assert.ok(light < 160 && light > 100)
   assert.equal(at(oneColour(readLogo(make(200, 160, '#ffffff', [['#0e6f78', disc(100, 80, 40)]])), '#ffffff'), 40, 40)[3], 255)
 })
 
 test('of two good colours the one that carries white words comes first, the other becomes the bright thread', () => {
-  const [ground, thread] = readLogo(make(300, 200, '#ffffff', [['#e8622c', disc(100, 100, 60)], ['#0e6f78', disc(220, 100, 52)]], 8)).colours as [string, string]
+  const [ground, thread] = readLogo(make(
+    300,
+    200,
+    '#ffffff',
+    [['#e8622c', disc(100, 100, 60)], ['#0e6f78', disc(220, 100, 52)]],
+    8)).colours as [string, string]
   assert.ok(far(ground, '#0e6f78') < 6, ground)
   assert.ok(far(thread, '#e8622c') < 6, thread)
   assert.equal(palette(ground, thread).spark, thread)

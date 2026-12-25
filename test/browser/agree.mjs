@@ -16,11 +16,20 @@ const TINY = 0.9       // letters of less than 10 points on the screen are only 
 const SMALL = { card: 10, certificate: 4, poster: 3, greeting: 0.5 } // points on the screen for one unit of the page
 const SAMPLE = {
   people: 30, photos: 29, home: 'SA', count: 6, leftOut: [], unsure: [], same: true,
-  problems: ['all phone.example?', 'p7 photo.missing', 'p9 name.ar.missing', 'p12 phone.short', 'p18 number.twice', 'p19 number.twice', 'p25 photo.small', 'p29 name.long'],
+  problems: [
+    'all phone.example?', 'p7 photo.missing', 'p9 name.ar.missing', 'p12 phone.short', 'p18 number.twice', 'p19 number.twice',
+    'p25 photo.small', 'p29 name.long',
+  ],
 }
 
-const wanted = process.argv.slice(2), safari = wanted.includes('webkit'), only = wanted.filter(word => word !== 'webkit'), begin = Date.now(), problems = []
-const LETTERS = safari ? 0.02 : 0.01 // so much of the ink of a word may differ. Safari puts each letter on a whole pixel, and one that lies between two may take the other one.
+const wanted = process.argv.slice(2)
+const safari = wanted.includes('webkit')
+const only = wanted.filter(word => word !== 'webkit')
+const begin = Date.now()
+const problems = []
+// So much of the ink of a word may differ. Safari puts each letter on a whole pixel, and one that lies between two may take the
+// other one.
+const LETTERS = safari ? 0.02 : 0.01
 const outputs = new Map(), letters = { words: 0, most: 0 }, mistakes = { apart: { count: 0, found: 0 }, unmarked: { count: 0, found: 0 } }
 const browser = safari ? await webkit() : await chrome()
 let page
@@ -38,12 +47,21 @@ try {
   askedNobody(page)
 } finally { await browser.close() }
 
-const row = (name, count, what, ...more) => console.log([`  ${name}`.padEnd(28), `${count.toLocaleString('en')} ${what}`.padStart(12), ...more].join('   '))
+const row = (name, count, what, ...more) =>
+  console.log([`  ${name}`.padEnd(28), `${count.toLocaleString('en')} ${what}`.padStart(12), ...more].join('   '))
 console.log('Every line stands where the browser itself puts it (alike: 0.95 of 1 or more, moved: 1 pixel or less)')
-for (const [output, { pages, lines, alike, moved }] of outputs) row(output, lines ?? pages, lines ? 'lines' : 'pages', lines ? `alike ${alike.toFixed(3)} or more, moved ${moved.toFixed(1)} or less` : 'the same pixels as the PNG')
-if (letters.words) row('letters', letters.words, 'words', `at most ${(100 * letters.most).toFixed(2)} % of the ink differs (allowed: ${100 * LETTERS} %)`)
+for (const [output, { pages, lines, alike, moved }] of outputs) {
+  if (lines) row(output, lines, 'lines', `alike ${alike.toFixed(3)} or more, moved ${moved.toFixed(1)} or less`)
+  else row(output, pages, 'pages', 'the same pixels as the PNG')
+}
+if (letters.words) {
+  row('letters', letters.words, 'words', `at most ${(100 * letters.most).toFixed(2)} % of the ink differs (allowed: ${100 * LETTERS} %)`)
+}
 console.log('The same check on mistakes that were made on purpose')
-for (const [name, what, { count, found }] of [['letters taken apart', 'words', mistakes.apart], ['numbers without marks', 'lines', mistakes.unmarked]]) {
+for (const [name, what, { count, found }] of [
+  ['letters taken apart', 'words', mistakes.apart],
+  ['numbers without marks', 'lines', mistakes.unmarked],
+]) {
   if (count) row(name, count, what, `${found} found`)
   if (found < count) problems.push(`${name}: only ${found} of ${count} mistakes were found, so this check proves nothing`)
 }
@@ -53,7 +71,9 @@ assert.deepEqual(problems, [])
 // ---- one page
 
 /** The picture that our painter makes of a page. shown: see witness.ts */
-async function picture(i, how, shown = 'everything') { return readPng(Buffer.from(await page.run(`proof.picture(${i}, ${JSON.stringify(how)}, '${shown}')`), 'base64')) }
+async function picture(i, how, shown = 'everything') {
+  return readPng(Buffer.from(await page.run(`proof.picture(${i}, ${JSON.stringify(how)}, '${shown}')`), 'base64'))
+}
 
 /** The ink of the same lines as normal text of a page. */
 async function witness(i, { w, h, bleed }, scale) {
@@ -61,7 +81,9 @@ async function witness(i, { w, h, bleed }, scale) {
   await page.run(`proof.showWitness(${i}, ${scale})`)
   return inkOf(readPng(await page.photo()))
 }
-function areaOf({ x, w, base, up, down, size }, { bleed }, scale) { return [x - 0.1 * size, base - up * size, x + w + 0.1 * size, base + down * size].map(n => (n + bleed) * scale) }
+function areaOf({ x, w, base, up, down, size }, { bleed }, scale) {
+  return [x - 0.1 * size, base - up * size, x + w + 0.1 * size, base + down * size].map(n => (n + bleed) * scale)
+}
 
 /** Is this line where the browser puts it? onePixel: how many points of the picture are one pixel for the eye. */
 function judge(ink, truth, line, about, scale, onePixel) {
@@ -92,7 +114,10 @@ async function checkSignature(i, about) {
   checkLines('signature, screen', inkOf(await picture(i, { scale: 2 }), blank), truth, about, 2, 2)
   await page.size(about.w, about.h, 2)
   const photos = []
-  for (const invisible of [false, true]) { await page.run(`proof.showSignature(${i}, ${invisible})`); photos.push(readPng(await page.photo())) }
+  for (const invisible of [false, true]) {
+    await page.run(`proof.showSignature(${i}, ${invisible})`)
+    photos.push(readPng(await page.photo()))
+  }
   checkLines('signature, mail', inkOf(...photos), truth, about, 2, 2)
   await checkUnmarked(i, about, blank, truth, 2, 2)
 }
@@ -102,8 +127,10 @@ async function checkPrint(i, about) {
   const truth = await witness(i, about, small), blank = await picture(i, { scale: small }, 'no text')
   checkLines(`${kind}, screen`, inkOf(await picture(i, { scale: small }), blank), truth, about, small, 1)
   await checkUnmarked(i, about, blank, truth, small, 1)
-  const file = await picture(i, how)
-  checkLines(`${kind}, PNG`, inkOf(file, await picture(i, how, 'no text')), await witness(i, about, real), about, real, Math.max(1, unit === 'mm' ? real * 0.08 : 1)) // on paper: 0.08 mm
+  const file = await picture(i, how), ink = inkOf(file, await picture(i, how, 'no text'))
+  // On paper: 0.08 mm
+  const onePixel = Math.max(1, unit === 'mm' ? real * 0.08 : 1)
+  checkLines(`${kind}, PNG`, ink, await witness(i, about, real), about, real, onePixel)
   if (unit !== 'mm') return
   assert.equal(file.perMetre, Math.round(dpi / 0.0254))
   samePixels(Buffer.from(await page.run(`proof.pdf(${i})`), 'base64'), file, about)
@@ -124,15 +151,22 @@ async function checkLetters(i, about) {
 
 /** The PDF page is as big as it should be, and its picture is the PNG, pixel for pixel. */
 function samePixels(pdf, png, { kind, w, h, bleed }) {
-  const text = pdf.toString('latin1'), numbers = name => new RegExp(`/${name}\\[([^\\]]*)`).exec(text)[1].split(' ').map(n => (Number(n) / 72) * 25.4)
+  const text = pdf.toString('latin1')
+  const numbers = name => new RegExp(`/${name}\\[([^\\]]*)`).exec(text)[1].split(' ').map(n => (Number(n) / 72) * 25.4)
   const near = (actual, wanted) => actual.forEach((n, i) => assert.ok(Math.abs(n - wanted[i]) < 0.001, `${actual} instead of ${wanted}`))
   near(numbers('MediaBox'), [0, 0, w + 2 * bleed, h + 2 * bleed])
   near(numbers('TrimBox'), [bleed, bleed, w + bleed, h + bleed])
   const image = /\/Width (\d+)\/Height (\d+).*?\/Length (\d+)>>\nstream\n/s.exec(text), from = image.index + image[0].length
   assert.deepEqual([Number(image[1]), Number(image[2])], [png.w, png.h])
-  const data = inflateSync(pdf.subarray(from, from + Number(image[3]))), pixels = image[0].includes('/Predictor') ? unfilter(data, png.w, png.h, 3) : data
+  const data = inflateSync(pdf.subarray(from, from + Number(image[3])))
+  const pixels = image[0].includes('/Predictor') ? unfilter(data, png.w, png.h, 3) : data
   assert.equal(pixels.length, png.w * png.h * 3)
-  for (let n = 0; n < png.w * png.h; n++) for (let c = 0; c < 3; c++) if (pixels[3 * n + c] !== png.pixels[png.bytes * n + c]) assert.fail(`The PDF differs from the PNG at point ${n}`) // Safari writes a fourth value, for transparency
+  // Safari writes a fourth value, for transparency
+  for (let n = 0; n < png.w * png.h; n++) {
+    for (let c = 0; c < 3; c++) {
+      if (pixels[3 * n + c] !== png.pixels[png.bytes * n + c]) assert.fail(`The PDF differs from the PNG at point ${n}`)
+    }
+  }
   const seen = outputs.get(`${kind}, PDF`) ?? { pages: 0 }
   outputs.set(`${kind}, PDF`, seen)
   seen.pages++

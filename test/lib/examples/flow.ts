@@ -1,7 +1,8 @@
 // The whole way from a file to a finished job. The screens do the same, only step by step and with a person who decides.
 // The checks in test/browser run through this file too, so it cannot go out of date.
 import {
-  browserKit, checkPeople, designsOf, fieldsIn, homeOf, loadFonts, loadLogo, loadPicture, mainSheet, matchPhotos, openList, openText, pagesOf, takePeople, toFix,
+  browserKit, checkPeople, designsOf, fieldsIn, homeOf, loadFonts, loadLogo, loadPicture, mainSheet, matchPhotos, openList,
+  openText, pagesOf, takePeople, toFix,
   type Job, type LeftOut, type Office, type Pictures, type Problem, type Settings,
 } from '../../../src/lib/index.ts'
 
@@ -26,12 +27,22 @@ export async function prepare(list: string | Uint8Array, photos: File[], logo: F
 
   // 3. The looks with the choices of the office. home decides how 0501234567 is read: the same digits are a mobile in Riyadh and in Dubai.
   const home = homeOf(people.map(person => person.mobile ?? '')), whole = { home, ...office, logo: 'logo' }
-  const job: Job = { people, office: whole, designs: designsOf(settings, whole, people), pictures, kit: browserKit(pictures), language: 'ar' }
+  const job: Job = {
+    people,
+    office: whole,
+    designs: designsOf(settings, whole, people),
+    pictures,
+    kit: browserKit(pictures),
+    language: 'ar',
+  }
 
   // 4. What a careful colleague would say about the list and about the finished pages. Nothing is measured before the fonts are there.
   await loadFonts()
   const problems = checkPeople(people, {
-    shown: fieldsIn(job.designs), home, hasPicture: name => pictures.has(name), pages: person => pagesOf(person, job).map(({ page }) => page),
+    shown: fieldsIn(job.designs),
+    home,
+    hasPicture: name => pictures.has(name),
+    pages: person => pagesOf(person, job).map(({ page }) => page),
   })
   return { job, problems, count: toFix(problems).length, leftOut, unsure }
 }

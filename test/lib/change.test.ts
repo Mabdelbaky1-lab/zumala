@@ -13,9 +13,12 @@ import { cut } from '../../src/lib/table.ts'
 import { FACES } from '../../src/lib/type.ts'
 import { COLOUR, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, usual, VERSIONS } from './kit.ts'
 
-const who = (person: Partial<Person> = {}, office: Office = {}): Details => detailsOf({ ...SAMPLE_PEOPLE[13]!, photo: 'p', ...person }, { ...SAMPLE_OFFICE, logo: 'l', ...office })
+const who = (person: Partial<Person> = {}, office: Office = {}): Details => detailsOf(
+  { ...SAMPLE_PEOPLE[13]!, photo: 'p', ...person },
+  { ...SAMPLE_OFFICE, logo: 'l', ...office })
 const find = <Item>(page: Page, id: string) => page.items.find(item => item.id === id) as Item
-const [front, back, letter] = [pageOf('card', 'weave', 'front'), pageOf('card', 'weave', 'back'), pageOf('card', 'letter', 'front')], sign = pageOf('signature', 'weave')
+const [front, back, letter] = [pageOf('card', 'weave', 'front'), pageOf('card', 'weave', 'back'), pageOf('card', 'letter', 'front')]
+const sign = pageOf('signature', 'weave')
 
 test('without changes the look is the look, and a part that does not exist is no problem', () => {
   for (const look of PAGES) {
@@ -25,29 +28,54 @@ test('without changes the look is the look, and a part that does not exist is no
 })
 
 test('every part of every look can be moved, enlarged and made smaller, and no word leaves the safe area', () => {
-  for (const look of PAGES) for (const id of new Set(look.layers.map(layer => layer.id))) for (const change of [{ scale: 1.6 }, { scale: 0.7 }, { dx: look.w, dy: look.h }, { dx: -look.w, dy: -look.h, scale: 1.3 }]) for (const version of VERSIONS) {
-    const design = dressed(look, { version, changes: { [id]: change } }), safe = SAFE[look.kind]
-    for (const photo of ['', 'p']) for (const logo of ['', 'l']) {
-      const page = layout(design, who({ photo }, { logo }), paper), title = `${titleOf(look)}, ${id}, ${JSON.stringify(change)}, ${version}`
-      for (const { id, box } of page.items) assert.ok(Object.values(box).every(value => Number.isFinite(value) && (look.kind !== 'signature' || Number.isInteger(value))) && box.w > 0 && box.h > 0, `${title}: ${id}`)
-      if (look.kind !== 'signature') for (const text of textsOf(page)) assert.ok(inside(text.box, { x: safe, y: safe, w: look.w - 2 * safe, h: look.h - 2 * safe }), `${title}: ${text.id}`)
+  for (const look of PAGES) {
+    for (const id of new Set(look.layers.map(layer => layer.id))) {
+      for (const change of [{ scale: 1.6 }, { scale: 0.7 }, { dx: look.w, dy: look.h }, { dx: -look.w, dy: -look.h, scale: 1.3 }]) {
+        for (const version of VERSIONS) {
+          const design = dressed(look, { version, changes: { [id]: change } }), safe = SAFE[look.kind]
+          for (const photo of ['', 'p']) for (const logo of ['', 'l']) {
+            const page = layout(design, who({ photo }, { logo }), paper)
+            const title = `${titleOf(look)}, ${id}, ${JSON.stringify(change)}, ${version}`
+            for (const { id, box } of page.items) {
+              assert.ok(
+                Object.values(box).every(value => Number.isFinite(value) && (look.kind !== 'signature' || Number.isInteger(value)))
+                  && box.w > 0
+                  && box.h > 0,
+                `${title}: ${id}`)
+            }
+            if (look.kind !== 'signature') {
+              for (const text of textsOf(page)) {
+                assert.ok(inside(text.box, { x: safe, y: safe, w: look.w - 2 * safe, h: look.h - 2 * safe }), `${title}: ${text.id}`)
+              }
+            }
+          }
+        }
+      }
     }
   }
 })
 
 test('one change holds with and without a photo and in every language', () => {
   for (const version of VERSIONS) for (const photo of ['', 'p']) {
-    const [was, now] = ([{}, { number: { scale: 1.2, color: 'brandText' } }] as Changes[]).map(changes => find<TextItem>(layout(dressed(front, { version, changes }), who({ photo }), paper), 'number')) as [TextItem, TextItem]
+    const [was, now] = ([
+      {},
+      { number: { scale: 1.2, color: 'brandText' } },
+    ] as Changes[]).map(changes =>
+      find<TextItem>(layout(dressed(front, { version, changes }), who({ photo }), paper), 'number')) as [TextItem, TextItem]
     assert.ok(Math.abs(now.size / was.size - 1.2) < 1e-9, `${version} ${photo}`)
     assert.equal(now.color, palette(COLOUR).brandText)
   }
 })
 
-test('a larger line grows from the side where its language begins, a title from its baseline and a name from the middle of its letters', () => {
-  const by = { scale: 1.1 }, page = (changes = {}) => layout(dressed(letter, { changes }), who({ nameAr: 'هدى', nameEn: 'Huda', titleAr: 'محاسبة', titleEn: 'Clerk' }), usual)
+test('a larger line grows from the side where its language begins, a title from its baseline, a name from its middle', () => {
+  const by = { scale: 1.1 }
+  const page = (changes = {}) =>
+    layout(dressed(letter, { changes }), who({ nameAr: 'هدى', nameEn: 'Huda', titleAr: 'محاسبة', titleEn: 'Clerk' }), usual)
   const was = page(), now = page({ nameAr: by, nameEn: by, titleAr: by, titleEn: by })
   for (const id of ['nameAr', 'nameEn', 'titleAr', 'titleEn']) {
-    const [a, b] = [was, now].map(page => find<TextItem>(page, id)) as [TextItem, TextItem], [from, to] = [a.lines[0]!, b.lines[0]!], centre = id.startsWith('name') ? FACES.name[id === 'nameAr' ? 'ar' : 'en'].centre : 0
+    const [a, b] = [was, now].map(page => find<TextItem>(page, id)) as [TextItem, TextItem]
+    const [from, to] = [a.lines[0]!, b.lines[0]!]
+    const centre = id.startsWith('name') ? FACES.name[id === 'nameAr' ? 'ar' : 'en'].centre : 0
     assert.ok(Math.abs(b.size / a.size - 1.1) < 1e-9 && to.w > from.w, id)
     assert.ok(Math.abs(from.base - centre * a.size - (to.base - centre * b.size)) < 1e-9, id)
     assert.ok(Math.abs(id.endsWith('Ar') ? from.x + from.w - to.x - to.w : from.x - to.x) < 1e-9, id)
@@ -55,7 +83,11 @@ test('a larger line grows from the side where its language begins, a title from 
 })
 
 test('a photo that runs off the card stays on its edge, and a ground stays a ground', () => {
-  const page = layout(dressed(front, { changes: { photo: { dx: 9, scale: 0.8 }, ground: { dx: 9, scale: 0.5, color: '#ffeedd' } } }), who(), paper), { box } = find<ImageItem>(page, 'photo')
+  const page = layout(
+    dressed(front, { changes: { photo: { dx: 9, scale: 0.8 }, ground: { dx: 9, scale: 0.5, color: '#ffeedd' } } }),
+    who(),
+    paper)
+  const { box } = find<ImageItem>(page, 'photo')
   assert.deepEqual([box.x, box.y, +box.w.toFixed(6)], [-3, -3, 34.8])
   assert.deepEqual(find<ImageItem>(page, 'ground').box, { x: -3, y: -3, w: 59.98, h: 91.6 })
   assert.equal(find<{ fill: string }>(page, 'ground').fill, '#ffeedd')
@@ -63,24 +95,33 @@ test('a photo that runs off the card stays on its edge, and a ground stays a gro
 
 test('in a signature a larger name pushes the rest down, and the mail table still comes out whole', () => {
   for (const look of PAGES.filter(({ kind }) => kind === 'signature')) for (const version of VERSIONS) for (const photo of ['', 'p']) {
-    const [was, now] = ([{}, { nameAr: { scale: 1.4 }, nameEn: { scale: 1.4 } }] as Changes[]).map(changes => layout(dressed(look, { version, changes }), who({ photo }), paper)) as [Page, Page]
+    const [was, now] = [1, 1.4].map(scale => {
+      const changes = { nameAr: { scale }, nameEn: { scale } }
+      return layout(dressed(look, { version, changes }), who({ photo }), paper)
+    }) as [Page, Page]
     assert.ok(now.h >= was.h, `${titleOf(look)} ${version}`)
     assert.ok(!('clash' in cut(now)), `${titleOf(look)} ${version} ${photo}`)
   }
 })
 
 test('own words, a part that is switched off, and one that is switched on', () => {
-  const page = layout(dressed(back, { version: 'en', texts: { foundEn: 'Is this your card?' }, changes: { pleaseEn: { hidden: true } } }), who(), paper), has = (changes = {}) => layout(dressed(sign, { version: 'en', changes }), who(), paper).items.some(({ id }) => id === 'web')
+  const page = layout(
+    dressed(back, { version: 'en', texts: { foundEn: 'Is this your card?' }, changes: { pleaseEn: { hidden: true } } }),
+    who(),
+    paper)
+  const has = (changes = {}) => layout(dressed(sign, { version: 'en', changes }), who(), paper).items.some(({ id }) => id === 'web')
   assert.equal(find<TextItem>(page, 'foundEn').lines[0]!.text, 'Is this your card?')
   assert.equal(find(page, 'pleaseEn'), undefined)
   assert.deepEqual([has(), has({ web: { hidden: false } })], [false, true])
 })
 
 test('corners of a photo, and "Smaller letters" instead of a second line', () => {
-  const page = (changes = {}, person = {}) => layout(dressed(front, { changes }), who(person), paper), { box } = find<ImageItem>(page(), 'photo')
+  const page = (changes = {}, person = {}) => layout(dressed(front, { changes }), who(person), paper)
+  const { box } = find<ImageItem>(page(), 'photo')
   const [square, round] = [0, 0.5].map(corners => find<ImageItem>(page({ photo: { corners } }), 'photo')) as [ImageItem, ImageItem]
   assert.deepEqual([square.radius, square.box, round.radius], [0, box, 0.25 * Math.min(round.box.w, round.box.h)])
-  const long = { nameEn: 'Abdulrahman Abdulaziz Al-Sharabati' }, [two, one] = [undefined, true].map(oneLine => find<TextItem>(page({ nameEn: { oneLine } }, long), 'nameEn')) as [TextItem, TextItem]
+  const long = { nameEn: 'Abdulrahman Abdulaziz Al-Sharabati' }
+  const [two, one] = [undefined, true].map(oneLine => find<TextItem>(page({ nameEn: { oneLine } }, long), 'nameEn')) as [TextItem, TextItem]
   assert.equal(two.lines.length, 2)
   assert.equal(one.lines.length, 1)
   assert.ok(one.size < two.size)
@@ -88,7 +129,15 @@ test('corners of a photo, and "Smaller letters" instead of a second line', () =>
 
 test('"Circle" is a circle, on every look: inside the old frame, and clear of the edge that the photo ran over', () => {
   for (const look of PAGES) for (const version of VERSIONS) {
-    const [was, now] = ([{ photo: { hidden: false } }, { photo: { hidden: false, corners: 1 } }] as Changes[]).map(changes => layout(dressed(look, { version, changes }), who({ photo: 'p' }), paper).items.find((item): item is ImageItem => item.id === 'photo')) as [ImageItem?, ImageItem?], title = `${titleOf(look)} ${version}`
+    const [was, now] = ([
+      { photo: { hidden: false } },
+      { photo: { hidden: false, corners: 1 } },
+    ] as Changes[]).map(changes =>
+      layout(
+        dressed(look, { version, changes }),
+        who({ photo: 'p' }),
+        paper).items.find((item): item is ImageItem => item.id === 'photo')) as [ImageItem?, ImageItem?]
+    const title = `${titleOf(look)} ${version}`
     if (!was || !now) { assert.equal(was, now, title); continue }
     const { x, y, w, h } = now.box
     assert.ok(w === h && now.radius === w / 2 && w > 0.5 * Math.min(was.box.w, was.box.h), title)
@@ -99,11 +148,16 @@ test('"Circle" is a circle, on every look: inside the old frame, and clear of th
   }
 })
 
-test('"Rounded" shows four round corners, on every look: the photo stands clear of the edge that it ran over, and takes no more room than before', () => {
+test('"Rounded" shows four round corners on every look: the photo leaves the edge that it ran over, and never grows', () => {
   for (const look of PAGES) for (const version of VERSIONS) {
-    const [was, now] = ([{ photo: { hidden: false } }, { photo: { hidden: false, corners: 0.25 } }] as Changes[]).map(changes => layout(dressed(look, { version, changes }), who({ photo: 'p' }), paper).items.find((item): item is ImageItem => item.id === 'photo')) as [ImageItem?, ImageItem?], title = `${titleOf(look)} ${version}`
+    const [was, now] = [{ hidden: false }, { hidden: false, corners: 0.25 }].map(photo => {
+      const { items } = layout(dressed(look, { version, changes: { photo } }), who({ photo: 'p' }), paper)
+      return items.find((item): item is ImageItem => item.id === 'photo')
+    }) as [ImageItem?, ImageItem?]
+    const title = `${titleOf(look)} ${version}`
     if (!was || !now) { assert.equal(was, now, title); continue }
-    const { x, y, w, h } = now.box, edge = [was.box.x <= 0, was.box.y <= 0, was.box.x + was.box.w >= look.w, was.box.y + was.box.h >= look.h]
+    const { x, y, w, h } = now.box
+    const edge = [was.box.x <= 0, was.box.y <= 0, was.box.x + was.box.w >= look.w, was.box.y + was.box.h >= look.h]
     assert.ok(now.radius && now.radius > 0.1 * Math.min(w, h), title)
     if (look.kind === 'signature') { assert.deepEqual(now.box, was.box, `${title}: no knife cuts along the edge of a mail`); continue }
     assert.ok(x > 0 && y > 0 && x + w < look.w && y + h <= look.h, `${title}: no corner is cut off`)
@@ -118,21 +172,30 @@ test('a change that changes nothing is not kept, one change can hold for two par
   assert.deepEqual(one, { nameAr: { scale: 1.2 }, nameEn: { scale: 1.2 } })
   assert.deepEqual(withChange(one, 'nameAr', { scale: 1, dx: 0, dy: 0 }), { nameEn: { scale: 1.2 } })
   assert.deepEqual(withChange(one, ['nameAr', 'nameEn']), {})
-  assert.deepEqual(one, { nameAr: { scale: 1.2 }, nameEn: { scale: 1.2 } }, 'the old settings stay as they were, so they can be brought back')
+  assert.deepEqual(
+    one,
+    { nameAr: { scale: 1.2 }, nameEn: { scale: 1.2 } },
+    'the old settings stay as they were, so they can be brought back')
   assert.deepEqual(withChange({}, 'web', { hidden: false }), { web: { hidden: false } }, 'switched on is a change too')
 })
 
 // ---- the panel
 
-test('the panel shows points on paper and pixels on a screen, places from the side where the language begins, and three colours that can be read', () => {
-  const design = dressed(letter), page = layout(design, who(), paper), [ar, en, photo] = ['nameAr', 'nameEn', 'photo'].map(id => panelFor(design, page, id)!) as [Panel, Panel, Panel]
+test('the panel: points on paper, pixels on a screen, places from where the language begins, colours that can be read', () => {
+  const design = dressed(letter)
+  const page = layout(design, who(), paper)
+  const [ar, en, photo] = ['nameAr', 'nameEn', 'photo'].map(id => panelFor(design, page, id)!) as [Panel, Panel, Panel]
   assert.deepEqual([ar.unit, ar.from, en.from, photo.unit], ['pt', 'right', 'left', 'mm'])
   assert.ok(Math.abs(ar.size * (25.4 / 72) - find<TextItem>(page, 'nameAr').full) < 1e-9)
   assert.ok(Math.abs(ar.pair! - (100 * ar.size) / en.size) < 1e-9, 'an Arabic line shows how large it is beside the English one')
   assert.equal(en.pair, undefined)
   assert.equal(ar.side, page.w - ar.frame.x - ar.frame.w)
-  for (const { shown } of ar.colours) for (const ground of behind(page, find<TextItem>(page, 'nameAr'))) assert.ok(contrast(shown, ground) >= 4.4, shown)
-  const greeting = dressed(pageOf('greeting', 'scene', 'square')), picture = layout(greeting, who(), paper), panel = panelFor(greeting, picture, 'greetingAr')!
+  for (const { shown } of ar.colours) {
+    for (const ground of behind(page, find<TextItem>(page, 'nameAr'))) assert.ok(contrast(shown, ground) >= 4.4, shown)
+  }
+  const greeting = dressed(pageOf('greeting', 'scene', 'square'))
+  const picture = layout(greeting, who(), paper)
+  const panel = panelFor(greeting, picture, 'greetingAr')!
   assert.deepEqual([panel.unit, panel.from, panel.sizeStep, panel.placeStep, panel.key], ['px', 'middle', 4, 5, 1])
   assert.equal(panelFor(design, page, 'nobody'), undefined)
 })
@@ -145,11 +208,15 @@ const after = (look: typeof front, id: string, make: (panel: Panel, page: Page) 
 test('a size from the panel is the size on the page, and never less than a third or more than three times the designed one', () => {
   const { panel, page, now } = after(front, 'number', panel => resized(panel, {}, panel.size + 1.5))
   assert.ok(Math.abs(find<TextItem>(now, 'number').size - find<TextItem>(page, 'number').size - 1.5 * (25.4 / 72)) < 1e-3)
-  assert.deepEqual([resized(panel, {}, 0).scale, resized(panel, {}, 1e6).scale, resized(panel, { scale: 1.2 }, panel.size * 2).scale], [0.3, 3, 2.4])
+  assert.deepEqual(
+    [resized(panel, {}, 0).scale, resized(panel, {}, 1e6).scale, resized(panel, { scale: 1.2 }, panel.size * 2).scale],
+    [0.3, 3, 2.4])
 })
 
 test('a part moves by what was dragged, stops at the safe edge, and does not collect more than it moved', () => {
-  const { panel, page, now } = after(front, 'number', (panel, page) => moved(panel, page, {}, 2, -3)), was = frameOf(page, 'number')!, is = frameOf(now, 'number')!
+  const { panel, page, now } = after(front, 'number', (panel, page) => moved(panel, page, {}, 2, -3))
+  const was = frameOf(page, 'number')!
+  const is = frameOf(now, 'number')!
   assert.deepEqual([is.x - was.x, is.y - was.y].map(n => +n.toFixed(3)), [2, -3])
   const far = moved(panel, page, {}, 1e4, 1e4), end = frameOf(layout(dressed(front, { changes: { number: far } }), who(), paper), 'number')!
   assert.ok(inside(end, { x: 3, y: 3, w: page.w - 6, h: page.h - 6 }, 0.01), JSON.stringify(end))
@@ -157,9 +224,17 @@ test('a part moves by what was dragged, stops at the safe edge, and does not col
 })
 
 test('a photo is moved inside its frame for one person, and never past its edge', () => {
-  const { page } = after(front, 'photo', () => ({})), photo = find<ImageItem>(page, 'photo'), size = { w: 480, h: 600 }, { x, y } = photoMoved(size, photo, 0, 0)
-  assert.ok(photoMoved(size, photo, 5, 0).x <= x && photoMoved(size, photo, 0, 5).y <= y, 'dragged to the right, more of the left side can be seen')
-  for (const far of [-1e5, 1e5]) { const end = photoMoved(size, photo, far, far); assert.ok(end.x >= 0 && end.x <= 1 && end.y >= 0 && end.y <= 1) }
+  const { page } = after(front, 'photo', () => ({}))
+  const photo = find<ImageItem>(page, 'photo')
+  const size = { w: 480, h: 600 }
+  const { x, y } = photoMoved(size, photo, 0, 0)
+  assert.ok(
+    photoMoved(size, photo, 5, 0).x <= x && photoMoved(size, photo, 0, 5).y <= y,
+    'dragged to the right, more of the left side can be seen')
+  for (const far of [-1e5, 1e5]) {
+    const end = photoMoved(size, photo, far, far)
+    assert.ok(end.x >= 0 && end.x <= 1 && end.y >= 0 && end.y <= 1)
+  }
   const middle = photoMoved(size, photo, 3, 3), next = layout(dressed(front), who(), { ...paper, picture: () => ({ ...size, middle }) })
   const { x: again, y: too } = photoMoved(size, find<ImageItem>(next, 'photo'), 0, 0)
   assert.ok(Math.abs(again - middle.x) < 1e-3 && Math.abs(too - middle.y) < 1e-3, 'what was dragged is what is drawn')

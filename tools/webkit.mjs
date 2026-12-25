@@ -18,18 +18,27 @@ export async function webkit() {
     const { value, error } = JSON.parse(line), { done, failed } = waiting.shift()
     error ? failed(new Error(error)) : done(value)
   })
-  const gone = () => { for (const { failed } of waiting.splice(0)) failed(new Error('The program for the engine of Safari has ended before it was done')) }
+  const gone = () => {
+    for (const { failed } of waiting.splice(0)) failed(new Error('The program for the engine of Safari has ended before it was done'))
+  }
   child.on('error', gone)
   child.on('exit', gone)
   child.stdin.on('error', gone)
-  const tell = command => new Promise((done, failed) => { waiting.push({ done, failed }); child.stdin.write(JSON.stringify(command) + '\n') })
+  const tell = command => new Promise((done, failed) => {
+    waiting.push({ done, failed })
+    child.stdin.write(JSON.stringify(command) + '\n')
+  })
   return {
     async page(address, { w = 1200, h = 900, scale = 1 } = {}) {
       let pixels
-      const size = (width, height, scale = 1) => { pixels = Math.ceil(width) * scale; return tell({ do: 'size', w: Math.ceil(width), h: Math.ceil(height) }) }
+      const size = (width, height, scale = 1) => {
+        pixels = Math.ceil(width) * scale
+        return tell({ do: 'size', w: Math.ceil(width), h: Math.ceil(height) })
+      }
       await size(w, h, scale)
       await tell({ do: 'open', address })
-      const run = async code => JSON.parse(await tell({ do: 'run', code: `return JSON.stringify(await (${code})) ?? null` })) ?? undefined // as text, because Swift gives the parts of an object back in any order
+      // As text, because Swift gives the parts of an object back in any order
+      const run = async code => JSON.parse(await tell({ do: 'run', code: `return JSON.stringify(await (${code})) ?? null` })) ?? undefined
       return { log: [], asked: [], size, run, photo: async () => Buffer.from(await tell({ do: 'photo', pixels }), 'base64') }
     },
     close: () => new Promise(done => { child.on('exit', done); child.stdin.end() }),

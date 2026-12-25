@@ -12,21 +12,36 @@ import { detailsOf, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { inDays, nextOccasion, whiteOn } from '../../src/lib/say.ts'
 import { cornersOf } from '../../src/lib/change.ts'
-import { changeCorners, changeOf, changeParts, changeWords, designsOf, KINDS, occasionOf, START, type Settings } from '../../src/lib/settings.ts'
+import {
+  changeCorners, changeOf, changeParts, changeWords, designsOf, KINDS, occasionOf, START, type Settings,
+} from '../../src/lib/settings.ts'
 import { greetingWords, type Certificate } from '../../src/lib/words.ts'
 import { paper, textsOf } from './kit.ts'
 
 const DAY = '2026-12-24', office = { ...SAMPLE_OFFICE, logo: 'l' }, huda = SAMPLE_PEOPLE[1]!
 const designs = (settings: Settings, people = SAMPLE_PEOPLE, from = DAY) => designsOf(settings, office, people, from)
-const one = (settings: Settings, kind: Kind, part?: Design['part'], from = DAY) => designs(settings, SAMPLE_PEOPLE, from).find(design => design.kind === kind && (!part || design.part === part))!
-const wordsOn = (design: Design, person: Person = huda, of = office) => Object.fromEntries(textsOf(layout(design, detailsOf(person, of), paper)).map(({ id, lines }) => [id, lines.map(line => line.text).join(' ')]))
+const one = (settings: Settings, kind: Kind, part?: Design['part'], from = DAY) =>
+  designs(settings, SAMPLE_PEOPLE, from).find(design => design.kind === kind && (!part || design.part === part))!
+const wordsOn = (design: Design, person: Person = huda, of = office) => {
+  const page = layout(design, detailsOf(person, of), paper)
+  return Object.fromEntries(textsOf(page).map(({ id, lines }) => [id, lines.map(line => line.text).join(' ')]))
+}
 
 test('the first second: five finished pages for the sample, in both languages', () => {
-  assert.deepEqual(designs(START).map(({ kind, id, part, version }) => [kind, id, part, version].join(' ')), ['signature weave  both', 'card weave front both', 'card weave back both', 'greeting cloth square both', 'greeting cloth upright both', 'certificate weave  both'])
-  assert.deepEqual(KINDS.map(kind => LOOKS[kind].map(({ name }) => name.en).join()), ['Weave,Axis,Letter', 'Weave,Axis,Letter', 'Cloth,Drawing,Scene,Words', 'Weave,Axis'])
+  assert.deepEqual(designs(START).map(({ kind, id, part, version }) => [kind, id, part, version].join(' ')), [
+    'signature weave  both', 'card weave front both', 'card weave back both', 'greeting cloth square both',
+    'greeting cloth upright both', 'certificate weave  both',
+  ])
+  assert.deepEqual(KINDS.map(kind => LOOKS[kind].map(({ name }) => name.en).join()), [
+    'Weave,Axis,Letter', 'Weave,Axis,Letter', 'Cloth,Drawing,Scene,Words', 'Weave,Axis',
+  ])
   assert.deepEqual(LOOKS.greeting.map(({ name }) => name.ar), ['النسيج', 'الرسمة', 'المشهد', 'الكلمات'])
-  for (const kind of KINDS) for (const { id } of LOOKS[kind]) assert.equal(one({ ...START, [kind]: { ...START[kind], look: id } }, kind).id, id)
-  assert.deepEqual(fieldsIn(designs(START)).sort(), ['email', 'mobile', 'nameAr', 'nameEn', 'number', 'phone', 'photo', 'titleAr', 'titleEn'])
+  for (const kind of KINDS) {
+    for (const { id } of LOOKS[kind]) assert.equal(one({ ...START, [kind]: { ...START[kind], look: id } }, kind).id, id)
+  }
+  assert.deepEqual(fieldsIn(designs(START)).sort(), [
+    'email', 'mobile', 'nameAr', 'nameEn', 'number', 'phone', 'photo', 'titleAr', 'titleEn',
+  ])
 })
 
 test('a look that no longer exists becomes the first one, so an old file still opens', () => {
@@ -34,26 +49,46 @@ test('a look that no longer exists becomes the first one, so an old file still o
 })
 
 test('one change holds for everybody, for both shapes of a greeting, and only for this look', () => {
-  const [square, upright, other] = [one(START, 'greeting', 'square'), one(START, 'greeting', 'upright'), one({ ...START, greeting: { ...START.greeting, look: 'scene' } }, 'greeting')], page = layout(square!, detailsOf(huda, office), paper), panel = panelFor(square!, page, 'greetingAr')!
+  const [square, upright, other] = [
+    one(START, 'greeting', 'square'),
+    one(START, 'greeting', 'upright'),
+    one({ ...START, greeting: { ...START.greeting, look: 'scene' } }, 'greeting'),
+  ]
+  const page = layout(square!, detailsOf(huda, office), paper)
+  const panel = panelFor(square!, page, 'greetingAr')!
   const settings = changeParts(START, square!, 'greetingAr', resized(panel, {}, panel.size * 0.8))
-  assert.deepEqual([changeOf(settings, square!, 'greetingAr'), changeOf(settings, upright!, 'greetingAr'), changeOf(settings, other!, 'greetingAr')], [{ scale: 0.8 }, { scale: 0.8 }, undefined])
-  const size = (made: Design, person: Person) => textsOf(layout(made, detailsOf(person, office), paper)).find(({ id }) => id === 'greetingAr')!.size
-  for (const person of SAMPLE_PEOPLE.filter(({ nameAr }) => nameAr)) assert.ok(Math.abs(size(one(settings, 'greeting', 'square'), person) / size(square!, person) - 0.8) < 1e-9, person.nameEn)
+  assert.deepEqual(
+    [changeOf(settings, square!, 'greetingAr'), changeOf(settings, upright!, 'greetingAr'), changeOf(settings, other!, 'greetingAr')],
+    [{ scale: 0.8 }, { scale: 0.8 }, undefined])
+  const size = (made: Design, person: Person) =>
+    textsOf(layout(made, detailsOf(person, office), paper)).find(({ id }) => id === 'greetingAr')!.size
+  for (const person of SAMPLE_PEOPLE.filter(({ nameAr }) => nameAr)) {
+    assert.ok(Math.abs(size(one(settings, 'greeting', 'square'), person) / size(square!, person) - 0.8) < 1e-9, person.nameEn)
+  }
   assert.deepEqual(changeParts(settings, square!, 'greetingAr').changes['greeting.cloth'], {}, 'as designed again')
   assert.deepEqual(START.changes, {}, 'the start is never touched, so "Undo" only has to keep the old settings')
 })
 
 test('both sides of a card keep their own changes, and two parts can be changed at once', () => {
-  const start: Settings = { ...START, card: { look: 'axis' } }, [front, back] = [one(start, 'card', 'front'), one(start, 'card', 'back')], settings = changeParts(changeParts(start, front, ['nameAr', 'nameEn'], { hidden: true }), back, 'logo', { scale: 1.2 })
-  assert.deepEqual(settings.changes, { 'card.axis.front': { nameAr: { hidden: true }, nameEn: { hidden: true } }, 'card.axis.back': { logo: { scale: 1.2 } } })
+  const start: Settings = { ...START, card: { look: 'axis' } }
+  const [front, back] = [one(start, 'card', 'front'), one(start, 'card', 'back')]
+  const settings = changeParts(changeParts(start, front, ['nameAr', 'nameEn'], { hidden: true }), back, 'logo', { scale: 1.2 })
+  assert.deepEqual(settings.changes, {
+    'card.axis.front': { nameAr: { hidden: true }, nameEn: { hidden: true } },
+    'card.axis.back': { logo: { scale: 1.2 } },
+  })
   assert.equal(wordsOn(one(settings, 'card', 'front')).nameAr, undefined)
-  assert.ok(frameOf(layout(one(settings, 'card', 'back'), detailsOf({ id: '' }, office), paper), 'logo')!.w > frameOf(layout(back, detailsOf({ id: '' }, office), paper), 'logo')!.w)
+  const logoOn = (design: Design) => frameOf(layout(design, detailsOf({ id: '' }, office), paper), 'logo')!
+  assert.ok(logoOn(one(settings, 'card', 'back')).w > logoOn(back).w)
 })
 
 test('own words stay with their occasion, and an empty text brings the usual ones back', () => {
-  const fitr: Settings = { ...START, greeting: { ...START.greeting, day: 'fitr' } }, mine = changeWords(fitr, 'greeting', { greetingAr: 'عيدكم  مبارك\u202E', greetingEn: 'A blessed Eid' }, DAY)
+  const fitr: Settings = { ...START, greeting: { ...START.greeting, day: 'fitr' } }
+  const mine = changeWords(fitr, 'greeting', { greetingAr: 'عيدكم  مبارك\u202E', greetingEn: 'A blessed Eid' }, DAY)
   assert.deepEqual([wordsOn(one(mine, 'greeting')).greetingAr, wordsOn(one(mine, 'greeting')).greetingEn], ['عيدكم مبارك', 'A blessed Eid'])
-  assert.equal(wordsOn(one({ ...mine, greeting: { ...mine.greeting, day: 'national' } }, 'greeting')).greetingAr, greetingWords('national').greetingAr)
+  assert.equal(
+    wordsOn(one({ ...mine, greeting: { ...mine.greeting, day: 'national' } }, 'greeting')).greetingAr,
+    greetingWords('national').greetingAr)
   const back = changeWords(mine, 'greeting', { greetingAr: ' ', greetingEn: '' }, DAY)
   assert.deepEqual([back.texts['greeting.fitr'], wordsOn(one(back, 'greeting')).greetingAr], [{}, greetingWords('fitr').greetingAr])
   const card = changeWords(START, 'card', { foundEn: 'Is this your card?' })
@@ -61,20 +96,38 @@ test('own words stay with their occasion, and an empty text brings the usual one
 })
 
 test('a certificate: its facts, its date, who signs it, and who gets one', () => {
-  const settings: Settings = { ...START, certificate: { ...START.certificate, kind: 'finished', facts: { ar: { course: 'السلامة', hours: 'ساعتين' }, en: { course: 'Safety', hours: '2 hours' } }, date: '2026-12-23', signer: 'p1', people: ['p2', 'p5'] } }
+  const settings: Settings = {
+    ...START,
+    certificate: {
+      ...START.certificate,
+      kind: 'finished',
+      facts: { ar: { course: 'السلامة', hours: 'ساعتين' }, en: { course: 'Safety', hours: '2 hours' } },
+      date: '2026-12-23',
+      signer: 'p1',
+      people: ['p2', 'p5'],
+    },
+  }
   const design = one(settings, 'certificate'), words = wordsOn(design)
   assert.deepEqual(design.only, ['p2', 'p5'])
   assert.match(words.beforeEn!, /^The management of Ghaima Shades|^Ghaima Shades/)
   assert.match(words.afterEn!, /Safety/)
-  assert.ok(words.afterEn!.includes(written('2026-12-23', 'en')) && words.afterAr!.includes(written('2026-12-23', 'ar', false)), JSON.stringify(words))
-  assert.deepEqual([words.signerAr, words.signerEn, words.signerTitleEn], [SAMPLE_PEOPLE[0]!.nameAr, SAMPLE_PEOPLE[0]!.nameEn, SAMPLE_PEOPLE[0]!.titleEn])
+  assert.ok(
+    words.afterEn!.includes(written('2026-12-23', 'en')) && words.afterAr!.includes(written('2026-12-23', 'ar', false)),
+    JSON.stringify(words))
+  assert.deepEqual(
+    [words.signerAr, words.signerEn, words.signerTitleEn],
+    [SAMPLE_PEOPLE[0]!.nameAr, SAMPLE_PEOPLE[0]!.nameEn, SAMPLE_PEOPLE[0]!.titleEn])
   assert.equal(wordsOn(one(START, 'certificate')).signerAr, undefined, 'nobody signs until somebody is chosen')
   const typed = changeWords(settings, 'certificate', { signerEn: 'Somebody Else' })
   assert.equal(wordsOn(one(typed, 'certificate')).signerEn, 'Somebody Else')
 })
 
 test('hours can be typed as a number, and each kind of certificate says them in its own way', () => {
-  const after = (kind: Certificate, hours: string) => { const words = wordsOn(one({ ...START, certificate: { ...START.certificate, kind, facts: { ar: { course: 'السلامة', hours }, en: { course: 'Safety', hours } } } }, 'certificate')); return [words.afterAr, words.afterEn].join(' ').replaceAll('\u00A0', ' ') }
+  const after = (kind: Certificate, hours: string) => {
+    const facts = { ar: { course: 'السلامة', hours }, en: { course: 'Safety', hours } }
+    const words = wordsOn(one({ ...START, certificate: { ...START.certificate, kind, facts } }, 'certificate'))
+    return [words.afterAr, words.afterEn].join(' ').replaceAll('\u00A0', ' ')
+  }
   assert.match(after('attended', '2'), /ومدتها ساعتان\..*It lasted 2 hours\./)
   assert.match(after('finished', '٢'), /بعد ساعتين من التدريب\..*after 2 hours of training\./)
   assert.match(after('finished', 'ثلاثة أيام'), /بعد ثلاثة أيام من التدريب/)
@@ -86,16 +139,26 @@ test('a logo that shows the name already: the name is not written beside it, but
   assert.equal(wordsOn(one(settings, 'signature')).officeEn, undefined)
   assert.equal(wordsOn(one(START, 'signature')).officeEn, 'Ghaima Shades')
   const bare = { ...SAMPLE_OFFICE, logo: '' }
-  assert.equal(wordsOn(designsOf(settings, bare, SAMPLE_PEOPLE, DAY)[0]!, huda, bare).officeEn, 'Ghaima Shades', 'without a logo the name must be there')
+  assert.equal(
+    wordsOn(designsOf(settings, bare, SAMPLE_PEOPLE, DAY)[0]!, huda, bare).officeEn,
+    'Ghaima Shades',
+    'without a logo the name must be there')
   assert.ok(Object.values(wordsOn(one({ ...shown, nameInLogo: true }, 'card', 'back'))).join(' ').includes('12 Sample Street'))
 })
 
 test('the languages follow from the list, can be chosen for one piece, and each person can have an own one', () => {
   const arabic = SAMPLE_PEOPLE.map(({ nameEn, titleEn, ...person }) => person)
   assert.deepEqual([...new Set(designs(START, arabic).map(({ version }) => version))], ['ar'])
-  assert.deepEqual(designs({ ...START, card: { ...START.card, version: 'en' } }).map(({ kind, version }) => `${kind} ${version}`).filter(text => text.startsWith('card')), ['card en', 'card en'])
+  assert.deepEqual(
+    designs({ ...START, card: { ...START.card, version: 'en' } })
+      .map(({ kind, version }) => `${kind} ${version}`)
+      .filter(text => text.startsWith('card')),
+    ['card en', 'card en'])
   const ids = (person: Person) => Object.keys(wordsOn(one(START, 'signature'), person)).filter(id => id.startsWith('name')).sort()
-  assert.deepEqual([ids(huda), ids({ ...huda, version: 'ar' }), ids(SAMPLE_PEOPLE[8]!)], [['nameAr', 'nameEn'], ['nameAr'], ['nameEn']], 'the ninth has no Arabic name')
+  assert.deepEqual(
+    [ids(huda), ids({ ...huda, version: 'ar' }), ids(SAMPLE_PEOPLE[8]!)],
+    [['nameAr', 'nameEn'], ['nameAr'], ['nameEn']],
+    'the ninth has no Arabic name')
 })
 
 // ---- the days
@@ -104,29 +167,55 @@ test('the next occasion follows from the day, and the office can choose another 
   const next = occasionOf(START, DAY)
   assert.deepEqual(next, { day: 'ramadan', date: '2027-02-08', inDays: 46, expected: true })
   assert.deepEqual(nextOccasion(next), { ar: 'المناسبة القادمة: رمضان، بعد 46 يومًا', en: 'Next: Ramadan, in 46 days' })
-  assert.deepEqual([0, 1, 2, 7, 60].map(n => inDays(n)), [{ ar: 'اليوم', en: 'today' }, { ar: 'غدًا', en: 'tomorrow' }, { ar: 'بعد يومين', en: 'in 2 days' }, { ar: 'بعد 7 أيام', en: 'in 7 days' }, { ar: 'بعد 60 يومًا', en: 'in 60 days' }])
+  assert.deepEqual([0, 1, 2, 7, 60].map(n => inDays(n)), [
+    { ar: 'اليوم', en: 'today' },
+    { ar: 'غدًا', en: 'tomorrow' },
+    { ar: 'بعد يومين', en: 'in 2 days' },
+    { ar: 'بعد 7 أيام', en: 'in 7 days' },
+    { ar: 'بعد 60 يومًا', en: 'in 60 days' },
+  ])
   const chosen = occasionOf({ ...START, greeting: { ...START.greeting, day: 'national' } }, DAY)
   assert.deepEqual([chosen.day, chosen.date, chosen.expected], ['national', '2027-09-23', false])
   const seen = occasionOf({ ...START, greeting: { ...START.greeting, dates: { ramadan: '2027-02-09' } } }, DAY)
   assert.deepEqual([seen.date, seen.expected, seen.inDays], ['2027-02-09', false, 47])
-  assert.equal(occasionOf({ ...START, greeting: { ...START.greeting, dates: { ramadan: '2026-02-18' } } }, DAY).date, '2027-02-08', 'a date of last year says nothing about this one')
+  assert.equal(
+    occasionOf({ ...START, greeting: { ...START.greeting, dates: { ramadan: '2026-02-18' } } }, DAY).date,
+    '2027-02-08',
+    'a date of last year says nothing about this one')
   assert.equal(one(START, 'greeting', 'square', '2027-09-20').day, 'national')
 })
 
 test('in the middle of Ramadan the next occasion is proposed, and no day is ever "in -14 days"', () => {
   const proposed = (day: string) => occasionOf(START, day).day
-  assert.deepEqual(['2027-02-08', '2027-02-15', '2027-02-16', '2027-02-22', '2027-02-25', '2027-02-26', '2027-03-08', '2027-03-12', '2027-03-13'].map(proposed), ['ramadan', 'ramadan', 'founding', 'founding', 'founding', 'fitr', 'fitr', 'fitr', 'adha'])
-  assert.equal(occasionOf({ ...START, greeting: { ...START.greeting, day: 'ramadan' } }, '2027-02-20').inDays, -12, 'whoever still wants Ramadan gets this one and not next year\'s')
+  assert.deepEqual(
+    [
+      '2027-02-08', '2027-02-15', '2027-02-16', '2027-02-22', '2027-02-25', '2027-02-26', '2027-03-08', '2027-03-12',
+      '2027-03-13',
+    ].map(proposed),
+    ['ramadan', 'ramadan', 'founding', 'founding', 'founding', 'fitr', 'fitr', 'fitr', 'adha'])
+  assert.equal(
+    occasionOf({ ...START, greeting: { ...START.greeting, day: 'ramadan' } }, '2027-02-20').inDays,
+    -12,
+    'whoever still wants Ramadan gets this one and not next year\'s')
   assert.deepEqual([-1, -14].map(inDays), [{ ar: 'هذه الأيام', en: 'now' }, { ar: 'هذه الأيام', en: 'now' }])
 })
 
 test('the five days in their order, their dates in both calendars, and how long a greeting is offered', () => {
   const coming = occasionsFrom('2026-12-23')
-  assert.deepEqual(coming.map(({ day, date }) => [day, date]), [['ramadan', '2027-02-08'], ['founding', '2027-02-22'], ['fitr', '2027-03-09'], ['adha', '2027-05-16'], ['national', '2027-09-23']])
+  assert.deepEqual(coming.map(({ day, date }) => [day, date]), [
+    ['ramadan', '2027-02-08'], ['founding', '2027-02-22'], ['fitr', '2027-03-09'], ['adha', '2027-05-16'],
+    ['national', '2027-09-23'],
+  ])
   assert.equal(written('2026-12-23', 'ar').replaceAll('\u00A0', ' '), '14 رجب 1448هـ الموافق 23 ديسمبر 2026م')
-  assert.ok(!written('2026-12-23', 'ar').replace('الموافق', '').replaceAll(/هـ | /g, '').includes(' ') && !written('2026-12-23', 'en').includes(' '), 'a date never breaks in the middle')
+  assert.ok(
+    !written('2026-12-23', 'ar').replace('الموافق', '').replaceAll(/هـ | /g, '').includes(' ')
+      && !written('2026-12-23', 'en').includes(' '),
+    'a date never breaks in the middle')
   assert.deepEqual(coming.map(offeredUntil), ['2027-03-09', '2027-03-04', '2027-03-19', '2027-05-26', '2027-10-03'])
-  assert.deepEqual(occasionsFrom('2027-03-01')[0], { day: 'ramadan', date: '2027-02-08', inDays: -21, expected: true }, 'in the middle of Ramadan it is still Ramadan')
+  assert.deepEqual(
+    occasionsFrom('2027-03-01')[0],
+    { day: 'ramadan', date: '2027-02-08', inDays: -21, expected: true },
+    'in the middle of Ramadan it is still Ramadan')
   assert.equal(occasionsFrom('2027-03-11')[0]!.day, 'fitr')
   assert.equal(today(new Date(2026, 11, 24, 0, 30)), '2026-12-24', 'half an hour after midnight in Riyadh it is still yesterday in London')
 })
@@ -138,7 +227,8 @@ test('the days for a calendar: whole days, a reminder a week before, and lines t
   assert.ok(file.includes('DTSTART;VALUE=DATE:20270923\r\nDTEND;VALUE=DATE:20270924'))
   assert.ok(lines.every(line => new TextEncoder().encode(line).length <= 75))
   assert.equal(lines.at(-1), '')
-  const expected = (day: Occasion) => new RegExp(`UID:${day}-[^]*?END:VEVENT`).exec(file.replaceAll('\r\n ', ''))![0].includes('DESCRIPTION:موعد متوقع')
+  const expected = (day: Occasion) =>
+    new RegExp(`UID:${day}-[^]*?END:VEVENT`).exec(file.replaceAll('\r\n ', ''))![0].includes('DESCRIPTION:موعد متوقع')
   assert.deepEqual((['ramadan', 'fitr', 'adha', 'national', 'founding'] as const).map(expected), [true, true, true, false, false])
   assert.doesNotMatch(file, /غيمة|Ghaima|example/)
 })
@@ -152,9 +242,19 @@ test('the sentence below the colour says what white letters on it look like', ()
 test('"Corners: Square, Rounded, Circle": the shape that a look has by itself is no change, and other changes of the photo stay', () => {
   const card = one(START, 'card', 'front'), greeting = one(START, 'greeting')
   assert.deepEqual([cornersOf(card), cornersOf(greeting)], ['square', 'round'])
-  const wider = changeParts(START, card, 'photo', { scale: 0.9 }), after = (['round', 'circle', 'square'] as const).map(shape => changeCorners(wider, card, shape))
-  assert.deepEqual(after.map(settings => changeOf(settings, card, 'photo')), [{ scale: 0.9, corners: 0.25 }, { scale: 0.9, corners: 1 }, { scale: 0.9 }])
+  const wider = changeParts(START, card, 'photo', { scale: 0.9 })
+  const after = (['round', 'circle', 'square'] as const).map(shape => changeCorners(wider, card, shape))
+  assert.deepEqual(after.map(settings => changeOf(settings, card, 'photo')), [
+    { scale: 0.9, corners: 0.25 },
+    { scale: 0.9, corners: 1 },
+    { scale: 0.9 },
+  ])
   assert.deepEqual(after.map(settings => cornersOf(one(settings, 'card', 'front'))), ['round', 'circle', 'square'])
-  assert.deepEqual(changeOf(changeCorners(after[0]!, one(after[0]!, 'card', 'front'), 'square'), card, 'photo'), { scale: 0.9 }, 'back again, also from a changed card')
-  assert.deepEqual((['round', 'circle', 'square'] as const).map(shape => changeOf(changeCorners(START, greeting, shape), greeting, 'photo')), [undefined, { corners: 1 }, { corners: 0 }])
+  assert.deepEqual(
+    changeOf(changeCorners(after[0]!, one(after[0]!, 'card', 'front'), 'square'), card, 'photo'),
+    { scale: 0.9 },
+    'back again, also from a changed card')
+  assert.deepEqual(
+    (['round', 'circle', 'square'] as const).map(shape => changeOf(changeCorners(START, greeting, shape), greeting, 'photo')),
+    [undefined, { corners: 1 }, { corners: 0 }])
 })

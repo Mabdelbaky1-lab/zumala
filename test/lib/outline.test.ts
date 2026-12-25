@@ -6,7 +6,9 @@ import { colourAt } from '../../src/lib/seen.ts'
 
 /** Which of these points does the shape paint? */
 const painted = (d: string, ...points: Point[]): boolean[] => points.map(([x, y]) =>
-  colourAt([{ kind: 'drawing', id: 'd', box: { x: -100, y: -100, w: 200, h: 200 }, radius: 0, opacity: 1, marks: [{ fill: '#000000', d }] }], { x, y }) === '#000000')
+  colourAt(
+    [{ kind: 'drawing', id: 'd', box: { x: -100, y: -100, w: 200, h: 200 }, radius: 0, opacity: 1, marks: [{ fill: '#000000', d }] }],
+    { x, y }) === '#000000')
 
 test('a disc is round, and a ring has a hole', () => {
   assert.deepEqual(painted(disc(0, 0, 10), [0, 0], [9.9, 0], [7, 7], [7.2, 7.2], [0, 10.1]), [true, true, true, false, false])
@@ -15,8 +17,12 @@ test('a disc is round, and a ring has a hole', () => {
 
 test('a line has the thickness it was given, also in a corner, and a closed one keeps its middle free', () => {
   const line = stroke([[0, 0], [20, 0], [20, 20]], 4), frame = stroke([[0, 0], [20, 0], [20, 20], [0, 20]], 4, true)
-  assert.deepEqual(painted(line, [10, 1.9], [10, 2.1], [-0.1, 0], [21.9, -1.9], [18.1, 10], [17.9, 10], [20, 20.1]), [true, false, false, true, true, false, false])
-  assert.deepEqual(painted(frame, [10, 10], [10, 1.9], [1.9, 10], [-1.9, -1.9], [2.1, 2.1], [10, 18.1]), [false, true, true, true, false, true])
+  assert.deepEqual(painted(line, [10, 1.9], [10, 2.1], [-0.1, 0], [21.9, -1.9], [18.1, 10], [17.9, 10], [20, 20.1]), [
+    true, false, false, true, true, false, false,
+  ])
+  assert.deepEqual(painted(frame, [10, 10], [10, 1.9], [1.9, 10], [-1.9, -1.9], [2.1, 2.1], [10, 18.1]), [
+    false, true, true, true, false, true,
+  ])
   assert.ok(Math.max(...stroke([[0, 0], [50, 1], [0, 2]], 4).match(/-?[\d.]+/g)!.map(Number)) < 56, 'a very sharp corner is no spike')
 })
 

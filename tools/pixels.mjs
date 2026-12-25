@@ -12,7 +12,9 @@ export function unfilter(raw, w, h, bytes) {
       case 2: if (y) for (let i = 0; i < row; i++) out[to + i] += out[before + i]; break
       case 3: for (let i = 0; i < row; i++) out[to + i] += ((i < bytes ? 0 : out[to + i - bytes]) + (y ? out[before + i] : 0)) >> 1; break
       case 4: for (let i = 0; i < row; i++) {
-        const left = i < bytes ? 0 : out[to + i - bytes], up = y ? out[before + i] : 0, corner = y && i >= bytes ? out[before + i - bytes] : 0
+        const left = i < bytes ? 0 : out[to + i - bytes]
+        const up = y ? out[before + i] : 0
+        const corner = y && i >= bytes ? out[before + i - bytes] : 0
         const a = Math.abs(up - corner), b = Math.abs(left - corner), c = Math.abs(left + up - 2 * corner)
         out[to + i] += a <= b && a <= c ? left : b <= c ? up : corner
       }
@@ -46,7 +48,10 @@ export function inkOf({ w, h, bytes, pixels }, blank) {
 
 const REACH = 6 // so many pixels a line is looked for around its place
 
-/** Looks for one line of text in two pictures. area: [left, top, right, bottom]. alike: 1 is the same pattern of ink. dx, dy: how far one has to be moved. */
+/**
+ * Looks for one line of text in two pictures. area: [left, top, right, bottom]. alike: 1 is the same pattern of ink. dx, dy:
+ * how far one has to be moved.
+ */
 export function compare(a, b, area) {
   const p = sumsOf(a, area), q = sumsOf(b, area), sideways = bestMove(p.columns, q.columns), down = bestMove(p.rows, q.rows)
   return { alike: sideways.alike, dx: sideways.by, dy: down.by }
@@ -65,7 +70,11 @@ export function difference(a, b, [left, top, right, bottom]) {
 
 /** The ink of an area, added up for each column and for each row, and a little beyond its ends. */
 function sumsOf(ink, [left, top, right, bottom]) {
-  const sums = length => Array(Math.ceil(length) + 2 * REACH).fill(0), columns = sums(right - left), rows = sums(bottom - top), x0 = Math.floor(left), y0 = Math.floor(top)
+  const sums = length => Array(Math.ceil(length) + 2 * REACH).fill(0)
+  const columns = sums(right - left)
+  const rows = sums(bottom - top)
+  const x0 = Math.floor(left)
+  const y0 = Math.floor(top)
   for (let y = 0; y < rows.length; y++) for (let x = 0; x < columns.length; x++) {
     const X = x0 - REACH + x, Y = y0 - REACH + y, inColumns = Y >= y0 && Y < bottom, inRows = X >= x0 && X < right
     if (!inColumns && !inRows) continue
@@ -79,7 +88,9 @@ function sumsOf(ink, [left, top, right, bottom]) {
 function bestMove(p, q) {
   let best = { alike: -1, by: 0 }
   for (let by = -REACH; by <= REACH; by++) {
-    const from = Math.max(0, by), to = Math.min(p.length, p.length + by), alike = correlation(p.slice(from, to), q.slice(from - by, to - by))
+    const from = Math.max(0, by)
+    const to = Math.min(p.length, p.length + by)
+    const alike = correlation(p.slice(from, to), q.slice(from - by, to - by))
     if (alike > best.alike + 1e-9 || (alike > best.alike - 1e-9 && Math.abs(by) < Math.abs(best.by))) best = { alike, by }
   }
   return best

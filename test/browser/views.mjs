@@ -1,4 +1,5 @@
-// Every state that the page can be in, for the tests that look at all of it. Only two are missing, because they come with a download: the bar while it is made, and "ready".
+// Every state that the page can be in, for the tests that look at all of it. Only two are missing, because they come with a
+// download: the bar while it is made, and "ready".
 const FIRST = { tab: 'all', together: false, paper: 'list', slip: undefined, part: undefined, sheet: undefined }
 const VIEWS = [
   {}, { together: true }, { paper: 'bring' }, { slip: 'crop' }, { tab: 'card', slip: 'part', part: { page: 'front', id: 'nameEn' } },

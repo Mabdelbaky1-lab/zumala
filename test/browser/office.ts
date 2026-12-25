@@ -20,29 +20,45 @@ export const OFFICE: Office = { ...SAMPLE_OFFICE, pictureFolder: 'https://www.ex
 export const here = { people: [] as Person[], pictures: new Map() as Pictures, kit: browserKit(new Map()) }
 export const person = (id: string): Person => here.people.find(person => person.id === id)!
 
-/** rules: the style sheet with the fonts of the project. A browser says nothing when a font is missing, it takes one of the computer. Then every number here would be about another font. */
+/**
+ * rules: the style sheet with the fonts of the project. A browser says nothing when a font is missing, it takes one of the
+ * computer. Then every number here would be about another font.
+ */
 export async function useFonts(rules: string): Promise<void> {
   document.head.append(Object.assign(document.createElement('style'), { textContent: rules }))
   await loadFonts(true)
-  for (const { family, weight } of [...cutsOf(true), { family: 'Tahoma', weight: 400 }, { family: 'Tahoma', weight: 700 }]) for (const word of ['هدى', 'Huda', '0123'])
-    if (!(await document.fonts.load(fontAt(family, weight), word)).length) throw new Error(`No font file has "${word}" in ${family}, ${weight}`)
+  for (const { family, weight } of [...cutsOf(true), { family: 'Tahoma', weight: 400 }, { family: 'Tahoma', weight: 700 }]) {
+    for (const word of ['هدى', 'Huda', '0123'])
+      if (!(await document.fonts.load(fontAt(family, weight), word)).length) {
+        throw new Error(`No font file has "${word}" in ${family}, ${weight}`)
+      }
+  }
 }
 
 /** The list goes in without the names of the photos: these are matched by themselves. */
 export async function start() {
-  const headings = Object.fromEntries(FIELDS.map(field => [field, FIELD_NAMES[field].ar])) as Record<Field, string>, sample = await samplePictures()
+  const headings = Object.fromEntries(FIELDS.map(field => [field, FIELD_NAMES[field].ar])) as Record<Field, string>
+  const sample = await samplePictures()
   const list = rowsOf(SAMPLE_PEOPLE.map(({ photo: _photo, ...person }) => person), headings).map(row => row.join('\t')).join('\n')
   const files = [...sample].map(([name, { file }]) => new File([file], name)), logo = files.find(({ name }) => name === 'logo')!
   const { job, problems, count, leftOut, unsure } = await prepare(list, files.filter(file => file !== logo), logo, OFFICE, START)
   Object.assign(here, { people: job.people, pictures: job.pictures, kit: job.kit })
   const plain = (people: Person[]) => JSON.stringify(people.map(person => (['id', ...FIELDS] as const).map(key => person[key] || '')))
   return {
-    people: job.people.length, photos: job.people.filter(({ photo }) => photo).length, home: job.office.home, count, leftOut, unsure, same: plain(job.people) === plain(SAMPLE_PEOPLE),
+    people: job.people.length,
+    photos: job.people.filter(({ photo }) => photo).length,
+    home: job.office.home,
+    count,
+    leftOut,
+    unsure,
+    same: plain(job.people) === plain(SAMPLE_PEOPLE),
     problems: problems.map(({ person = 'all', code, sure }) => `${person} ${code}${sure ? '' : '?'}`),
   }
 }
 
-export const jobFor = (people: Person[], designs: Design[], office = OFFICE): Job => ({ people, office, designs, pictures: here.pictures, kit: here.kit, language: 'ar' })
+export const jobFor = (people: Person[], designs: Design[], office = OFFICE): Job => ({
+  people, office, designs, pictures: here.pictures, kit: here.kit, language: 'ar',
+})
 
 /** The same change by hand on every look of one kind. */
 export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] =>
@@ -51,7 +67,12 @@ export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] =
 /** All looks of one kind, each with both languages, in Arabic and in English. more: other settings for this kind. */
 export function every(kind: Offering, more: object = {}, changes: Settings['changes'] = {}): Design[] {
   return (['both', 'ar', 'en'] as const).flatMap(version => LOOKS[kind].flatMap(({ id }) =>
-    designsOf({ ...START, changes, [kind]: { ...START[kind], look: id, version, ...more } }, OFFICE, here.people, DAY).filter(design => design.kind === kind)))
+    designsOf(
+      { ...START, changes, [kind]: { ...START[kind], look: id, version, ...more } },
+      OFFICE,
+      here.people,
+      DAY).filter(design => design.kind === kind)))
 }
 /** What a design is called in the answers of a test. */
-export const titleOf = ({ kind, id, part, day, version, hand }: Design): string => [kind, id, part, day, version, hand && 'by hand'].filter(Boolean).join(' ')
+export const titleOf = ({ kind, id, part, day, version, hand }: Design): string =>
+  [kind, id, part, day, version, hand && 'by hand'].filter(Boolean).join(' ')

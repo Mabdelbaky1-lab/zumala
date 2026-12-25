@@ -6,20 +6,63 @@ import { readRows } from '../../src/lib/rows.ts'
 
 test('headings in both languages, in the spellings that people use', () => {
   const same: [string, string[]][] = [
-    ['nameAr', ['الاسم بالعربي', 'الإسم بالعربى', 'اسم الموظف (عربي)', 'الاسم باللغة العربية', 'Name (AR)', 'Arabic Name', 'name_ar', 'nameAr', 'Full Name - Arabic', 'الأسم عربي']],
-    ['nameEn', ['الاسم بالإنجليزي', 'الاسم بالانجليزي', 'الاسم انجليزي', 'Name (EN)', 'English Name', 'Employee Name (English)', 'NAME_EN', 'الاسم باللغة الإنجليزية']],
-    ['name', ['الاسم', 'اسم', 'إسم', 'الإسم', 'اسم الموظف', 'Name', 'NAME:', 'Full Name', 'Employee Name', 'الاسم / Name', 'Name as in passport', 'الاسم حسب الهوية', 'الاسم الرباعي']],
+    [
+      'nameAr',
+      [
+        'الاسم بالعربي', 'الإسم بالعربى', 'اسم الموظف (عربي)', 'الاسم باللغة العربية', 'Name (AR)', 'Arabic Name', 'name_ar',
+        'nameAr', 'Full Name - Arabic', 'الأسم عربي',
+      ],
+    ],
+    [
+      'nameEn',
+      [
+        'الاسم بالإنجليزي', 'الاسم بالانجليزي', 'الاسم انجليزي', 'Name (EN)', 'English Name', 'Employee Name (English)',
+        'NAME_EN', 'الاسم باللغة الإنجليزية',
+      ],
+    ],
+    [
+      'name',
+      [
+        'الاسم', 'اسم', 'إسم', 'الإسم', 'اسم الموظف', 'Name', 'NAME:', 'Full Name', 'Employee Name', 'الاسم / Name',
+        'Name as in passport', 'الاسم حسب الهوية', 'الاسم الرباعي',
+      ],
+    ],
     ['titleAr', ['المسمى الوظيفي عربي', 'Job Title (Arabic)', 'المسمى الوظيفي بالعربي']],
     ['title', ['المسمى الوظيفي', 'المسمي الوظيفى', 'مسمى وظيفي', 'الوظيفة', 'المنصب', 'Job Title', 'JobTitle', 'Position', 'Designation']],
     ['dept', ['القسم', 'الإدارة', 'الاداره', 'اسم الإدارة', 'Department', 'Dept.', 'Department Name']],
-    ['number', ['الرقم الوظيفي', 'رقم الموظف', 'الرقم الوظيفى', 'Employee ID', 'Emp. No.', 'EMP_NO', 'Staff No', 'Staff number', 'Badge #', 'Emp #', 'Employee Code']],
-    ['mobile', ['الجوال', 'جوال', 'رقم الجوال', 'رقم التواصل', 'رقم الجوّال', 'الموبايل', 'رقم الواتساب', 'الهاتف المحمول', 'Mobile', 'Mobile No.', 'Mobile Number', 'Cell Phone', 'WhatsApp']],
+    [
+      'number',
+      [
+        'الرقم الوظيفي', 'رقم الموظف', 'الرقم الوظيفى', 'Employee ID', 'Emp. No.', 'EMP_NO', 'Staff No', 'Staff number',
+        'Badge #', 'Emp #', 'Employee Code',
+      ],
+    ],
+    [
+      'mobile',
+      [
+        'الجوال', 'جوال', 'رقم الجوال', 'رقم التواصل', 'رقم الجوّال', 'الموبايل', 'رقم الواتساب', 'الهاتف المحمول', 'Mobile',
+        'Mobile No.', 'Mobile Number', 'Cell Phone', 'WhatsApp',
+      ],
+    ],
     ['phone', ['الهاتف', 'رقم الهاتف', 'تلفون', 'هاتف العمل', 'Phone', 'Tel.', 'Telephone', 'Office Phone']],
     ['ext', ['التحويلة', 'رقم التحويلة', 'Ext', 'Ext.', 'Extension']],
     ['email', ['البريد الإلكتروني', 'البريد الالكتروني', 'الايميل', 'الإيميل', 'E-mail', 'Email', 'e-mail address', 'Email Address']],
     ['photo', ['الصورة', 'صورة', 'Photo', 'Picture file']],
-    ['private', ['رقم الهوية', 'رقم الهويه', 'الهوية الوطنية', 'السجل المدني', 'رقم الإقامة', 'رقم الاقامه', 'National ID', 'Iqama No.', 'ID Number', 'Passport No', 'IBAN', 'رقم الآيبان', 'الراتب الأساسي', 'Basic Salary', 'تاريخ الميلاد', 'Date of Birth', 'DOB', 'الجنسية', 'Nationality']],
-    ['skip', ['م', '#1 No.', 'S/N', 'Sr. No.', 'المدير المباشر', 'اسم المدير المباشر', 'Line Manager', 'Manager Name', 'Company Name', 'اسم الشركة', 'ملاحظات', 'تاريخ التعيين', 'Joining Date', 'اسم المستخدم', 'Emergency Contact Name']],
+    [
+      'private',
+      [
+        'رقم الهوية', 'رقم الهويه', 'الهوية الوطنية', 'السجل المدني', 'رقم الإقامة', 'رقم الاقامه', 'National ID', 'Iqama No.',
+        'ID Number', 'Passport No', 'IBAN', 'رقم الآيبان', 'الراتب الأساسي', 'Basic Salary', 'تاريخ الميلاد', 'Date of Birth',
+        'DOB', 'الجنسية', 'Nationality',
+      ],
+    ],
+    [
+      'skip',
+      [
+        'م', '#1 No.', 'S/N', 'Sr. No.', 'المدير المباشر', 'اسم المدير المباشر', 'Line Manager', 'Manager Name', 'Company Name',
+        'اسم الشركة', 'ملاحظات', 'تاريخ التعيين', 'Joining Date', 'اسم المستخدم', 'Emergency Contact Name',
+      ],
+    ],
     ['first', ['الاسم الأول', 'الاسم الاول', 'First Name', 'firstName', 'Given name']],
     ['family', ['اسم العائلة', 'اسم العائله', 'العائلة', 'اللقب', 'Last Name', 'Surname', 'Family Name']],
   ]
@@ -27,7 +70,10 @@ test('headings in both languages, in the spellings that people use', () => {
   for (const other of ['', 'هدى الحربي', 'Huda Al-Harbi', 'Riyadh', '0501234567']) assert.equal(readHeading(other), undefined, other)
 })
 
-const people = (text: string) => { const rows = readRows(text), reading = readColumns(rows); return { ...takePeople(rows, reading), uses: reading.columns.map(c => c.use), columns: reading.columns } }
+const people = (text: string) => {
+  const rows = readRows(text), reading = readColumns(rows)
+  return { ...takePeople(rows, reading), uses: reading.columns.map(c => c.use), columns: reading.columns }
+}
 
 test('a typical list: title on top, row numbers, headings in Arabic', () => {
   const { people: list, uses } = people('قائمة الموظفين 2026\t\t\t\t\n\t\t\t\t\nم\tالرقم الوظيفي\tالاسم\tالمسمى الوظيفي\tالجوال\n1\t0101\tهدى الحربي\tمديرة المبيعات\t0501234567\n2\t0102\tأحمد  الزهراني \tمحاسب\t0509876543\n\t\t\t\t\nالمجموع\t2\t\t\t')
@@ -54,7 +100,9 @@ test('names in parts are put together, in each language', () => {
 test('an Arabic name that lost letters stays an Arabic name, and does not push the English one out', () => {
   const lost = new TextDecoder('windows-1252').decode(new TextEncoder().encode('الحداد').subarray(0, -1)) // "Ø§Ù„Ø\u00ADØ¯Ø§Ø"
   const expected = [{ id: 'p1', nameAr: lost.replaceAll('\u00AD', ''), nameEn: 'Khalid' }]
-  for (const headings of ['الاسم,Name', 'الاسم الأول,First Name']) assert.deepEqual(people(`${headings}\n${lost},Khalid`).people, expected, headings)
+  for (const headings of ['الاسم,Name', 'الاسم الأول,First Name']) {
+    assert.deepEqual(people(`${headings}\n${lost},Khalid`).people, expected, headings)
+  }
   assert.deepEqual(people(`${lost} ${lost},Khalid Al-Haddad`).uses, ['nameAr', 'nameEn'])
 })
 
@@ -76,7 +124,13 @@ test('no headings: the cells say what they are', () => {
 })
 
 test('a heading that only says "number": the cells decide what it is, and 1, 2, 3 is left out', () => {
-  const second = (heading: string, cells: string[]) => { const { use, because } = people([`الاسم,${heading}`, ...cells.map((cell, i) => `${['هدى الوراق', 'خالد الحداد', 'ريم الكيال'][i]},${cell}`)].join('\n')).columns[1]!; return `${use}, ${because}` }
+  const second = (heading: string, cells: string[]) => {
+    const { use, because } = people([
+      `الاسم,${heading}`,
+      ...cells.map((cell, i) => `${['هدى الوراق', 'خالد الحداد', 'ريم الكيال'][i]},${cell}`),
+    ].join('\n')).columns[1]!
+    return `${use}, ${because}`
+  }
   for (const heading of ['الرقم', 'رقم', 'No.', 'Number', '#']) {
     assert.equal(second(heading, ['1', '2', '3']), 'skip, nothing', heading)
     assert.equal(second(heading, ['0101', '0107', '0130']), 'number, content', heading)
@@ -84,7 +138,10 @@ test('a heading that only says "number": the cells decide what it is, and 1, 2, 
     assert.equal(second(heading, ['1000000008', '2000000006', '1000000008']), 'private, content', heading)
   }
   assert.equal(second('رقم العقد', ['701', '702', '703']), 'skip, heading', 'the number of something else')
-  assert.deepEqual(people('الرقم,الاسم,الرقم الوظيفي\n7,هدى الوراق,0101\n9,خالد الحداد,0102').uses, ['skip', 'name', 'number'], 'there is a better one')
+  assert.deepEqual(
+    people('الرقم,الاسم,الرقم الوظيفي\n7,هدى الوراق,0101\n9,خالد الحداد,0102').uses,
+    ['skip', 'name', 'number'],
+    'there is a better one')
 })
 
 test('private columns are recognised and never taken in, even under a harmless heading', () => {
@@ -101,7 +158,10 @@ test('a title of Mr and Mrs is not a job title, and a second mobile column is no
 
 test('the name of the company or of a department above the list is not the row of headings', () => {
   const body = 'الاسم,المسمى الوظيفي,الجوال\nهدى الوراق,محاسبة,0500000001\nخالد الحداد,سائق,0500000002'
-  for (const title of ['شركة غيمة للمظلات,,', 'إدارة الموارد البشرية,,', 'شركة غيمة للمظلات,,\nقسم المبيعات,,\n,,', 'القسم: المبيعات,التاريخ: ديسمبر,', 'Company: Ghaima Shades,,', 'شركة غيمة,شركة غيمة,شركة غيمة']) {
+  for (const title of [
+    'شركة غيمة للمظلات,,', 'إدارة الموارد البشرية,,', 'شركة غيمة للمظلات,,\nقسم المبيعات,,\n,,',
+    'القسم: المبيعات,التاريخ: ديسمبر,', 'Company: Ghaima Shades,,', 'شركة غيمة,شركة غيمة,شركة غيمة',
+  ]) {
     const { people: list, uses } = people(`${title}\n${body}`)
     assert.deepEqual([list.map(person => person.nameAr), uses], [['هدى الوراق', 'خالد الحداد'], ['name', 'title', 'mobile']], title)
   }
@@ -110,23 +170,37 @@ test('the name of the company or of a department above the list is not the row o
 })
 
 test('headings between the people and notes below them are no people', () => {
-  const rows = ['الاسم,Name,المسمى الوظيفي,الجوال', 'قسم المبيعات,,,', 'هدى الوراق,Huda Al-Warraq,مديرة,0500000001', 'قسم المستودع,قسم المستودع,قسم المستودع,قسم المستودع', 'Warehouse Department,,,', 'خالد الحداد,Khalid Al-Haddad,سائق,0500000002', 'ريم الكيال,,,', '64,,,', 'إعداد: هدى الوراق,,مديرة,اعتماد المدير: .......']
+  const rows = [
+    'الاسم,Name,المسمى الوظيفي,الجوال', 'قسم المبيعات,,,', 'هدى الوراق,Huda Al-Warraq,مديرة,0500000001',
+    'قسم المستودع,قسم المستودع,قسم المستودع,قسم المستودع', 'Warehouse Department,,,',
+    'خالد الحداد,Khalid Al-Haddad,سائق,0500000002', 'ريم الكيال,,,', '64,,,', 'إعداد: هدى الوراق,,مديرة,اعتماد المدير: .......',
+  ]
   const { people: list, leftOut } = people(rows.join('\n'))
-  assert.deepEqual(list.map(person => person.nameAr), ['هدى الوراق', 'خالد الحداد', 'ريم الكيال'], 'a person with nothing but a name is a person')
-  assert.deepEqual(leftOut.map(({ row, why }) => `${row} ${why}`), ['2 no-person', '4 no-person', '5 no-person', '8 no-name', '9 no-person'])
+  assert.deepEqual(
+    list.map(person => person.nameAr),
+    ['هدى الوراق', 'خالد الحداد', 'ريم الكيال'],
+    'a person with nothing but a name is a person')
+  assert.deepEqual(leftOut.map(({ row, why }) => `${row} ${why}`), [
+    '2 no-person', '4 no-person', '5 no-person', '8 no-name', '9 no-person',
+  ])
   assert.deepEqual(people('الاسم\nقسم المبيعات\nهدى الوراق').people.length, 2, 'names only: nothing tells a department from a person')
 })
 
 test('"there is none" is an empty cell, and a stretched name is written as usual', () => {
   const { people: list } = people('الاسم,Name,الجوال,البريد الإلكتروني\nمحـــمد الكيّـال,Na Li,لا يوجد,N/A\nهدى الوراق,Huda,-,NA\nخالد الحداد,Khalid,0500000001,لايوجد')
-  assert.deepEqual(list, [{ id: 'p1', nameAr: 'محمد الكيّال', nameEn: 'Na Li' }, { id: 'p2', nameAr: 'هدى الوراق', nameEn: 'Huda' }, { id: 'p3', nameAr: 'خالد الحداد', nameEn: 'Khalid', mobile: '0500000001' }])
+  assert.deepEqual(list, [
+    { id: 'p1', nameAr: 'محمد الكيّال', nameEn: 'Na Li' },
+    { id: 'p2', nameAr: 'هدى الوراق', nameEn: 'Huda' },
+    { id: 'p3', nameAr: 'خالد الحداد', nameEn: 'Khalid', mobile: '0500000001' },
+  ])
 })
 
 test('rows that are not people are left out and reported', () => {
   const { people: list, leftOut } = people('الاسم,الجوال\nهدى الحربي,0501234567\nالاسم,الجوال\n-,\nأحمد الزهراني,0509876543\nالإجمالي,2')
   assert.equal(list.length, 2)
   assert.deepEqual(leftOut, [{ row: 3, why: 'heading-again' }, { row: 4, why: 'no-name' }, { row: 6, why: 'total' }])
-  const beside = people(',Name,Name AR\n,Priya,Priya\n,Huda,هدى\n,Name,Name AR') // the list begins in the second column, and somebody has the same name in both
+  // The list begins in the second column, and somebody has the same name in both
+  const beside = people(',Name,Name AR\n,Priya,Priya\n,Huda,هدى\n,Name,Name AR')
   assert.deepEqual(beside.people.map(({ nameEn }) => nameEn), ['Priya', 'Huda'])
   assert.deepEqual(beside.leftOut, [{ row: 4, why: 'heading-again' }])
 })

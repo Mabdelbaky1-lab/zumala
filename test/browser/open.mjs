@@ -14,9 +14,16 @@ async function fontRules() {
   return whole + standIn(whole, 400, 'Tahoma') + standIn(whole, 700, 'Tahoma Bold')
 }
 
-/** A mail is set in Tahoma, which Windows and macOS have. A server with Linux may have no Arabic letters at all: there the ones of the project take its place. */
+/**
+ * A mail is set in Tahoma, which Windows and macOS have. A server with Linux may have no Arabic letters at all: there the ones
+ * of the project take its place.
+ */
 const standIn = (rules, weight, local) =>
-  rules.split('\n').filter(rule => rule.includes("'Alyamama'")).map(rule => rule.replace("'Alyamama'", 'Tahoma').replace('400 900', weight).replace('src:', `src:local('${local}'),`)).join('\n')
+  rules
+    .split('\n')
+    .filter(rule => rule.includes("'Alyamama'"))
+    .map(rule => rule.replace("'Alyamama'", 'Tahoma').replace('400 900', weight).replace('src:', `src:local('${local}'),`))
+    .join('\n')
 
 /** A page with window.proof, see proof.ts. how: for browser.page(). sample: what the check says about the list of the sample office. */
 export async function openProof(browser, how) {
@@ -26,4 +33,5 @@ export async function openProof(browser, how) {
 }
 
 /** Fails when a page has asked for anything that does not lie on this computer. */
-export const askedNobody = page => assert.deepEqual(page.asked.filter(address => !/^(file|data|blob):/.test(address)), [], 'the page has asked somebody else for something')
+export const askedNobody = page =>
+  assert.deepEqual(page.asked.filter(address => !/^(file|data|blob):/.test(address)), [], 'the page has asked somebody else for something')

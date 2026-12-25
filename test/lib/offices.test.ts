@@ -2,7 +2,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { ListError, SAMPLE_PEOPLE, checkPeople, countOf, homeOf, mainSheet, matchPhotos, openList, openText, readColumns, readPhone, takePeople } from '../../src/lib/index.ts'
+import {
+  ListError, SAMPLE_PEOPLE, checkPeople, countOf, homeOf, mainSheet, matchPhotos, openList, openText, readColumns, readPhone,
+  takePeople,
+} from '../../src/lib/index.ts'
 import { openZip } from '../../src/lib/zip.ts'
 import { lists } from '../files/lists.ts'
 
@@ -19,11 +22,17 @@ async function read(name: string, withHidden = false) {
 }
 
 test('the files are the ones that lists.ts describes', async () => {
-  const parts = async (bytes: Uint8Array) => { const zip = openZip(bytes); return Promise.all(zip.names.map(async name => [name, await zip.read(name)])) }
+  const parts = async (bytes: Uint8Array) => {
+    const zip = openZip(bytes)
+    return Promise.all(zip.names.map(async name => [name, await zip.read(name)]))
+  }
   const written = await lists()
-  assert.deepEqual([...written.keys()].sort(), readdirSync(FOLDER).filter(name => /\.(xlsx?|csv)$|^(messy|garbled).*\.txt$/.test(name)).sort())
+  assert.deepEqual(
+    [...written.keys()].sort(),
+    readdirSync(FOLDER).filter(name => /\.(xlsx?|csv)$|^(messy|garbled).*\.txt$/.test(name)).sort())
   for (const [name, bytes] of written) {
-    if (bytes[0] === 0x50) assert.deepEqual(await parts(bytesOf(name)), await parts(bytes), name) // the packed bytes may differ from one computer to the next
+    // The packed bytes may differ from one computer to the next
+    if (bytes[0] === 0x50) assert.deepEqual(await parts(bytesOf(name)), await parts(bytes), name)
     else assert.deepEqual(bytesOf(name), bytes, name)
   }
 })
@@ -54,20 +63,33 @@ test('every list arrives with all of its people, and says what is the matter wit
 test('the messy list: reasons for the rows without a person, and nothing private arrives', async () => {
   for (const name of ['messy-64.xlsx', 'messy-64.txt', 'messy-64.csv']) {
     const { reading, people, home, leftOut } = await read(name)
-    assert.deepEqual(leftOut, [{ row: 44, why: 'heading-again' }, { row: 57, why: 'no-name' }, { row: 72, why: 'total' }, { row: 74, why: 'no-person' }], name)
-    assert.deepEqual(reading.columns.filter(({ use }) => use === 'private').map(({ heading }) => heading), ['رقم الهوية', 'الراتب الاساسي'], name)
+    assert.deepEqual(
+      leftOut,
+      [{ row: 44, why: 'heading-again' }, { row: 57, why: 'no-name' }, { row: 72, why: 'total' }, { row: 74, why: 'no-person' }],
+      name)
+    assert.deepEqual(
+      reading.columns.filter(({ use }) => use === 'private').map(({ heading }) => heading),
+      ['رقم الهوية', 'الراتب الاساسي'],
+      name)
     const everything = JSON.stringify(people)
     assert.doesNotMatch(everything, /1000000\d{3}/, name)               // an ID number
     assert.doesNotMatch(everything, /"([5-9]|1[01])\d00"/, name)        // a salary
     assert.doesNotMatch(everything, /2021|إجازة/, name)                 // the first day at work, and why somebody is away
-    assert.deepEqual([0, 1, 4, 5].map(i => readPhone(people[i]!.mobile!, home).dial), ['+966522000101', '+966522000102', '+966522000105', '+966522000106'], name) // four spellings
+    // Four spellings
+    assert.deepEqual(
+      [0, 1, 4, 5].map(i => readPhone(people[i]!.mobile!, home).dial),
+      ['+966522000101', '+966522000102', '+966522000105', '+966522000106'],
+      name)
     assert.deepEqual([people[1]!.nameAr, people[14]!.nameAr, people[14]!.nameEn], ['هند الصراف', 'ماجد البنا', 'Majed Al-Banna'], name)
   }
 })
 
 test('every branch on a sheet of its own', async () => {
   const { list } = await read('three-branches.xlsx')
-  const people = await Promise.all(list.sheets.map(async ({ name, read }) => { const { rows } = await read(); return [name, takePeople(rows, readColumns(rows)).people.length] }))
+  const people = await Promise.all(list.sheets.map(async ({ name, read }) => {
+    const { rows } = await read()
+    return [name, takePeople(rows, readColumns(rows)).people.length]
+  }))
   assert.deepEqual(people, [['الرياض', 14], ['جدة', 9], ['الدمام', 7]])
 })
 
@@ -105,7 +127,9 @@ test('mobile numbers that Excel has cut are one thing to fix, and the whole list
 test('28 of the 30 photos are found by their names', () => {
   const files = readdirSync(new URL('photos/', FOLDER)), { found, unsure } = matchPhotos(files, SAMPLE_PEOPLE)
   assert.deepEqual([files.length, found.size, unsure.sort()], [30, 28, ['IMG_4471.jpg', 'waleed (1).jpg']])
-  assert.deepEqual(['p7', 'p13', 'p15', 'p17', 'p20'].map(id => found.get(id)?.normalize()), [undefined, 'ندى الكحال.jpg', '0115 Hamdi.JPG', 'IMG_0117 (2).jpg', '120.jpg'])
+  assert.deepEqual(['p7', 'p13', 'p15', 'p17', 'p20'].map(id => found.get(id)?.normalize()), [
+    undefined, 'ندى الكحال.jpg', '0115 Hamdi.JPG', 'IMG_0117 (2).jpg', '120.jpg',
+  ])
   for (const name of files) assert.deepEqual(sizeOf(bytesOf(`photos/${name}`)), name === '0125.jpg' ? [118, 148] : [400, 500], name)
 })
 /** Width and height stand behind the mark FF C0 of a JPG. */

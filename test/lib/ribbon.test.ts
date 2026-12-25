@@ -12,13 +12,19 @@ const colours = palette(COLOUR), [ground, signs, grains] = threads(colours) as [
 const marksOf = (page: Page) => page.items.flatMap(item => (item.kind === 'drawing' ? item.marks : []))
 /** The box around everything of one colour. */
 function around(page: Page, colour: string): Box | undefined {
-  const places = marksOf(page).filter(({ fill }) => fill === colour).flatMap(({ d }) => stepsOf(d).flatMap(([, numbers]) => numbers)), xs = places.filter((_, i) => i % 2 === 0), ys = places.filter((_, i) => i % 2 === 1)
-  return places.length ? { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) } : undefined
+  const places = marksOf(page).filter(({ fill }) => fill === colour).flatMap(({ d }) => stepsOf(d).flatMap(([, numbers]) => numbers))
+  const xs = places.filter((_, i) => i % 2 === 0)
+  const ys = places.filter((_, i) => i % 2 === 1)
+  return places.length
+    ? { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) }
+    : undefined
 }
 const drawn = (page: Page) => JSON.stringify(marksOf(page))
 
 test('one person has one band, from the Arabic name if there is one', () => {
-  const huda = SAMPLE_PEOPLE[1]!, shafiq = SAMPLE_PEOPLE[8]!, band = (person: Parameters<typeof ribbon>[0]) => drawn(ribbon(person, 745, 40, colours))
+  const huda = SAMPLE_PEOPLE[1]!
+  const shafiq = SAMPLE_PEOPLE[8]!
+  const band = (person: Parameters<typeof ribbon>[0]) => drawn(ribbon(person, 745, 40, colours))
   assert.equal(band(huda), band({ nameAr: huda.nameAr }))
   assert.notEqual(band(huda), band({ nameEn: huda.nameEn }))
   assert.equal(band(shafiq), band({ nameEn: 'Shafiq Mondal' }), 'without an Arabic name the English one is woven by its sound')
@@ -43,11 +49,20 @@ test('30 signs in the order of the alphabet, each in the middle of its square, w
   for (const { letter, page } of all) {
     const sign = around(page, signs)!, dots = around(page, grains), middle = page.w / 2
     assert.deepEqual([page.w, around(page, ground)], [page.h, { x: 0, y: 0, w: page.w, h: page.h }], letter)
-    for (const { x, w } of dots ? [sign, dots] : [sign]) assert.ok(Math.abs(x + w / 2 - middle) < 1e-6 && x >= page.w / 10, `${letter} stands in the middle and keeps away from the edge`)
-    assert.equal(dots ? (dots.y + dots.h / 2 < sign.y + sign.h / 2 ? 'above' : 'below') : 'none', 'بجي'.includes(letter) ? 'below' : 'تثخذزشضظغفقنة'.includes(letter) ? 'above' : 'none', letter)
+    for (const { x, w } of dots ? [sign, dots] : [sign]) {
+      assert.ok(Math.abs(x + w / 2 - middle) < 1e-6 && x >= page.w / 10, `${letter} stands in the middle and keeps away from the edge`)
+    }
+    assert.equal(
+      dots ? (dots.y + dots.h / 2 < sign.y + sign.h / 2 ? 'above' : 'below') : 'none',
+      'بجي'.includes(letter) ? 'below' : 'تثخذزشضظغفقنة'.includes(letter) ? 'above' : 'none',
+      letter)
   }
   const known = all.map(({ letter }) => letter)
-  for (const { nameAr, nameEn } of SAMPLE_PEOPLE) assert.ok(letters(nameAr ?? nameEn!).every(letter => letter === ' ' || known.includes(letter)), `every letter of ${nameEn} is among them`)
+  for (const { nameAr, nameEn } of SAMPLE_PEOPLE) {
+    assert.ok(
+      letters(nameAr ?? nameEn!).every(letter => letter === ' ' || known.includes(letter)),
+      `every letter of ${nameEn} is among them`)
+  }
 })
 
 test('the band to save is 2400 by 300 pixels, with the same margin above and below', () => {

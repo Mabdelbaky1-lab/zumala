@@ -11,34 +11,49 @@ import { partName } from '../../src/lib/say.ts'
 import { letterBoxes } from '../../src/lib/seen.ts'
 import { daysOf, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, VERSIONS } from './kit.ts'
 
-const who = (more = {}) => detailsOf({ ...SAMPLE_PEOPLE[1]!, photo: 'p', ...more }, { ...SAMPLE_OFFICE, logo: 'l' }), front = pageOf('card', 'weave', 'front')
+const who = (more = {}) => detailsOf({ ...SAMPLE_PEOPLE[1]!, photo: 'p', ...more }, { ...SAMPLE_OFFICE, logo: 'l' })
+const front = pageOf('card', 'weave', 'front')
 
 test('every part of every look has a name in both languages', () => {
   for (const { layers } of PAGES) for (const { id } of layers) {
     assert.match(partName(id, 'ar'), /^[\u0600-\u06FF ]+$/, id)
     assert.match(partName(id, 'en'), /^[A-Z][A-Za-z -]+$/, id)
   }
-  assert.deepEqual([partName('titleEn', 'ar', true), partName('nameAr', 'en', true), partName('nameAr', 'en')], ['المسمى الوظيفي بالإنجليزية', 'Name in Arabic', 'Name'])
+  assert.deepEqual(
+    [partName('titleEn', 'ar', true), partName('nameAr', 'en', true), partName('nameAr', 'en')],
+    ['المسمى الوظيفي بالإنجليزية', 'Name in Arabic', 'Name'])
 })
 
 test('a click on any word finds that word, whatever lies behind it', () => {
   for (const look of PAGES) for (const day of daysOf(look)) for (const version of VERSIONS) {
     const page = layout(dressed(look, { version, ...(day && { day }) }), who(), paper)
-    for (const text of textsOf(page)) for (const box of letterBoxes(text)) assert.equal(partAt(page, box.x + box.w / 2, box.y + box.h / 2), text, `${titleOf(look)}, ${version}: ${text.id}`)
+    for (const text of textsOf(page)) {
+      for (const box of letterBoxes(text)) {
+        assert.equal(partAt(page, box.x + box.w / 2, box.y + box.h / 2), text, `${titleOf(look)}, ${version}: ${text.id}`)
+      }
+    }
   }
 })
 
 test('the empty room of a line belongs to what lies behind, and a finger may miss a little', () => {
-  const page = layout(dressed(front), who(), paper), number = textsOf(page).find(({ id }) => id === 'number')!, box = letterBoxes(number)[0]!, y = box.y + box.h / 2, photo = frameOf(page, 'photo')!
+  const page = layout(dressed(front), who(), paper)
+  const number = textsOf(page).find(({ id }) => id === 'number')!
+  const box = letterBoxes(number)[0]!
+  const y = box.y + box.h / 2
+  const photo = frameOf(page, 'photo')!
   assert.equal(partAt(page, box.x - 1.5, y)?.id, 'ground')
   assert.equal(partAt(page, box.x - 1.5, y, 2)?.id, 'number')
   assert.equal(partAt(page, Math.max(1, photo.x + 1), photo.y + photo.h / 2)?.id, 'photo')
   assert.equal(partAt(page, -9, -9), undefined)
-  assert.deepEqual(partAt(page, box.x + 0.1, y)!.kind === 'text' && number.fields, ['number'], 'the part leads back to the column of the list')
+  assert.deepEqual(
+    partAt(page, box.x + 0.1, y)!.kind === 'text' && number.fields,
+    ['number'],
+    'the part leads back to the column of the list')
 })
 
 test('the panel: what comes from the list is changed in the list, what is said once is changed here', () => {
-  const of = (kind: Parameters<typeof pageOf>[0], look: string, part: Parameters<typeof pageOf>[2], id: string) => offers(pageOf(kind, look, part), id).join(' ')
+  const of = (kind: Parameters<typeof pageOf>[0], look: string, part: Parameters<typeof pageOf>[2], id: string) =>
+    offers(pageOf(kind, look, part), id).join(' ')
   assert.equal(of('card', 'weave', 'front', 'titleAr'), 'size place colour list off')
   assert.equal(of('card', 'weave', 'back', 'foundAr'), 'size place colour words off')
   assert.equal(of('greeting', 'scene', 'square', 'greetingAr'), 'size place colour words off')
@@ -47,12 +62,18 @@ test('the panel: what comes from the list is changed in the list, what is said o
   assert.equal(of('card', 'weave', 'front', 'logo'), 'size place colour off')
   assert.equal(of('card', 'weave', 'front', 'ground'), 'colour')
   assert.equal(of('card', 'weave', 'front', 'band'), 'off')
-  assert.equal(of('signature', 'weave', undefined, 'nameAr'), 'size colour list off', 'in a signature the parts push each other, and nothing floats')
+  assert.equal(
+    of('signature', 'weave', undefined, 'nameAr'),
+    'size colour list off',
+    'in a signature the parts push each other, and nothing floats')
   assert.equal(of('card', 'weave', 'front', 'nobody'), '')
   assert.match(of('card', 'letter', 'back', 'markAr'), /words/)
   assert.match(of('card', 'letter', 'front', 'initialAr'), /list/)
   assert.deepEqual([of('card', 'axis', 'front', 'band'), of('card', 'axis', 'front', 'lines')], ['off', 'colour off'])
-  assert.deepEqual([of('greeting', 'scene', 'square', 'scene'), of('greeting', 'picture', 'square', 'picture')], ['', ''], 'the picture of the day is the greeting itself')
+  assert.deepEqual(
+    [of('greeting', 'scene', 'square', 'scene'), of('greeting', 'picture', 'square', 'picture')],
+    ['', ''],
+    'the picture of the day is the greeting itself')
 })
 
 test('one name, one part: no look keeps two different things under the same name', () => {
@@ -69,36 +90,73 @@ test('one name, one part: no look keeps two different things under the same name
 test('the frame around a part holds all its letters, and a part that is not on the page has none', () => {
   for (const look of PAGES) {
     const page = layout(dressed(look), who(), paper)
-    for (const text of textsOf(page)) for (const box of letterBoxes(text)) assert.ok(inside(box, frameOf(page, text.id)!), `${titleOf(look)}: ${text.id}`)
-    for (const item of page.items) if (!isGround(page, item.box)) assert.ok(offers(look, item.id).length || item.kind === 'drawing', `${titleOf(look)}: nothing can be done with ${item.id}`)
+    for (const text of textsOf(page)) {
+      for (const box of letterBoxes(text)) assert.ok(inside(box, frameOf(page, text.id)!), `${titleOf(look)}: ${text.id}`)
+    }
+    for (const item of page.items) {
+      if (!isGround(page, item.box)) {
+        assert.ok(offers(look, item.id).length || item.kind === 'drawing', `${titleOf(look)}: nothing can be done with ${item.id}`)
+      }
+    }
     assert.equal(frameOf(page, 'nobody'), undefined)
   }
 })
 
 test('the ticks: every detail once, both languages of it together, and those that are off can be switched on', () => {
-  const ticks = (version: 'both' | 'ar', changes = {}) => partsIn(dressed(pageOf('signature', 'weave'), { version, changes })).map(({ ids, hidden }) => `${hidden ? '-' : '+'}${ids.join('/')}`)
-  assert.deepEqual(ticks('both').filter(tick => /name|title|web|officePhone|address/.test(tick)), ['+nameEn/nameAr', '+titleEn/titleAr', '-officePhone', '-web', '-addressEn/addressAr'])
+  const ticks = (version: 'both' | 'ar', changes = {}) =>
+    partsIn(dressed(pageOf('signature', 'weave'), { version, changes })).map(({ ids, hidden }) => `${hidden ? '-' : '+'}${ids.join('/')}`)
+  assert.deepEqual(ticks('both').filter(tick => /name|title|web|officePhone|address/.test(tick)), [
+    '+nameEn/nameAr', '+titleEn/titleAr', '-officePhone', '-web', '-addressEn/addressAr',
+  ])
   assert.deepEqual(ticks('ar').filter(tick => /name|title/.test(tick)), ['+nameAr', '+titleAr'])
-  assert.ok(ticks('both', { web: { hidden: false }, titleAr: { hidden: true }, titleEn: { hidden: true } }).join().includes('-titleEn/titleAr'))
+  assert.ok(ticks('both', { web: { hidden: false }, titleAr: { hidden: true }, titleEn: { hidden: true } })
+    .join()
+    .includes('-titleEn/titleAr'))
   assert.ok(ticks('both', { web: { hidden: false } }).includes('+web'))
 })
 
 test('no dead control: whatever size or place the panel offers changes the page, for every part of every look', () => {
   let tried = 0
   for (const look of PAGES) for (const day of daysOf(look).slice(0, 2)) for (const version of VERSIONS) {
-    const pageWith = (changes = {}) => layout(dressed(look, { version, changes, ...(day && { day }) }), who(), paper), page = pageWith(), design = dressed(look, { version, ...(day && { day }) })
+    const pageWith = (changes = {}) => layout(dressed(look, { version, changes, ...(day && { day }) }), who(), paper)
+    const page = pageWith()
+    const design = dressed(look, { version, ...(day && { day }) })
     for (const id of new Set(page.items.map(item => item.id))) {
-      const panel = panelFor(design, page, id)!, step = page.kind === 'card' ? 0.5 : page.kind === 'certificate' ? 1 : 5, seen = (at: typeof page) => JSON.stringify(frameOf(at, id))
+      const panel = panelFor(design, page, id)!
+      const step = page.kind === 'card' ? 0.5 : page.kind === 'certificate' ? 1 : 5
+      const seen = (at: typeof page) => JSON.stringify(frameOf(at, id))
       const ways = [
         ...(panel.offers.includes('size') ? [resized(panel, {}, panel.size * 0.6)] : []),
-        ...(panel.offers.includes('place') ? [...(panel.free.side ? [moved(panel, page, {}, step, 0), moved(panel, page, {}, -step, 0)] : []), ...(panel.free.top ? [moved(panel, page, {}, 0, step), moved(panel, page, {}, 0, -step)] : [])] : []),
+        ...(panel.offers.includes('place')
+          ? [
+            ...(panel.free.side ? [moved(panel, page, {}, step, 0), moved(panel, page, {}, -step, 0)] : []),
+            ...(panel.free.top ? [moved(panel, page, {}, 0, step), moved(panel, page, {}, 0, -step)] : []),
+          ]
+          : []),
       ].filter(({ dx = 0, dy = 0, scale = 1 }) => dx || dy || scale !== 1) // at the safe edge there is nowhere left to go
-      for (const change of ways) { assert.notEqual(seen(pageWith(withChange({}, id, change))), seen(page), `${titleOf(look)} ${version} ${id} ${JSON.stringify(change)}`); tried++ }
-      if (!panel.free.side) assert.equal(moved(panel, page, {}, step, 0).dx, 0, 'what runs over the edge stays there, and is not kept as a change')
+      for (const change of ways) {
+        assert.notEqual(
+          seen(pageWith(withChange({}, id, change))),
+          seen(page),
+          `${titleOf(look)} ${version} ${id} ${JSON.stringify(change)}`)
+        tried++
+      }
+      if (!panel.free.side) {
+        assert.equal(moved(panel, page, {}, step, 0).dx, 0, 'what runs over the edge stays there, and is not kept as a change')
+      }
     }
   }
   assert.ok(tried > 1000, String(tried))
-  const photo = (changes = {}) => { const design = dressed(front, { changes }), page = layout(design, who(), paper); return panelFor(design, page, 'photo')! }
-  assert.deepEqual([photo().free, photo().offers], [{ side: false, top: false }, ['size', 'off']], 'the photo of this card runs over the edge')
-  assert.deepEqual([photo({ photo: { corners: 1 } }).free, photo({ photo: { corners: 1 } }).offers], [{ side: true, top: true }, ['size', 'place', 'off']], 'a round one stands free')
+  const photo = (changes = {}) => {
+    const design = dressed(front, { changes }), page = layout(design, who(), paper)
+    return panelFor(design, page, 'photo')!
+  }
+  assert.deepEqual(
+    [photo().free, photo().offers],
+    [{ side: false, top: false }, ['size', 'off']],
+    'the photo of this card runs over the edge')
+  assert.deepEqual(
+    [photo({ photo: { corners: 1 } }).free, photo({ photo: { corners: 1 } }).offers],
+    [{ side: true, top: true }, ['size', 'place', 'off']],
+    'a round one stands free')
 })
