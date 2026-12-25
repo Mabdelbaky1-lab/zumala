@@ -115,15 +115,11 @@ export function layout(design: Design, who: Details, kit: Kit): Page {
 
 const isField = (word: Words[number]): word is { field: Detail | Phrase } => typeof word !== 'string'
 
-/** Fills in the details. A line whose details are all empty goes away, so "Ext." never stands there alone. */
-export function fill(words: Words, all: Partial<Record<Detail | Phrase, string>>): string {
-  const lines: Words[] = [[]]
-  for (const word of words) {
-    if (isField(word)) lines.at(-1)!.push(word)
-    else word.split('\n').forEach((part, i) => { if (i) lines.push([]); lines.at(-1)!.push(part) })
-  }
-  return lines.filter(line => !line.some(isField) || line.some(word => isField(word) && all[word.field]))
-    .map(line => line.map(word => (isField(word) ? all[word.field] ?? '' : word)).join('').replace(/ {2,}/g, ' ').trim()).join('\n').trim()
+/** Fills in the details. Without any of them nothing is written, so "Ext." never stands there alone. */
+function fill(words: Words, all: Partial<Record<Detail | Phrase, string>>): string {
+  const details = words.filter(isField)
+  if (details.length && !details.some(({ field }) => all[field])) return ''
+  return words.map(word => (isField(word) ? all[word.field] ?? '' : word)).join('').replace(/ {2,}/g, ' ').trim()
 }
 
 function fillIn(placed: Placed, context: Context): Item[] {
@@ -233,7 +229,7 @@ function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: 
 }
 
 /** The part of a photo that fills the frame. Faces are in the upper half, so only a fifth of what is cut goes at the top. */
-export function cover({ w, h, middle, zoom = 1 }: Picture, frame: Box): Box {
+function cover({ w, h, middle, zoom = 1 }: Picture, frame: Box): Box {
   const k = Math.min(w / frame.w, h / frame.h) / Math.max(1, zoom), seen = { w: frame.w * k, h: frame.h * k }
   const inside = (wish: number, most: number) => Math.min(Math.max(0, wish), most)
   return {

@@ -106,7 +106,7 @@ function paintItem<Picture>(item: Item, pen: Pen<Picture>, { scale, picture }: T
   }
 }
 
-export function trace(d: string, pen: Pick<Pen, 'moveTo' | 'lineTo' | 'bezierCurveTo' | 'closePath'>): void {
+function trace(d: string, pen: Pick<Pen, 'moveTo' | 'lineTo' | 'bezierCurveTo' | 'closePath'>): void {
   for (const [letter, n] of stepsOf(d)) {
     if (letter === 'M') pen.moveTo(n[0]!, n[1]!)
     else if (letter === 'L') for (let i = 0; i < n.length; i += 2) pen.lineTo(n[i]!, n[i + 1]!)

@@ -49,7 +49,7 @@ export const START: Settings = {
 /** The occasion of the greeting with its date: the chosen one, or the next one from this day on. */
 export function occasionOf({ greeting }: Settings, from: Day = today()): Coming {
   const coming = occasionsFrom(from, greeting.dates)
-  return coming.find(({ day }) => day === greeting.day) ?? coming.find(({ inDays }) => inDays >= -FRESH) ?? coming[0]!
+  return coming.find(({ day }) => day === greeting.day) ?? coming.find(({ inDays }) => inDays >= -FRESH)!
 }
 
 /**
@@ -135,7 +135,7 @@ export const changeParts = (settings: Settings, design: Look, ids: string | stri
 
 /** "Corners: Square, Rounded, Circle" for the photo of everybody. The shape that the look has by itself is no change. */
 export function changeCorners(settings: Settings, design: Design, corners: Corners): Settings {
-  const look = lookOf(design.kind as Offering, design.id).pages.find(({ part }) => part === design.part) ?? design
+  const look = lookOf(design.kind as Offering, design.id).pages.find(({ part }) => part === design.part)!
   const { corners: _, ...rest } = changeOf(settings, design, 'photo') ?? {}
   return changeParts(settings, design, 'photo', { ...rest, ...(corners !== cornersOf(look) && { corners: CORNERS[corners] }) })
 }

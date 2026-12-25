@@ -23,7 +23,7 @@ export function marksFor(
     case 'scene': return scene(day, box, floor, warmed(palette))
     case 'picture': return picture(day, box, floor, warmed(palette))
     case 'sign': return daySign(day, box, own[1] ? signOn(palette, own[1], own[0]) : own[0]!, own[1] ?? own[0]!)
-    case 'lines': return lines(box, of, own[0]!, layer.sides === 1 ? 2.2 : 3.1, 0.24)
+    case 'lines': return lines(box, of, own[0]!)
     case 'strip': return [] // made of table cells, see below
   }
 }

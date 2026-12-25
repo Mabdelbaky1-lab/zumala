@@ -125,7 +125,7 @@ const painted = (above: string, below: string, share: number): string => '#' + [
 export const logoOn = (ground: string, wish: string): string => readable(wish, [ground], 3)
 
 /** A warm bright colour beside a company colour: gold beside most of them, red beside yellow and orange. */
-export function accent(brand: string): string {
+function accent(brand: string): string {
   const [, c, h] = toLCH(brand)
   return toHex(h > 25 && h < 115 && c > 0.09 ? [0.63, 0.19, 38] : [0.79, 0.125, 68])
 }

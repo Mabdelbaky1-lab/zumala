@@ -224,7 +224,8 @@ export function daySign(day: Occasion, box: Box, main: string, second: string): 
 }
 
 /** Quiet lines, like wind on sand. The same words give the same lines. */
-export function lines(box: Box, words: string, color: string, gap: number, width: number): Mark[] {
+export function lines(box: Box, words: string, color: string): Mark[] {
+  const gap = 3.1, width = 0.24 // mm: they stand on cards and certificates only
   let number = 7
   for (const letter of words) number = (number * 31 + letter.charCodeAt(0)) % 100003
   const chance = (i: number) => ((number * (i * 37 + 11)) % 997) / 997 // from 0 to 1, and always the same for these words
