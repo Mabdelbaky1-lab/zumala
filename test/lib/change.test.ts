@@ -224,6 +224,7 @@ test('a change that changes nothing is not kept, one change can hold for two par
     { nameAr: { scale: 1.2 }, nameEn: { scale: 1.2 } },
     'the old settings stay as they were, so they can be brought back')
   assert.deepEqual(withChange({}, 'web', { hidden: false }), { web: { hidden: false } }, 'switched on is a change too')
+  assert.deepEqual(withChange({}, 'nameEn', { oneLine: true }), { nameEn: { oneLine: true } }, '"Smaller letters" too')
 })
 
 // ---- the panel

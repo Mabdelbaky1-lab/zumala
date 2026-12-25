@@ -163,6 +163,7 @@ test('somebody new gets an id that nobody ever had, because ticks and downloads 
   assert.equal(new Set(ids).size, 5)
   assert.ok(ids.every(id => /^p\d{1,15}$/.test(id)), 'a saved file takes this form only')
   assert.equal(newId([{ id: 'p5000000000000' }]), 'p5000000000001', 'also when the clock of this computer was wrong')
+  assert.match(newId([{ id: 'somebody' }]), /^p\d+$/)
 })
 
 test('since the last download: who is new, and what is different', () => {
@@ -220,6 +221,13 @@ test('since the last download: who needs which piece again', () => {
     again(START, people, { ...SAMPLE_OFFICE, officePhone: '+966 00 123 4599' }),
     ['', 'all', ''],
     'the office phone stands on the back of the card only')
+  const folder = { ...SAMPLE_OFFICE, pictureFolder: 'https://www.example.com/mail' }
+  const withLogo = { ...START, changes: { 'signature.weave': { logo: { hidden: false } } } }
+  assert.deepEqual(again(START, people, folder), ['', '', ''], 'a signature without a picture needs no folder for pictures')
+  assert.deepEqual(
+    newSince(job(withLogo, people, folder), givenNow(job(withLogo), PIECES, {}, DAY)).signature,
+    all,
+    'but the logo in a signature has another address now')
   assert.deepEqual(again(START, with2({ mobile: '+966 00 123 4599' })), ['p2', '', ''], 'a new mobile number is on the signature only')
   assert.deepEqual(again(START, with2({ titleEn: 'Director', titleAr: 'مديرة' })), ['p2', 'p2', 'p2'])
   assert.deepEqual(again(START, with2({ version: 'en' })), ['p2', 'p2', 'p2'])
@@ -334,5 +342,9 @@ test('contacts for the phone book, and names for the big download', () => {
   assert.deepEqual(
     [packageName(SAMPLE_OFFICE, 'en', DAY), packageName(SAMPLE_OFFICE, 'ar', DAY), packageName({}, 'en', DAY)],
     ['Ghaima Shades 2026-12-24', 'غيمة للمظلات 2026-12-24', '2026-12-24'])
+  assert.deepEqual(
+    [packageName({ officeEn: 'Ghaima Shades' }, 'ar', DAY), packageName({ officeAr: 'غيمة للمظلات' }, 'en', DAY)],
+    ['Ghaima Shades 2026-12-24', 'غيمة للمظلات 2026-12-24'],
+    'an office with a name in one language only')
   assert.deepEqual(making({ what: 'card', done: 18, all: 30 }), { ar: 'البطاقة 18 من 30', en: 'Staff card 18 of 30' })
 })
