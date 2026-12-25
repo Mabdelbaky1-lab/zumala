@@ -9,7 +9,8 @@ import { join } from 'node:path'
 const PLACES = { darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', win32: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' }
 export const CHROME = process.env.CHROME ?? PLACES[process.platform] ?? 'google-chrome'
 const QUIET = ['--no-first-run', '--no-default-browser-check', '--disable-sync', '--disable-background-networking', '--disable-component-update',
-  '--mute-audio', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars']
+  '--mute-audio', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars',
+  '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1'] // there is no other site than this computer, so no test can lean on one
 /** Chrome puts the next frame into a picture, and a page where nothing moves may have none for seconds. With this one it always has. */
 const HEARTBEAT = '(function beat() { requestAnimationFrame(beat) })()'
 const PATIENCE = 180
@@ -68,10 +69,10 @@ export async function chrome() {
       .filter(([, parent, line]) => Number(parent) === child.pid && line.includes('--type=renderer')).map(([pid]) => pid),
 
     /**
-     * Opens a page and waits until it is loaded. first: code that runs before anything on the page. lang: the language of the browser. visitor: somebody else at the same computer.
+     * Opens a page and waits until it is loaded. first: code that runs before anything on the page. lang and zone: the language and the time zone of the browser. visitor: somebody else at the same computer.
      * log: everything that went wrong or was written to the console. asked: every address that the page has asked for.
      */
-    async page(address, { w = 1200, h = 900, scale = 1, mobile = false, first = '', lang, visitor } = {}) {
+    async page(address, { w = 1200, h = 900, scale = 1, mobile = false, first = '', lang, zone, visitor } = {}) {
       const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId: await known(visitor) })
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
       const tell = (method, params) => send(method, params, sessionId), log = [], asked = []
@@ -86,6 +87,7 @@ export async function chrome() {
       await size(w, h, scale)
       if (mobile) await tell('Emulation.setTouchEmulationEnabled', { enabled: true })
       if (lang) { await tell('Emulation.setUserAgentOverride', { userAgent, acceptLanguage: lang }); await tell('Emulation.setLocaleOverride', { locale: lang }) }
+      if (zone) await tell('Emulation.setTimezoneOverride', { timezoneId: zone })
       await tell('Page.addScriptToEvaluateOnNewDocument', { source: HEARTBEAT, worldName: 'driver' }) // a world of its own: the page cannot see it
       if (first) await tell('Page.addScriptToEvaluateOnNewDocument', { source: first })
 
@@ -125,7 +127,7 @@ export async function chrome() {
         /** The whole window, a part { x, y, width, height }, or an element, given by code that returns it. */
         async photo(part) {
           const clip = typeof part === 'string' ? await run(`(() => { const { x, y, width, height } = (${part}).getBoundingClientRect(); return { x: x + scrollX, y: y + scrollY, width, height } })()`) : part
-          return Buffer.from((await tell('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { scale: 1, ...clip } }) })).data, 'base64')
+          return Buffer.from((await tell('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, ...(clip && { clip: { scale: 1, ...clip } }) })).data, 'base64')
         },
         /** A real click in the middle of an element, as if by hand. held: { ctrl, shift, alt, meta } */
         async click(find, held) {

@@ -31,7 +31,7 @@ const server = createServer((_, answer) => answer.setHeader('content-type', 'tex
 await new Promise(done => server.listen(Number(process.env.PORT ?? 0), '127.0.0.1', done))
 const address = `http://127.0.0.1:${server.address().port}/`, browser = await chrome()
 try {
-  const page = await browser.page(address, { lang: 'ar' }), seen = async () => { const all = await page.run('seen'); await page.run('seen.length = 0'); return all }
+  const page = await browser.page(address, { lang: 'ar', zone: 'Asia/Riyadh' }), seen = async () => { const all = await page.run('seen'); await page.run('seen.length = 0'); return all }
 
   // What a hand does
   await page.click(at('plain'))
@@ -50,7 +50,7 @@ try {
   await page.choose(at('file'), files[0])
   await page.drop(at('plain'), ...files)
   assert.deepEqual(await seen(), ['file list.csv 4', 'drop list.csv,قائمة.txt'])
-  assert.deepEqual(await page.run('[navigator.language, new Date(0).toLocaleDateString(undefined, { month: "long" })]'), ['ar', 'يناير'], 'the language of the browser is the one that was asked for')
+  assert.deepEqual(await page.run('[navigator.language, new Date(0).toLocaleDateString(undefined, { month: "long" }), new Date(0).getHours()]'), ['ar', 'يناير', 3], 'language and time zone are the ones that were asked for')
 
   // Going on, going back to the start, and somebody else at the same computer
   await page.run('sessionStorage.setItem("x", 1), localStorage.setItem("x", 1)')
@@ -81,6 +81,7 @@ try {
   await says(page.key('Retrun'), /Retrun/)
   await says(page.file(0.2), /no file/i)
   await says(browser.page(`http://127.0.0.1:1/`), /127\.0\.0\.1:1/, /could not be opened/)
+  await says(browser.page('http://example.com/'), /example\.com/, /could not be opened: net::ERR_NAME_NOT_RESOLVED/) // whatever the network of this computer is like
   console.log('The driver does what a hand does, and it says what is wrong with a test.')
 
   // Two pictures on one sheet, also when one of them is twice as sharp
