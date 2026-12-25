@@ -1,6 +1,6 @@
 // Sample portraits: flat, calm and without facial features. Nobody is meant, and nobody can be mistaken for a photo of a real person.
 export type Portrait = {
-  kind: 'hijab' | 'ghutra' | 'short' | 'curls' | 'bun' | 'bald'
+  kind: 'hijab' | 'ghutra' | 'short' | 'curls' | 'long' | 'bun' | 'bald'
   skin: 1 | 2 | 3 | 4 | 5
   wear: string
   cloth?: string
@@ -21,7 +21,7 @@ const shade = (hex: string, k: number) =>
 // The outlines on a sheet of 120 by 150. The light comes from the left, so most have a second one: the side in the shade.
 const FACE = 'M39 61C39 43 47 35 60 35S81 43 81 61C81 79 71 96 60 96S39 79 39 61Z'
 const FACE_SIDE = 'M61 35C73 36 81 44 81 61C81 79 71 96 60 96C65 90 67 83 66 76C65.500 71 68 69 67 64C66 58 62 55 63 48C63.500 43 62.500 38 61 35Z'
-const NECK = 'M49 82H71V108C71 116 49 116 49 108Z'
+const NECK = 'M49 82L71 82 71 110C71 124 49 124 49 110Z'
 const STACHE = 'M50 80C52 76.500 57 76 60 77.500C63 76 68 76.500 70 80C67 81.500 63 81 60 80C57 81 53 81.500 50 80Z'
 const BEARD = 'M39.200 64C40.500 71 42.500 76.500 46 78.500C50 80 53 77 60 77S70 80 74 78.500C77.500 76.500 79.500 71 80.800 64'
   + 'C80.800 82 71.500 97.500 60 97.500S39.200 82 39.200 64Z'
@@ -29,9 +29,12 @@ const HAIR = {
   short: 'M37.500 62C33 38 44 25 62 26C79 27 87 40 82.500 62C81 54 79 50 76 46.500C65 50 51 48 45 43.500C41 49 39 55 37.500 62Z',
   curls: 'M37.500 60C31 56 31 48 36 45C33 38 38 31 45 32C47 25 56 23 61 27C67 22 76 25 77 32C85 32 88 40 84 46C89 50 88 57 82.500 60'
     + 'C81.500 54 79 49 74 46C66 49 52 49 46 46C41 49 38.500 54 37.500 60Z',
+  long: 'M38 64C36 45 42 33 60 33S84 45 82 64C80 53 76 47 69 43C62 49 49 52 42 52C40 55 39 59 38 64Z',
   bun: 'M37.500 63C34 42 43 28 60 28S86 42 82.500 63C81 52 74 44 60 44S39 52 37.500 63Z',
 }
-const JACKET = 'M4 152C5 128 17 119 35 114L50 108.500 60 122 70 108.500 85 114C103 119 115 128 116 152Z'
+// Long hair also falls behind the neck, and covers the ears
+const HAIR_BEHIND = 'M60 23C85 23 91 42 91 62C91 86 96 98 99 114C88 122 32 122 21 114C24 98 29 86 29 62C29 42 35 23 60 23Z'
+const JACKET = 'M4 152C5 128 17 119 35 114L50 108.500 60 120 70 108.500 85 114C103 119 115 128 116 152Z'
 const JACKET_SIDE = 'M70 108.500L85 114C103 119 115 128 116 152H78C82 138 78 122 70 108.500Z'
 const COLLAR = 'M46 109L51 105.500 60 118 69 105.500 74 109 66 127 60 120.500 54 127Z'
 const TIE = 'M57 121H63L62 126 65.500 152H54.500L58 126Z'
@@ -69,8 +72,8 @@ export function portrait(p: Portrait, ground = '#d9e2ea'): string {
       + path(HIJAB_FOLD, shade(cloth, 0.93)))
   }
   const neck = path(NECK, dark)
-  const face = `<circle cx="38.500" cy="66" r="4.800" fill="${skin}"/><circle cx="81.500" cy="66" r="4.800" fill="${dark}"/>`
-    + path(FACE, skin) + path(FACE_SIDE, dark, '.62')
+  const ears = `<circle cx="38.500" cy="66" r="4.800" fill="${skin}"/><circle cx="81.500" cy="66" r="4.800" fill="${dark}"/>`
+  const face = (kind === 'long' ? '' : ears) + path(FACE, skin) + path(FACE_SIDE, dark, '.62')
     + (p.beard ? path(BEARD, hair, p.beard === 1 ? '.55' : '') : '')
     + (p.stache || p.beard === 2 ? path(STACHE, hair) : '')
     + glasses
@@ -79,7 +82,8 @@ export function portrait(p: Portrait, ground = '#d9e2ea'): string {
       + path(GHUTRA, '#fbfaf8') + (p.red ? path(GHUTRA, 'url(#check)') : '') + path(GHUTRA_SIDE, '#1c2430', '.09') + CORD)
   }
   const bun = kind === 'bun' ? `<circle cx="60" cy="20" r="12.500" fill="${hair}"/>` : ''
+  const behind = kind === 'long' ? path(HAIR_BEHIND, hair) : ''
   const jacket = path(JACKET, wear) + path(JACKET_SIDE, shade(wear, 0.82))
   const collar = path(COLLAR, shirt) + (p.tie ? path(TIE, p.tie) : '')
-  return sheet(bun + neck + jacket + collar + face + (kind === 'bald' ? '' : path(HAIR[kind], hair)))
+  return sheet(bun + behind + neck + jacket + collar + face + (kind === 'bald' ? '' : path(HAIR[kind], hair)))
 }
