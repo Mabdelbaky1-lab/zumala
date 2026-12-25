@@ -95,9 +95,9 @@ test('every branch on a sheet of its own', async () => {
 
 test('rows that a filter hides come in when somebody asks for them', async () => {
   const [some, all] = [await read('filtered.xlsx'), await read('filtered.xlsx', true)]
-  assert.deepEqual([all.people.length, all.hiddenRows], [30, 0])
-  assert.ok(some.people.every(({ titleAr = '' }) => !titleAr.includes('مدير')))
-  assert.equal(all.people.filter(({ titleAr = '' }) => titleAr.includes('مدير')).length, 7)
+  const managers = [some, all].map(({ people }) => people.filter(({ titleAr = '' }) => titleAr.includes('مدير')).length)
+  assert.deepEqual([some.people.length, some.hiddenRows, all.people.length, all.hiddenRows], [23, 7, 30, 0])
+  assert.deepEqual(managers, [0, 7])
 })
 
 test('an encoding that nobody can be sure of comes with the other reading beside it', async () => {

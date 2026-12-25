@@ -16,6 +16,7 @@ import {
   changeCorners, changeOf, changeParts, changeWords, designsOf, KINDS, missingFact, occasionOf, signerOf, START, ticked,
   type Settings,
 } from '../../src/lib/settings.ts'
+import { withoutMarks } from '../../src/lib/text.ts'
 import { greetingWords, type Certificate } from '../../src/lib/words.ts'
 import { paper, textsOf } from './kit.ts'
 
@@ -155,10 +156,19 @@ test('without the name of the course there is no certificate for it, and one lan
       .map(missingFact),
     [undefined, 'course', 'course', undefined, undefined])
   const after = (made: Settings) =>
-    Object.entries(wordsOn(one(made, 'certificate'))).flatMap(([id, text]) => (/^after/.test(id) ? [text] : []))
-  assert.ok(after(settings('finished', '', 'Excel')).every(text => text.includes('Excel')), 'a course that has only an English name')
-  assert.ok(after(settings('attended', 'السلامة')).every(text => text.includes('السلامة')))
-  assert.ok(after(settings('attended')).every(text => text.includes('…')), 'a hole that everybody sees')
+    Object.entries(wordsOn(one(made, 'certificate')))
+      .flatMap(([id, text]) => (/^after/.test(id) ? [withoutMarks(text).replaceAll('\u00A0', ' ')] : []))
+  assert.deepEqual(
+    after(settings('finished', '', 'Excel')),
+    ['دورة «Excel» بنجاح بتاريخ 24 ديسمبر 2026.', 'successfully completed the course “Excel” on 24 December 2026.'],
+    'a course that has only an English name')
+  assert.deepEqual(
+    after(settings('attended', 'السلامة')),
+    ['دورة «السلامة» بتاريخ 24 ديسمبر 2026.', 'attended the course “السلامة” on 24 December 2026.'])
+  assert.deepEqual(
+    after(settings('attended')),
+    ['دورة «…» بتاريخ 24 ديسمبر 2026.', 'attended the course “…” on 24 December 2026.'],
+    'a hole that everybody sees')
 })
 
 test('hours can be typed as a number, and each kind of certificate says them in its own way', () => {
