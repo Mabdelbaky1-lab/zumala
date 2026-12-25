@@ -18,7 +18,7 @@ Drop any of these files on the page to see what it makes of them. `test/lib/offi
 | `mobiles-cut.csv` | Excel has shortened every mobile number to `9.66522E+11` | One thing to fix, and not twelve |
 | `mobiles-whole.csv` | The same list with whole numbers | Nothing to fix |
 | `before-2007.xls`, `with-password.xlsx` | An Excel file from before 2007, and one with a password. Only their first bytes are real | The page says what it is and how to save it so that it opens |
-| `names-200.txt` | 200 names, short, long and mixed, one per line: Arabic, a tab, English | Every name fits on every piece: `npm run names` |
+| `names-200.txt` | 200 names, short, long and mixed, one per line: Arabic, a tab, English | Every name has its room on every piece. Only on the narrow card Weave with two languages do eight of them need letters that are hard to read, and the page says so: `npm run names` |
 
 ## Photos and logos
 
