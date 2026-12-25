@@ -1,6 +1,6 @@
 // Puts a picture of the design and a picture of the page on one sheet, so that both can be looked at together.
 //   node tools/side.mjs look/01-first-screen-en.png shot.png                writes shot-beside.png
-//   node tools/side.mjs look/01-first-screen-en.png shot.png 0,0,900,600    only this part: x, y, width and height in pixels of the first picture
+//   node tools/side.mjs look/01-first-screen-en.png shot.png 0,0,900,600    only this part: x, y, width and height, in its pixels
 // Wide pictures stand one above the other, tall ones beside each other. The design always comes first.
 import { readFile, writeFile } from 'node:fs/promises'
 import { chrome } from './chrome.mjs'
@@ -10,7 +10,12 @@ if (!shot) { console.error('node tools/side.mjs <picture of the design> <picture
 
 /** Runs in the browser. The second picture may be sharper or less sharp: both are drawn as wide as the first. */
 async function onOneSheet(addresses, part) {
-  const pictures = await Promise.all(addresses.map(async address => { const image = new Image(); image.src = address; await image.decode(); return image }))
+  const pictures = await Promise.all(addresses.map(async address => {
+    const image = new Image()
+    image.src = address
+    await image.decode()
+    return image
+  }))
   const [first] = pictures, [x, y, w, h] = part ?? [0, 0, first.naturalWidth, first.naturalHeight], wide = w > h, gap = 24, label = 36
   const height = part ? h : Math.max(...pictures.map(({ naturalWidth, naturalHeight }) => (naturalHeight * w) / naturalWidth))
   const sheet = document.createElement('canvas'), pen = sheet.getContext('2d')
@@ -28,9 +33,10 @@ async function onOneSheet(addresses, part) {
   return sheet.toDataURL()
 }
 
+const addressOf = async file => `data:image/png;base64,${(await readFile(file)).toString('base64')}`
 const browser = await chrome(), sheet = shot.replace(/\.png$/, '') + '-beside.png'
 try {
-  const page = await browser.page('about:blank'), addresses = await Promise.all([design, shot].map(async file => `data:image/png;base64,${(await readFile(file)).toString('base64')}`))
+  const page = await browser.page('about:blank'), addresses = await Promise.all([design, shot].map(addressOf))
   const picture = await page.run(`(${onOneSheet})(${JSON.stringify(addresses)}, ${JSON.stringify(part?.split(',').map(Number))})`)
   await writeFile(sheet, Buffer.from(picture.split(',')[1], 'base64'))
   console.log(sheet)

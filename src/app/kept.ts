@@ -1,11 +1,13 @@
-// What this browser remembers between two visits: the own list with its pictures, until somebody removes it. Nothing is kept of the sample office.
+// What this browser remembers between two visits: the own list with its pictures, until somebody removes it. Nothing is kept of the
+// sample office.
 import { openProject, samplePictures, saveProject, type Project, type SavedPicture } from '../lib/index.ts'
 import type { Store } from './contract.ts'
 import { note } from './dom.ts'
 import { FIRST_VIEW, SAMPLE } from './store.ts'
 import { TEXTS } from './texts.ts'
 
-const NAME = 'zumala' // other projects of the same owner live at the same address, so the names of everything that is kept begin like this
+// Other projects of the same owner live at the same address, so the names of everything that is kept begin like this.
+const NAME = 'zumala'
 const WAIT = 500      // ms after the last change
 
 type Kept = { project: Project; pictures: Map<string, SavedPicture>; at: number }
@@ -18,8 +20,10 @@ const ended = (work: IDBRequest | IDBTransaction, well: 'success' | 'complete'):
   for (const badly of ['error', 'abort']) work.addEventListener(badly, () => failed(work.error))
 })
 
-let database: IDBDatabase | undefined // open while somebody looks at the page. Then a change can still be written in the moment in which the page is closed.
-let there = new Set<string>()         // the keys of the pictures in it
+/** Open while somebody looks at the page. Then a change can still be written in the moment in which the page is closed. */
+let database: IDBDatabase | undefined
+/** The keys of the pictures in it. */
+let there = new Set<string>()
 
 async function open(make = false): Promise<IDBDatabase> {
   if (database) return database
@@ -31,7 +35,8 @@ async function open(make = false): Promise<IDBDatabase> {
   }
   await ended(opening, 'success')
   if (database) opening.result.close() // it was asked twice at the same moment
-  else (database = opening.result).onversionchange = database.onclose = close // somebody removes everything, here, in another tab or in the settings of the browser
+  // Somebody removes everything, here, in another tab or in the settings of the browser.
+  else (database = opening.result).onversionchange = database.onclose = close
   return database
 }
 function close(): void {
@@ -42,13 +47,16 @@ function close(): void {
 /** The list of the last visit, or nothing: when there is none, when the browser refuses, or when it is not newer than this time. */
 export async function kept(after = 0): Promise<Kept | undefined> {
   try {
-    const transaction = (await open()).transaction('kept'), entries = transaction.objectStore('kept'), names = entries.getAllKeys(), values = entries.getAll()
+    const transaction = (await open()).transaction('kept'), entries = transaction.objectStore('kept')
+    const names = entries.getAllKeys(), values = entries.getAll()
     await ended(transaction, 'complete')
-    const all = new Map(names.result.map((name, i) => [String(name), values.result[i]])), { at, pictures, ...raw } = all.get('project') as Entry
+    const all = new Map(names.result.map((name, i) => [String(name), values.result[i]]))
+    const { at, pictures, ...raw } = all.get('project') as Entry
     all.delete('project')
     there = new Set(all.keys())
     if (at <= after) return undefined
-    const { project } = await openProject(new Uint8Array(await (await saveProject(raw, new Map())).arrayBuffer())) // an older version may have written it, so it is checked like a file
+    // An older version may have written it, so it is checked like a file.
+    const file = await saveProject(raw, new Map()), { project } = await openProject(new Uint8Array(await file.arrayBuffer()))
     return { project, at, pictures: new Map(pictures.map(({ name, ...place }) => [name, { ...place, file: all.get(keyOf(name)) }])) }
   } catch { return undefined }
 }
@@ -57,7 +65,8 @@ export async function kept(after = 0): Promise<Kept | undefined> {
 async function write({ project, pictures }: ReturnType<Store['toSave']>, at: number): Promise<void> {
   const files = new Map([...pictures].map(([name, { file }]) => [keyOf(name), file]))
   const transaction = (database ?? await open(true)).transaction('kept', 'readwrite'), entries = transaction.objectStore('kept')
-  entries.put({ ...project, pictures: [...pictures].map(([name, { middle, zoom }]) => ({ name, middle, zoom })), at } satisfies Entry, 'project')
+  const places = [...pictures].map(([name, { middle, zoom }]) => ({ name, middle, zoom }))
+  entries.put({ ...project, pictures: places, at } satisfies Entry, 'project')
   for (const [key, file] of files) if (!there.has(key)) entries.put(file, key)
   for (const key of there) if (!files.has(key)) entries.delete(key)
   transaction.commit() // does not wait for this page, because it may be gone in the next moment
@@ -70,7 +79,10 @@ const removeList = async (): Promise<void> => ended(indexedDB.deleteDatabase(NAM
 let channel: BroadcastChannel | undefined
 const others = (): BroadcastChannel => (channel ??= new BroadcastChannel(NAME))
 
-/** Keeps every change from the first own list on, and takes over what another tab has kept in the meantime. at: the time of the list that this tab has begun with. */
+/**
+ * Keeps every change from the first own list on, and takes over what another tab has kept in the meantime.
+ * at: the time of the list that this tab has begun with.
+ */
 export function keep(store: Store, at = 0): { stop(): void } {
   let timer = 0, isOwn = !store.doc.sample, isTaking = false, isTold = false
 
@@ -101,7 +113,8 @@ export function keep(store: Store, at = 0): { stop(): void } {
     isTaking = isOwn = true // what comes from there does not have to be written again
     const { person, together } = store.view
     try { await store.open(newer.project, newer.pictures) } finally { isTaking = false }
-    if (store.doc.people.some(({ id }) => id === person)) store.show({ person, together }) // the same list, only newer, so the screen stays as it was
+    // The same list, only newer: the screen stays as it was.
+    if (store.doc.people.some(({ id }) => id === person)) store.show({ person, together })
   }
 
   const off = [store.on('doc', changed), store.on('pictures', changed)]
@@ -125,11 +138,13 @@ async function startAnew(store: Store): Promise<void> {
   store.show(FIRST_VIEW)
 }
 
-/** Removes everything from this browser, and from all open tabs: the list, the pictures, the language, the files for the work without the internet. */
+/** Removes everything from this browser and from all open tabs: the list, the pictures, the language, the files for the work offline. */
 export async function forgetAll(store: Store): Promise<void> {
   await startAnew(store) // the sample is not kept, so nothing is written again
   others().postMessage('removed')
-  const files = async (): Promise<void> => { for (const name of await caches.keys()) if (name.startsWith(NAME)) await caches.delete(name) }
+  const files = async (): Promise<void> => {
+    for (const name of await caches.keys()) if (name.startsWith(NAME)) await caches.delete(name)
+  }
   const worker = async (): Promise<void> => { await (await navigator.serviceWorker.getRegistration())?.unregister() }
   const language = async (): Promise<void> => localStorage.removeItem('zumala.lang')
   await Promise.allSettled([removeList(), files(), worker(), language()]) // a browser that refuses one of these has kept nothing there

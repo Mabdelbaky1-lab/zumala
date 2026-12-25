@@ -1,15 +1,19 @@
 // What the page knows: the list, the office, the look, the pictures, and what is worked out from them.
 // It knows nothing of the page itself. Whoever shows something reads it here, and is told when it changes.
 import {
-  browserKit, checkPeople, designsOf, detailsFor, fieldsIn, forPerson, layout, ListError, loadFonts, loadLogo, loadPicture, occasionOf, pause, SAMPLE_OFFICE, SAMPLE_PEOPLE, START, today,
-  type Both, type Design, type Given, type Kit, type Loaded, type Office, type Page, type Person, type Pictures, type Problem, type Project, type SavedPicture,
+  browserKit, checkPeople, designsOf, detailsFor, fieldsIn, forPerson, layout, ListError, loadFonts, loadLogo, loadPicture, occasionOf,
+  pause, SAMPLE_OFFICE, SAMPLE_PEOPLE, START, today,
+  type Both, type Design, type Given, type Kit, type Loaded, type Office, type Page, type Person, type Pictures, type Problem,
+  type Project, type SavedPicture,
 } from '../lib/index.ts'
 import type { Doc, Store, View } from './contract.ts'
 import { OPEN } from './open.ts'
 
 /** What somebody sees who was never here: our own office, with one person on the desk. */
 export const SAMPLE = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true } as const satisfies Project
-export const FIRST_VIEW: Omit<View, 'lang'> = { tab: 'all', person: 'p2', together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list' }
+export const FIRST_VIEW: Omit<View, 'lang'> = {
+  tab: 'all', person: 'p2', together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list',
+}
 
 /** The slip that is open in a tab as long as nothing on the piece is chosen. */
 const OWN_SLIP = { all: undefined, signature: 'signature', card: 'card', greeting: 'greeting', certificate: 'certificate' } as const
@@ -53,7 +57,11 @@ type Laid = { person: Person; office: Office; photo: Loaded | undefined; logo: L
 type What = Parameters<Store['on']>[0]
 
 /** kit: how texts are measured. tell: gets the message of a change, to be shown with "Undo". */
-export function createStore(start: { doc: Doc; view: View; pictures: Pictures }, kit: Kit = browserKit(start.pictures), tell: (said: Both) => void = () => {}): Store {
+export function createStore(
+  start: { doc: Doc; view: View; pictures: Pictures },
+  kit: Kit = browserKit(start.pictures),
+  tell: (said: Both) => void = () => {},
+): Store {
   const { pictures } = start, past: Step[] = [], future: Step[] = [], laid = new WeakMap<Design, Map<string, Laid>>()
   const listeners: Record<What, Set<() => void>> = { doc: new Set(), view: new Set(), pictures: new Set(), problems: new Set() }
   let { doc, view } = start, problems: readonly Problem[] = [], made: { doc: Doc; day: string; designs: Design[] } | undefined
@@ -77,7 +85,8 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
   function become(next: Doc, another = false): void {
     const { person } = view, place = doc.people.findIndex(({ id }) => id === person)
     doc = next
-    const chosen = another ? doc.people[0] : doc.people.find(({ id }) => id === person) ?? doc.people[Math.max(place, 0)] ?? doc.people.at(-1) // or the neighbour of somebody who left
+    const neighbour = doc.people[Math.max(place, 0)] ?? doc.people.at(-1) // of somebody who has left the list
+    const chosen = another ? doc.people[0] : doc.people.find(({ id }) => id === person) ?? neighbour
     if (chosen?.id !== person) view = { ...view, person: chosen?.id ?? '' }
     if (another) checkAtOnce()
     else void check()
@@ -93,7 +102,8 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
     const another = then.whose !== whose, moved = [...then.pictures].filter(([name, picture]) => pictures.get(name) !== picture)
     for (const [name, picture] of moved) pictures.set(name, picture)
     whose = then.whose
-    become(withGiven(then.doc, another ? then.doc.given : doc.given), another) // what went out has gone out, so a step back does not take it back
+    // What went out has gone out, so a step back does not take it back.
+    become(withGiven(then.doc, another ? then.doc.given : doc.given), another)
     if (moved.length) news('pictures')
     return true
   }
@@ -103,21 +113,24 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
   function designs(): Design[] {
     const { settings, office, people } = doc, day = today()
     if (made?.day === day && made.doc.settings === settings && made.doc.office === office && made.doc.people === people) return made.designs
-    const known = new Map(made?.designs.map(design => [JSON.stringify(design), design])) // a design that comes out the same stays the same, and so do its pages
-    const all = designsOf(settings, office, people, day).filter(({ kind }) => OPEN.certificate || kind !== 'certificate').map(design => known.get(JSON.stringify(design)) ?? design)
-    made = { doc, day, designs: all }
-    return all
+    // A design that comes out the same stays the same, and so do its pages.
+    const known = new Map(made?.designs.map(design => [JSON.stringify(design), design]))
+    const open = designsOf(settings, office, people, day).filter(({ kind }) => OPEN.certificate || kind !== 'certificate')
+    made = { doc, day, designs: open.map(design => known.get(JSON.stringify(design)) ?? design) }
+    return made.designs
   }
 
   function pageOf(person: Person, design: Design): Page {
-    const { office } = doc, photo = pictures.get(person.photo ?? ''), logo = pictures.get(office.logo ?? ''), pages = laid.get(design) ?? new Map<string, Laid>(), known = pages.get(person.id)
+    const { office } = doc, photo = pictures.get(person.photo ?? ''), logo = pictures.get(office.logo ?? '')
+    const pages = laid.get(design) ?? new Map<string, Laid>(), known = pages.get(person.id)
     if (known?.person === person && known.office === office && known.photo === photo && known.logo === logo) return known.page
     const page = layout(forPerson(design, person), detailsFor(person, design, office), kit)
     laid.set(design, pages.set(person.id, { person, office, photo, logo, page }))
     return page
   }
   /** What this person really gets: a certificate only when ticked. */
-  const outgoing = (person: Person): Page[] => designs().filter(({ only }) => !only || only.includes(person.id)).map(design => pageOf(person, design))
+  const outgoing = (person: Person): Page[] =>
+    designs().filter(({ only }) => !only || only.includes(person.id)).map(design => pageOf(person, design))
 
   /** Lays out whoever is not laid out yet, for about so many milliseconds. True when nobody is left. */
   function layOut(ms: number): boolean {
@@ -146,7 +159,8 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
   }
   function answer(): void {
     const { people, office, sample } = doc
-    const found = checkPeople(people, { shown: fieldsIn(designs()), home: office.home, sample, hasPicture: name => pictures.has(name), pages: outgoing })
+    const shown = fieldsIn(designs()), hasPicture = (name: string): boolean => pictures.has(name)
+    const found = checkPeople(people, { shown, home: office.home, sample, hasPicture, pages: outgoing })
     if (JSON.stringify(found) === JSON.stringify(problems)) return
     problems = found
     news('problems')
@@ -178,7 +192,9 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
 
     async putPicture(file, what) {
       const picture = await (what === 'logo' ? loadLogo : loadPicture)(file).catch(() => { throw new ListError(what) })
-      let number = Date.now() // so no picture ever had this name, not even one that went out last year. That is how the next download sees who needs a new card.
+      // The clock gives a number that no picture ever had, not even one that went out last year. So the next download sees who needs a
+      // new card.
+      let number = Date.now()
       while (pictures.has(`${what}-${number}`)) number++
       pictures.set(`${what}-${number}`, picture)
       news('pictures')
@@ -206,10 +222,9 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
     },
     toSave() {
       const { sample, ...project } = doc, used = new Set([doc.office.logo, ...doc.people.map(({ photo }) => photo)])
-      return {
-        project: { ...project, ...(sample && { sample }) },
-        pictures: new Map([...pictures].filter(([name]) => used.has(name)).map(([name, { file, middle, zoom }]) => [name, { file, ...(middle && { middle }), ...(zoom && { zoom }) }])),
-      }
+      const saved = [...pictures].filter(([name]) => used.has(name))
+        .map(([name, picture]) => [name, { file: picture.file, ...placeIn(picture) }] as const)
+      return { project: { ...project, ...(sample && { sample }) }, pictures: new Map(saved) }
     },
 
     designs,
@@ -224,12 +239,19 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
   }
 }
 
-/** Whatever a saved list needs before anything of it is laid out: the handwritten letters if it uses them, and its pictures. One that cannot be read is left out, and the list says whose photo is missing. */
+type Placing = Omit<SavedPicture, 'file'>
+/** Where a picture stands in its frame, when somebody has moved it. */
+const placeIn = ({ middle, zoom }: Placing): Placing => ({ ...(middle && { middle }), ...(zoom && { zoom }) })
+
+/**
+ * Whatever a saved list needs before anything of it is laid out: the handwritten letters if it uses them, and its pictures.
+ * One that cannot be read is left out, and the list says whose photo is missing.
+ */
 export async function prepare({ office, settings }: Project, saved: ReadonlyMap<string, SavedPicture>): Promise<Pictures> {
   if (settings.greeting.hand || settings.certificate.hand) await loadFonts(true)
-  const loaded = await Promise.all([...saved].map(async ([name, { file, middle, zoom }]) => {
-    const picture = await (name === office.logo ? loadLogo : loadPicture)(file, true).catch(() => undefined)
-    return picture && ([name, { ...picture, ...(middle && { middle }), ...(zoom && { zoom }) }] as const)
+  const loaded = await Promise.all([...saved].map(async ([name, kept]) => {
+    const picture = await (name === office.logo ? loadLogo : loadPicture)(kept.file, true).catch(() => undefined)
+    return picture && ([name, { ...picture, ...placeIn(kept) }] as const)
   }))
   return new Map(loaded.filter(entry => entry !== undefined))
 }

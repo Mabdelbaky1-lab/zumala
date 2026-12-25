@@ -4,9 +4,15 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
-const isCheck = word => word.endsWith('.mjs'), words = process.argv.slice(2), checks = words.filter(isCheck), longest = Math.max(...checks.map(check => check.length))
+const isCheck = word => word.endsWith('.mjs')
+const words = process.argv.slice(2), checks = words.filter(isCheck), others = words.filter(word => !isCheck(word))
 let running, stopped = false
-for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { stopped = true; running?.kill(signal) }) // the check then stops its browser, too
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => { stopped = true; running?.kill(signal) }) // the check then stops its browser, too
+}
+const run = check => new Promise(done => {
+  running = spawn(process.execPath, [check, ...others], { stdio: 'inherit' }).on('exit', done)
+})
 
 const results = []
 for (const check of checks) {
@@ -14,9 +20,10 @@ for (const check of checks) {
   else if (!existsSync(check)) results.push([check, 'does not exist yet'])
   else {
     console.log(`\n${check}`)
-    const start = performance.now(), code = await new Promise(done => { running = spawn(process.execPath, [check, ...words.filter(word => !isCheck(word))], { stdio: 'inherit' }).on('exit', done) })
+    const start = performance.now(), code = await run(check)
     results.push([check, code === 0 ? 'passed' : 'failed', `${((performance.now() - start) / 1000).toFixed(1)} s`])
   }
 }
+const longest = Math.max(...checks.map(check => check.length))
 console.log('\n' + results.map(([check, ...result]) => `${check.padEnd(longest)}  ${result.join(', ')}`).join('\n'))
 process.exitCode = checks.length && results.every(([, result]) => result === 'passed') ? 0 : 1

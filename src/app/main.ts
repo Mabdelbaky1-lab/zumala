@@ -10,36 +10,43 @@ import { OPEN } from './open.ts'
 import { createStore, FIRST_VIEW, paperOf, prepare, SAMPLE } from './store.ts'
 import { TEXTS } from './texts.ts'
 
-const root = document.documentElement, [skip, paper, desk] = ['skip', 'paper', 'desk'].map(id => document.getElementById(id)!) as [HTMLAnchorElement, HTMLElement, HTMLElement]
+const root = document.documentElement, byId = (id: string): HTMLElement => document.getElementById(id)!
+const skip = byId('skip'), paper = byId('paper'), desk = byId('desk')
 
 export const page = start()
 
 async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: More }> {
   const [own] = await Promise.all([kept(), loadFonts().catch(() => {})]) // without its fonts the page still works, with those of the system
-  const doc = own ? { ...own.project, sample: false } : SAMPLE, view = { ...FIRST_VIEW, lang: root.lang === 'ar' ? 'ar' : 'en', ...(own && { person: own.project.people[0]?.id ?? '' }) } as const
+  const doc = own ? { ...own.project, sample: false } : SAMPLE
+  const pictures = own ? await prepare(own.project, own.pictures) : await samplePictures()
+  const lang = root.lang === 'ar' ? 'ar' : 'en', person = own ? own.project.people[0]?.id ?? '' : FIRST_VIEW.person
   let message: { close(): void } | undefined
-  const store = createStore({ doc, view, pictures: own ? await prepare(own.project, own.pictures) : await samplePictures() }, undefined, said => {
+  const store = createStore({ doc, view: { ...FIRST_VIEW, lang, person }, pictures }, undefined, said => {
     message = note(said, { label: { ar: TEXTS.ar.undo, en: TEXTS.en.undo }, act: () => store.undo() })
   })
   store.on('doc', () => message?.close()) // its "Undo" would take back something else now
   store.on('view', () => dress(store)) // before the parts, so that the direction is right when they draw
   dress(store)
 
-  const parts = {} as { frame: Frame; desk: Desk; more: More }, others: Others = { frame: () => parts.frame, desk: () => parts.desk, more: () => parts.more }
-  parts.more = mountMore(store, others) // draws into the desk, and the desk into the paper. So each one stands before somebody asks it for something.
+  const parts = {} as { frame: Frame; desk: Desk; more: More }
+  const others: Others = { frame: () => parts.frame, desk: () => parts.desk, more: () => parts.more }
+  // "More" draws into the desk, and the desk into the paper. In this order each one stands before somebody asks it for something.
+  parts.more = mountMore(store, others)
   parts.desk = mountDesk(desk, store, others)
   parts.frame = mountFrame(paper, store, others)
   keep(store, own?.at)
   listen(store)
   window.onerror = window.onunhandledrejection = null // the page stands, so its browser is not too old
-  requestAnimationFrame(() => setTimeout(() => navigator.serviceWorker?.register('sw.js').catch(() => {}))) // without it, everything works as long as there is a network
+  // After the first picture of the page. Without it, everything works as long as there is a network.
+  requestAnimationFrame(() => setTimeout(() => navigator.serviceWorker?.register('sw.js').catch(() => {})))
   return { store, ...parts }
 }
 
 /** What belongs to none of the parts: language and direction, the title, the names of the two halves, and how wide the paper is. */
 function dress({ view }: Store): void {
   const { lang, tab, place } = view, t = TEXTS[lang]
-  const part = { all: '', signature: t.tabs.sig, card: t.tabs.card, greeting: t.tabs.greet, certificate: OPEN.certificate ? t.tabs.cert : '' }[tab]
+  const { sig, card, greet, cert } = t.tabs
+  const part = { all: '', signature: sig, card, greeting: greet, certificate: OPEN.certificate ? cert : '' }[tab]
   if (root.lang !== lang) {
     history.replaceState(null, '', `?lang=${lang}`) // so a colleague can be sent the page in the right language
     try { localStorage.setItem('zumala.lang', lang) } catch { /* a browser that keeps nothing begins in its own language next time */ }
@@ -61,7 +68,8 @@ function listen(store: Store): void {
     desk.focus()
   })
   document.addEventListener('keydown', event => {
-    const { key, code, shiftKey } = event, isZ = /^[a-z]$/i.test(key) ? /z/i.test(key) : code === 'KeyZ' // an Arabic keyboard has another letter on it
+    const { key, code, shiftKey } = event
+    const isZ = /^[a-z]$/i.test(key) ? /z/i.test(key) : code === 'KeyZ' // an Arabic keyboard has another letter on it
     if (!isZ || !(event.ctrlKey || event.metaKey) || event.altKey || isTyping()) return
     event.preventDefault()
     if (shiftKey) store.redo()

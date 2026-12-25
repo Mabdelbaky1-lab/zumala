@@ -9,7 +9,10 @@
 .f-hello p { margin-block-start: 12px; color: var(--ink2); font-size: 14px }
 .f-head { display: flex; align-items: baseline; gap: 10px; min-height: 46px }
 .f-head h2 { font-size: 16px; line-height: 46px }
-.f-rows { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-block-start: 1px solid var(--rule); background: repeating-linear-gradient(180deg, var(--bar) 0 48px, #fff 48px 96px) local }
+.f-rows {
+  flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-block-start: 1px solid var(--rule);
+  background: repeating-linear-gradient(180deg, var(--bar) 0 48px, #fff 48px 96px) local
+}
 
 @media (min-width: 1280px) and (max-height: 830px) {
   .f-brand { min-height: 58px }

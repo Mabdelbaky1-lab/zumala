@@ -1,5 +1,5 @@
-// What is drawn on the page and not written: the circle of red pencil around a mistake, the stroke of the yellow marker, the icons, and our sign.
-// base.css gives them colour and size.
+// What is drawn on the page and not written: the circle of red pencil around a mistake, the stroke of the yellow marker, the icons, and
+// our sign. base.css gives them colour and size.
 
 const SVG = 'http://www.w3.org/2000/svg'
 
@@ -18,7 +18,8 @@ function drawn(kind: string, field: number, d: string): SVGSVGElement {
 export type Ringed = 'photo' | 'name' | 'phone' | 'mail' | 'part' | 'small' | 'other'
 
 /**
- * Draws a circle around an element. It grows with the element, because nothing is measured here. An element that cuts its text would also cut the circle: then take one around it.
+ * Draws a circle around an element. It grows with the element, because nothing is measured here. An element that cuts its text would
+ * also cut the circle: then take one around it.
  * whose: every circle looks a little different, and this text decides how. So the circle of one person stays the same in every drawing.
  */
 export function circle(around: HTMLElement, what: Ringed = 'other', whose = around.textContent ?? ''): void {
@@ -39,9 +40,10 @@ function pencil(seed: number): string {
     return [50 + far * Math.cos(angle), 50 + far * Math.sin(angle) + (way - 0.5) * 5]
   })
   const at = (i: number): [number, number] => points[Math.min(Math.max(i, 0), STEPS)]!
-  const curves = points.slice(1).map((to, i) => { // a smooth line through all points
-    const from = at(i), before = at(i - 1), after = at(i + 2)
-    return [from[0] + (to[0] - before[0]) / 6, from[1] + (to[1] - before[1]) / 6, to[0] - (after[0] - from[0]) / 6, to[1] - (after[1] - from[1]) / 6, ...to].map(n => n.toFixed(1)).join(' ')
+  const curves = points.slice(1).map(([x, y], i) => { // a smooth line through all points
+    const [fromX, fromY] = at(i), [beforeX, beforeY] = at(i - 1), [afterX, afterY] = at(i + 2)
+    const bends = [fromX + (x - beforeX) / 6, fromY + (y - beforeY) / 6, x - (afterX - fromX) / 6, y - (afterY - fromY) / 6]
+    return [...bends, x, y].map(n => n.toFixed(1)).join(' ')
   })
   return `M${at(0).map(n => n.toFixed(1)).join(' ')}C${curves.join(' ')}`
 }

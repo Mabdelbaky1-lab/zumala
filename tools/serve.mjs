@@ -1,4 +1,5 @@
-// Serves the finished page on this computer, as GitHub Pages does: below /zumala/, so an address that only works at the top of a site is noticed here.
+// Serves the finished page on this computer, as GitHub Pages does: below /zumala/, so an address that only works at the top of a site is
+// noticed here.
 //   node tools/serve.mjs                        dist/ at http://localhost:4720/zumala/
 //   PORT=4721 node tools/serve.mjs dist-test    another port, another folder
 import { createHash } from 'node:crypto'
@@ -10,8 +11,9 @@ import { fileURLToPath } from 'node:url'
 
 const BELOW = '/zumala/'
 const TYPES = {
-  '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/markdown', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain',
-  '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2',
+  '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.md': 'text/markdown',
+  '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json',
+  '.woff2': 'font/woff2',
 }
 
 /** port 0: any free one. asked: every path that somebody has asked for. */
@@ -32,18 +34,25 @@ export async function serve(folder, port = 0) {
     const found = await find(pathname)
     if (!found) return answer.writeHead(404, { 'content-type': 'text/plain' }).end('There is no such file.')
     const etag = `"${createHash('sha256').update(found.data).digest('hex').slice(0, 16)}"`, headers = {
-      etag, 'cache-control': 'max-age=600', vary: 'Accept', // many servers say so, and what a browser has kept for work without the internet has to be found all the same
+      etag,
+      'cache-control': 'max-age=600',
+      vary: 'Accept', // as many servers say. What a browser has kept for work without the internet has to be found all the same.
       'content-type': /^(text|application\/json)/.test(found.type) ? `${found.type}; charset=utf-8` : found.type,
     }
-    request.headers['if-none-match'] === etag ? answer.writeHead(304, headers).end() : answer.writeHead(200, headers).end(found.data)
+    if (request.headers['if-none-match'] === etag) answer.writeHead(304, headers).end()
+    else answer.writeHead(200, headers).end(found.data)
   })
   await new Promise((done, failed) => server.on('error', failed).listen(port, 'localhost', done))
-  return { address: `http://localhost:${server.address().port}${BELOW}`, asked, close: () => new Promise(done => { server.close(done); server.closeAllConnections() }) }
+  const close = () => new Promise(done => { server.close(done); server.closeAllConnections() })
+  return { address: `http://localhost:${server.address().port}${BELOW}`, asked, close }
 }
 
 if (import.meta.main) {
   const folder = process.argv[2] ?? 'dist', port = Number(process.env.PORT ?? 4720)
   if (!existsSync(folder)) { console.error(`${folder} is not there yet: npm run build`); process.exit(1) }
-  const { address } = await serve(folder, port).catch(error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is taken. Choose another one: PORT=${port + 1} npm run serve` : error.message); process.exit(1) })
+  const { address } = await serve(folder, port).catch(({ code, message }) => {
+    console.error(code === 'EADDRINUSE' ? `Port ${port} is taken. Choose another one: PORT=${port + 1} npm run serve` : message)
+    process.exit(1)
+  })
   console.log(`${address}     Ctrl C ends it. The page keeps itself for work without the internet: after a new build, load it twice.`)
 }

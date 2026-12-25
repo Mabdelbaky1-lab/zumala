@@ -21,7 +21,8 @@ self.addEventListener('install', event => event.waitUntil((async () => {
 
 self.addEventListener('activate', event => event.waitUntil((async () => {
   const old = (await caches.keys()).filter(name => name.startsWith(OURS) && name !== NOW)
-  await Promise.all(old.slice(0, -1).map(name => caches.delete(name))) // the last one stays: a page that is still open may want another file of it
+  // The last one stays: a page that is still open may want another file of it.
+  await Promise.all(old.slice(0, -1).map(name => caches.delete(name)))
   await self.clients.claim()
 })()))
 

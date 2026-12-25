@@ -45,8 +45,10 @@ let shown: { close(): void } | undefined
 export function note(text: Both, button?: { label: Both; act(): void }): { close(): void } {
   shown?.close()
   let from: EventTarget | null = null, end = 0
-  const box = h('div', { class: 'toast', onfocusin: event => { if (!box.contains(event.relatedTarget as Node | null)) from = event.relatedTarget } },
-    inBoth(text), button && h('button', { class: 'link', onclick: () => { close(); button.act() } }, inBoth(button.label)))
+  const box = h('div', {
+    class: 'toast',
+    onfocusin: event => { if (!box.contains(event.relatedTarget as Node | null)) from = event.relatedTarget },
+  }, inBoth(text), button && h('button', { class: 'link', onclick: () => { close(); button.act() } }, inBoth(button.label)))
   const close = (): void => {
     clearTimeout(end)
     if (shown === message) shown = undefined
@@ -68,10 +70,16 @@ const stage = (): Element => [...document.querySelectorAll('dialog[open]')].at(-
 // ---- A sheet
 
 /**
- * Lays a sheet over the page. The focus goes to its heading, or to what has autofocus, and later back to the opener. closed: is called when the sheet has gone, whoever has closed it.
+ * Lays a sheet over the page. The focus goes to its heading, or to what has autofocus, and later back to the opener.
+ * closed: is called when the sheet has gone, whoever has closed it.
  * What it looks like is up to its content, which stands in the middle.
  */
-export function sheet(content: HTMLElement, name: string, opener: Element | null = document.activeElement, closed?: () => void): { close(): void } {
+export function sheet(
+  content: HTMLElement,
+  name: string,
+  opener: Element | null = document.activeElement,
+  closed?: () => void,
+): { close(): void } {
   let down: EventTarget | null = null
   const close = (): void => {
     if (!dialog.isConnected) return
@@ -85,8 +93,9 @@ export function sheet(content: HTMLElement, name: string, opener: Element | null
   }
   const dialog = h('dialog', {
     class: 'sheet', 'aria-label': name,
+    // A click beside the content. Not when somebody has pulled the pointer out of it while selecting a word.
     onpointerdown: event => { down = event.target },
-    onclick: event => { if (event.target === dialog && down === dialog) close() }, // beside the content. Not when somebody has pulled the pointer out of it while selecting a word.
+    onclick: event => { if (event.target === dialog && down === dialog) close() },
     oncancel: event => { event.preventDefault(); close() }, // the way back on a phone
     onclose: close,
   }, content, h('p', { class: 'heard', 'aria-live': 'polite' }))
@@ -103,8 +112,9 @@ export function sheet(content: HTMLElement, name: string, opener: Element | null
 
 /** Gives the focus back to a control, also when it was drawn again in the meantime. */
 function backTo(control: EventTarget | null): void {
-  const key = control instanceof HTMLElement ? control.dataset.key : undefined
-  const there = control instanceof HTMLElement && control.isConnected ? control : key === undefined ? null : document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)
+  const known = control instanceof HTMLElement ? control : undefined, key = known?.dataset.key
+  const again = key === undefined ? null : document.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)
+  const there = known?.isConnected ? known : again
   there?.focus()
   if (!there || document.activeElement !== there) toHeading(document.body)
 }
