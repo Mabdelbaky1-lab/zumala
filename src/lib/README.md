@@ -5,7 +5,7 @@ One list of names goes in. Everyone's e-mail signature, staff card, greeting car
 TypeScript for the browser and for Node, without any package: 61 files, about 9,200 lines. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
 ```
-npm test                 294 unit tests of the library and those of the page, about 45 seconds, no browser needed
+npm test                 297 unit tests of the library and those of the page, about 45 seconds, no browser needed
 npm run types            type check over src and test
 npm run agree            the proof of the Arabic: what we draw is compared with what the browser itself would set, line by line and letter by letter
 npm run names            200 real-looking names in every look, language and occasion: does each one have its room?
@@ -491,7 +491,7 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 | A look is one list of layers with `when`, not one design for each case. | Three languages, with and without photo, with and without logo: that would be twelve designs, and one of them would always be forgotten. |
 | Changes by hand are relative and lie beside the look. | Fixed places and sizes would not fit a better look later. Switching a part off is a change like any other. |
 | Mails are tables, cut from the same `Page`. | A signature that is written a second time as HTML would differ from the one on the screen, and nobody would notice. |
-| Every canvas is drawn by the processor (`willReadFrequently`), not by the graphics card. | Chrome's graphics card painted a wrong letter in 2 of 12 large sheets, the processor in none of 16. |
+| Every canvas is drawn by the processor (`willReadFrequently`), not by the graphics card. | Chrome's graphics card painted a letter wrong in 2 of 12 large sheets, and in 1 of 40 pictures of a page. The processor did not in any of 56. |
 | Letters are measured and set at 200 pixels and then scaled. | Some fonts change their shape with the size. Then a line would not be as wide as the layout thinks. |
 | All files are made in the page itself, one piece after the other. | They come from the same fonts and the same canvas as the preview. Between two pieces the page takes a breath, so it always answers. |
 | A PDF for the print shop holds pictures of the cards. | Arabic text in a PDF depends on the program that opens it. A picture of 600 dpi cannot come out wrong. |
@@ -502,7 +502,7 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 | The second download is remembered piece by piece. | With one common mark a change of the greeting would say that everybody needs a new card. |
 | A week after its day a greeting makes room for the next one, also in the middle of Ramadan. | In 2027 the Founding Day falls into Ramadan. A rule for that one year would be wrong in the next. |
 | The page for everyone asks for nothing newer than iOS 16.0. | Everybody has to open it, also with an old phone. What is older still reads one sentence that says so. |
-| The functions of the library are pure wherever they can be. | Most of it runs in Node, so 294 tests need no browser. |
+| The functions of the library are pure wherever they can be. | Most of it runs in Node, so 297 tests need no browser. |
 
 ## 14. What is proven
 
@@ -530,7 +530,7 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 **The page for everyone, `node test/browser/everyone.mjs`.** A name is found in both languages and in other spellings, the copied signature is the one of the office letter by letter, the saved greeting pixel by pixel. After the last day the greeting is gone. The page asks nobody for anything, and the browser stops it when it is made to try. With the functions of an iPhone of 2022 it is the same page, and an older one gets a sentence.
 
-**Without a browser, `npm test`.** 294 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
+**Without a browser, `npm test`.** 297 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
 
 **Speed, `npm run measure`.** The slowest step decides how a page feels, so the longest moment without an answer is measured too:
 
