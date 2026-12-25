@@ -26,19 +26,24 @@ const upper = (text: string): string => text[0]!.toUpperCase() + text.slice(1)
 // ---- names of things
 
 export const FIELD_NAMES: Record<Field | 'logo' | Kind, Both> = {
-  nameAr: { ar: 'الاسم بالعربية', en: 'Name in Arabic' }, nameEn: { ar: 'الاسم بالإنجليزية', en: 'Name in English' },
-  titleAr: both('المسمى الوظيفي بالعربية', 'Job title in Arabic'), titleEn: both('المسمى الوظيفي بالإنجليزية', 'Job title in English'),
-  deptAr: both('الإدارة بالعربية', 'Department in Arabic'), deptEn: both('الإدارة بالإنجليزية', 'Department in English'),
+  nameAr: both('الاسم بالعربية', 'Name in Arabic'),
+  nameEn: both('الاسم بالإنجليزية', 'Name in English'),
+  titleAr: both('المسمى الوظيفي بالعربية', 'Job title in Arabic'),
+  titleEn: both('المسمى الوظيفي بالإنجليزية', 'Job title in English'),
+  deptAr: both('القسم بالعربية', 'Department in Arabic'),
+  deptEn: both('القسم بالإنجليزية', 'Department in English'),
   number: both('الرقم الوظيفي', 'Staff number'),
   mobile: both('الجوال', 'Mobile'),
   phone: both('الهاتف', 'Phone'),
   ext: both('التحويلة', 'Extension'),
-  email: both('البريد الإلكتروني', 'E-mail'), photo: both('الصورة', 'Photo'), logo: both('الشعار', 'Logo'),
+  email: both('البريد الإلكتروني', 'E-mail'),
+  photo: both('الصورة', 'Photo'),
+  logo: both('الشعار', 'Logo'),
   signature: both('التوقيع', 'Signature'),
   card: both('بطاقة الموظف', 'Staff card'),
   greeting: both('التهنئة', 'Greeting'),
   certificate: both('الشهادة', 'Certificate'),
-  poster: both('الملصق', 'Poster'),
+  poster: both('لوحة الفريق', 'Team poster'),
 }
 
 const PARTS: Record<string, Both> = {
@@ -60,12 +65,12 @@ const PARTS: Record<string, Both> = {
   rest: both('بقية الاسم', 'Rest of the name'),
   initial: both('الحرف الأول', 'First letter'),
   title: both('المسمى الوظيفي', 'Job title'),
-  dept: both('الإدارة', 'Department'),
+  dept: both('القسم', 'Department'),
   office: both('اسم الجهة', 'Company name'),
   nameplate: both('اسم الجهة', 'Company name'),
   mark: both('حرف الجهة', 'Company letter'),
   address: both('العنوان', 'Address'),
-  officePhone: both('هاتف المكتب', 'Office phone'),
+  officePhone: both('هاتف الجهة', 'Office phone'),
   web: both('الموقع الإلكتروني', 'Web address'),
   found: both('سؤال من يجد البطاقة', 'Question to the finder'),
   please: both('طلب الإعادة', 'Return request'),
@@ -691,7 +696,7 @@ export const TROUBLE: Record<ListTrouble, (file: string) => Said> = {
   }),
   broken: file => ({
     label: both(`الملف ${file} تالف.`, `${file} is damaged.`),
-    reason: { ar: 'افتحه في إكسل واحفظه من جديد.', en: 'Open it in Excel and save it again.' },
+    reason: both('افتحه في إكسل واحفظه من جديد.', 'Open it in Excel and save it again.'),
   }),
   big: file => ({
     label: both(`الملف ${file} أكبر بكثير من قائمة موظفين.`, `${file} is much bigger than a staff list.`),
@@ -699,7 +704,7 @@ export const TROUBLE: Record<ListTrouble, (file: string) => Said> = {
   }),
   empty: file => ({
     label: both(`لا شيء في الملف ${file}.`, `There is nothing in ${file}.`),
-    reason: { ar: 'تكون الأسماء في عمود واحد، وكل اسم في صف.', en: 'The names must stand in one column, one name in each row.' },
+    reason: both('تكون الأسماء في عمود واحد، وكل اسم في صف.', 'The names must stand in one column, one name in each row.'),
   }),
   'not-a-list': file => ({
     label: both(`الملف ${file} ليس جدولًا.`, `${file} is not a table.`),
@@ -710,15 +715,15 @@ export const TROUBLE: Record<ListTrouble, (file: string) => Said> = {
   }),
   'no-names': file => ({
     label: both(`لا توجد أسماء في الملف ${file}.`, `There are no names in ${file}.`),
-    reason: { ar: 'تكون الأسماء في عمود واحد، وكل اسم في صف.', en: 'The names must stand in one column, one name in each row.' },
+    reason: both('تكون الأسماء في عمود واحد، وكل اسم في صف.', 'The names must stand in one column, one name in each row.'),
   }),
   photo: file => ({
     label: both(`لا يستطيع هذا المتصفح فتح ${file}.`, `This browser cannot open ${file}.`),
-    reason: { ar: 'احفظ الصورة بصيغة JPEG ثم أضفها من جديد.', en: 'Save the photo as JPEG and add it again.' },
+    reason: both('احفظ الصورة بصيغة JPEG ثم أضفها من جديد.', 'Save the photo as JPEG and add it again.'),
   }),
   logo: file => ({
     label: both(`الملف ${file} ليس صورة.`, `${file} is not a picture.`),
-    reason: { ar: 'اختر ملفًا بصيغة SVG أو PNG أو JPEG.', en: 'Choose an SVG, PNG or JPEG file.' },
+    reason: both('اختر ملفًا بصيغة SVG أو PNG أو JPEG.', 'Choose an SVG, PNG or JPEG file.'),
   }),
   'not-saved-here': file => ({
     label: both(`الملف ${file} لم يُحفظ من زملاء.`, `${file} was not saved by Zumala.`),
@@ -772,11 +777,11 @@ export const mendedIn = (n: number): Both =>
 /** What is different since the last download, beside the name. */
 export const changedIn = (fields: Changed['what']): Both => {
   const names: Partial<Record<Changed['what'][number], Both>> = {
-    new: { ar: 'جديد', en: 'new' },
+    new: both('جديد', 'new'),
     languages: both('لغة أخرى', 'other languages'),
     letters: both('خط آخر على البطاقة', 'other letters on the card'),
-    titleAr: { ar: 'مسمى جديد', en: 'new job title' },
-    titleEn: { ar: 'مسمى جديد', en: 'new job title' },
+    titleAr: both('مسمى جديد', 'new job title'),
+    titleEn: both('مسمى جديد', 'new job title'),
     nameAr: both('اسم جديد', 'new name'),
     nameEn: both('اسم جديد', 'new name'),
     number: both('رقم وظيفي جديد', 'new staff number'),
@@ -785,8 +790,8 @@ export const changedIn = (fields: Changed['what']): Both => {
     ext: both('تحويلة جديدة', 'new extension'),
     email: both('بريد جديد', 'new e-mail'),
     photo: both('صورة جديدة', 'new photo'),
-    deptAr: both('إدارة جديدة', 'new department'),
-    deptEn: both('إدارة جديدة', 'new department'),
+    deptAr: both('قسم جديد', 'new department'),
+    deptEn: both('قسم جديد', 'new department'),
   }
   const said = [...new Map(fields.map(field => [names[field]!.en, names[field]!])).values()]
   return both(said.map(({ ar }) => ar).join('، '), said.map(({ en }) => en).join(', '))
@@ -798,7 +803,7 @@ export const inDays = (n: number): Both =>
     : n === 0 ? both('اليوم', 'today')
     : n === 1 ? both('غدًا', 'tomorrow')
     : both(count(n, '', 'بعد يومين', 'بعد # أيام', 'بعد # يومًا'), `in ${n} days`))
-export const MOON = { ar: 'موعد متوقع، والعبرة برؤية الهلال.', en: 'Expected date. The sighting of the moon decides.' }
+export const MOON = both('موعد متوقع، والعبرة برؤية الهلال.', 'Expected date. The sighting of the moon decides.')
 /** "Next: Founding Day, in 60 days" */
 export const nextOccasion = ({ day, inDays: n }: Pick<Coming, 'day' | 'inDays'>): Both =>
   both(`المناسبة القادمة: ${DAYS[day].name.ar}، ${inDays(n).ar}`, `Next: ${DAYS[day].name.en}, ${inDays(n).en}`)
@@ -889,7 +894,7 @@ export const messageLines = (person: Person): Record<Lang, string[]> => ({
     'Is something wrong in it? A short reply is enough.',
   ],
 })
-export const MESSAGE_SUBJECT = { ar: 'توقيع بريدك الجديد', en: 'Your new e-mail signature' }
+export const MESSAGE_SUBJECT = both('توقيع بريدك الجديد', 'Your new e-mail signature')
 
 /** What is being made right now: "Staff card 18 of 30". */
 export const making = ({ what, done, all }: {
@@ -911,10 +916,10 @@ export const making = ({ what, done, all }: {
 /** The page that every colleague opens. */
 export const EVERYONE = {
   title: both('توقيع بريدك', 'your e-mail signature'),
-  find: { ar: 'ابحث عن اسمك', en: 'Find your name' },
-  search: { ar: 'اسمك', en: 'Your name' },
-  tryAgain: { ar: 'جرّب كتابة أخرى، أو الحروف الأولى فقط.', en: 'Try another spelling, or only the first letters.' },
-  missing: { ar: 'اسمك غير موجود؟', en: 'Is your name missing?' },
+  find: both('ابحث عن اسمك', 'Find your name'),
+  search: both('اسمك', 'Your name'),
+  tryAgain: both('جرّب كتابة أخرى، أو الحروف الأولى فقط.', 'Try another spelling, or only the first letters.'),
+  missing: both('اسمك غير موجود؟', 'Is your name missing?'),
   write: both('اكتبه بنفسك على التهنئة', 'Write it on the greeting yourself'),
   safe: {
     ar: 'في هذه الصفحة الأسماء والمسميات الوظيفية وعناوين بريد العمل، وليست فيها أرقام الجوال.',
@@ -924,16 +929,16 @@ export const EVERYONE = {
     ar: 'في هذه الصفحة أرقام جوال جميع الزملاء، فنرجو عدم تمريرها إلى أحد.',
     en: 'This page holds the mobile numbers of all colleagues. Please do not pass it on.',
   },
-  back: { ar: 'كل الأسماء', en: 'All names' },
-  mobile: { ar: 'رقم جوالك', en: 'Your mobile number' },
-  mobileHint: { ar: 'يمكن تركه فارغًا، وهو لا يغادر هذا الجهاز.', en: 'You may leave it empty. It stays on this device.' },
-  mobileHintIn: { ar: 'من قائمة الموظفين. يمكن تغييره أو تركه فارغًا.', en: 'From the staff list. You may change it or leave it empty.' },
-  wrong: { ar: 'هل في البيانات خطأ آخر؟', en: 'Is another detail wrong?' },
-  subject: { ar: 'بياناتي في صفحة الموظفين', en: 'My details on the staff page' },
-  signature: { ar: 'توقيعك', en: 'Your signature' },
-  copy: { ar: 'نسخ التوقيع', en: 'Copy signature' },
-  copied: { ar: 'تم النسخ', en: 'Copied' },
-  said: { ar: 'نُسخ التوقيع، وبقي لصقه في برنامج البريد.', en: 'The signature is copied. Now paste it into your mail program.' },
+  back: both('كل الأسماء', 'All names'),
+  mobile: both('رقم جوالك', 'Your mobile number'),
+  mobileHint: both('يمكن تركه فارغًا، وهو لا يغادر هذا الجهاز.', 'You may leave it empty. It stays on this device.'),
+  mobileHintIn: both('من قائمة الموظفين. يمكن تغييره أو تركه فارغًا.', 'From the staff list. You may change it or leave it empty.'),
+  wrong: both('هل في البيانات خطأ آخر؟', 'Is another detail wrong?'),
+  subject: both('بياناتي في صفحة الموظفين', 'My details on the staff page'),
+  signature: both('توقيعك', 'Your signature'),
+  copy: both('نسخ التوقيع', 'Copy signature'),
+  copied: both('تم النسخ', 'Copied'),
+  said: both('نُسخ التوقيع، وبقي لصقه في برنامج البريد.', 'The signature is copied. Now paste it into your mail program.'),
   notCopied: {
     ar: 'لم يسمح المتصفح بالنسخ. حدّد النص وانسخه بنفسك.',
     en: 'The browser did not allow copying. Select the text and copy it yourself.',
@@ -945,20 +950,20 @@ export const EVERYONE = {
   photo: both(
     'المربع الرمادي مكان صورتك. الصورة نفسها ليست في هذه الصفحة، بل تظهر في رسائلك.',
     'The grey field is the place of your photo. The photo itself is not on this page, but in your mails.'),
-  where: { ar: 'لصقه في برنامج البريد', en: 'Paste it into your mail program' },
-  plainText: { ar: 'نسخ كنص عادي', en: 'Copy as plain text' },
+  where: both('لصقه في برنامج البريد', 'Paste it into your mail program'),
+  plainText: both('نسخ كنص عادي', 'Copy as plain text'),
   saveContact: both('حفظ جهة الاتصال', 'Save contact'),
-  shape: { ar: 'المقاس', en: 'Shape' },
-  square: { ar: 'مربع', en: 'Square' },
-  upright: { ar: 'طولي', en: 'Upright' },
-  share: { ar: 'مشاركة', en: 'Share' },
-  save: { ar: 'حفظ الصورة', en: 'Save picture' },
-  saved: { ar: 'ابحث عن الصورة في مجلد التنزيلات.', en: 'Look for the picture in your Downloads folder.' },
+  shape: both('المقاس', 'Shape'),
+  square: both('مربع', 'Square'),
+  upright: both('طولي', 'Upright'),
+  share: both('مشاركة', 'Share'),
+  save: both('حفظ الصورة', 'Save picture'),
+  saved: both('ابحث عن الصورة في مجلد التنزيلات.', 'Look for the picture in your Downloads folder.'),
   savedOnPhone: {
     ar: 'الصورة في مجلد التنزيلات. ولإضافتها إلى صورك: اضغط مطوّلًا على التهنئة أعلاه، ثم اختر الحفظ.',
     en: 'The picture is in your downloads. To have it among your photos, hold your finger on the greeting above, then choose to save it.',
   },
-  noGreeting: { ar: 'لا توجد تهنئة في هذه الصفحة.', en: 'There is no greeting on this page.' },
+  noGreeting: both('لا توجد تهنئة في هذه الصفحة.', 'There is no greeting on this page.'),
   foot: {
     ar: 'كل ما في هذه الصفحة يجري على جهازك، ولا يُرسل منها شيء.',
     en: 'Everything on this page happens on your device. Nothing is sent.',
@@ -997,14 +1002,14 @@ export const writeTo = (person: Person): Both => both(`مراسلة ${firstNameO
 export const PROGRAMS: { id: 'outlook' | 'gmail' | 'apple' | 'phone'; name: Both; steps: Both[]; note?: Both }[] = [
   {
     id: 'outlook',
-    name: { ar: 'Outlook', en: 'Outlook' },
+    name: both('Outlook', 'Outlook'),
     steps: [
       {
         ar: 'من <b>إعدادات</b> إلى <b>الحسابات</b> ثم <b>تواقيع</b>.',
         en: 'Open <b>Settings</b>, then <b>Accounts</b>, then <b>Signatures</b>.',
       },
-      { ar: 'إضافة توقيع، ثم اللصق في المربع الفارغ.', en: 'Add a signature and paste into the empty box.' },
-      { ar: 'اختياره للرسائل الجديدة، ثم <b>حفظ</b>.', en: 'Choose it for new messages and save.' },
+      both('إضافة توقيع، ثم اللصق في المربع الفارغ.', 'Add a signature and paste into the empty box.'),
+      both('اختياره للرسائل الجديدة، ثم <b>حفظ</b>.', 'Choose it for new messages and save.'),
     ],
     note: {
       ar: 'في Outlook الأقدم على ويندوز: من رسالة جديدة «الرسالة»، ثم «توقيع»، ثم «تواقيع».',
@@ -1013,38 +1018,38 @@ export const PROGRAMS: { id: 'outlook' | 'gmail' | 'apple' | 'phone'; name: Both
   },
   {
     id: 'gmail',
-    name: { ar: 'Gmail', en: 'Gmail' },
+    name: both('Gmail', 'Gmail'),
     steps: [
-      { ar: 'من رمز الإعدادات إلى <b>عرض جميع الإعدادات</b>.', en: 'Open <b>Settings</b>, then <b>See all settings</b>.' },
+      both('من رمز الإعدادات إلى <b>عرض جميع الإعدادات</b>.', 'Open <b>Settings</b>, then <b>See all settings</b>.'),
       {
         ar: 'في قسم <b>التوقيع</b>: إنشاء توقيع، ثم اللصق في المربع.',
         en: 'Go down to <b>Signature</b>, create one and paste into the box.',
       },
-      { ar: 'زر <b>حفظ التغييرات</b> في أسفل الصفحة.', en: 'Press <b>Save Changes</b> at the bottom of the page.' },
+      both('زر <b>حفظ التغييرات</b> في أسفل الصفحة.', 'Press <b>Save Changes</b> at the bottom of the page.'),
     ],
   },
   {
     id: 'apple',
-    name: { ar: 'Apple Mail', en: 'Apple Mail' },
+    name: both('Apple Mail', 'Apple Mail'),
     steps: [
       {
         ar: 'من <b>البريد</b> إلى <b>الإعدادات</b> ثم <b>التوقيعات</b>.',
         en: 'Open <b>Mail</b>, then <b>Settings</b>, then <b>Signatures</b>.',
       },
-      { ar: 'إضافة توقيع بزر الزائد، ثم اللصق مكان النص الموجود.', en: 'Add a signature with the plus button and paste over its text.' },
-      { ar: 'إلغاء <b>مطابقة الخط الافتراضي للرسالة دومًا</b>.', en: 'Switch off <b>Always match my default message font</b>.' },
+      both('إضافة توقيع بزر الزائد، ثم اللصق مكان النص الموجود.', 'Add a signature with the plus button and paste over its text.'),
+      both('إلغاء <b>مطابقة الخط الافتراضي للرسالة دومًا</b>.', 'Switch off <b>Always match my default message font</b>.'),
     ],
   },
   {
     id: 'phone',
-    name: { ar: 'الجوال', en: 'Phone' },
+    name: both('الجوال', 'Phone'),
     steps: [
-      { ar: 'يُضبط التوقيع على الكمبيوتر أولًا.', en: 'Set it up on your computer first.' },
+      both('يُضبط التوقيع على الكمبيوتر أولًا.', 'Set it up on your computer first.'),
       {
         ar: 'ثم يستخدمه تطبيق Gmail في الجوال، ما لم يكن للتطبيق توقيع خاص.',
         en: 'The Gmail app then uses it too, unless it has a signature of its own.',
       },
     ],
-    note: { ar: 'وتطبيقات البريد الأخرى كثيرًا ما تحتفظ بالكلام وحده، ولها:', en: 'Other mail apps often keep only the words. For them:' },
+    note: both('وتطبيقات البريد الأخرى كثيرًا ما تحتفظ بالكلام وحده، ولها:', 'Other mail apps often keep only the words. For them:'),
   },
 ]

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import ts from 'typescript'
 import { TEXTS } from '../../src/app/texts.ts'
-import type { Lang } from '../../src/lib/index.ts'
+import { changedIn, FIELD_NAMES, FILE_NAMES, partName, type Lang } from '../../src/lib/index.ts'
 import { NUMBERS, textsOf } from './every-text.ts'
 
 const en = new Map(textsOf(TEXTS.en)), ar = new Map(textsOf(TEXTS.ar)), both: [Lang, Map<string, string>][] = [['en', en], ['ar', ar]]
@@ -88,6 +88,17 @@ test('no screen has words of its own, because they would stand there in one lang
 test('no text has a word, a sign or a digit that this page does not use', () => {
   const never = [/\bID card/i, /works? in (Outlook|Gmail|Apple)/i, /بطاقة هوية/, /[\u0660-\u0669]/, /\p{Extended_Pictographic}(?<!©)/u, /undefined|NaN|\[object/, /<\/?[a-z]/]
   for (const [lang, texts] of both) for (const [place, text] of texts) for (const form of never) assert.doesNotMatch(text, form, `${lang} ${place}`)
+})
+
+test('the page and the library call one thing by one name', () => {
+  for (const lang of ['ar', 'en'] as const) {
+    const { columns: { kinds }, slips: { card } } = TEXTS[lang], name = (id: string) => partName(id, lang)
+    assert.deepEqual(['title', 'dept', 'number', 'mobile', 'ext'].map(name), [kinds.title, kinds.dept, kinds.number, kinds.mobile, kinds.ext])
+    for (const field of ['deptAr', 'deptEn'] as const) assert.ok(FIELD_NAMES[field][lang].startsWith(kinds.dept), FIELD_NAMES[field][lang])
+    assert.ok(card.backItems.includes(name('officePhone')), name('officePhone'))
+    assert.equal(name('poster'), FILE_NAMES[lang].poster)
+    assert.ok(changedIn(['deptAr'])[lang].includes(kinds.dept.replace('ال', '').toLowerCase()), changedIn(['deptAr'])[lang])
+  }
 })
 
 test('each side is written in its own language', () => {
