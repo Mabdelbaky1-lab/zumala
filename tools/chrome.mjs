@@ -70,10 +70,11 @@ export async function chrome() {
 
     /**
      * Opens a page and waits until it is loaded. first: code that runs before anything on the page. lang and zone: the language and the time zone of the browser. visitor: somebody else at the same computer.
+     * behind: nobody looks at it yet, as when a link is opened behind the page that this visitor is reading.
      * log: everything that went wrong or was written to the console. asked: every address that the page has asked for.
      */
-    async page(address, { w = 1200, h = 900, scale = 1, mobile = false, first = '', lang, zone, visitor } = {}) {
-      const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId: await known(visitor) })
+    async page(address, { w = 1200, h = 900, scale = 1, mobile = false, first = '', lang, zone, visitor, behind = false } = {}) {
+      const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId: await known(visitor), background: behind })
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
       const tell = (method, params) => send(method, params, sessionId), log = [], asked = []
       let loaded = () => {}
@@ -119,6 +120,7 @@ export async function chrome() {
       const objectId = async find => (await tell('Runtime.evaluate', { expression: find })).result.objectId
 
       await load('Page.navigate', { url: address })
+      if (behind && !(await run('document.hidden'))) throw new Error(`Nothing lies in front of ${address}: this visitor needs another page first`)
       return {
         log, asked, size, run, tell,
         goto: url => load('Page.navigate', { url }),

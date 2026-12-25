@@ -64,6 +64,8 @@ try {
   await page.click(at('plain'))
   assert.deepEqual(await seen(), ['click plain'])
   assert.ok(Date.now() - start < 3000, 'a page behind another one comes to the front first, else Chrome waits five seconds for every movement of the mouse')
+  const behind = await browser.page(address, { behind: true })
+  assert.deepEqual([await behind.run('document.hidden'), await page.run('document.hidden')], [true, false], 'a page can be opened behind the one that somebody is reading')
   await friend.close()
 
   const phone = await browser.page(address, { w: 390, h: 800, mobile: true })
@@ -82,6 +84,7 @@ try {
   await says(page.file(0.2), /no file/i)
   await says(browser.page(`http://127.0.0.1:1/`), /127\.0\.0\.1:1/, /could not be opened/)
   await says(browser.page('http://example.com/'), /example\.com/, /could not be opened: net::ERR_NAME_NOT_RESOLVED/) // whatever the network of this computer is like
+  await says(browser.page(address, { behind: true, visitor: 'the first page of somebody' }), /nothing lies in front of/i)
   console.log('The driver does what a hand does, and it says what is wrong with a test.')
 
   // Two pictures on one sheet, also when one of them is twice as sharp
