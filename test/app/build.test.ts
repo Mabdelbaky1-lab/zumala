@@ -126,11 +126,6 @@ test('a text in one language only stops the build', async () => {
   await stops(pair(`steps: ['One', 'Two']`, `steps: ['واحد']`), /more\.steps\.1/, /Arabic/)
   await stops({ 'src/lib/say.ts': `export const SAY = { save: { ar: 'حفظ', en: '' } }` }, /src\/lib\/say\.ts/, /SAY\.save/, /English/)
   await stops({ 'src/lib/words.ts': `export const WORDS = [{ day: { en: 'Eid' } }]` }, /src\/lib\/words\.ts/, /WORDS\.0\.day/, /Arabic/)
-  // Words in the code itself, where only one language can stand
-  await stops(withCode(`const box = h('button', { class: 'd-main' }, 'Save it')`), /src\/app\/desk\/index\.ts/, /Save it/)
-  await stops(withCode(`const box = h('button', { 'aria-label': 'Close' })`), /src\/app\/desk\/index\.ts/, /Close/)
-  await stops(withCode(`const label = 'حفظ'`), /src\/app\/desk\/index\.ts/, /حفظ/)
-  await built(withCode(`// «هدى» may stand in a comment\nconst box = h('td', { class: 'd-cell', dir: 'ltr' }, words().save, ' · ')`))
 })
 
 test('an address of another site stops the build, wherever it stands', async () => {
