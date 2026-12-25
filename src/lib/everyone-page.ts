@@ -32,29 +32,18 @@ const uses = (field: Detail | Phrase, designs = signature ? [signature] : []) =>
   designs.some(({ layers }) =>
     layers.some(layer =>
       !layer.hidden && layer.kind === 'text' && layer.words.some(word => typeof word !== 'string' && word.field === field)))
+/** In place of a photo that is only on the web. */
+const GREY: Page = {
+  kind: 'greeting', unit: 'px', w: 40, h: 50, bleed: 0,
+  items: [{ kind: 'shape', id: '', box: { x: 0, y: 0, w: 40, h: 50 }, fill: '#d9dde2', radius: 0 }],
+}
 const ready = Promise.all([
   loadFonts(greetings.some(({ hand }) => hand)),
   ...Object.entries(inside).map(async ([name, { data, inks = {}, ...picture }]) => {
-  // In place of a photo that is only on the web
-  const loaded = data
-    ? await loadMade(blobFrom(data))
-    : {
-      image: draw(
-        {
-          kind: 'greeting',
-          unit: 'px',
-          w: 40,
-          h: 50,
-          bleed: 0,
-          items: [{ kind: 'shape', id: '', box: { x: 0, y: 0, w: 40, h: 50 }, fill: '#d9dde2', radius: 0 }],
-        },
-        pictures,
-        { scale: picture.w / 40 }),
-      file: new Blob(),
-    }
-  const inked = await Promise.all(Object.entries(inks).map(async ([ink, one]) => [ink, await loadMade(blobFrom(one.data))] as const))
-  pictures.set(name, { ...loaded, ...picture, inks: new Map<string, Loaded>(inked) })
-}),
+    const loaded = data ? await loadMade(blobFrom(data)) : { image: draw(GREY, pictures, { scale: picture.w / GREY.w }), file: new Blob() }
+    const inked = await Promise.all(Object.entries(inks).map(async ([ink, one]) => [ink, await loadMade(blobFrom(one.data))] as const))
+    pictures.set(name, { ...loaded, ...picture, inks: new Map<string, Loaded>(inked) })
+  }),
 ])
 
 /** Makes one element. Text goes in as text, never as HTML. */
@@ -90,16 +79,13 @@ function show(content: () => Node[], focus = true): void {
   document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
   const logo = inside[office.logo ?? ''], other = language === 'ar' ? 'en' : 'ar'
   document.body.replaceChildren(
-    make(
-      'header',
-      { className: logo?.pale ? 'deep' : '' },
+    make('header', { className: logo?.pale ? 'deep' : '' },
       ...(logo?.data ? [make('img', { src: logo.data, alt: '' })] : []),
       make('strong', {}, office[language === 'ar' ? 'officeAr' : 'officeEn'] || office.officeAr || office.officeEn || ''),
-      make(
-        'button',
-        { type: 'button', lang: other, onclick: () => { language = other; show(content) } },
+      make('button', { type: 'button', lang: other, onclick: () => { language = other; show(content) } },
         other === 'en' ? 'English' : 'العربية')),
-    make('main', {}, ...content()), make('footer', {}, say('foot')))
+    make('main', {}, ...content()),
+    make('footer', {}, say('foot')))
   if (focus) document.querySelector('h1')!.focus()
 }
 
@@ -111,17 +97,10 @@ function names(): Node[] {
   const count = make('p', { className: 'count', role: 'status' }), nobody = make('p', { className: 'hint', hidden: true })
   const rows = new Map(sorted.map(({ person, name }) => {
     const other = nameOf(person, language === 'ar' ? 'en' : 'ar')
-    return [
-      person,
-      make(
-        'li',
-        {},
-        make(
-          'button',
-          { type: 'button', onclick: () => show(own(person)) },
-          make('b', {}, make('bdi', {}, name)),
-          ...(other === name ? [] : [make('small', {}, make('bdi', {}, other))]))),
-    ]
+    const press = make('button', { type: 'button', onclick: () => show(own(person)) },
+      make('b', {}, make('bdi', {}, name)),
+      ...(other === name ? [] : [make('small', {}, make('bdi', {}, other))]))
+    return [person, make('li', {}, press)]
   }))
   list.append(...rows.values())
   const search = make('input', {
@@ -142,8 +121,10 @@ function names(): Node[] {
   })
   count.textContent = said(colleagues(people.length))
   return [
-    make('h1', { tabIndex: -1 }, say('find')), ...(signature || day ? [make('p', {}, said(promised(!!signature, day)))] : []),
-    ...(people.length > 12 ? [make('label', { htmlFor: 'search' }, say('search')), search] : []), count, nobody, list,
+    make('h1', { tabIndex: -1 }, say('find')),
+    ...(signature || day ? [make('p', {}, said(promised(!!signature, day)))] : []),
+    ...(people.length > 12 ? [make('label', { htmlFor: 'search' }, say('search')), search] : []),
+    count, nobody, list,
     make('p', {}, say('missing'), ' ', ...askLink(), ...(offered.length ? [' ', button(say('write'), () => show(own()), 'plain')] : [])),
     make('p', { className: 'hint' }, say(mobiles ? 'safeIn' : 'safe')),
   ]
@@ -162,7 +143,8 @@ const own = (person?: Person) => (): Node[] => {
     button(say('back'), () => show(names), 'plain'),
     make('h1', { tabIndex: -1, dir: 'auto' }, person ? nameOf(now, language) : say('write')),
     ...(title ? [make('p', { dir: 'auto' }, title)] : []),
-    make('div', { className: 'two' }, ...parts), ...(person ? [make('p', {}, say('wrong'), ' ', ...askLink())] : []),
+    make('div', { className: 'two' }, ...parts),
+    ...(person ? [make('p', {}, say('wrong'), ' ', ...askLink())] : []),
   ]
 }
 
@@ -252,41 +234,26 @@ function mySignature(now: Person): Node[] {
     const logo = layout(signature!, detailsOf(now, office), kit).items.find(item => item.kind === 'image')
     if (logo) save(await pictureForMail(logo, pictures), `${fileName(office.officeEn || office.officeAr || 'logo')}.png`)
   }
-  const contact = contactCard(detailsOf(now, office), language)
+  const contact = () => contactCard(detailsOf(now, office), language)
+  const saveContact = () => save(contact(), fileName(nameOf(now, language)) + '.vcf')
+  const hint = (key: 'mobileHintIn' | 'mobileHint' | 'photo' | 'logo') => make('p', { className: 'hint' }, say(key))
   return [make('section', {},
     ...(uses('mobile')
-      ? [
-        make('label', { htmlFor: 'mobile' }, say('mobile')),
-        mobile,
-        problem,
-        make('p', { className: 'hint' }, say(mobiles && now.mobile ? 'mobileHintIn' : 'mobileHint')),
-      ]
+      ? [make('label', { htmlFor: 'mobile' }, say('mobile')), mobile, problem, hint(mobiles && now.mobile ? 'mobileHintIn' : 'mobileHint')]
       : []),
-    make(
-      'h2',
-      {},
-      say('signature')), make(
-        'div',
-        { className: 'preview' },
-        frame), ...(addresses && now.photo && shows('photo') ? [make('p', { className: 'hint' }, say('photo'))] : []), copyIt, told,
-    ...(!addresses && office.logo && shows('logo')
-      ? [make('p', { className: 'hint' }, say('logo')), button(say('saveLogo'), saveLogo, 'plain')]
-      : []),
+    make('h2', {}, say('signature')),
+    make('div', { className: 'preview' }, frame),
+    ...(addresses && now.photo && shows('photo') ? [hint('photo')] : []),
+    copyIt, told,
+    ...(!addresses && office.logo && shows('logo') ? [hint('logo'), button(say('saveLogo'), saveLogo, 'plain')] : []),
     make('h2', {}, say('where')),
     ...PROGRAMS.map(({ id, name, steps, note }, i) =>
-      make(
-        'details',
-        { name: 'program', open: i === 0 },
+      make('details', { name: 'program', open: i === 0 },
         make('summary', {}, said(name)),
         make('ol', {}, ...steps.map(step => make('li', {}, ...marked(said(step))))),
         ...(note ? [make('p', {}, said(note))] : []),
         ...(id === 'phone' ? [copyPlain] : []))),
-    ...(contact
-      ? [button(
-        say('saveContact'),
-        () => save(contactCard(detailsOf(now, office), language), fileName(nameOf(now, language)) + '.vcf'),
-        'plain')]
-      : []))]
+    ...(contact() ? [button(say('saveContact'), saveContact, 'plain')] : []))]
 }
 
 function myGreeting(now: Person, write: boolean): Node {
@@ -313,44 +280,32 @@ function myGreeting(now: Person, write: boolean): Node {
     [await pngOf(page(), pictures) as BlobPart],
     `${fileName(nameOf(now, language) || said(yourGreeting(day!)))}.png`,
     { type: 'image/png' })
-  const share = button(
-    say('share'),
-    async () => { try { await navigator.share({ files: [await file()] }) } catch { /* the person closed the sheet */ } },
-    'plain')
+  const send = async () => { try { await navigator.share({ files: [await file()] }) } catch { /* the person closed the sheet */ } }
+  const share = button(say('share'), send, 'plain')
   share.hidden = !navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] })
+  const saveIt = button(say('save'), async () => {
+    const picture = await file()
+    save(picture, picture.name)
+    told.textContent = say(matchMedia('(pointer: coarse)').matches ? 'savedOnPhone' : 'saved')
+  })
+  const shapes = offered.map(({ part }) => {
+    const choose = () => {
+      shape = part
+      for (const one of shapes) one.setAttribute('aria-pressed', String(one === choice))
+      void refresh()
+    }
+    const choice = button(say(part as 'square' | 'upright'), choose, 'plain')
+    choice.setAttribute('aria-pressed', String(part === shape))
+    return choice
+  })
+  const fields = (['nameAr', 'nameEn', 'titleAr', 'titleEn'] as const).filter(key => uses(key, offered)).map(field)
   void refresh()
-  return make(
-    'section',
-    {},
+  return make('section', {},
     make('h2', {}, said(yourGreeting(day!))),
-    ...(write
-      ? [make(
-        'div',
-        { className: 'fields' },
-        ...(['nameAr', 'nameEn', 'titleAr', 'titleEn'] as const).filter(key => uses(key, offered)).map(field))]
-      : []),
+    ...(write ? [make('div', { className: 'fields' }, ...fields)] : []),
     place,
-    ...(offered.length > 1 ? [make('div', { className: 'shapes', role: 'group', 'aria-label': say('shape') }, ...offered.map(({ part }) => {
-      const choice = button(
-        say(part as 'square' | 'upright'),
-        () => {
-          shape = part
-          choice.parentElement!.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === choice)))
-          void refresh()
-        },
-        'plain')
-      choice.setAttribute('aria-pressed', String(part === shape))
-      return choice
-    }))] : []),
-    make(
-      'div',
-      { className: 'row' },
-      button(say('save'), async () => {
-        const picture = await file()
-        save(picture, picture.name)
-        told.textContent = say(matchMedia('(pointer: coarse)').matches ? 'savedOnPhone' : 'saved')
-      }),
-      share),
+    ...(offered.length > 1 ? [make('div', { className: 'shapes', role: 'group', 'aria-label': say('shape') }, ...shapes)] : []),
+    make('div', { className: 'row' }, saveIt, share),
     told)
 }
 
