@@ -1,8 +1,9 @@
-// The driver of the browser tests: it does what a hand would do, and a mistake in a test says clearly what is wrong. And the sheet of tools/side.mjs.
+// The tools of the browser tests: the driver does what a hand would do, a mistake in a test says clearly what is wrong, and the stage lets no mistake of a page pass.
 //   node test/browser/driver.mjs
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { existsSync, rmSync } from 'node:fs'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -26,6 +27,7 @@ const at = id => `document.querySelector('#${id}')`
 const says = async (work, ...forms) => { const error = await work.then(() => assert.fail('this had to fail'), error => error); for (const form of forms) assert.match(error.message, form) }
 
 const folder = await mkdtemp(join(tmpdir(), 'zumala-driver-')), files = ['list.csv', 'قائمة.txt'].map(name => join(folder, name))
+process.on('exit', () => rmSync(folder, { recursive: true, force: true }))
 for (const file of files) await writeFile(file, 'Huda')
 const server = createServer((_, answer) => answer.setHeader('content-type', 'text/html').end(PAGE))
 await new Promise(done => server.listen(Number(process.env.PORT ?? 0), '127.0.0.1', done))
@@ -104,5 +106,41 @@ try {
   await browser.close()
   server.closeAllConnections()
   server.close()
-  await rm(folder, { recursive: true, force: true })
 }
+
+// The stage. Each of these mistakes ends a test, which then leaves a picture of every window.
+const broken = join(folder, 'broken.mjs'), pictures = [1, 2].map(n => new URL(`../../dist-shots/failed-broken-${n}.png`, import.meta.url))
+await writeFile(broken, `import { onStage } from ${JSON.stringify(new URL('stage.mjs', import.meta.url).href)}
+  const mistakes = {
+    none: () => {},
+    speaks: page => page.run('console.warn("the page says this")'),
+    asks: async page => {
+      await page.tell('Page.setBypassCSP', { enabled: true }) // else the page itself stops it, and says so
+      await page.reload()
+      await page.run('fetch("http://example.com/staff").catch(() => {})')
+      page.log.length = 0
+    },
+    leaves: async page => { await page.run('console.warn("the page says this")'); await page.close() },
+    nobody: page => page.click(page.control('Nobody')),
+    twice: async page => { await page.run('document.querySelector("#paper").innerHTML = "<button>Two</button><a href=#>Two</a><button hidden>Two</button><button>One</button>"'); await page.click(page.control('Two', 'document.querySelector("#paper")')) },
+  }
+  await onStage(async ({ open }) => { const page = await open(); await open({ lang: 'ar', w: 390, h: 800 }); await mistakes[process.argv[2]](page) })`)
+const stage = mistake => spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', broken, mistake], { encoding: 'utf8' })
+for (const [mistake, ...forms] of [
+  ['speaks', /the page has said something/, /the page says this/],
+  ['asks', /asked somebody else/, /http:\/\/example\.com\/staff/],
+  ['leaves', /the page has said something/, /the page says this/],
+  ['nobody', /No controls are called “Nobody”/],
+  ['twice', /2 controls are called “Two”. There are: Two \| Two \| One/],
+]) {
+  const { status, stderr } = stage(mistake)
+  assert.equal(status, 1, `${mistake} went unnoticed`)
+  for (const form of forms) assert.match(stderr, form)
+  assert.match(stderr, /Window 1 when the test failed: .*failed-broken-1\.png/)
+  assert.ok(existsSync(pictures[0]))
+}
+assert.ok(existsSync(pictures[1]), 'every window has its picture')
+const { status, stderr } = stage('none')
+assert.deepEqual([status, stderr], [0, ''])
+assert.deepEqual(pictures.map(picture => existsSync(picture)), [false, false], 'nobody looks at the pictures of a mistake that is repaired')
+console.log('The stage lets no mistake pass, and leaves a picture of every window.')

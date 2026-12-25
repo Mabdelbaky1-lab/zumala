@@ -9,17 +9,17 @@
 //     assert.deepEqual(await page.fonts('h1, h2'), ['Alyamama'])           // the fonts that these letters are really drawn with. Without a word: all letters.
 //   })
 //
-// Afterwards every page must have said nothing, and must have asked nobody else for anything. When a test fails, there is a picture of every open window.
+// Afterwards every page must have said nothing, and must have asked nobody else for anything. When a test fails, there is a picture of every open window: dist-shots/failed-<test>-1.png.
 import assert from 'node:assert/strict'
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { build, write } from '../../tools/build.mjs'
 import { chrome } from '../../tools/chrome.mjs'
 import { serve } from '../../tools/serve.mjs'
 
-const PROJECT = new URL('../../', import.meta.url), SHOTS = new URL('dist-shots/', PROJECT)
+const PROJECT = new URL('../../', import.meta.url), SHOTS = new URL('dist-shots/', PROJECT), FAILED = `failed-${basename(process.argv[1], '.mjs')}-`
 /** The clock begins in the morning of 24 December 2026 and goes on from there. So the next occasion and all dates are those of the design. */
 const CLOCK = `{ const real = Date, shift = new real(2026, 11, 24, 9) - real.now()
   Date = class extends real { constructor(...given) { super(...(given.length ? given : [real.now() + shift])) } static now() { return real.now() + shift } } }\n`
@@ -64,13 +64,14 @@ export async function onStage(play, { without = [] } = {}) {
   }
 
   try {
+    for (const old of await readdir(SHOTS).catch(() => [])) if (old.startsWith(FAILED)) await rm(new URL(old, SHOTS)) // so nobody looks at a mistake that is repaired
     const files = await goPublic(without.map(part => ['src/app/open.ts', `${part}: true`, `${part}: false`]))
     server = await serve(site, Number(process.env.PORT ?? 0))
     browser = await chrome()
     await play({ open, goPublic, files, server, browser })
     for (const page of pages) behaved(page, server.address)
   } catch (error) {
-    for (const [i, page] of pages.entries()) console.error(`Window ${i + 1} when the test failed: ${await shot(page, `failed-${i + 1}`)}${page.log.length ? `. The page has said: ${page.log.join(' | ').slice(0, 800)}` : ''}`)
+    for (const [i, page] of pages.entries()) console.error(`Window ${i + 1} when the test failed: ${await shot(page, FAILED + (i + 1))}${page.log.length ? `. The page has said: ${page.log.join(' | ').slice(0, 800)}` : ''}`)
     throw error
   } finally {
     await browser?.close()
