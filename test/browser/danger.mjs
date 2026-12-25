@@ -195,16 +195,25 @@ const FILES = {
     'image/svg+xml',
   ],
 }
-const SOON = 5000 // ms. A usual list takes 20.
-/** Opens a list, or a picture for a photo or the logo. Gives the reason why it was refused, and how long that took. */
-const bring = (page, file, as, type) => page.play(async ({ store, files }, file, as, type) => {
+/** What an office brings on a normal day: the longest list that is allowed, and a photo as large as from a good phone. */
+const USUAL = { list: Buffer.from('Name,Mobile\n' + 'Huda,0501234567\n'.repeat(9_999)), photo: blackPicture(4000) }
+const PATIENCE = 20 // Nothing may take longer than so many usual lists or photos
+/**
+ * Opens a list, or a picture for a photo or the logo. Gives the reason why it was refused, and how long that took: the quickest
+ * of three attempts, because a busy computer holds up one of them, and a file that is too much for the page holds up all three.
+ */
+const bring = (page, file, as = 'list', type = '') => page.play(async ({ store, files }, file, as, type) => {
   const { openList, mainSheet } = files['src/lib/list.ts']
   const bytes = Uint8Array.from(atob(file), letter => letter.charCodeAt(0))
-  const start = performance.now()
-  const answer = await (as === 'list' ? openList(bytes).then(mainSheet) : store.putPicture(new Blob([bytes], { type }), as)).then(
-    () => 'taken',
-    error => error.trouble ?? String(error))
-  return { answer, ms: performance.now() - start }
+  let answer, ms = Infinity
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const start = performance.now()
+    answer = await (as === 'list' ? openList(bytes).then(mainSheet) : store.putPicture(new Blob([bytes], { type }), as)).then(
+      () => 'taken',
+      error => error.trouble ?? String(error))
+    ms = Math.min(ms, performance.now() - start)
+  }
+  return { answer, ms }
 }, file.toString('base64'), as, type)
 
 /** Places that keep a stranger's words harmless, each with the mistake that somebody could make there. */
@@ -231,10 +240,12 @@ await onStage(async ({ open, goPublic, browser }) => {
       files} files. They are only words.`)
   }
 
-  const page = await open()
-  for (const [name, [bytes, expected, as = 'list', type = '']] of Object.entries(FILES)) {
-    const { answer, ms } = await bring(page, bytes, as, type)
-    assert.ok(answer === expected && ms < SOON, `${name}: ${answer} after ${Math.round(ms)} ms`)
+  const page = await open(), list = await bring(page, USUAL.list), photo = await bring(page, USUAL.photo, 'photo')
+  assert.deepEqual([list.answer, photo.answer], ['taken', 'taken'])
+  for (const [name, [bytes, expected, as, type]] of Object.entries(FILES)) {
+    const { answer, ms } = await bring(page, bytes, as, type), most = PATIENCE * (as ? photo : list).ms
+    assert.ok(answer === expected && ms < most, `${name}: ${answer} after ${Math.round(ms)} ms. It should be ${expected}, in less than ${
+      Math.round(most)} ms`)
   }
   assert.deepEqual(await page.run(HARM), [])
   console.log(`${Object.keys(FILES).length} files that never end or that hold a program: refused, or harmless, and none holds up the page.`)

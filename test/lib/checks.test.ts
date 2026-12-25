@@ -258,14 +258,18 @@ test('one number for a whole branch is one question, not eight', () => {
 })
 
 test('a wrong column with thousands of equal names does not stop the page', () => {
-  const people = Array.from(
-    { length: 10_000 },
-    (_, i): Person => ({ id: `p${i}`, nameEn: 'Sales', mobile: '0501234567', email: 'sales@example.com' }))
-  const start = performance.now()
-  assert.deepEqual(checkPeople(people, { shown: ['nameEn', 'mobile', 'email'] }).map(p => [p.code, p.others!.length]), [
-    ['name.ar.missing', 10_000], ['mobile.twice', 10_000], ['email.twice', 10_000],
-  ])
-  assert.ok(performance.now() - start < 2_000)
+  const listOf = (sign: (i: number) => string) => Array.from({ length: 10_000 }, (_, i): Person => (
+    { id: `p${i}`, nameEn: 'Sales ' + sign(i), mobile: '05012' + sign(i).padStart(5, '0'), email: `sales${sign(i)}@example.com` }))
+  const check = (people: Person[]) => {
+    const start = performance.now(), found = checkPeople(people, { shown: ['nameEn', 'mobile', 'email'] })
+    return { found: found.map(({ code, others }) => [code, others!.length]), ms: performance.now() - start }
+  }
+  const different = listOf(String), equal = listOf(() => '7')
+  check(different) // the first time is always slow
+  const usual = check(different), wrong = check(equal)
+  assert.deepEqual(usual.found, [['name.ar.missing', 10_000]])
+  assert.deepEqual(wrong.found, [['name.ar.missing', 10_000], ['mobile.twice', 10_000], ['email.twice', 10_000]])
+  assert.ok(wrong.ms < 5 * usual.ms, `${Math.round(wrong.ms)} ms, and ${Math.round(usual.ms)} ms for different names`)
 })
 
 test('a certain correction is offered, but never made', () => {
