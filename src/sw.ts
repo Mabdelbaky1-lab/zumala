@@ -11,7 +11,7 @@ declare const self: {
 }
 
 const OURS = 'zumala-', NOW = OURS + VERSION // other projects of the same owner live at the same address, so every name begins with ours
-const PAGE = './', ANY = { ignoreSearch: true, ignoreVary: true }
+const PAGE = './', ANY = { ignoreVary: true } // there is one of each file, whatever the server says
 
 self.addEventListener('install', event => event.waitUntil((async () => {
   const files = FILES.map(name => new Request(name === 'index.html' ? PAGE : name, { cache: 'no-cache' }))

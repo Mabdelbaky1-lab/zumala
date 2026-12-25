@@ -31,7 +31,10 @@ export async function serve(folder, port = 0) {
     if (pathname + '/' === BELOW || pathname === '/') return answer.writeHead(302, { location: BELOW }).end()
     const found = await find(pathname)
     if (!found) return answer.writeHead(404, { 'content-type': 'text/plain' }).end('There is no such file.')
-    const etag = `"${createHash('sha256').update(found.data).digest('hex').slice(0, 16)}"`, headers = { etag, 'cache-control': 'max-age=600', 'content-type': /^(text|application\/json)/.test(found.type) ? `${found.type}; charset=utf-8` : found.type }
+    const etag = `"${createHash('sha256').update(found.data).digest('hex').slice(0, 16)}"`, headers = {
+      etag, 'cache-control': 'max-age=600', vary: 'Accept', // many servers say so, and what a browser has kept for work without the internet has to be found all the same
+      'content-type': /^(text|application\/json)/.test(found.type) ? `${found.type}; charset=utf-8` : found.type,
+    }
     request.headers['if-none-match'] === etag ? answer.writeHead(304, headers).end() : answer.writeHead(200, headers).end(found.data)
   })
   await new Promise((done, failed) => server.on('error', failed).listen(port, 'localhost', done))
