@@ -233,6 +233,21 @@ test('no line of the page asks anybody for anything', () => {
   assert.deepEqual(read('src/', /^sw\.ts$/).flatMap(([, code]) => code.match(/.*\bfetch\(.*/g)!.map(line => line.trim())), ['return await caches.match(wanted, { ...ANY, cacheName: NOW }) ?? await caches.match(wanted, ANY) ?? fetch(request)'], 'only the service worker fetches, and only what the page itself asks for')
 })
 
+test('a style that names a side has the other side for the other direction', () => {
+  /** The whole width, the middle, and the edges of a phone, which do not turn with the language. */
+  const both = /\bleft: (?:0; width: 100%|50%)|\bpadding-(?:left|right): env\([\w-]+\)/g, other = { left: 'right', right: 'left' }
+  /** The names of the rules whose Arabic page would not be the mirror image of the English one. */
+  const crooked = (css: string): string[] => {
+    const rules = [...css.replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, name, rule]) => ({ name: name!.trim(), rule: rule! }))
+    const sidesOf = (name: string) => rules.flatMap(rule => (rule.name === name ? rule.rule.replace(both, '').match(/\b(?:left|right)\b/g) ?? [] : [])) as (keyof typeof other)[]
+    const partner = (name: string) => (name.startsWith('[dir=rtl] ') ? name.slice('[dir=rtl] '.length) : `[dir=rtl] ${name}`)
+    return [...new Set(rules.map(({ name }) => name))].filter(name => String(sidesOf(name).map(side => other[side])) !== String(sidesOf(partner(name))))
+  }
+  const styles = [...read('src/app/', /\.css$/), ...read('src/lib/', /\.css$/)]
+  nowhere(styles, crooked, ['.row { margin-left: auto }', '@media (min-width: 700px) { .row { float: right } }', '[dir=rtl] .row { padding: 0; left: 4px }', '.row { border-right: 0 } .row { color: red }'])
+  assert.deepEqual(crooked('.row { background-position: right 8px center } [dir=rtl] .row { background-position: left 8px center } .circle { left: 50% }'), [])
+})
+
 test('nothing asks for a browser that is newer than Chrome 110, Firefox 115 and Safari 16.4', () => {
   nowhere([...read('src/app/', /\.ts$/), ...read('src/', /^sw\.ts$/)], newerIn, ['Map.groupBy(people, by)', 'new Set(a).union(b)', 'found.values().map(name)', 'text.matchAll(form).map(name)', 'row.checkVisibility()', 'URL.canParse(text)', 'requestIdleCallback(check)'])
   assert.deepEqual(newerIn('people.map(name).filter(Boolean).find(isHuda), Object.values(all).map(name), [...found.values()].map(name)'), [], 'lists could do this always')
