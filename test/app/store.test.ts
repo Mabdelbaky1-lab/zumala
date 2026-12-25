@@ -27,7 +27,7 @@ const withPerson = ({ doc }: Store, id: string, more: Partial<Person>): Person[]
 const pagesOf = (store: Store, id: string): Page[] => store.pages(named(store, id)).map(({ page }) => page)
 /** Until the store has worked out what has to be worked out. */
 const settled = async (): Promise<void> => { for (let i = 0; i < 100; i++) await pause() }
-const fixes = (store: Store): number => toFix([...store.problems()]).length
+const fixes = (store: Store): number => toFix(store.problems()).length
 /** What is remarked about single people, not the questions about the whole list. */
 const remarks = (store: Store): string[] => store.problems().flatMap(({ person, code }) => (person ? [`${person} ${code}`] : []))
 
