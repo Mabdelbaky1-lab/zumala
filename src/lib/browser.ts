@@ -48,8 +48,12 @@ export function browserKit(pictures: Pictures): Kit {
   return {
     width: remembered(({ width }) => width / SET_AT),
     rise: (family, weight) => rise('x', family, weight),
-    ink: remembered(({ actualBoundingBoxAscent: up, actualBoundingBoxDescent: down, actualBoundingBoxLeft: left, actualBoundingBoxRight: right, width }) =>
-      ({ up: up / SET_AT, down: down / SET_AT, left: left / SET_AT, right: (right - width) / SET_AT })),
+    ink: remembered(seen => ({
+      up: seen.actualBoundingBoxAscent / SET_AT,
+      down: seen.actualBoundingBoxDescent / SET_AT,
+      left: seen.actualBoundingBoxLeft / SET_AT,
+      right: (seen.actualBoundingBoxRight - seen.width) / SET_AT,
+    })),
     picture: (name, ink) => pictureOf(pictures, name, ink),
   }
 }
@@ -75,7 +79,11 @@ export type Drawing = {
 }
 
 /** For print there is no transparency: PDF files want none, and Safari changes such pictures in private windows. */
-export function draw(page: Page, pictures: Pictures, { dpi, scale = dpi ? dpi / 25.4 : 1, bleed = page.bleed }: Drawing = {}): HTMLCanvasElement {
+export function draw(
+  page: Page,
+  pictures: Pictures,
+  { dpi, scale = dpi ? dpi / 25.4 : 1, bleed = page.bleed }: Drawing = {},
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas'), w = (page.w + 2 * bleed) * scale, h = (page.h + 2 * bleed) * scale
   canvas.width = Math.round(w)
   canvas.height = Math.round(h)
@@ -83,7 +91,8 @@ export function draw(page: Page, pictures: Pictures, { dpi, scale = dpi ? dpi / 
   pen.fillStyle = '#ffffff'
   pen.fillRect(0, 0, canvas.width, canvas.height)
   paint(page, pen as Pen<CanvasImageSource>, { scale, bleed, picture: (name, ink) => pictureOf(pictures, name, ink)?.image })
-  // Most pages end in the middle of a pixel. It would stay half white, a light line beside a dark card, so it takes the colour of its neighbour.
+  // Most pages end in the middle of a pixel. It would stay half white, a light line beside a dark card, so it takes the colour
+  // of its neighbour.
   if (canvas.width > w) pen.drawImage(canvas, canvas.width - 2, 0, 1, canvas.height, canvas.width - 1, 0, 1, canvas.height)
   if (canvas.height > h) pen.drawImage(canvas, 0, canvas.height - 2, canvas.width, 1, 0, canvas.height - 1, canvas.width, 1)
   return canvas
@@ -161,13 +170,21 @@ export async function loadPicture(file: Blob, ours = false): Promise<Loaded> {
   return { image: await imageOf(saved), ...size, file: saved }
 }
 
-/** A logo loses its white box and its margin and shows its colours. What is saved is the whole picture, so it is read the same way next time. */
+/**
+ * A logo loses its white box and its margin and shows its colours. What is saved is the whole picture, so it is read the same
+ * way next time.
+ */
 export async function loadLogo(file: Blob, ours = false): Promise<Loaded & { logo: Logo }> {
-  const pen = drawnOnce(await imageOf(await forCanvas(file)), file), logo = readLogo(pen.getImageData(0, 0, pen.canvas.width, pen.canvas.height)), image = canvasOf(logo.own)
+  const pen = drawnOnce(await imageOf(await forCanvas(file)), file)
+  const logo = readLogo(pen.getImageData(0, 0, pen.canvas.width, pen.canvas.height))
+  const image = canvasOf(logo.own)
   return { image, w: image.width, h: image.height, file: ours ? file : await blobOf(pen.canvas), pale: logo.pale, logo, inks: new Map() }
 }
 
-/** A finished logo out of a file, as the canvas that it was before: a browser scales a canvas and a picture file in two ways, and both pages must show the same. */
+/**
+ * A finished logo out of a file, as the canvas that it was before: a browser scales a canvas and a picture file in two ways,
+ * and both pages must show the same.
+ */
 export async function loadMade(file: Blob): Promise<Loaded> {
   const { image, w, h } = await loadPicture(file, true), pen = penFor(w, h)
   pen.drawImage(image, 0, 0)
@@ -184,10 +201,15 @@ function drawnOnce(image: HTMLImageElement, file: Blob): CanvasRenderingContext2
 }
 
 const isDrawing = (file: Blob): boolean => file.type.startsWith('image/svg')
-/** Illustrator puts an element into its drawings that only Illustrator reads. A browser shows such a drawing, but refuses to save anything that was made from it. So that element goes. */
+/**
+ * Illustrator puts an element into its drawings that only Illustrator reads. A browser shows such a drawing, but refuses to
+ * save anything that was made from it. So that element goes.
+ */
 async function forCanvas(file: Blob): Promise<Blob> {
   const [start = '', ...parts] = isDrawing(file) ? (await file.text()).split('<foreignObject') : []
-  return parts.length ? new Blob([start, ...parts.map(part => part.replace(/^[^>]*?(\/>|>[\s\S]*?<\/foreignObject>)/, ''))], { type: file.type }) : file
+  return parts.length
+    ? new Blob([start, ...parts.map(part => part.replace(/^[^>]*?(\/>|>[\s\S]*?<\/foreignObject>)/, ''))], { type: file.type })
+    : file
 }
 
 /**

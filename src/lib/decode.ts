@@ -8,10 +8,15 @@ export function decode(bytes: Uint8Array): { text: string; encoding: Encoding; o
   const encoding = encodingOf(bytes), text = new TextDecoder(encoding).decode(bytes) // the decoder also drops the mark at the start
   if (encoding !== 'windows-1256') return { text, encoding }
   const iso = new TextDecoder('iso-8859-6').decode(bytes), here = strangeWords(text), there = strangeWords(iso)
-  return there < here ? { text: iso, encoding: 'iso-8859-6', other: encoding } : { text, encoding, ...(there === here && iso !== text && { other: 'iso-8859-6' }) }
+  return there < here
+    ? { text: iso, encoding: 'iso-8859-6', other: encoding }
+    : { text, encoding, ...(there === here && iso !== text && { other: 'iso-8859-6' }) }
 }
 
-/** The two old encodings for Arabic share half of their letters. Read the wrong way, an Arabic word gets French letters, empty signs, or vowel marks that nobody writes in a list. */
+/**
+ * The two old encodings for Arabic share half of their letters. Read the wrong way, an Arabic word gets French letters, empty
+ * signs, or vowel marks that nobody writes in a list.
+ */
 const strangeWords = (text: string): number => text.slice(0, 100_000).split(/[\s,;"]+/)
   .filter(word => /\p{Script=Arabic}/u.test(word) && /[\p{Script=Latin}\u0080-\u009F\uFFFD×÷\u064C\u064D]|\u064B\p{L}/u.test(word)).length
 
@@ -33,7 +38,12 @@ function withoutMark(bytes: Uint8Array): Encoding | undefined {
 }
 
 function isUtf8(bytes: Uint8Array): boolean {
-  try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); return true } catch { return false }
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** Arabic words are runs of high bytes. In "Muñoz" the high byte stands alone between English letters. */
@@ -82,7 +92,8 @@ function asUtf8(text: string, wrong: Wrong): string | undefined {
  */
 function withLostBytes(bytes: Uint8Array, wrong: Wrong): Uint8Array {
   const after: Record<number, number> = wrong === 'windows-1252' ? { 0xd8: 0xad, 0xd9: 0x81 } : { 0xd8: 0xad }
-  return Uint8Array.from([...bytes].flatMap((byte, i) => (after[byte] && i < bytes.length - 1 && !isSecond(bytes[i + 1]) ? [byte, after[byte]] : [byte])))
+  return Uint8Array.from([...bytes].flatMap((byte, i) =>
+    (after[byte] && i < bytes.length - 1 && !isSecond(bytes[i + 1]) ? [byte, after[byte]] : [byte])))
 }
 const isSecond = (byte = 0): boolean => byte >> 6 === 2 // 80 to BF: never the first byte of a letter in UTF-8
 
@@ -96,12 +107,18 @@ function asOldArabic(text: string): string | undefined {
 
 type Wrong = 'windows-1252' | 'windows-1256'
 const signsOf = (encoding: Wrong): string[] => [...new TextDecoder(encoding).decode(Uint8Array.from({ length: 256 }, (_, byte) => byte))]
-const byteOf = { 'windows-1252': new Map(signsOf('windows-1252').map((sign, byte) => [sign, byte])), 'windows-1256': new Map(signsOf('windows-1256').map((sign, byte) => [sign, byte])) }
+const byteOf = {
+  'windows-1252': new Map(signsOf('windows-1252').map((sign, byte) => [sign, byte])),
+  'windows-1256': new Map(signsOf('windows-1256').map((sign, byte) => [sign, byte])),
+}
 /** The signs that a second byte becomes. Without any of them a text cannot be garbled UTF-8, and that is quick to see. */
 const second = (encoding: Wrong): string => `[${signsOf(encoding).slice(0x80, 0xc0).join('')}]`
 const SECOND = { 'windows-1252': new RegExp(second('windows-1252')), 'windows-1256': new RegExp(second('windows-1256')) }
 /** Arabic letters begin with D8 or D9: a ط or ظ before such a sign. Only commas and quotes can stand there in a real text. */
-const PAIRS = { 'windows-1252': new RegExp('[ØÙ]' + second('windows-1252'), 'g'), 'windows-1256': new RegExp('[طظ](?![،؛؟«»–—‘’“”])' + second('windows-1256'), 'g') }
+const PAIRS = {
+  'windows-1252': new RegExp('[ØÙ]' + second('windows-1252'), 'g'),
+  'windows-1256': new RegExp('[طظ](?![،؛؟«»–—‘’“”])' + second('windows-1256'), 'g'),
+}
 const pairsIn = (text: string, wrong: Wrong): number => text.match(PAIRS[wrong])?.length ?? 0
 
 /** The bytes behind a text that was read in this encoding, or nothing if it cannot come from there. */

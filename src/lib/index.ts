@@ -13,9 +13,13 @@ export { shortName, tidyName } from './text.ts'
 export { SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from './sample.ts'
 
 // 2. What a careful colleague would say about it
-export { accept, checkLogo, checkPage, checkPeople, circleOn, countOf, nextToFix, shortenAll, tidyAll, toFix, withoutSecond } from './checks.ts'
 export {
-  ADJUSTED, changedIn, colleagues, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, linesOf, making, mendedIn, messageForAll, MOON, namesFound, nextOccasion, noName, partName, PROGRAMS, question, sentence, tidied, TROUBLE, whiteOn,
+  accept, checkLogo, checkPage, checkPeople, circleOn, countOf, nextToFix, shortenAll, tidyAll, toFix, withoutSecond,
+} from './checks.ts'
+export {
+  ADJUSTED, changedIn, colleagues, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, linesOf, making,
+  mendedIn, messageForAll, MOON, namesFound, nextOccasion, noName, partName, PROGRAMS, question, sentence, tidied, TROUBLE,
+  whiteOn,
 } from './say.ts'
 
 // 3. The looks, with the choices of the office
@@ -37,7 +41,10 @@ export { letters } from './weave.ts'
 
 // 5. What goes out
 export { packageName, packageZip, piecesIn, sizesOf } from './package.ts'
-export { cardsZip, contactsFile, detailsFor, folderFiles, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, posterPages, posterPdf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip } from './handover.ts'
+export {
+  cardsZip, contactsFile, detailsFor, folderFiles, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, posterPages,
+  posterPdf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip,
+} from './handover.ts'
 export { messageFor } from './signature.ts'
 export { everyonePage } from './everyone.ts'
 export { calendarOf } from './calendar.ts'

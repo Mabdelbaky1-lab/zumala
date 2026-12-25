@@ -10,8 +10,10 @@ export type Line = { text: string; dir: Dir; x: number; base: number; w: number 
 
 export type TextItem = {
   kind: 'text'; id: string; box: Box; lines: Line[]
-  font: string; weight: number; size: number; full: number; lead: number; color: string; spacing: number // full: the size when there is room enough. spacing: between letters, in em
-  wish?: string                                    // the colour that somebody picked, when it could not be read here and was changed a little
+  // full: the size when there is room enough. spacing: between letters, in em
+  font: string; weight: number; size: number; full: number; lead: number; color: string; spacing: number
+  // The colour that somebody picked, when it could not be read here and was changed a little
+  wish?: string
   align: 'left' | 'center' | 'right'; link?: string
   fields: (Detail | Phrase)[]                      // the details in it, so that a click can lead back to the list
   fit: 'as designed' | 'smaller' | 'too long'      // the whole text is always there. It is never cut.
@@ -26,8 +28,21 @@ export const stepsOf = (d: string): [letter: string, numbers: number[]][] =>
 /** Never leaves its box. The marks are made when somebody looks at them: a check of 200 people draws nothing. */
 export type DrawingItem = { kind: 'drawing'; id: string; box: Box; radius: number; opacity: number; readonly marks: Mark[] }
 
-/** ink: the picture in one colour, for a logo on a coloured ground. full: the whole picture, and crop: the part of it that is seen, both in its own pixels. */
-export type ImageItem = { kind: 'image'; id: string; box: Box; src: string; ink?: string; full: { w: number; h: number }; crop: Box; radius: number; alt: string }
+/**
+ * ink: the picture in one colour, for a logo on a coloured ground. full: the whole picture, and crop: the part of it that is
+ * seen, both in its own pixels.
+ */
+export type ImageItem = {
+  kind: 'image'
+  id: string
+  box: Box
+  src: string
+  ink?: string
+  full: { w: number; h: number }
+  crop: Box
+  radius: number
+  alt: string
+}
 export type CodeItem = { kind: 'code'; id: string; box: Box; cells: boolean[][]; step: number; color: string } // step: one square
 export type Item = TextItem | ShapeItem | DrawingItem | ImageItem | CodeItem
 
@@ -37,7 +52,10 @@ export type Page = { kind: Kind; unit: 'px' | 'mm'; w: number; h: number; bleed:
 /** A part that covers the whole page is its ground. */
 export const isGround = (page: Page, { x, y, w, h }: Box): boolean => x <= 0 && y <= 0 && x + w >= page.w && y + h >= page.h
 
-/** No letter gets smaller than this, in the units of the page: 4.5 points, because print shops promise nothing smaller, and 8 px. What does not fit even then leaves its place. */
+/**
+ * No letter gets smaller than this, in the units of the page: 4.5 points, because print shops promise nothing smaller, and 8
+ * px. What does not fit even then leaves its place.
+ */
 export const SMALLEST: Record<Page['unit'], number> = { mm: 1.6, px: 8 }
 /** Words never come closer to the edge than this, whatever a person moves or enlarges. In the units of the page. */
 export const SAFE: Record<Kind, number> = { signature: 0, greeting: 32, card: 3, certificate: 10, poster: 3 }

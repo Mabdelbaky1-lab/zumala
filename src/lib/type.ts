@@ -16,8 +16,11 @@ export type Cut = { family: string; weight: number; scale: number; lead: number;
 export type Face = 'text' | 'strong' | 'name' | 'big' | 'poster' | 'hand' | 'mail' | 'mailStrong'
 type Pair = { ar: Cut; en: Cut }
 
-const pair = (family: string, weight: number, scale: number, ar: [lead: number, centre: number], en: [lead: number, centre: number]): Pair =>
-  ({ ar: { family, weight, scale, lead: ar[0], centre: ar[1] }, en: { family, weight, scale: 1, lead: en[0], centre: en[1] } })
+type Place = [lead: number, centre: number]
+const pair = (family: string, weight: number, scale: number, ar: Place, en: Place): Pair => ({
+  ar: { family, weight, scale, lead: ar[0], centre: ar[1] },
+  en: { family, weight, scale: 1, lead: en[0], centre: en[1] },
+})
 
 export const FACES: Record<Face, Pair> = {
   text: pair(TEXT, 400, 1.08, [1.6, 0.27], [1.4, 0.32]),
@@ -26,13 +29,18 @@ export const FACES: Record<Face, Pair> = {
   big: pair(NAMES, 800, 1.14, [1.34, 0.25], [1.08, 0.3]),
   poster: pair(NAMES, 900, 1.14, [1.2, 0.26], [0.98, 0.3]),
   // Never written in a look: the switch "by hand" puts it in the place of poster.
-  hand: { ar: { family: HAND, weight: 700, scale: 1.26, lead: 1.2, centre: 0.33, climbs: true }, en: { family: NAMES, weight: 900, scale: 1, lead: 0.98, centre: 0.3 } },
+  hand: {
+    ar: { family: HAND, weight: 700, scale: 1.26, lead: 1.2, centre: 0.33, climbs: true },
+    en: { family: NAMES, weight: 900, scale: 1, lead: 0.98, centre: 0.3 },
+  },
   mail: pair(MAIL, 400, 1.16, [1.55, 0.27], [1.45, 0.33]),
   mailStrong: pair(MAIL, 700, 1.16, [1.4, 0.28], [1.3, 0.33]),
 }
 
 /** Every font file that pictures and cards need: a family and a weight. A mail uses the fonts of the computer. */
 export const cutsOf = (hand: boolean): Cut[] => {
-  const cuts = (Object.keys(FACES) as Face[]).filter(face => !face.startsWith('mail') && (hand || face !== 'hand')).flatMap(face => [FACES[face].ar, FACES[face].en])
+  const cuts = (Object.keys(FACES) as Face[])
+    .filter(face => !face.startsWith('mail') && (hand || face !== 'hand'))
+    .flatMap(face => [FACES[face].ar, FACES[face].en])
   return cuts.filter((cut, i) => cuts.findIndex(({ family, weight }) => family === cut.family && weight === cut.weight) === i)
 }

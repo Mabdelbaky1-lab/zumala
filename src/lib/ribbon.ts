@@ -11,10 +11,12 @@ const woven = (box: Box, marks: Mark[]): Item => ({ kind: 'drawing', id: 'band',
 const bandIn = (box: Box, name: string, colours: Palette): Item => woven(box, weave(bare(name), box, threads(colours)))
 
 /** Any name, again and again over the whole width. One in English letters is woven by its sound. */
-export const wovenName = (typed: string, w: number, h: number, colours: Palette): Page => pageOf(w, h, bandIn({ x: 0, y: 0, w, h }, typed, colours))
+export const wovenName = (typed: string, w: number, h: number, colours: Palette): Page =>
+  pageOf(w, h, bandIn({ x: 0, y: 0, w, h }, typed, colours))
 
 /** The band of a person. The Arabic name comes first, as on every piece: one person, one band. */
-export const ribbon = ({ nameAr, nameEn }: Pick<Person, 'nameAr' | 'nameEn'>, w: number, h: number, colours: Palette): Page => wovenName(nameAr || nameEn || '', w, h, colours)
+export const ribbon = ({ nameAr, nameEn }: Pick<Person, 'nameAr' | 'nameEn'>, w: number, h: number, colours: Palette): Page =>
+  wovenName(nameAr || nameEn || '', w, h, colours)
 
 /** In the order of the alphabet, and then the relatives of ي and ه, which have signs of their own. */
 const ALPHABET = [...'ابتثجحخدذرزسشصضطظعغفقكلمنهويىة'], SQUARE = { x: 0, y: 0, w: 68, h: 68 }
@@ -24,4 +26,8 @@ export const letterSigns = (colours: Palette): { letter: string; page: Page }[] 
 const SAVED = { x: 0, y: 0, w: 2400, h: 300 }, MARGIN = 42 // so every thread is 8 pixels high
 /** "Save this band", for a door sign, a slide or a profile page. The light margin keeps it apart from whatever colour it is put on. */
 export const bandToSave = (typed: string, colours: Palette): Page =>
-  pageOf(SAVED.w, SAVED.h, { kind: 'shape', id: 'ground', box: SAVED, fill: colours.cream, radius: 0 }, bandIn({ ...SAVED, y: MARGIN, h: SAVED.h - 2 * MARGIN }, typed, colours))
+  pageOf(
+    SAVED.w,
+    SAVED.h,
+    { kind: 'shape', id: 'ground', box: SAVED, fill: colours.cream, radius: 0 },
+    bandIn({ ...SAVED, y: MARGIN, h: SAVED.h - 2 * MARGIN }, typed, colours))

@@ -29,7 +29,9 @@ export type Drawing = 'band' | 'cloth' | 'scene' | 'picture' | 'sign' | 'strip' 
 export type Layer = {
   id: string         // layers with one id are one part for the person who changes it: the photo is the photo in every language
   box: Box
-  when?: string      // when it is shown. All words must hold: 'both', 'ar', 'en' (the languages of the page), 'photo', 'logo', 'mobile' … (there is one), '!photo' (there is none)
+  // When it is shown. All words must hold: 'both', 'ar', 'en' (the languages of the page), 'photo', 'logo', 'mobile' … (there
+  // is one), '!photo' (there is none)
+  when?: string
   hidden?: boolean   // switched off until somebody wants it. A photo or a logo that is switched off counts as none.
   stack?: string     // lines of one stack close up when one of them is missing
 } & (
@@ -37,16 +39,19 @@ export type Layer = {
       align?: 'start' | 'center' | 'end'     // start: where the language of this text begins
       stand?: 'top' | 'middle' | 'bottom'    // top: the first line stands on one height in both languages
       min?: number                           // the smallest size that still looks right, as a share of the size
-      oneLine?: boolean | number             // made for one line: rather a little smaller than broken. A number: down to this share of the size
+      // Made for one line: rather a little smaller than broken. A number: down to this share of the size
+      oneLine?: boolean | number
       sky?: 'scene' | 'picture'              // stands in the free part of this drawing, which is another one every day
       link?: Detail                          // carries the address of this detail
       spacing?: number }                     // between letters, in em. Arabic letters are joined, so they never get any.
-  | { kind: 'shape'; fill: Colour; to?: Colour; radius?: number; stretch?: boolean } // to: fades into this colour. stretch: grows with what stands on it, in a signature
+  // to: fades into this colour. stretch: grows with what stands on it, in a signature
+  | { kind: 'shape'; fill: Colour; to?: Colour; radius?: number; stretch?: boolean }
   | { kind: 'picture'; from: 'photo' | 'logo'; radius?: number; stretch?: boolean
       whole?: 'start' | 'center' | 'end'     // never cropped: the frame shrinks to it, at this side
       ink?: Colour }                         // in one colour
   | { kind: 'drawing'; draw: Drawing; of?: Words; colors?: Colour[]; turn?: boolean; sides?: Sides; cap?: boolean; radius?: number }
-  | { kind: 'outline'; view: { w: number; h: number }; marks: Mark<Colour>[]; opacity?: number; radius?: number } // a drawing of its own, in its own units
+  // A drawing of its own, in its own units
+  | { kind: 'outline'; view: { w: number; h: number }; marks: Mark<Colour>[]; opacity?: number; radius?: number }
   | { kind: 'code'; holds: 'contact' | Words; color: Colour } // a QR code
 )
 
@@ -80,37 +85,68 @@ export type Choices = {
 }
 
 /** A look with the choices in it: everything that layout() needs to know besides the person. */
-export type Design = Look & { version: Version; colours: Palette; texts: Phrases; day?: Occasion; hand: boolean; plate: boolean; only?: string[]; byHand?: boolean }
+export type Design = Look & {
+  version: Version
+  colours: Palette
+  texts: Phrases
+  day?: Occasion
+  hand: boolean
+  plate: boolean
+  only?: string[]
+  byHand?: boolean
+}
 
-export function dress(look: Look, { colour, second, version = 'both', changes = {}, day = 'fitr', dayColours = look.dayColours, usual = {}, texts = {}, hand = false, plate = false, only }: Choices): Design {
-  const greeting = look.kind === 'greeting', colours = greeting && dayColours ? palette(DAYS[day].colour, DAYS[day].spark) : palette(colour, second)
+export function dress(
+  look: Look,
+  {
+    colour, second, version = 'both', changes = {}, day = 'fitr', dayColours = look.dayColours, usual = {}, texts = {},
+    hand = false, plate = false, only,
+  }: Choices,
+): Design {
+  const greeting = look.kind === 'greeting'
+  const colours = greeting && dayColours ? palette(DAYS[day].colour, DAYS[day].spark) : palette(colour, second)
   const start = greeting ? greetingWords(day) : look.kind === 'card' ? FOUND : look.kind === 'poster' ? CLOTH : usual
   const own = Object.fromEntries(Object.entries(texts).map(([phrase, text]) => [phrase, cleanLines(text ?? '')]))
   const sky = look.layers.some(layer => layer.kind === 'drawing' && layer.draw === 'picture') ? tone : daylight
-  return { ...changed(look, changes), version, hand, plate, ...(only && { only }), texts: { ...start, ...own }, ...(greeting ? { day, colours: sky(day, colours) } : { colours }) }
+  return {
+    ...changed(look, changes),
+    version, hand, plate,
+    ...(only && { only }),
+    texts: { ...start, ...own },
+    ...(greeting ? { day, colours: sky(day, colours) } : { colours }),
+  }
 }
 
 /** The design for one person: the name of somebody who wants it so gets smaller letters on the card instead of a second line. */
-export const forPerson = (design: Design, person: Person): Design => (!person.smaller || design.kind !== 'card' ? design
-  : { ...design, ...changed(design, Object.fromEntries(design.layers.filter(layer => /^(name|first|rest)(Ar|En)$/.test(layer.id)).map(({ id }) => [id, { oneLine: true }]))) })
+export function forPerson(design: Design, person: Person): Design {
+  if (!person.smaller || design.kind !== 'card') return design
+  const names = design.layers.filter(({ id }) => /^(name|first|rest)(Ar|En)$/.test(id))
+  return { ...design, ...changed(design, Object.fromEntries(names.map(({ id }) => [id, { oneLine: true }]))) }
+}
 
 const LANGUAGES = ['both', 'ar', 'en']
 /** Do all words of a when hold on a page in these languages? has: is this detail there? Left out: only the languages are asked. */
-export const holds = (when: string | undefined, version: Version, has?: (detail: string) => boolean): boolean => (when ?? '').split(' ').every(word => {
-  const not = word.startsWith('!'), name = not ? word.slice(1) : word
-  return !name || (LANGUAGES.includes(name) ? (name === version) !== not : !has || has(name) !== not)
-})
+export const holds = (when: string | undefined, version: Version, has?: (detail: string) => boolean): boolean =>
+  (when ?? '').split(' ').every(word => {
+    const not = word.startsWith('!'), name = not ? word.slice(1) : word
+    return !name || (LANGUAGES.includes(name) ? (name === version) !== not : !has || has(name) !== not)
+  })
 
 const IN_CONTACT: Detail[] = ['nameAr', 'nameEn', 'titleAr', 'titleEn', 'mobile', 'phone', 'email']
 /** What a layer prints. The band of a name does not count: it takes the name that is there. */
 function printedBy(layer: Layer): string[] {
   const inWords = (words: Words) => words.flatMap(word => (typeof word === 'string' ? [] : word.field))
-  const printed: string[] = layer.kind === 'text' ? inWords(layer.words) : layer.kind === 'picture' ? [layer.from] : layer.kind !== 'code' ? [] : layer.holds === 'contact' ? IN_CONTACT : inWords(layer.holds)
+  const printed: string[] = layer.kind === 'text' ? inWords(layer.words)
+    : layer.kind === 'picture' ? [layer.from]
+    : layer.kind !== 'code' ? []
+    : layer.holds === 'contact' ? IN_CONTACT
+    : inWords(layer.holds)
   return printed.map(detail => detail.replace(/^(first|rest|initial)(?=(Ar|En)$)/, 'name')) // parts of the name
 }
 
 /** Everything about people and office that these designs print. */
-export const printedIn = (designs: Design[]): Set<string> => new Set(designs.flatMap(({ layers, version }) => layers.filter(layer => !layer.hidden && holds(layer.when, version)).flatMap(printedBy)))
+export const printedIn = (designs: Design[]): Set<string> =>
+  new Set(designs.flatMap(({ layers, version }) => layers.filter(layer => !layer.hidden && holds(layer.when, version)).flatMap(printedBy)))
 
 /** The details of a person that these designs print. Only they need a column on the screen, and only they are checked. */
 export function fieldsIn(designs: Design[]): Field[] {

@@ -22,7 +22,9 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
   rows.slice(firstRow).forEach((cells, i) => {
     const row = firstRow + i + 1
     if (cells.every(cell => !cell.trim())) return
-    if (headings.some(Boolean) && cells.every((cell, i) => fold(cell) === headings[i])) return void leftOut.push({ row, why: 'heading-again' })
+    if (headings.some(Boolean) && cells.every((cell, i) => fold(cell) === headings[i])) {
+      return void leftOut.push({ row, why: 'heading-again' })
+    }
     const person = read(cells)
     if (TOTAL.test(fold(cells.find(cell => cell.trim())!))) leftOut.push({ row, why: 'total' })
     else if (!person.nameAr && !person.nameEn && !person.email && !person.number && !person.mobile) leftOut.push({ row, why: 'no-name' })
@@ -36,7 +38,8 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
     const filled = cells.filter(cell => cell.trim()), name = person.nameAr ?? person.nameEn ?? ''
     if (filled.length > 2 && filled.every(cell => cell === filled[0])) return true
     const rest = Object.entries(person).filter(([field]) => !field.startsWith('name'))
-    return NOTE.test(name) ? !rest.some(([, value]) => /\d|@/.test(value)) : !rest.length && GROUP.test(fold(name)) && columns.some(({ use }) => !use.startsWith('name') && use !== 'skip')
+    return NOTE.test(name) ? !rest.some(([, value]) => /\d|@/.test(value))
+      : !rest.length && GROUP.test(fold(name)) && columns.some(({ use }) => !use.startsWith('name') && use !== 'skip')
   }
 
   function read(cells: string[]): Partial<Record<Field, string>> {
@@ -44,8 +47,10 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
     const put = (field: Field, value: string) => { if (value) person[field] ||= value }
     columns.forEach(({ use }, i) => {
       const cell = cells[i] ?? ''
-      const cut = (use === 'mobile' || use === 'phone' || use === 'number') && isCut(cell) // ######## was a number in Excel, and the checks have to say so
-      if (use === 'skip' || use === 'private' || (!cut && !/[\p{L}\p{N}]/u.test(cell)) || NOTHING.test(fold(cell))) return // "-" is how people write "nothing"
+      // ######## was a number in Excel, and the checks have to say so
+      const cut = (use === 'mobile' || use === 'phone' || use === 'number') && isCut(cell)
+      // "-" is how people write "nothing"
+      if (use === 'skip' || use === 'private' || (!cut && !/[\p{L}\p{N}]/u.test(cell)) || NOTHING.test(fold(cell))) return
       const names = use.startsWith('name') || NAME_PARTS.includes(use as NamePart)
       if (names ? !/\p{L}|\?{2}/u.test(cell) : /^na$/i.test(cell.trim())) return
       const text = names ? stretched(cell) : cell
@@ -56,9 +61,13 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
       } else if (NAME_PARTS.includes(use as NamePart)) parts[wasArabic(text) ? 'Ar' : 'En'][use as NamePart] ||= clean(text)
       else put(use as Field, clean(text))
     })
-    for (const language of ['Ar', 'En'] as const) put(`name${language}`, NAME_PARTS.map(part => parts[language][part] ?? '').filter(Boolean).join(' '))
+    for (const language of ['Ar', 'En'] as const) {
+      put(`name${language}`, NAME_PARTS.map(part => parts[language][part] ?? '').filter(Boolean).join(' '))
+    }
     const { extension } = readPhone(person.phone ?? '')
-    if (extension && !person.ext) Object.assign(person, { ext: extension, phone: person.phone!.slice(0, person.phone!.search(/[^\d+()\s.-]/)).trim() })
+    if (extension && !person.ext) {
+      Object.assign(person, { ext: extension, phone: person.phone!.slice(0, person.phone!.search(/[^\d+()\s.-]/)).trim() })
+    }
     return Object.fromEntries(FIELDS.filter(field => person[field]).map(field => [field, person[field]]))
   }
 }

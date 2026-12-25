@@ -33,9 +33,13 @@ export async function mainSheet({ sheets }: Pick<List, 'sheets'>): Promise<{ she
   for (const hidden of [false, true]) {
     const read = await Promise.all(sheets.filter(sheet => sheet.hidden === hidden).slice(0, MOST_SHEETS).map(async sheet => {
       const table = await sheet.read(), reading = readColumns(table.rows)
-      return { sheet, table, reading, names: takePeople(table.rows, reading).people.filter(({ nameAr, nameEn }) => nameAr || nameEn).length }
+      return {
+        sheet, table, reading,
+        names: takePeople(table.rows, reading).people.filter(({ nameAr, nameEn }) => nameAr || nameEn).length,
+      }
     }))
-    const most = Math.max(0, ...read.map(({ names }) => names)), best = read.find(({ sheet, names }) => sheet.front && names * 2 >= most) ?? read.find(({ names }) => names === most)
+    const most = Math.max(0, ...read.map(({ names }) => names))
+    const best = read.find(({ sheet, names }) => sheet.front && names * 2 >= most) ?? read.find(({ names }) => names === most)
     if (most && best) return { sheet: best.sheet, table: best.table, reading: best.reading }
   }
   throw new ListError('no-names')

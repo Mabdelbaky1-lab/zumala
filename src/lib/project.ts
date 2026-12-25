@@ -19,7 +19,13 @@ const FORMAT = 1, MOST_PEOPLE = 10_000, MOST_BYTES = 500_000_000, LONGEST = 300,
 
 export async function saveProject(project: Project, pictures: ReadonlyMap<string, SavedPicture>): Promise<Blob> {
   const zip = new ZipWriter(), all = [...pictures]
-  await zip.add({ name: 'project.json', data: JSON.stringify({ format: FORMAT, ...project, pictures: all.map(([name, { middle, zoom }]) => ({ name, middle, zoom })) }, null, 2) })
+  await zip.add({
+    name: 'project.json',
+    data: JSON.stringify(
+      { format: FORMAT, ...project, pictures: all.map(([name, { middle, zoom }]) => ({ name, middle, zoom })) },
+      null,
+      2),
+  })
   for (const [i, [, { file }]] of all.entries()) await zip.add({ name: placeOf(i), data: file })
   return zip.finish()
 }
@@ -41,15 +47,27 @@ export async function openProject(bytes: Uint8Array): Promise<{ project: Project
   if (format !== FORMAT) throw new ListError('not-saved-here')
   for (const [i, picture] of list(data.pictures).map(record).entries()) {
     const bytes = await zip.read(placeOf(i)), { x, y } = record(picture.middle), { zoom } = picture
-    if (bytes && text(picture.name)) pictures.set(text(picture.name), { file: new Blob([bytes as BlobPart]), ...(isShare(x) && isShare(y) && { middle: { x, y } }), ...(isNumber(zoom) && zoom >= 1 && zoom <= 3 && { zoom }) })
+    if (bytes && text(picture.name)) {
+      pictures.set(text(picture.name), {
+        file: new Blob([bytes as BlobPart]),
+        ...(isShare(x) && isShare(y) && { middle: { x, y } }),
+        ...(isNumber(zoom) && zoom >= 1 && zoom <= 3 && { zoom }),
+      })
+    }
   }
   const office = record(data.office), given = record(data.given), home = office.home as Country, settings = record(data.settings)
-  const last = PIECES.flatMap(piece => { const { day, people, look } = record(given[piece]); return isDay(day) ? [[piece, { day, people: readPeople(people), look: isWhole(look) ? look : 0 }] as const] : [] })
-  return { pictures, project: {
-    people: readPeople(data.people), settings: readSettings(settings),
-    office: { ...pick(office, [...OFFICE_FIELDS, 'pictureFolder'] as const), ...(Object.hasOwn(PLANS, String(home)) && { home }) },
-    ...(last.length && { given: Object.fromEntries(last) }), ...yes(data, 'sample'),
-  } }
+  const last = PIECES.flatMap(piece => {
+    const { day, people, look } = record(given[piece])
+    return isDay(day) ? [[piece, { day, people: readPeople(people), look: isWhole(look) ? look : 0 }] as const] : []
+  })
+  return {
+    pictures,
+    project: {
+      people: readPeople(data.people), settings: readSettings(settings),
+      office: { ...pick(office, [...OFFICE_FIELDS, 'pictureFolder'] as const), ...(Object.hasOwn(PLANS, String(home)) && { home }) },
+      ...(last.length && { given: Object.fromEntries(last) }), ...yes(data, 'sample'),
+    },
+  }
 }
 
 function readPeople(raw: unknown): Person[] {
@@ -58,24 +76,57 @@ function readPeople(raw: unknown): Person[] {
     let id = /^p\d{1,9}$/.test(String(person.id)) ? String(person.id) : `p${i + 1}`
     for (let n = 1; taken.has(id); n++) id = `p${MOST_PEOPLE + i + n}`
     taken.add(id)
-    const short = pick(record(person.short), ['nameAr', 'nameEn']), right = Object.entries(record(person.right)).slice(0, 50).map(([code, value]) => [text(code), text(value)])
-    return { id, ...pick(person, FIELDS), ...oneOf(person, 'version', VERSIONS), ...(Object.keys(short).length && { short }), ...(person.smaller === true && { smaller: true }), ...(right.length && { right: Object.fromEntries(right) }) }
+    const short = pick(record(person.short), ['nameAr', 'nameEn'])
+    const right = Object.entries(record(person.right)).slice(0, 50).map(([code, value]) => [text(code), text(value)])
+    return {
+      id,
+      ...pick(person, FIELDS),
+      ...oneOf(person, 'version', VERSIONS),
+      ...(Object.keys(short).length && { short }),
+      ...(person.smaller === true && { smaller: true }),
+      ...(right.length && { right: Object.fromEntries(right) }),
+    }
   })
 }
 
 const VERSIONS = ['both', 'ar', 'en'] as const, FACTS = ['reason', 'course', 'place', 'hours'] as const satisfies (keyof Facts)[]
 
 function readSettings(raw: Known): Settings {
-  const chosen = <K extends Offering>(kind: K) => { const from = record(raw[kind]); return { from, look: text(from.look) || START[kind].look, ...oneOf(from, 'version', VERSIONS) } }
-  const { from: _signature, ...signature } = chosen('signature'), { from: card, ...cards } = chosen('card'), { from: greeting, ...greetings } = chosen('greeting'), { from: certificate, ...certificates } = chosen('certificate')
-  const dates = Object.entries(record(greeting.dates)).filter((entry): entry is [Occasion, string] => OCCASIONS.includes(entry[0] as Occasion) && isDay(entry[1])), facts = record(certificate.facts)
+  const chosen = <K extends Offering>(kind: K) => {
+    const from = record(raw[kind])
+    return { from, look: text(from.look) || START[kind].look, ...oneOf(from, 'version', VERSIONS) }
+  }
+  const { from: _signature, ...signature } = chosen('signature')
+  const { from: card, ...cards } = chosen('card')
+  const { from: greeting, ...greetings } = chosen('greeting')
+  const { from: certificate, ...certificates } = chosen('certificate')
+  const dates = Object.entries(record(greeting.dates)).filter((entry): entry is [Occasion, string] =>
+    OCCASIONS.includes(entry[0] as Occasion) && isDay(entry[1]))
+  const facts = record(certificate.facts)
   const phrases = PHRASES.flatMap(phrase => [`${phrase}Ar`, `${phrase}En`] as const)
   return {
-    colour: isHex(raw.colour) ? raw.colour : START.colour, ...(isHex(raw.second) && { second: raw.second }), ...yes(raw, 'plate', 'nameInLogo'), signature, card: { ...cards, ...yes(card, 'exact') },
-    greeting: { ...greetings, shape: greeting.shape === 'upright' ? 'upright' : 'square', ...oneOf(greeting, 'day', OCCASIONS), ...(dates.length && { dates: Object.fromEntries(dates) }), ...(typeof greeting.dayColours === 'boolean' && { dayColours: greeting.dayColours }), ...yes(greeting, 'hand') },
+    colour: isHex(raw.colour) ? raw.colour : START.colour,
+    ...(isHex(raw.second) && { second: raw.second }),
+    ...yes(raw, 'plate', 'nameInLogo'),
+    signature,
+    card: { ...cards, ...yes(card, 'exact') },
+    greeting: {
+      ...greetings,
+      shape: greeting.shape === 'upright' ? 'upright' : 'square',
+      ...oneOf(greeting, 'day', OCCASIONS),
+      ...(dates.length && { dates: Object.fromEntries(dates) }),
+      ...(typeof greeting.dayColours === 'boolean' && { dayColours: greeting.dayColours }),
+      ...yes(greeting, 'hand'),
+    },
     certificate: {
-      ...certificates, kind: START.certificate.kind, ...oneOf(certificate, 'kind', Object.keys(CERTIFICATE_WORDS) as Certificate[]), facts: { ar: pick(record(facts.ar), FACTS), en: pick(record(facts.en), FACTS) },
-      ...(isDay(certificate.date) && { date: certificate.date }), ...pick(certificate, ['signer']), people: list(certificate.people).slice(0, MOST_PEOPLE).map(id => text(id)).filter(Boolean), ...yes(certificate, 'hand'),
+      ...certificates,
+      kind: START.certificate.kind,
+      ...oneOf(certificate, 'kind', Object.keys(CERTIFICATE_WORDS) as Certificate[]),
+      facts: { ar: pick(record(facts.ar), FACTS), en: pick(record(facts.en), FACTS) },
+      ...(isDay(certificate.date) && { date: certificate.date }),
+      ...pick(certificate, ['signer']),
+      people: list(certificate.people).slice(0, MOST_PEOPLE).map(id => text(id)).filter(Boolean),
+      ...yes(certificate, 'hand'),
     },
     texts: named(raw.texts, own => pick(own, phrases, WORDS) as Phrases),
     changes: named(raw.changes, (parts): Changes => named(parts, readChange)),
@@ -84,7 +135,10 @@ function readSettings(raw: Known): Settings {
 
 function readChange({ dx, dy, scale, color, hidden, corners, oneLine }: Known): Change {
   return {
-    ...(isNumber(dx) && { dx }), ...(isNumber(dy) && { dy }), ...(isNumber(scale) && scale >= 0.3 && scale <= 3 && { scale }), ...((isHex(color) || ROLES.includes(color as never)) && { color: color as Colour }),
+    ...(isNumber(dx) && { dx }),
+    ...(isNumber(dy) && { dy }),
+    ...(isNumber(scale) && scale >= 0.3 && scale <= 3 && { scale }),
+    ...((isHex(color) || ROLES.includes(color as never)) && { color: color as Colour }),
     ...(typeof hidden === 'boolean' && { hidden }), ...(isShare(corners) && { corners }), ...(typeof oneLine === 'boolean' && { oneLine }),
   }
 }
@@ -99,8 +153,13 @@ const isShare = (value: unknown): value is number => isNumber(value) && value >=
 const isHex = (value: unknown): value is Colour & string => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
 const pick = <Key extends string>(from: Known, keys: readonly Key[], longest = LONGEST): Partial<Record<Key, string>> =>
   Object.fromEntries(keys.filter(key => text(from[key])).map(key => [key, text(from[key], longest)])) as Partial<Record<Key, string>>
-const oneOf = <Key extends string, Value extends string>(from: Known, key: Key, values: readonly Value[]): Partial<Record<Key, Value>> => (values.includes(from[key] as Value) ? { [key]: from[key] } as Partial<Record<Key, Value>> : {})
-const yes = <Key extends string>(from: Known, ...keys: Key[]): Partial<Record<Key, true>> => Object.fromEntries(keys.filter(key => from[key] === true).map(key => [key, true])) as Partial<Record<Key, true>>
+const oneOf = <Key extends string, Value extends string>(from: Known, key: Key, values: readonly Value[]): Partial<Record<Key, Value>> =>
+  (values.includes(from[key] as Value) ? { [key]: from[key] } as Partial<Record<Key, Value>> : {})
+const yes = <Key extends string>(from: Known, ...keys: Key[]): Partial<Record<Key, true>> =>
+  Object.fromEntries(keys.filter(key => from[key] === true).map(key => [key, true])) as Partial<Record<Key, true>>
 /** Entries under a name of their own, at most 100 of them. A name that JavaScript keeps for itself is no name. */
 const named = <Value>(raw: unknown, read: (value: Known) => Value): Record<string, Value> =>
-  Object.fromEntries(Object.entries(record(raw)).slice(0, 100).filter(([name]) => /^[\w.]{1,40}$/.test(name) && !(name in {})).map(([name, value]) => [name, read(record(value))]))
+  Object.fromEntries(Object.entries(record(raw))
+    .slice(0, 100)
+    .filter(([name]) => /^[\w.]{1,40}$/.test(name) && !(name in {}))
+    .map(([name, value]) => [name, read(record(value))]))

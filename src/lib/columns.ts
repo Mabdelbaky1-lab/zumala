@@ -23,21 +23,63 @@ export type Reading = { firstRow: number; columns: Column[] } // firstRow: where
 
 /** Every heading we know. Written as people write them: fold() removes ال, hamza, vowel signs and punctuation. */
 const HEADINGS: [Use, string][] = [
-  ['name', 'الاسم | الاسم الكامل | الاسم الثلاثي | الاسم الرباعي | اسم الموظف | اسم الموظفة | اسم الموظف كامل | اسم المنسوب | اسم المتدرب | اسم الطالب | اسم المشارك | الموظف | الموظفة | name | full name | employee name | staff name | display name | employee | trainee name | participant name | attendee name | name of employee'],
+  ['name', `
+    الاسم | الاسم الكامل | الاسم الثلاثي | الاسم الرباعي | اسم الموظف | اسم الموظفة | اسم الموظف كامل | اسم المنسوب |
+    اسم المتدرب | اسم الطالب | اسم المشارك | الموظف | الموظفة |
+    name | full name | employee name | staff name | display name | employee | trainee name | participant name |
+    attendee name | name of employee`],
   ['first', 'الاسم الأول | first name | given name | forename'],
   ['father', 'اسم الأب | الاسم الثاني | second name | middle name | father name | fathers name'],
   ['grandfather', 'اسم الجد | الاسم الثالث | third name | grandfather name'],
   ['family', 'اسم العائلة | العائلة | اللقب | الاسم الأخير | الاسم الرابع | last name | family name | surname | family'],
-  ['title', 'المسمى الوظيفي | المسمى | الوظيفة | المنصب | المهنة | الوظيفة الحالية | الصفة | job title | title | position | designation | role | job | occupation | job position | job role'],
-  ['dept', 'القسم | الإدارة | اسم القسم | اسم الإدارة | الجهة | القطاع | الوحدة | الشعبة | الفرع | department | dept | division | section | unit | team | department name | business unit | branch | sector'],
-  ['number', 'الرقم الوظيفي | رقم الموظف | رقم الموظفة | رقم المنسوب | كود الموظف | الكود | رقم البطاقة الوظيفية | رقم الملف | employee number | employee no | employee id | employee code | emp no | emp id | emp number | emp code | staff number | staff no | staff id | staff code | personnel number | personnel no | payroll number | payroll no | badge | badge number | badge no | file no | file number | id | code | job number'],
-  ['mobile', 'الجوال | رقم الجوال | رقم التواصل | الموبايل | رقم الموبايل | المحمول | رقم المحمول | الهاتف المحمول | الهاتف الجوال | الهاتف النقال | النقال | الخلوي | رقم الخلوي | الواتساب | واتساب | رقم الواتساب | mobile | mobile number | mobile no | mobile phone | cell | cell phone | cellphone | cell number | whatsapp | whats app | gsm | mob | mob no'],
-  ['phone', 'الهاتف | رقم الهاتف | التلفون | تلفون | رقم التلفون | هاتف العمل | هاتف المكتب | هاتف ثابت | الثابت | رقم الاتصال | phone | phone number | phone no | telephone | tel | tel no | office phone | work phone | direct line | landline | contact number | contact no | business phone'],
+  ['title', `
+    المسمى الوظيفي | المسمى | الوظيفة | المنصب | المهنة | الوظيفة الحالية | الصفة |
+    job title | title | position | designation | role | job | occupation | job position | job role`],
+  ['dept', `
+    القسم | الإدارة | اسم القسم | اسم الإدارة | الجهة | القطاع | الوحدة | الشعبة | الفرع |
+    department | dept | division | section | unit | team | department name | business unit | branch | sector`],
+  ['number', `
+    الرقم الوظيفي | رقم الموظف | رقم الموظفة | رقم المنسوب | كود الموظف | الكود | رقم البطاقة الوظيفية | رقم الملف |
+    employee number | employee no | employee id | employee code | emp no | emp id | emp number | emp code | staff number |
+    staff no | staff id | staff code | personnel number | personnel no | payroll number | payroll no | badge |
+    badge number | badge no | file no | file number | id | code | job number`],
+  ['mobile', `
+    الجوال | رقم الجوال | رقم التواصل | الموبايل | رقم الموبايل | المحمول | رقم المحمول | الهاتف المحمول | الهاتف الجوال |
+    الهاتف النقال | النقال | الخلوي | رقم الخلوي | الواتساب | واتساب | رقم الواتساب |
+    mobile | mobile number | mobile no | mobile phone | cell | cell phone | cellphone | cell number | whatsapp | whats app |
+    gsm | mob | mob no`],
+  ['phone', `
+    الهاتف | رقم الهاتف | التلفون | تلفون | رقم التلفون | هاتف العمل | هاتف المكتب | هاتف ثابت | الثابت | رقم الاتصال |
+    phone | phone number | phone no | telephone | tel | tel no | office phone | work phone | direct line | landline |
+    contact number | contact no | business phone`],
   ['ext', 'التحويلة | رقم التحويلة | تحويلة | الرقم الداخلي | extension | ext | ext no | extension number'],
-  ['email', 'البريد الإلكتروني | البريد | الإيميل | ايميل | عنوان البريد الإلكتروني | بريد العمل | email | e mail | email address | mail | work email | business email | e mail address'],
-  ['photo', 'الصورة | صورة | الصورة الشخصية | صورة الموظف | اسم الصورة | ملف الصورة | photo | picture | image | photo file | photo name | picture name'],
-  ['private', 'رقم الهوية | الهوية | الهوية الوطنية | رقم الهوية الوطنية | السجل المدني | رقم السجل المدني | رقم السجل | الإقامة | رقم الإقامة | هوية مقيم | الرقم المدني | الرقم الوطني | الرقم القومي | رقم الجواز | جواز السفر | رقم جواز السفر | الحدود | رقم الحدود | الآيبان | رقم الآيبان | الحساب البنكي | رقم الحساب | اسم البنك | البنك | الراتب | الراتب الأساسي | إجمالي الراتب | البدلات | تاريخ الميلاد | الميلاد | العمر | الجنسية | الجنس | الديانة | الحالة الاجتماعية | فصيلة الدم | التأمين | رقم التأمين | national id | national id no | national id number | id number | id no | identity number | iqama | iqama no | iqama number | residence permit | civil id | emirates id | passport | passport no | passport number | iban | bank account | account number | bank | bank name | salary | basic salary | gross salary | total salary | allowance | birth date | date of birth | dob | birthday | age | nationality | gender | sex | religion | marital status | blood type | blood group | gosi | insurance'],
-  ['skip', 'م | ت | مسلسل | التسلسل | الرقم التسلسلي | الرقم | العدد | ملاحظات | الملاحظات | تاريخ التعيين | تاريخ المباشرة | تاريخ الالتحاق | تاريخ الانضمام | تاريخ انتهاء العقد | المدير المباشر | اسم المدير | اسم المدير المباشر | اسم الكفيل | اسم المستخدم | اسم الشركة | اسم المؤسسة | الشركة | المدينة | الموقع | مقر العمل | الحالة | حالة الموظف | الدرجة | المرتبة | العقد | نوع العقد | المؤهل | no | sn | s n | sr | sr no | serial | serial no | number | row | notes | remarks | comments | joining date | join date | hire date | hiring date | start date | end date | contract date | date | manager | line manager | direct manager | manager name | manager email | supervisor | supervisor name | reports to | company | company name | username | user name | login | password | location | city | office | country | address | status | grade | level | contract | contract type | qualification | emergency contact | emergency contact name | emergency phone | emergency number'],
+  ['email', `
+    البريد الإلكتروني | البريد | الإيميل | ايميل | عنوان البريد الإلكتروني | بريد العمل |
+    email | e mail | email address | mail | work email | business email | e mail address`],
+  ['photo', `
+    الصورة | صورة | الصورة الشخصية | صورة الموظف | اسم الصورة | ملف الصورة |
+    photo | picture | image | photo file | photo name | picture name`],
+  ['private', `
+    رقم الهوية | الهوية | الهوية الوطنية | رقم الهوية الوطنية | السجل المدني | رقم السجل المدني | رقم السجل | الإقامة |
+    رقم الإقامة | هوية مقيم | الرقم المدني | الرقم الوطني | الرقم القومي | رقم الجواز | جواز السفر | رقم جواز السفر |
+    الحدود | رقم الحدود | الآيبان | رقم الآيبان | الحساب البنكي | رقم الحساب | اسم البنك | البنك | الراتب | الراتب الأساسي |
+    إجمالي الراتب | البدلات | تاريخ الميلاد | الميلاد | العمر | الجنسية | الجنس | الديانة | الحالة الاجتماعية | فصيلة الدم |
+    التأمين | رقم التأمين |
+    national id | national id no | national id number | id number | id no | identity number | iqama | iqama no |
+    iqama number | residence permit | civil id | emirates id | passport | passport no | passport number | iban |
+    bank account | account number | bank | bank name | salary | basic salary | gross salary | total salary | allowance |
+    birth date | date of birth | dob | birthday | age | nationality | gender | sex | religion | marital status |
+    blood type | blood group | gosi | insurance`],
+  ['skip', `
+    م | ت | مسلسل | التسلسل | الرقم التسلسلي | الرقم | العدد | ملاحظات | الملاحظات | تاريخ التعيين | تاريخ المباشرة |
+    تاريخ الالتحاق | تاريخ الانضمام | تاريخ انتهاء العقد | المدير المباشر | اسم المدير | اسم المدير المباشر | اسم الكفيل |
+    اسم المستخدم | اسم الشركة | اسم المؤسسة | الشركة | المدينة | الموقع | مقر العمل | الحالة | حالة الموظف | الدرجة |
+    المرتبة | العقد | نوع العقد | المؤهل |
+    no | sn | s n | sr | sr no | serial | serial no | number | row | notes | remarks | comments | joining date | join date |
+    hire date | hiring date | start date | end date | contract date | date | manager | line manager | direct manager |
+    manager name | manager email | supervisor | supervisor name | reports to | company | company name | username |
+    user name | login | password | location | city | office | country | address | status | grade | level | contract |
+    contract type | qualification | emergency contact | emergency contact name | emergency phone | emergency number`],
 ]
 const ARABIC_WORDS = words('عربي عربية بالعربي العربية ar arabic arb ع')
 const ENGLISH_WORDS = words('إنجليزي إنجليزية بالإنجليزي الإنجليزية انكليزي انجليزى لاتيني en eng english latin')
@@ -46,7 +88,7 @@ const ONLY_NUMBER = ['رقم', 'no', 'number', 'num', 'nr']
 const HONORIFICS = /^(mr|mrs|ms|miss|dr|eng|prof|السيد|السيده|سيد|سيده|دكتور|مهندس|استاذ|استاذه|ا|د|م)$/
 
 type Phrase = { use: Use; words: string[] }
-const PHRASES: Phrase[] = HEADINGS.flatMap(([use, list]) => list.split(' | ').map(phrase => ({ use, words: words(phrase) })))
+const PHRASES: Phrase[] = HEADINGS.flatMap(([use, list]) => list.split('|').map(phrase => ({ use, words: words(phrase) })))
 
 /** The words of a heading, without the article: "الاسم باللغة العربية" is اسم, لغه, عربيه. "Emp #" is "Emp no". */
 function words(text: string): string[] {
@@ -60,7 +102,8 @@ export function readHeading(heading: string): Use | undefined {
   let best: { use: Use; length: number; at: number } | undefined
   for (const { use, words: phrase } of PHRASES)
     for (let at = 0; at + phrase.length <= all.length; at++)
-      if (phrase.every((word, i) => all[at + i] === word) && (!best || phrase.length > best.length || (phrase.length === best.length && at < best.at)))
+      if (phrase.every((word, i) => all[at + i] === word)
+        && (!best || phrase.length > best.length || (phrase.length === best.length && at < best.at)))
         best = { use, length: phrase.length, at }
   if (!best) return undefined
   if (best.use !== 'name' && best.use !== 'title' && best.use !== 'dept') return best.use
@@ -76,7 +119,9 @@ export function readColumns(rows: string[][]): Reading {
   const people = rows.slice(to).filter(row => row.some(cell => cell.trim()))
   const columns: Column[] = Array.from({ length: width }, (_, i) => {
     const heading = [...new Set(rows.slice(from, to).map(row => row[i]!.trim()).filter(Boolean))].join(' ')
-    const use = readHeading(heading), says = use && !words(heading).every(word => ONLY_NUMBER.includes(word)), examples = people.map(row => row[i]!.trim()).filter(Boolean).slice(0, ENOUGH)
+    const use = readHeading(heading)
+    const says = use && !words(heading).every(word => ONLY_NUMBER.includes(word))
+    const examples = people.map(row => row[i]!.trim()).filter(Boolean).slice(0, ENOUGH)
     return { use: use ?? 'skip', heading, because: says ? 'heading' : 'nothing', examples }
   })
   for (const column of columns) correct(column)
@@ -104,13 +149,20 @@ function findHeadings(rows: string[][]): { from: number; to: number } {
   const most = Math.max(0, ...known), from = known.indexOf(most)
   if (!most || rows.slice(0, from).some(row => row.some(cell => PERSON.test(cell)))) return { from: 0, to: 0 }
   let to = from + 1
-  const languages = (row: string[]) => row.some(cell => words(cell).some(word => ARABIC_WORDS.includes(word) || ENGLISH_WORDS.includes(word)))
-  while (to < rows.length && to < from + 3 && ((isHeading(rows[to]!) && saysTheSame(rows[from]!, rows[to]!)) || (languages(rows[to]!) && !rows[to]!.some(cell => /\d/.test(cell))))) to++
+  const languages = (row: string[]) =>
+    row.some(cell => words(cell).some(word => ARABIC_WORDS.includes(word) || ENGLISH_WORDS.includes(word)))
+  while (to < rows.length
+    && to < from + 3
+    && ((isHeading(rows[to]!) && saysTheSame(rows[from]!, rows[to]!))
+      || (languages(rows[to]!) && !rows[to]!.some(cell => /\d/.test(cell))))) {
+    to++
+  }
   return { from, to }
 }
 
 function saysTheSame(above: string[], below: string[]): boolean {
-  const kind = (cell = '') => readHeading(cell)?.replace(/(Ar|En)$/, ''), pairs = below.map((cell, i) => [kind(above[i]), kind(cell)]).filter(([, use]) => use)
+  const kind = (cell = '') => readHeading(cell)?.replace(/(Ar|En)$/, '')
+  const pairs = below.map((cell, i) => [kind(above[i]), kind(cell)]).filter(([, use]) => use)
   return pairs.filter(([first, second]) => first === second).length * 2 >= pairs.length
 }
 
@@ -124,12 +176,19 @@ function correct(column: Column): void {
 /** Saudi national ID and iqama numbers: ten digits, the first is 1 or 2, and the last one is a check digit (Luhn). */
 export function isNationalId(text: string): boolean {
   if (!/^[12]\d{9}$/.test(text.trim())) return false
-  const sum = [...text.trim()].reduce((all, digit, i) => all + (i % 2 ? Number(digit) : Math.floor(Number(digit) / 5) + (Number(digit) * 2) % 10), 0)
+  const sum = [...text.trim()].reduce(
+    (all, digit, i) => all + (i % 2 ? Number(digit) : Math.floor(Number(digit) / 5) + (Number(digit) * 2) % 10),
+    0)
   return sum % 10 === 0
 }
 
-const JOB = /مدير|مهندس|محاسب|اخصائي|موظف|مشرف|رييس|منسق|مساعد|سكرتير|فني|محلل|مستشار|سائق|مندوب|manager|engineer|accountant|officer|specialist|assistant|director|coordinator|analyst|supervisor|developer|designer|consultant|secretary|technician|representative|lead|head of|chief/
-const DEPARTMENT = /قسم|اداره|شوون|موارد|ماليه|مبيعات|تسويق|تقنيه|مشتريات|department|human resources|finance|sales|marketing|operations|procurement|^hr$|^it$/
+const JOB = new RegExp(
+  'مدير|مهندس|محاسب|اخصائي|موظف|مشرف|رييس|منسق|مساعد|سكرتير|فني|محلل|مستشار|سائق|مندوب|'
+  + 'manager|engineer|accountant|officer|specialist|assistant|director|coordinator|analyst|supervisor|developer|designer|'
+  + 'consultant|secretary|technician|representative|lead|head of|chief')
+const DEPARTMENT = new RegExp(
+  'قسم|اداره|شوون|موارد|ماليه|مبيعات|تسويق|تقنيه|مشتريات|'
+  + 'department|human resources|finance|sales|marketing|operations|procurement|^hr$|^it$')
 
 /** Columns without a known heading: the cells speak for themselves. Nothing is taken twice. */
 function guess(columns: Column[]): void {
@@ -139,13 +198,16 @@ function guess(columns: Column[]): void {
     if (column.because !== 'nothing' || !examples.length) continue
     const share = (test: (cell: string) => boolean) => examples.filter(test).length / examples.length
     const different = new Set(examples).size / examples.length, letters = share(cell => hasArabic(cell) || hasLatin(cell))
-    const set = (use: Use) => { if (use === 'private' || !taken(use)) { column.use = use; column.because = 'content' } }
+    const set = (use: Use) => {
+      if (use === 'private' || !taken(use)) Object.assign(column, { use, because: 'content' })
+    }
 
     if (share(isNationalId) > 0.6) set('private')
     else if (share(cell => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cell)) > 0.6) set('email')
     else if (share(cell => /\.(jpe?g|png|webp|heic)$/i.test(cell)) > 0.6) set('photo')
-    else if (share(looksLikePhone) > 0.6) set(share(cell => readPhone(cell).kind === 'landline') > 0.5 || taken('mobile') ? 'phone' : 'mobile')
-    else if (examples.every((cell, i) => cell === String(i + 1))) continue // 1, 2, 3: only the row number
+    else if (share(looksLikePhone) > 0.6) {
+      set(share(cell => readPhone(cell).kind === 'landline') > 0.5 || taken('mobile') ? 'phone' : 'mobile')
+    } else if (examples.every((cell, i) => cell === String(i + 1))) continue // 1, 2, 3: only the row number
     else if (share(cell => /^[a-z]{0,5}[-/ ]?\d{1,8}$/i.test(cell)) > 0.8 && different > 0.8) set('number')
     else if (letters < 0.8) continue
     else if (share(cell => JOB.test(fold(cell))) > 0.3) set('title')
@@ -171,5 +233,7 @@ function onlyOnce(columns: Column[]): void {
     seen.add(key)
   }
   // "الموظف" beside "الاسم الأول" … parts of a name only count when no column holds the whole name in that language.
-  if (!columns.some(column => column.use === 'first')) for (const column of columns) if (NAME_PARTS.includes(column.use as NamePart)) column.use = 'skip'
+  if (!columns.some(column => column.use === 'first')) {
+    for (const column of columns) if (NAME_PARTS.includes(column.use as NamePart)) column.use = 'skip'
+  }
 }

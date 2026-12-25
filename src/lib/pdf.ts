@@ -43,7 +43,8 @@ export class PdfWriter {
     this.object(`/Type/Pages/Count ${this.pages.length}/Kids[${this.pages.map(page => `${page} 0 R`).join(' ')}]`, undefined, 2)
     const list = this.size, count = this.places.length + 1
     const rows = this.places.map(place => String(place).padStart(10, '0') + ' 00000 n \n').join('')
-    this.write([text.encode(`xref\n0 ${count}\n0000000000 65535 f \n${rows}trailer\n<</Size ${count}/Root 1 0 R/Info ${about} 0 R>>\nstartxref\n${list}\n%%EOF\n`)])
+    const end = `trailer\n<</Size ${count}/Root 1 0 R/Info ${about} 0 R>>\nstartxref\n${list}\n%%EOF\n`
+    this.write([text.encode(`xref\n0 ${count}\n0000000000 65535 f \n${rows}${end}`)])
     return new Blob(this.parts, { type: 'application/pdf' })
   }
 
@@ -53,14 +54,18 @@ export class PdfWriter {
     if (picture instanceof Uint8Array && !png) throw new Error('A print file needs a picture without transparency.')
     const { w, h } = png ?? (picture as RawPicture), packed = png?.packed ?? (await squeeze((picture as RawPicture).rgb, 'deflate'))
     const how = png ? `/DecodeParms<</Predictor 15/Colors 3/BitsPerComponent 8/Columns ${w}>>` : ''
-    return this.object(`/Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode${how}`, packed)
+    return this.object(
+      `/Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode${how}`,
+      packed)
   }
 
   /** Writes one object and returns its number. A new one takes the next free number, which is what push() returns. */
   private object(entries: string, stream?: Uint8Array, number = this.places.push(0)): number {
     this.places[number - 1] = this.size
     const head = `${number} 0 obj\n<<${entries}${stream ? `/Length ${stream.length}` : ''}>>`
-    this.write(stream ? [text.encode(head + '\nstream\n'), stream, text.encode('\nendstream\nendobj\n')] : [text.encode(head + '\nendobj\n')])
+    this.write(stream
+      ? [text.encode(head + '\nstream\n'), stream, text.encode('\nendstream\nendobj\n')]
+      : [text.encode(head + '\nendobj\n')])
     return number
   }
 
@@ -72,4 +77,6 @@ export class PdfWriter {
 }
 
 const utf16 = (value: string): string =>
-  Array.from(value, sign => Array.from({ length: sign.length }, (_, i) => sign.charCodeAt(i).toString(16).padStart(4, '0')).join('')).join('').toUpperCase()
+  Array.from(value, sign => Array.from({ length: sign.length }, (_, i) => sign.charCodeAt(i).toString(16).padStart(4, '0')).join(''))
+    .join('')
+    .toUpperCase()

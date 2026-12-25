@@ -29,7 +29,8 @@ export function readLogo(picture: Pixels): Logo {
   for (let y = 0; y < h; y++) rim.push(y * w, y * w + w - 1)
   const middle = (channel: number) => rim.map(i => data[i * 4 + channel]!).sort((a, b) => a - b)[rim.length >> 1]!
   const back: RGB = [middle(0), middle(1), middle(2)]
-  const off = (i: number) => Math.max(Math.abs(data[i * 4]! - back[0]), Math.abs(data[i * 4 + 1]! - back[1]), Math.abs(data[i * 4 + 2]! - back[2]))
+  const off = (i: number) =>
+    Math.max(Math.abs(data[i * 4]! - back[0]), Math.abs(data[i * 4 + 1]! - back[1]), Math.abs(data[i * 4 + 2]! - back[2]))
 
   if (rim.filter(i => data[i * 4 + 3]! < 128).length > rim.length * 0.5) {
     const own = trim(picture)
@@ -37,7 +38,10 @@ export function readLogo(picture: Pixels): Logo {
   }
   if (rim.filter(i => off(i) < 26).length < rim.length * 0.85) return { ground: 'busy', own: picture, pale: false, colours: [] }
 
-  /** One flat colour lies behind it. A JPG is dirty around every edge, so a little difference still counts as ground, and what is half ground gets its own colour back. */
+  /**
+   * One flat colour lies behind it. A JPG is dirty around every edge, so a little difference still counts as ground, and what
+   * is half ground gets its own colour back.
+   */
   const cut = (from: number, to: number): Pixels => {
     const out = new Uint8ClampedArray(data.length)
     for (let i = 0; i < w * h; i++) {
@@ -88,7 +92,8 @@ function coloursIn({ data }: Pixels): { colours: string[]; pale: boolean } {
     bins.set(key, bin)
     all++
   }
-  const groups: { count: number; hex: string; strength: number; light: number; at: RGB }[] = [] // a JPG has many shades of one colour: near ones count together
+  // A JPG has many shades of one colour: near ones count together
+  const groups: { count: number; hex: string; strength: number; light: number; at: RGB }[] = []
   for (const [count, r, g, b] of [...bins.values()].sort((a, b) => b[0] - a[0]).slice(0, 400)) {
     const colour = hex([r / count, g / count, b / count]), [l, strength, hue] = toLCH(colour), angle = hue * Math.PI / 180
     const at: RGB = [l, strength * Math.cos(angle), strength * Math.sin(angle)]
@@ -98,17 +103,28 @@ function coloursIn({ data }: Pixels): { colours: string[]; pale: boolean } {
     else groups.push({ count, hex: colour, strength, light: l, at })
   }
   const best = groups
-    .map(({ count, hex, strength, light }) => ({ hex, weight: count < all * 0.03 || (light > 0.94 && strength < 0.05) ? 0 : count * (0.06 + Math.min(strength, 0.2)) }))
+    .map(({ count, hex, strength, light }) => ({
+      hex,
+      weight: count < all * 0.03 || (light > 0.94 && strength < 0.05) ? 0 : count * (0.06 + Math.min(strength, 0.2)),
+    }))
     .filter(({ weight }) => weight).sort((a, b) => b.weight - a.weight).slice(0, 3)
   const ground = best.find(({ hex, weight }) => contrast(hex, '#ffffff') >= 4.5 && weight > best[0]!.weight * 0.35) ?? best[0]
-  return { colours: ground ? [ground, ...best.filter(other => other !== ground)].map(({ hex }) => hex) : [], pale: all > 0 && light > all * 0.7 }
+  return {
+    colours: ground ? [ground, ...best.filter(other => other !== ground)].map(({ hex }) => hex) : [],
+    pale: all > 0 && light > all * 0.7,
+  }
 }
 
-/** The sign in one colour. Its strongest tone is full and lighter ones are thinner, so two parts of a logo that touch can still be told apart. */
+/**
+ * The sign in one colour. Its strongest tone is full and lighter ones are thinner, so two parts of a logo that touch can still
+ * be told apart.
+ */
 export function oneColour({ ground, own, sign }: Pick<Logo, 'ground' | 'own' | 'sign'>, ink: string): Pixels {
   if (!sign) return own
   const { data, width, height } = sign, [r, g, b] = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16)) as RGB
-  const tone = (i: number) => Math.cbrt(0.2126 * (data[i]! / 255) ** 2.2 + 0.7152 * (data[i + 1]! / 255) ** 2.2 + 0.0722 * (data[i + 2]! / 255) ** 2.2), seen: number[] = []
+  const tone = (i: number) =>
+    Math.cbrt(0.2126 * (data[i]! / 255) ** 2.2 + 0.7152 * (data[i + 1]! / 255) ** 2.2 + 0.0722 * (data[i + 2]! / 255) ** 2.2)
+  const seen: number[] = []
   for (let i = 0; i < data.length; i += 4 * 7) if (data[i + 3]! > 230) seen.push(tone(i))
   seen.sort((a, b) => a - b)
   const low = seen[Math.floor(seen.length * 0.04)] ?? 0, high = seen[Math.floor(seen.length * 0.96)] ?? 0, spread = high - low

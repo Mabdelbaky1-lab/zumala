@@ -30,10 +30,15 @@ function plainText(page: Page): string {
   return [...rows].sort(([a], [b]) => a - b).map(([, texts]) => texts.join(' | ')).join('\n') + '\n'
 }
 
-/** A finished message for one person, to copy and paste into a new mail: a few lines, a rule, and below it the signature, which works when it is copied from there. */
+/**
+ * A finished message for one person, to copy and paste into a new mail: a few lines, a rule, and below it the signature, which
+ * works when it is copied from there.
+ */
 export function messageFor(person: Person, signature: Signature, language: Lang): { subject: string } & Pick<Signature, 'html' | 'text'> {
   const lang = person.version === 'en' || person.version === 'ar' ? person.version : language, lines = messageLines(person)[lang]
-  const words = html`<div dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:22px">${lines.map(line => html`<p style="margin:0 0 10px">${line}</p>`)}<hr></div>`
+  const paragraphs = lines.map(line => html`<p style="margin:0 0 10px">${line}</p>`)
+  const style = 'font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:22px'
+  const words = html`<div dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="${style}">${paragraphs}<hr></div>`
   return { subject: MESSAGE_SUBJECT[lang], html: String(words) + signature.html, text: [...lines, '--', signature.text].join('\n') }
 }
 

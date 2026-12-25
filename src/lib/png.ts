@@ -9,7 +9,11 @@ function chunksOf(png: Uint8Array): Chunk[] {
   if (png.length < 33 || view.getUint32(0) !== 0x89504e47) throw new Error('This is not a PNG file.')
   for (let at = HEAD; at + 12 <= png.length; ) {
     const length = view.getUint32(at), end = at + 12 + length
-    chunks.push({ type: String.fromCharCode(...png.subarray(at + 4, at + 8)), data: png.subarray(at + 8, end - 4), whole: png.subarray(at, end) })
+    chunks.push({
+      type: String.fromCharCode(...png.subarray(at + 4, at + 8)),
+      data: png.subarray(at + 8, end - 4),
+      whole: png.subarray(at, end),
+    })
     at = end
   }
   return chunks
@@ -31,7 +35,13 @@ export function withResolution(png: Uint8Array, dpi: number): Uint8Array {
   view.setUint32(4, Math.round(dpi / 0.0254))
   size[8] = 1 // per metre
   const colours = rest.some(({ type }) => type === 'sRGB' || type === 'iCCP') ? [] : [chunk('sRGB', Uint8Array.of(0))]
-  return join([png.subarray(0, HEAD), head!.whole, ...colours, chunk('pHYs', size), ...rest.filter(({ type }) => type !== 'pHYs').map(c => c.whole)])
+  return join([
+    png.subarray(0, HEAD),
+    head!.whole,
+    ...colours,
+    chunk('pHYs', size),
+    ...rest.filter(({ type }) => type !== 'pHYs').map(c => c.whole),
+  ])
 }
 
 /** What a PDF needs to take over the packed picture as it is. Nothing for pictures with transparency. */

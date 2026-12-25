@@ -7,9 +7,14 @@ import { DAYS } from './words.ts'
 
 /** Whole days, each with a reminder one week before: that is early enough for the greetings. */
 export function calendarOf(coming: Coming[], lang: Lang): string {
-  const plain = (day: string) => day.replaceAll('-', ''), next = (day: string) => new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10)
+  const plain = (day: string) => day.replaceAll('-', '')
+  const next = (day: string) => new Date(Date.parse(day) + 86_400_000).toISOString().slice(0, 10)
   const events = coming.flatMap(({ day, date, expected }) => [
-    'BEGIN:VEVENT', `UID:${day}-${date}@zumala`, `DTSTAMP:${plain(date)}T000000Z`, `DTSTART;VALUE=DATE:${plain(date)}`, `DTEND;VALUE=DATE:${plain(next(date))}`,
+    'BEGIN:VEVENT',
+    `UID:${day}-${date}@zumala`,
+    `DTSTAMP:${plain(date)}T000000Z`,
+    `DTSTART;VALUE=DATE:${plain(date)}`,
+    `DTEND;VALUE=DATE:${plain(next(date))}`,
     `SUMMARY:${safe(DAYS[day].name[lang])}`, ...(expected ? [`DESCRIPTION:${safe(MOON[lang])}`] : []), 'TRANSP:TRANSPARENT',
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${safe(DAYS[day].name[lang])}`, 'TRIGGER:-P7D', 'END:VALARM', 'END:VEVENT',
   ])

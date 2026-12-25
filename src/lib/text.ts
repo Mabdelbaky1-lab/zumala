@@ -70,8 +70,16 @@ export const fold = (text: string): string =>
 
 // ---- names
 
-/** "د. هند", "Dr. Hind", «المهندس زياد», «م / زياد»: titles before a name. They are written, but they are not part of the name. «السيد» and «الشيخ» are not here, because they can be names. */
-const HONOUR = /^(?:(?:(?:ال)?(?:مهندس|دكتور|أستاذ|استاذ|مستشار|محامي|بروفيسور)ة?(?:\s?\/|\s)|[أا]\. ?د\s?[./]|[دمأا](?:\s?[./]|\s)|(?:dr|engr?|mrs?|miss|ms|prof|arch)(?:\s?[./]|\s))\s*)+/i
+/**
+ * "د. هند", "Dr. Hind", «المهندس زياد», «م / زياد»: titles before a name. They are written, but they are not part of the name.
+ * «السيد» and «الشيخ» are not here, because they can be names.
+ */
+const HONOUR = new RegExp(`^(?:(?:${[
+  /(?:ال)?(?:مهندس|دكتور|أستاذ|استاذ|مستشار|محامي|بروفيسور)ة?(?:\s?\/|\s)/,
+  /[أا]\. ?د\s?[./]/, // أ. د. for a professor
+  /[دمأا](?:\s?[./]|\s)/,
+  /(?:dr|engr?|mrs?|miss|ms|prof|arch)(?:\s?[./]|\s)/,
+].map(title => title.source).join('|')})\\s*)+`, 'i')
 export const bare = (name: string): string => clean(name).replace(HONOUR, '')
 
 /**
@@ -81,8 +89,9 @@ export const bare = (name: string): string => clean(name).replace(HONOUR, '')
 export function tidyName(name: string): string {
   const turned = clean(name).replace(/^([^,]+), ?([^,]+)$/, '$2 $1')
   if (!/\p{L}{3}/u.test(turned) || (turned !== turned.toUpperCase() && turned !== turned.toLowerCase())) return turned
-  return turned.toLowerCase().split(' ').map((word, i) => (i && SMALL.test(word) ? word : word
-    .replace(/(^|-)(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase()).replace(/^([OD]['’])(\p{Ll})/u, (_, before, letter) => before + letter.toUpperCase()))).join(' ')
+  const large = (_: string, before: string, letter: string) => before + letter.toUpperCase()
+  return turned.toLowerCase().split(' ').map((word, i) => (i && SMALL.test(word) ? word
+    : word.replace(/(^|-)(\p{L})/gu, large).replace(/^([OD]['’])(\p{Ll})/u, large))).join(' ')
 }
 const SMALL = /^(bin|ibn|bint|ur|ul|de|da|dos|del|van|von|der)$/
 
@@ -108,12 +117,16 @@ function endOf(words: string[], start: number, tied: RegExp): number {
 
 /** First name and the rest. "عبد الرحمن" and "Abdul Rahman" are one first name, not two. */
 export function splitName(full: string): { first: string; rest: string } {
-  const name = clean(full), title = name.match(HONOUR)?.[0] ?? '', words = name.slice(title.length).split(' '), first = endOf(words, 0, TIED)
+  const name = clean(full)
+  const title = name.match(HONOUR)?.[0] ?? ''
+  const words = name.slice(title.length).split(' ')
+  const first = endOf(words, 0, TIED)
   return { first: title + words.slice(0, first).join(' '), rest: words.slice(first).join(' ') }
 }
 
 /**
- * First name and family name: «محمد بن عبدالله السرحان» becomes «محمد السرحان». Only a proposal in a field; nothing is shortened without a click.
+ * First name and family name: «محمد بن عبدالله السرحان» becomes «محمد السرحان». Only a proposal in a field; nothing is
+ * shortened without a click.
  * Who has no family name in the list keeps the father: «سعد بن عبدالله بن محمد» becomes «سعد بن عبدالله».
  */
 export function shortName(full: string): string {
@@ -137,7 +150,10 @@ export function initial(full: string): string {
 type Width = (text: string) => number
 const ROUNDING = 1e-6
 
-/** Short words that lead to the next one. A careful typesetter never ends a line with «في» or "Dr.", and never parts «عبد» from «الرحمن». */
+/**
+ * Short words that lead to the next one. A careful typesetter never ends a line with «في» or "Dr.", and never parts «عبد» from
+ * «الرحمن».
+ */
 const LEADS = new RegExp(`^([وف]?(في|من|إلى|على|عن|مع|لا|ما|أن|إن|أو|كل)|يا|${IN_NAMES}|[دمأ]\\.|(dr|eng|mrs?|ms|prof)\\.?)$`, 'i')
 
 /** Does a line other than the last end with such a word? */

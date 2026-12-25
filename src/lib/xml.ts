@@ -51,4 +51,6 @@ const unescape = (text: string): string =>
     name ? NAMED[name] ?? all : String.fromCodePoint(Math.min(0x10ffff, decimal ? +decimal : parseInt(hex, 16))))
 
 export const escapeXml = (text: string): string =>
-  text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"]/g, sign => `&${{ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' }[sign]};`)
+  text
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/[&<>"]/g, sign => `&${{ '&': 'amp', '<': 'lt', '>': 'gt', '"': 'quot' }[sign]};`)

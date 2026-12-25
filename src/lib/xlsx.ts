@@ -6,7 +6,10 @@ import { openZip, ZipWriter, type Zip } from './zip.ts'
 
 /** mended: how many cells had garbled letters and were repaired. */
 export type Table = { rows: string[][]; hiddenRows: number; mended: number }
-/** front: the one that Excel shows when the file is opened. read(true) also takes the rows that are hidden in Excel, by a filter for example. */
+/**
+ * front: the one that Excel shows when the file is opened. read(true) also takes the rows that are hidden in Excel, by a filter
+ * for example.
+ */
 export type Sheet = { name: string; hidden: boolean; front?: boolean; read(withHidden?: boolean): Promise<Table> }
 
 export async function openXlsx(bytes: Uint8Array): Promise<Sheet[]> {
@@ -115,7 +118,8 @@ function readSheet(xml: string, texts: string[], formats: Format[], from1904: bo
       else if (value.trim()) throw new ListError('big') // thousands of empty rows that only have a colour are no reason
     } else if (tag.name === 'mergeCell' && tag.opens) {
       merged += spread(rows, tag.attribute('ref') ?? '')
-      if (merged > MOST_ROWS * MOST_COLUMNS) throw new ListError('broken') // merged areas never overlap, so together they fit into the sheet
+      // Merged areas never overlap, so together they fit into the sheet
+      if (merged > MOST_ROWS * MOST_COLUMNS) throw new ListError('broken')
     }
   }
   if (withHidden) hidden.clear()
@@ -141,7 +145,10 @@ function columnOf(place: string): number {
   return column - 1
 }
 
-/** A merged cell holds its text once. Lists often merge one department over ten people, so everyone gets it. Returns the number of cells. */
+/**
+ * A merged cell holds its text once. Lists often merge one department over ten people, so everyone gets it. Returns the number
+ * of cells.
+ */
 function spread(rows: string[][], area: string): number {
   const [, left, top, right, bottom] = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(area) ?? []
   if (!bottom) return 0
@@ -158,16 +165,33 @@ function spread(rows: string[][], area: string): number {
 /** One sheet, every cell a text. So 0501234567 keeps its zero, and =1+1 is four signs and never a formula. */
 export async function writeXlsx(rows: string[][], { sheet = 'Staff', rtl = false } = {}): Promise<Uint8Array> {
   const cell = (text: string) => `<c t="inlineStr" s="1"><is><t xml:space="preserve">${escapeXml(text)}</t></is></c>`
-  const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', office = 'http://schemas.openxmlformats.org/officeDocument/2006'
-  const parts = 'application/vnd.openxmlformats-officedocument.spreadsheetml', head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+  const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+  const office = 'http://schemas.openxmlformats.org/officeDocument/2006', packed = 'http://schemas.openxmlformats.org/package/2006'
+  const type = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
+  const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
   const widths = (rows[0] ?? []).map((_, i) => Math.min(48, Math.max(10, ...rows.map(row => (row[i] ?? '').length + 3))))
   const files = {
-    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${parts}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${parts}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${parts}.styles+xml"/></Types>`,
-    '_rels/.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${office}/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-    'xl/_rels/workbook.xml.rels': `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${office}/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${office}/relationships/styles" Target="styles.xml"/></Relationships>`,
-    'xl/workbook.xml': `<workbook xmlns="${main}" xmlns:r="${office}/relationships"><sheets><sheet name="${escapeXml(sheet.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
-    'xl/styles.xml': `<styleSheet xmlns="${main}"><fonts count="1"><font><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf numFmtId="49" applyNumberFormat="1" quotePrefix="1"/></cellXfs></styleSheet>`,
-    'xl/worksheets/sheet1.xml': `<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"${rtl ? ' rightToLeft="1"' : ''}/></sheetViews><cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map(row => `<row>${row.map(cell).join('')}</row>`).join('')}</sheetData></worksheet>`,
+    '[Content_Types].xml': `<Types xmlns="${packed}/content-types">`
+      + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      + '<Default Extension="xml" ContentType="application/xml"/>'
+      + `<Override PartName="/xl/workbook.xml" ContentType="${type}.sheet.main+xml"/>`
+      + `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="${type}.worksheet+xml"/>`
+      + `<Override PartName="/xl/styles.xml" ContentType="${type}.styles+xml"/></Types>`,
+    '_rels/.rels': `<Relationships xmlns="${packed}/relationships">`
+      + `<Relationship Id="rId1" Type="${office}/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/_rels/workbook.xml.rels': `<Relationships xmlns="${packed}/relationships">`
+      + `<Relationship Id="rId1" Type="${office}/relationships/worksheet" Target="worksheets/sheet1.xml"/>`
+      + `<Relationship Id="rId2" Type="${office}/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/workbook.xml': `<workbook xmlns="${main}" xmlns:r="${office}/relationships"><sheets>`
+      + `<sheet name="${escapeXml(sheet.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31))}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/styles.xml': `<styleSheet xmlns="${main}"><fonts count="1"><font><sz val="11"/><name val="Arial"/></font></fonts>`
+      + '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
+      + '<borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs>'
+      + '<cellXfs count="2"><xf/><xf numFmtId="49" applyNumberFormat="1" quotePrefix="1"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': `<worksheet xmlns="${main}">`
+      + `<sheetViews><sheetView workbookViewId="0"${rtl ? ' rightToLeft="1"' : ''}/></sheetViews>`
+      + `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`
+      + `<sheetData>${rows.map(row => `<row>${row.map(cell).join('')}</row>`).join('')}</sheetData></worksheet>`,
   }
   const zip = new ZipWriter()
   for (const [name, data] of Object.entries(files)) await zip.add({ name, data: head + data })

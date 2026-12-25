@@ -110,8 +110,11 @@ export function trace(d: string, pen: Pick<Pen, 'moveTo' | 'lineTo' | 'bezierCur
   for (const [letter, n] of stepsOf(d)) {
     if (letter === 'M') pen.moveTo(n[0]!, n[1]!)
     else if (letter === 'L') for (let i = 0; i < n.length; i += 2) pen.lineTo(n[i]!, n[i + 1]!)
-    else if (letter === 'C') for (let i = 0; i < n.length; i += 6) pen.bezierCurveTo(n[i]!, n[i + 1]!, n[i + 2]!, n[i + 3]!, n[i + 4]!, n[i + 5]!)
-    else pen.closePath()
+    else if (letter === 'C') {
+      for (let i = 0; i < n.length; i += 6) pen.bezierCurveTo(n[i]!, n[i + 1]!, n[i + 2]!, n[i + 3]!, n[i + 4]!, n[i + 5]!)
+    } else {
+      pen.closePath()
+    }
   }
 }
 
@@ -136,5 +139,6 @@ function write(item: TextItem, pen: Pen, scale: number): void {
  */
 function letterByLetter(text: string, spacing: number, pen: Pen): void {
   const letters = [...text], widthOf = (words: string) => (pen as unknown as CanvasRenderingContext2D).measureText(words).width
-  letters.forEach((letter, i) => pen.fillText(letter, widthOf(letters.slice(0, i + 1).join('')) - widthOf(letter) + i * spacing * SET_AT, 0))
+  letters.forEach((letter, i) =>
+    pen.fillText(letter, widthOf(letters.slice(0, i + 1).join('')) - widthOf(letter) + i * spacing * SET_AT, 0))
 }

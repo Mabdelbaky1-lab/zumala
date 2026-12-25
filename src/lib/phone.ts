@@ -23,24 +23,45 @@ const eightDigits = (code: string, mobile: RegExp, landline: RegExp): Plan =>
   ({ code, zero: false, rules: [rule(mobile, 8, 'mobile', 4, 4), rule(landline, 8, 'landline', 4, 4)] })
 
 export const PLANS: Record<Country, Plan> = {
-  SA: { code: '966', zero: true, rules: [
-    rule(/^5/, 9, 'mobile', 2, 3, 4), rule(/^1[1-9]/, 9, 'landline', 2, 3, 4),
-    rule(/^9200/, 9, 'other', 4, 5), rule(/^800/, 10, 'other', 3, 3, 4)] },
-  AE: { code: '971', zero: true, rules: [
-    rule(/^5/, 9, 'mobile', 2, 3, 4), rule(/^600/, 9, 'other', 3, 6), rule(/^[2-4679](?!00)/, 8, 'landline', 1, 3, 4)] },
+  SA: {
+    code: '966',
+    zero: true,
+    rules: [
+      rule(/^5/, 9, 'mobile', 2, 3, 4), rule(/^1[1-9]/, 9, 'landline', 2, 3, 4),
+      rule(/^9200/, 9, 'other', 4, 5), rule(/^800/, 10, 'other', 3, 3, 4),
+    ],
+  },
+  AE: {
+    code: '971',
+    zero: true,
+    rules: [
+      rule(/^5/, 9, 'mobile', 2, 3, 4), rule(/^600/, 9, 'other', 3, 6), rule(/^[2-4679](?!00)/, 8, 'landline', 1, 3, 4),
+    ],
+  },
   KW: eightDigits('965', /^([569]|41)/, /^2/),
   QA: eightDigits('974', /^[3567]/, /^4/),
   BH: eightDigits('973', /^3/, /^1/),
   OM: eightDigits('968', /^[79]/, /^2/),
-  EG: { code: '20', zero: true, rules: [
-    rule(/^1[0125]/, 10, 'mobile', 2, 4, 4), rule(/^2/, 9, 'landline', 1, 4, 4),
-    rule(/^3/, 8, 'landline', 1, 3, 4), rule(/^(13|4[05-8]|5[05]|6[2-9]|8[2-8]|9[2-7])/, 9, 'landline', 2, 3, 4)] },
-  JO: { code: '962', zero: true, rules: [
-    rule(/^7/, 9, 'mobile', 1, 4, 4), rule(/^[2356]/, 8, 'landline', 1, 3, 4)] },
+  EG: {
+    code: '20',
+    zero: true,
+    rules: [
+      rule(/^1[0125]/, 10, 'mobile', 2, 4, 4), rule(/^2/, 9, 'landline', 1, 4, 4),
+      rule(/^3/, 8, 'landline', 1, 3, 4), rule(/^(13|4[05-8]|5[05]|6[2-9]|8[2-8]|9[2-7])/, 9, 'landline', 2, 3, 4),
+    ],
+  },
+  JO: {
+    code: '962',
+    zero: true,
+    rules: [
+      rule(/^7/, 9, 'mobile', 1, 4, 4), rule(/^[2356]/, 8, 'landline', 1, 3, 4),
+    ],
+  },
 }
 
 export type Phone = {
-  state: 'empty' | 'fine' | 'example' | 'short' | 'long' | 'damaged' | 'unsure' // example: +966 00 …, which nobody has. unsure: not checked, and never marked as wrong
+  // example: +966 00 …, which nobody has. unsure: not checked, and never marked as wrong
+  state: 'empty' | 'fine' | 'example' | 'short' | 'long' | 'damaged' | 'unsure'
   by: number          // digits missing (short) or too many (long)
   show: string        // how to print it: "+966 50 123 4567". Anything that is not surely right stays as typed.
   dial?: string       // for a link: "+966501234567"
@@ -57,7 +78,10 @@ const CUT = /^(#{2,}|\d(?:[.,]\d+)?e\+\d{1,3})$/i
 export const isCut = (text: string): boolean => CUT.test(latinDigits(clean(text)).replace(/\s/g, ''))
 const ABROAD = /^[\s(]*(?:\+|00)/
 
-/** Reads a number the way a person would who works in the home country. sample: our own sample is open, and there an example number is right. */
+/**
+ * Reads a number the way a person would who works in the home country. sample: our own sample is open, and there an example
+ * number is right.
+ */
 export function readPhone(typed: string, home: Country = 'SA', sample = false): Phone {
   const show = clean(typed), as = (state: Phone['state'], by = 0): Phone => ({ state, by, show })
   let rest = latinDigits(show)
@@ -83,7 +107,12 @@ export function readPhone(typed: string, home: Country = 'SA', sample = false): 
   const local = match.kind === 'other' // 9200 and 800 numbers are dialled without a country code
   const grouped = group(national, match.groups), typedInArabic = /[\u0660-\u0669\u06F0-\u06F9]/.test(show)
   return {
-    state: example && !sample ? 'example' : 'fine', by: 0, country, digits, ...(match.kind && { kind: match.kind }), ...(extension && { extension: extension[1]! }),
+    state: example && !sample ? 'example' : 'fine',
+    by: 0,
+    country,
+    digits,
+    ...(match.kind && { kind: match.kind }),
+    ...(extension && { extension: extension[1]! }),
     dial: local ? national : `+${code}${national}`,
     show: typedInArabic || example ? show : (local ? grouped : `+${code} ${grouped}`) + tail,
   }

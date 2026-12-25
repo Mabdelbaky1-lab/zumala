@@ -10,7 +10,9 @@ const HANDLE = 0.5522847 // of the radius: four curves with handles of this leng
 /** Half an ellipse from its top to its bottom; side 1 bends to the right, -1 to the left. up: from the bottom to the top. */
 export function half(x: number, y: number, rx: number, ry: number, side: 1 | -1, up = false): string {
   const s = rx * side, r = up ? -ry : ry
-  return `C${point(x + s * HANDLE, y - r)} ${point(x + s, y - r * HANDLE)} ${point(x + s, y)}C${point(x + s, y + r * HANDLE)} ${point(x + s * HANDLE, y + r)} ${point(x, y + r)}`
+  const first = [point(x + s * HANDLE, y - r), point(x + s, y - r * HANDLE), point(x + s, y)]
+  const second = [point(x + s, y + r * HANDLE), point(x + s * HANDLE, y + r), point(x, y + r)]
+  return `C${first.join(' ')}C${second.join(' ')}`
 }
 export const disc = (x: number, y: number, r: number): string => `M${point(x, y - r)}${half(x, y, r, r, 1)}${half(x, y, r, r, -1, true)}Z`
 /** The inner edge runs the other way round, so it is a hole. */
@@ -28,17 +30,25 @@ export const curve = (a: Point, b: Point, c: Point, d: Point, steps = 14): Point
 /** A line with a thickness. closed: it runs back to where it began, so it has an outer and an inner edge. */
 export function stroke(points: Point[], width: number, closed = false): string {
   const last = points.length - 1
-  const across = ([ax, ay]: Point, [bx, by]: Point): Point => { const long = Math.hypot(bx - ax, by - ay) || 1; return [-(by - ay) / long, (bx - ax) / long] }
+  const across = ([ax, ay]: Point, [bx, by]: Point): Point => {
+    const long = Math.hypot(bx - ax, by - ay) || 1
+    return [-(by - ay) / long, (bx - ax) / long]
+  }
   const edges = points.map((here, i) => {
-    const before = closed || i > 0 ? across(points[i ? i - 1 : last]!, here) : across(here, points[1]!), after = closed || i < last ? across(here, points[i < last ? i + 1 : 0]!) : before
-    const x = before[0] + after[0], y = before[1] + after[1], reach = (width / 2) * Math.min(2.2, 2 / Math.max(0.2, x * x + y * y)) // a sharp corner is cut before it becomes a spike
+    const before = closed || i > 0 ? across(points[i ? i - 1 : last]!, here) : across(here, points[1]!)
+    const after = closed || i < last ? across(here, points[i < last ? i + 1 : 0]!) : before
+    // A sharp corner is cut before it becomes a spike
+    const x = before[0] + after[0], y = before[1] + after[1], reach = (width / 2) * Math.min(2.2, 2 / Math.max(0.2, x * x + y * y))
     return { one: [here[0] + x * reach, here[1] + y * reach] as Point, other: [here[0] - x * reach, here[1] - y * reach] as Point }
   })
   const one = edges.map(edge => edge.one), other = edges.map(edge => edge.other).reverse()
   return closed ? poly(...one) + poly(...other) : poly(...one, ...other)
 }
 
-/** Eight points and eight notches. notch: how far in, as a share of the radius; the usual one makes two squares, one turned on the other. */
+/**
+ * Eight points and eight notches. notch: how far in, as a share of the radius; the usual one makes two squares, one turned on
+ * the other.
+ */
 export const star = (x: number, y: number, r: number, notch = 0.7654): Point[] => Array.from({ length: 16 }, (_, i) => {
   const angle = (i * Math.PI) / 8 - Math.PI / 2, far = i % 2 ? r * notch : r
   return [x + far * Math.cos(angle), y + far * Math.sin(angle)]

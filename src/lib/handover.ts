@@ -34,13 +34,19 @@ export const PRINT_DPI = { card: 600, certificate: 300, poster: 200 }
 export const dpiFor = ({ kind, w, h }: Pick<Page, 'kind' | 'w' | 'h'>, bleed = 0): number =>
   Math.min(PRINT_DPI[kind as keyof typeof PRINT_DPI], Math.floor(25.4 * Math.sqrt(16_700_000 / ((w + 2 * bleed) * (h + 2 * bleed)))))
 
-/** What a page says about a person: on a card and a greeting the short name, if there is one. The back of a card names nobody, so it is the same for everyone. */
+/**
+ * What a page says about a person: on a card and a greeting the short name, if there is one. The back of a card names nobody,
+ * so it is the same for everyone.
+ */
 export const detailsFor = (person: Person, { kind, part }: Pick<Design, 'kind' | 'part'>, office: Office): Details =>
   detailsOf(part === 'back' ? { id: '' } : kind === 'card' || kind === 'greeting' ? { ...person, ...person.short } : person, office)
 
 /** Every page of one person. The previews, the checks and all files start here. */
-export const pagesOf = (person: Person, { designs, office, kit }: Pick<Job, 'designs' | 'office' | 'kit'>): { design: Design; page: Page }[] =>
-  designs.filter(({ only }) => !only || only.includes(person.id)).map(design => ({ design, page: layout(forPerson(design, person), detailsFor(person, design, office), kit) }))
+export const pagesOf = (
+  person: Person, { designs, office, kit }: Pick<Job, 'designs' | 'office' | 'kit'>,
+): { design: Design; page: Page }[] => designs
+  .filter(({ only }) => !only || only.includes(person.id))
+  .map(design => ({ design, page: layout(forPerson(design, person), detailsFor(person, design, office), kit) }))
 
 // ---- the signature and its pictures
 
@@ -61,9 +67,13 @@ export const cutOf = ({ src, ink = '', box, crop, radius }: ImageItem): string =
 
 /** The signatures of everybody, and the pictures in them, cut to size. */
 export async function signaturesOf(job: Job, where: Where): Promise<Signatures> {
-  const { office, pictures } = job, designs = job.designs.filter(design => design.kind === 'signature'), kit = where === 'none' ? { ...job.kit, picture: () => undefined } : job.kit
+  const { office, pictures } = job
+  const designs = job.designs.filter(design => design.kind === 'signature')
+  const kit = where === 'none' ? { ...job.kit, picture: () => undefined } : job.kit
   const pageOf = (person: Person) => pagesOf(person, { designs, office, kit })[0]?.page
-  const folder = where === 'web' ? (office.pictureFolder ?? '').replace(/\/*$/, '/') : '', addresses = new Map<string, string>(), files = new Map<string, Uint8Array>()
+  const folder = where === 'web' ? (office.pictureFolder ?? '').replace(/\/*$/, '/') : ''
+  const addresses = new Map<string, string>()
+  const files = new Map<string, Uint8Array>()
   for await (const person of oneByOne(job, 'signature')) {
     // On the page for everyone a colleague types a mobile number, or takes it out. A photo beside it may then be cut higher or lower.
     const ways = where === 'web' ? [person, { ...person, mobile: person.mobile ? '' : '+966 00 000 0000' }] : [person]
@@ -89,7 +99,8 @@ export async function signaturesOf(job: Job, where: Where): Promise<Signatures> 
  * a browser does not draw the same photo twice in exactly the same way.
  */
 async function nameFor({ id, src, ink, box, crop, radius }: ImageItem, pictures: Pictures): Promise<string> {
-  const photo = new Uint8Array(await pictures.get(src)!.file.arrayBuffer()), cut = new TextEncoder().encode(JSON.stringify([box.w, box.h, crop, radius, ink]))
+  const photo = new Uint8Array(await pictures.get(src)!.file.arrayBuffer())
+  const cut = new TextEncoder().encode(JSON.stringify([box.w, box.h, crop, radius, ink]))
   const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', join([photo, cut]) as BufferSource))
   return `${id}-${Array.from(hash.subarray(0, 8), byte => byte.toString(16).padStart(2, '0')).join('')}.png`
 }
@@ -107,26 +118,34 @@ async function zipOf(files: Iterable<FileOut> | AsyncIterable<FileOut>): Promise
 }
 
 /** "0102 Huda Al-Warraq هدى الوراق": found by number and by name, in both languages. rest: what stands behind it. */
-const calledIn = (person: Person, rest?: string): string => fileName([numberOf(person), person.nameEn, person.nameAr].filter(Boolean).join(' ') || nameOf(person), rest)
+const calledIn = (person: Person, rest?: string): string =>
+  fileName([numberOf(person), person.nameEn, person.nameAr].filter(Boolean).join(' ') || nameOf(person), rest)
 
 /** What one picture shows, beside the others of the same person: "Staff card - front". */
-const titleOf = ({ kind, part }: Design, language: Lang): string => [FILE_NAMES[language][kind], part && FILE_NAMES[language][part]].filter(Boolean).join(' - ')
+const titleOf = ({ kind, part }: Design, language: Lang): string =>
+  [FILE_NAMES[language][kind], part && FILE_NAMES[language][part]].filter(Boolean).join(' - ')
 
 /** A piece as a picture. A card and a certificate have their exact size, without the edge that a print shop cuts away. */
-const pictureOf = (page: Page, pictures: Pictures): Promise<Uint8Array> => pngOf(page, pictures, page.unit === 'px' ? {} : { dpi: dpiFor(page), bleed: 0 })
+const pictureOf = (page: Page, pictures: Pictures): Promise<Uint8Array> =>
+  pngOf(page, pictures, page.unit === 'px' ? {} : { dpi: dpiFor(page), bleed: 0 })
 
 /** One folder for each colleague: signature, card, greetings, certificate and contact. */
 export async function* folderFiles(job: Job): AsyncGenerator<FileOut> {
   const { office, designs, pictures, language } = job, names = FILE_NAMES[language], folders = new Set<string>()
-  const where: Where = isWebFolder(office.pictureFolder) ? 'web' : 'beside', signatures = await signaturesOf({ ...job, progress: undefined }, where)
+  const where: Where = isWebFolder(office.pictureFolder) ? 'web' : 'beside'
+  const signatures = await signaturesOf({ ...job, progress: undefined }, where)
   for await (const person of oneByOne(job, 'folder')) {
     const folder = unique(calledIn(person), folders), signature = signatures.of(person)
     if (signature) {
       yield { name: `${folder}/${names.signature}.htm`, data: outlookFile(signature, nameOf(person, language)) }
       yield { name: `${folder}/${names.signature}.txt`, data: '\uFEFF' + signature.text }
-      if (where === 'beside') for (const { name, data } of signatures.pictures) if (signature.html.includes(name)) yield { name: `${folder}/${name}`, data }
+      if (where === 'beside') {
+        for (const { name, data } of signatures.pictures) if (signature.html.includes(name)) yield { name: `${folder}/${name}`, data }
+      }
     }
-    for (const { design, page } of pagesOf(person, { ...job, designs: designs.filter(({ kind }) => kind !== 'signature') })) yield { name: `${folder}/${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
+    for (const { design, page } of pagesOf(person, { ...job, designs: designs.filter(({ kind }) => kind !== 'signature') })) {
+      yield { name: `${folder}/${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
+    }
     yield { name: `${folder}/${names.contact}.vcf`, data: contactCard(detailsOf(person, office), language) }
   }
 }
@@ -135,38 +154,62 @@ export const foldersZip = (job: Job): Promise<Blob> => zipOf(folderFiles(job))
 
 /** The greetings as pictures, named after the people and the occasion: ready to be sent on in a chat. shape: only this one. */
 export async function* greetingFiles(job: Job, shape?: Part): AsyncGenerator<FileOut> {
-  const { pictures, language } = job, designs = job.designs.filter(({ kind, part }) => kind === 'greeting' && (!shape || part === shape)), taken = new Set<string>()
-  for await (const person of oneByOne(job, 'greeting')) for (const { design: { day, part }, page } of pagesOf(person, { ...job, designs })) {
-    const rest = `, ${DAYS[day!].name[language]}${designs.length > 1 ? ` - ${FILE_NAMES[language][part!]}` : ''}`
-    yield { name: `${unique(calledIn(person, rest), taken)}.png`, data: await pictureOf(page, pictures) }
+  const { pictures, language } = job
+  const designs = job.designs.filter(({ kind, part }) => kind === 'greeting' && (!shape || part === shape))
+  const taken = new Set<string>()
+  for await (const person of oneByOne(job, 'greeting')) {
+    for (const { design: { day, part }, page } of pagesOf(person, { ...job, designs })) {
+      const rest = `, ${DAYS[day!].name[language]}${designs.length > 1 ? ` - ${FILE_NAMES[language][part!]}` : ''}`
+      yield { name: `${unique(calledIn(person, rest), taken)}.png`, data: await pictureOf(page, pictures) }
+    }
   }
 }
 export const greetingsZip = (job: Job, shape?: Part): Promise<Blob> => zipOf(greetingFiles(job, shape))
 
 /** All cards as pictures: every front, named after the person, and the back once, because it is the same for everybody. */
 async function* cardFiles(job: Job): AsyncGenerator<FileOut> {
-  const { pictures, language } = job, cards = job.designs.filter(({ kind }) => kind === 'card'), designs = cards.filter(({ part }) => part !== 'back'), taken = new Set<string>()
-  for await (const person of oneByOne(job, 'card')) for (const { page } of pagesOf(person, { ...job, designs })) yield { name: `${unique(calledIn(person), taken)}.png`, data: await pictureOf(page, pictures) }
-  for (const { design, page } of pagesOf({ id: '' }, { ...job, designs: cards.filter(({ part }) => part === 'back') })) yield { name: `${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
+  const { pictures, language } = job
+  const cards = job.designs.filter(({ kind }) => kind === 'card')
+  const designs = cards.filter(({ part }) => part !== 'back')
+  const taken = new Set<string>()
+  for await (const person of oneByOne(job, 'card')) {
+    for (const { page } of pagesOf(person, { ...job, designs })) {
+      yield { name: `${unique(calledIn(person), taken)}.png`, data: await pictureOf(page, pictures) }
+    }
+  }
+  for (const { design, page } of pagesOf({ id: '' }, { ...job, designs: cards.filter(({ part }) => part === 'back') })) {
+    yield { name: `${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
+  }
 }
 export const cardsZip = (job: Job): Promise<Blob> => zipOf(cardFiles(job))
 
-/** All cards in one PDF, front and back in turn. For a print shop with bleed, for a card printer in the office in the exact size. Certificates have one page for each person who gets one. */
+/**
+ * All cards in one PDF, front and back in turn. For a print shop with bleed, for a card printer in the office in the exact
+ * size. Certificates have one page for each person who gets one.
+ */
 export async function printPdf(job: Job, kind: 'card' | 'certificate' = 'card', withBleed = kind === 'card'): Promise<Blob> {
-  const designs = job.designs.filter(design => design.kind === kind), getOne = job.people.filter(({ id }) => designs.some(({ only }) => !only || only.includes(id)))
-  const pdf = new PdfWriter(FILE_NAMES[job.language][kind === 'card' ? 'cards' : 'certificates']), backs = new Map<Design, Uint8Array | RawPicture>()
-  for await (const person of oneByOne({ ...job, people: getOne }, kind)) for (const { design, page } of pagesOf(person, { ...job, designs })) {
-    const bleed = withBleed ? page.bleed : 0, picture = backs.get(design) ?? printPicture(page, job.pictures, PRINT_DPI[kind], bleed)
-    if (design.part === 'back' && !backs.has(design)) backs.set(design, await picture)
-    await pdf.add({ w: page.w, h: page.h, bleed, picture: await picture })
+  const designs = job.designs.filter(design => design.kind === kind)
+  const getOne = job.people.filter(({ id }) => designs.some(({ only }) => !only || only.includes(id)))
+  const pdf = new PdfWriter(FILE_NAMES[job.language][kind === 'card' ? 'cards' : 'certificates'])
+  const backs = new Map<Design, Uint8Array | RawPicture>()
+  for await (const person of oneByOne({ ...job, people: getOne }, kind)) {
+    for (const { design, page } of pagesOf(person, { ...job, designs })) {
+      const bleed = withBleed ? page.bleed : 0, picture = backs.get(design) ?? printPicture(page, job.pictures, PRINT_DPI[kind], bleed)
+      if (design.part === 'back' && !backs.has(design)) backs.set(design, await picture)
+      await pdf.add({ w: page.w, h: page.h, bleed, picture: await picture })
+    }
   }
   return pdf.finish()
 }
 
-/** The whole team on one sheet, a band for each colleague. A large team needs several. The colours are those of the company: every piece has them, except a greeting in the colours of the day. */
+/**
+ * The whole team on one sheet, a band for each colleague. A large team needs several. The colours are those of the company:
+ * every piece has them, except a greeting in the colours of the day.
+ */
 export function posterPages({ people, office, designs, kit }: Pick<Job, 'people' | 'office' | 'designs' | 'kit'>): Page[] {
   const { colours } = designs.find(({ kind }) => kind !== 'greeting')!
-  return teamSheets(people).looks.map(look => layout({ ...look, version: 'both', colours, texts: CLOTH, hand: false, plate: false }, detailsOf({ id: '' }, office), kit))
+  return teamSheets(people).looks.map(look =>
+    layout({ ...look, version: 'both', colours, texts: CLOTH, hand: false, plate: false }, detailsOf({ id: '' }, office), kit))
 }
 export const posterPdf = (job: Job): Promise<Blob> => pagePdf(posterPages(job), job.pictures, FILE_NAMES[job.language].poster)
 
@@ -194,7 +237,10 @@ export const contactsFile = ({ people, office, language }: Pick<Job, 'people' | 
   people.map(person => contactCard(detailsOf(person, office), language)).join('')
 
 /** Between two people the page can breathe: a click on Stop is heard, and typing stays smooth. */
-export async function* oneByOne({ people, progress, signal }: Pick<Job, 'people' | 'progress' | 'signal'>, what: Step['what']): AsyncGenerator<Person> {
+export async function* oneByOne(
+  { people, progress, signal }: Pick<Job, 'people' | 'progress' | 'signal'>,
+  what: Step['what'],
+): AsyncGenerator<Person> {
   for (const [i, person] of people.entries()) {
     signal?.throwIfAborted()
     yield person

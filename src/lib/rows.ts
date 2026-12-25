@@ -70,7 +70,10 @@ export function tidy(rows: string[][]): string[][] {
   return used.map(row => Array.from({ length: width }, (_, i) => row[i] ?? ''))
 }
 
-/** The last step for every list: garbled letters are put right, and nothing is left that could hold up the page. mended: in how many cells that was needed. */
+/**
+ * The last step for every list: garbled letters are put right, and nothing is left that could hold up the page. mended: in how
+ * many cells that was needed.
+ */
 export function mendRows(rows: string[][]): { rows: string[][]; mended: number } {
   let mended = 0, letters = 0
   const right = rows.map(row => row.map(all => {

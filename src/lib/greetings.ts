@@ -1,4 +1,5 @@
-// Four greetings, each as a square picture (1080 x 1080) and as an upright one (1080 x 1920). The words and the picture change with the day.
+// Four greetings, each as a square picture (1080 x 1080) and as an upright one (1080 x 1920). The words and the picture change
+// with the day.
 import type { Colour } from './colour.ts'
 import type { Layer, Look, Part } from './design.ts'
 import { art, band, logo, mirrored, photo, shape, text } from './parts.ts'
@@ -17,35 +18,44 @@ const page = (h: number) => ({ kind: 'greeting', part: (h > 1080 ? 'upright' : '
  * the office takes its place. The photo is off until somebody wants it.
  */
 const sender = (h: number, floor: number): Layer[] => {
-  const y = h > 1080 ? floor - 11 : floor, across = mirrored(1080), off = { radius: 8, hidden: true } // a job title may take two lines, and in an upright picture it has to end above the phone's own buttons
+  // A job title may take two lines, and in an upright picture it has to end above the phone's own buttons
+  const y = h > 1080 ? floor - 11 : floor, across = mirrored(1080), off = { radius: 8, hidden: true }
   return [
     photo('!en photo', [912, y + 38, 104, 130], off), photo('en photo', [64, y + 38, 104, 130], off),
     // both languages, the logo between them
     ...bothNames('logo !photo', 1016, 366, y + 29, 79, 67), logo('both logo !photo', [465, y + 44, 150, 112], 'center', 'onDeep'),
-    ...bothNames('logo photo', 888, 300, y + 18, 83, 77), logo('both logo photo', [398, y + 44, 150, 112], 'center', 'onDeep'), // so narrow that a job title may need three lines
+    // So narrow that a job title may need three lines
+    ...bothNames('logo photo', 888, 300, y + 18, 83, 77), logo('both logo photo', [398, y + 44, 150, 112], 'center', 'onDeep'),
     // without a logo there is more room for them, and each stands above its name of the office
     ...bothNames('!logo !photo', 1016, 460, y + 29, 79, 36), ...bothOffices('!logo !photo', 1016, 460, y + 144),
     ...bothNames('!logo photo', 888, 400, y + 29, 79, 36), ...bothOffices('!logo photo', 888, 400, y + 144),
     // one language, the office at the other side
-    ...across('name', '!photo', [410, y + 36, 606, 84], 'name', 'name', 50, 'onDeep', named), ...across('title', '!photo', [410, y + 118, 606, 52], 'title', 'text', 29, 'softDeep'),
-    ...across('name', 'photo', [350, y + 36, 538, 84], 'name', 'name', 50, 'onDeep', named), ...across('title', 'photo', [350, y + 118, 538, 52], 'title', 'text', 29, 'softDeep'),
+    ...across('name', '!photo', [410, y + 36, 606, 84], 'name', 'name', 50, 'onDeep', named),
+    ...across('title', '!photo', [410, y + 118, 606, 52], 'title', 'text', 29, 'softDeep'),
+    ...across('name', 'photo', [350, y + 36, 538, 84], 'name', 'name', 50, 'onDeep', named),
+    ...across('title', 'photo', [350, y + 118, 538, 52], 'title', 'text', 29, 'softDeep'),
     logo('ar logo', [64, y + 40, 210, 118], 'end', 'onDeep'), logo('en logo', [806, y + 40, 210, 118], 'end', 'onDeep'),
     ...across('office', '!logo', [64, y + 50, 270, 104], 'office', 'name', 32, 'onDeep', { align: 'end' }),
   ]
 }
 /** The Arabic name ends at right, the English one begins at the edge. title: how far below the top of the name the job title stands. */
 const bothNames = (when: string, right: number, w: number, y: number, title: number, h: number): Layer[] => [
-  text('nameAr', `both ${when}`, [right - w, y, w, 80], ['$nameAr'], 'name', 39, 'onDeep', named), text('titleAr', `both ${when}`, [right - w, y + title, w, h], ['$titleAr'], 'text', 24, 'softDeep'),
-  text('nameEn', `both ${when}`, [64, y, w, 80], ['$nameEn'], 'name', 39, 'onDeep', named), text('titleEn', `both ${when}`, [64, y + title, w, h], ['$titleEn'], 'text', 24, 'softDeep'),
+  text('nameAr', `both ${when}`, [right - w, y, w, 80], ['$nameAr'], 'name', 39, 'onDeep', named),
+  text('titleAr', `both ${when}`, [right - w, y + title, w, h], ['$titleAr'], 'text', 24, 'softDeep'),
+  text('nameEn', `both ${when}`, [64, y, w, 80], ['$nameEn'], 'name', 39, 'onDeep', named),
+  text('titleEn', `both ${when}`, [64, y + title, w, h], ['$titleEn'], 'text', 24, 'softDeep'),
 ]
 const bothOffices = (when: string, right: number, w: number, y: number): Layer[] => [
-  text('officeAr', `both ${when}`, [right - w, y, w, 34], ['$officeAr'], 'strong', 22, 'onDeep'), text('officeEn', `both ${when}`, [64, y, w, 34], ['$officeEn'], 'strong', 21, 'onDeep'),
+  text('officeAr', `both ${when}`, [right - w, y, w, 34], ['$officeAr'], 'strong', 22, 'onDeep'),
+  text('officeEn', `both ${when}`, [64, y, w, 34], ['$officeEn'], 'strong', 21, 'onDeep'),
 ]
 /** An upright picture ends with the sender's name once more, woven and quiet, in the part that a phone may cover. */
 const foot = (h: number, colors: Colour[]): Layer[] => (h > 1080 ? band('', [0, 1786, 1080, 78], { sides: 0, colors }) : [])
 /** The same lines on another ground. On a light one the logo keeps its own colours. */
 const on = (ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', layers: Layer[]): Layer[] => layers.map(l =>
-  l.kind === 'text' ? { ...l, color: l.color === 'onDeep' ? ink : soft } : l.kind === 'picture' && l.from === 'logo' ? { ...l, ink: ink === 'ink' ? undefined : ink } : l) as Layer[]
+  l.kind === 'text' ? { ...l, color: l.color === 'onDeep' ? ink : soft }
+    : l.kind === 'picture' && l.from === 'logo' ? { ...l, ink: ink === 'ink' ? undefined : ink }
+    : l) as Layer[]
 
 /** Cloth: the sender's own band is the picture, woven between two rows of the day's sign. The light one: a logo keeps its colours. */
 const cloth = (h: number, wide: number, floor: number, k: number): Look => {
@@ -94,7 +104,8 @@ const scene = (h: number, sky: number, floor: number): Look => ({ id: 'scene', .
 /** Words: nothing but the greeting, as large as it goes, and one small sign of the day. */
 const words = (h: number, top: number, room: number, floor: number): Look => ({ id: 'words', ...page(h), layers: [
   shape('ground', '', [0, 0, 1080, h], 'brand'),
-  art('sign', 'sign', '!en', [64, top, 150, 150], '', { colors: ['spark', 'brand'] }), art('sign', 'sign', 'en', [866, top, 150, 150], '', { colors: ['spark', 'brand'] }),
+  art('sign', 'sign', '!en', [64, top, 150, 150], '', { colors: ['spark', 'brand'] }),
+  art('sign', 'sign', 'en', [866, top, 150, 150], '', { colors: ['spark', 'brand'] }),
   text('greetingAr', 'both', [58, top + 150, 964, room * 0.62], ['$greetingAr'], 'poster', 250, 'onBrand', large),
   text('greetingEn', 'both', [64, top + 150 + room * 0.63, 952, room * 0.28], ['$greetingEn'], 'poster', 118, 'onBrand', large),
   text('greetingAr', 'ar', [58, top + 176, 964, room * 0.82], ['$greetingAr'], 'poster', 286, 'onBrand', large),
