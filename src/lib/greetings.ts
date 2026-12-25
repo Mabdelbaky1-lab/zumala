@@ -27,8 +27,8 @@ const sender = (h: number, floor: number): Layer[] => {
     ...bothNames('!logo !photo', 1016, 460, y + 29, 79, 36), ...bothOffices('!logo !photo', 1016, 460, y + 144),
     ...bothNames('!logo photo', 888, 400, y + 29, 79, 36), ...bothOffices('!logo photo', 888, 400, y + 144),
     // one language, the office at the other side
-    ...across('name', '!photo', [410, y + 42, 606, 62], 'name', 'name', 50, 'onDeep'), ...across('title', '!photo', [410, y + 118, 606, 52], 'title', 'text', 29, 'softDeep'),
-    ...across('name', 'photo', [350, y + 42, 538, 62], 'name', 'name', 50, 'onDeep'), ...across('title', 'photo', [350, y + 118, 538, 52], 'title', 'text', 29, 'softDeep'),
+    ...across('name', '!photo', [410, y + 36, 606, 84], 'name', 'name', 50, 'onDeep', named), ...across('title', '!photo', [410, y + 118, 606, 52], 'title', 'text', 29, 'softDeep'),
+    ...across('name', 'photo', [350, y + 36, 538, 84], 'name', 'name', 50, 'onDeep', named), ...across('title', 'photo', [350, y + 118, 538, 52], 'title', 'text', 29, 'softDeep'),
     logo('ar logo', [64, y + 40, 210, 118], 'end', 'onDeep'), logo('en logo', [806, y + 40, 210, 118], 'end', 'onDeep'),
     ...across('office', '!logo', [64, y + 50, 270, 104], 'office', 'name', 32, 'onDeep', { align: 'end' }),
   ]

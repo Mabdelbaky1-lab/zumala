@@ -1,0 +1,124 @@
+// Many names in every look. What counts is the real ink of the letters, measured with the real fonts.
+import { PLAIN, fontAt, SET_AT, takeFont } from '../../src/lib/canvas.ts'
+import { checkPeople } from '../../src/lib/checks.ts'
+import { forPerson, type Design } from '../../src/lib/design.ts'
+import { detailsFor } from '../../src/lib/handover.ts'
+import { layout } from '../../src/lib/layout.ts'
+import { mainSheet, openText } from '../../src/lib/list.ts'
+import { OCCASIONS } from '../../src/lib/occasions.ts'
+import { isGround, meet, SAFE, type Box, type Line, type Page, type TextItem } from '../../src/lib/page.ts'
+import { takePeople } from '../../src/lib/people.ts'
+import type { Person } from '../../src/lib/person.ts'
+import { every, here, OFFICE, onEvery, person, titleOf } from './office.ts'
+
+const JOBS = [{ titleAr: 'أخصائي مبيعات', titleEn: 'Sales Specialist' }, { titleAr: 'مساعد مدير التركيب وصيانة ما بعد البيع', titleEn: 'Assistant Manager for Installation and After-Sales Maintenance' }]
+let names: Person[] = []
+
+/** file: a list with nothing but names. Every second person gets a long job title. */
+export async function readNames(file: string): Promise<number> {
+  const { table, reading } = await mainSheet(openText(file))
+  names = takePeople(table.rows, reading).people.map((who, i) => ({ ...who, number: '0101', ...JOBS[i % 2], photo: person('p2').photo }))
+  return names.length
+}
+
+type Look = { title: string; design: Design; photo: boolean }
+let known: Look[] | undefined
+/** Every look with a name on it: in three versions, with and without a photo, the greetings for all occasions and with both kinds of letters. */
+function looks(): Look[] {
+  if (known) return known
+  const twice = (kind: 'signature' | 'card' | 'greeting', more = {}) => [false, true].flatMap(photo => every(kind, more, onEvery(kind, { photo: { hidden: !photo } })).filter(({ part }) => part !== 'back').map(design => ({ design, photo })))
+  const all = [
+    ...twice('signature'), ...twice('card'), ...OCCASIONS.flatMap(day => [false, true].flatMap(hand => twice('greeting', { day, hand }))),
+    ...[false, true].flatMap(hand => every('certificate', { hand, signer: 'p1' })).map(design => ({ design: { ...design, only: undefined }, photo: false })),
+  ]
+  return (known = all.map(({ design, photo }) => ({ title: `${titleOf(design)}${photo ? ', photo' : ''}`, design, photo })))
+}
+export const nameLooks = (): string[] => looks().map(({ title }) => title)
+
+/**
+ * One look with all names. unnoticed: the pages without a remark although the names stand there far larger than the layout allows.
+ * endless: does the layout say so when a name cannot fit at all? Both are the test of this test.
+ */
+export function tryNames(index: number) {
+  const { design, photo } = looks()[index]!, tooLong: string[] = [], unnoticed: string[] = [], remarks: Record<string, string[]> = {}
+  const pageFor = ({ photo: picture = '', ...who }: Person) => { const one = { ...who, ...(photo && { photo: picture }) }; return layout(forPerson(design, one), detailsFor(one, design, OFFICE), here.kit) }
+  const isLong = (page: Page) => page.items.some(item => isName(item) && item.fit === 'too long')
+  for (const who of names) {
+    const page = pageFor(who)
+    if (isLong(page)) tooLong.push(who.nameEn!)
+    for (const item of page.items) if (item.kind === 'text' && !isName(item) && item.fit === 'too long') (remarks[`${item.id} is too long`] ??= []).push(who.nameEn!)
+    for (const remark of remarksOn(page)) (remarks[remark] ??= []).push(who.nameEn!)
+    if (!remarksOn(enlarged(page)).length) unnoticed.push(who.nameEn!)
+  }
+  return { tooLong, remarks, unnoticed, endless: isLong(pageFor(ENDLESS)) }
+}
+
+const ENDLESS: Person = { id: 'endless', nameAr: Array(10).fill('عبدالرحمن بن عبدالعزيز').join(' بن '), nameEn: Array(10).fill('Abdulrahman bin Abdulaziz').join(' bin ') }
+const isName = (item: Page['items'][number]): boolean => item.kind === 'text' && /^(name|first|rest)/.test(item.id)
+/** A mistake made on purpose. */
+function enlarged(page: Page, by = 2.5): Page {
+  const larger = (line: Line, { align }: TextItem): Line => ({ ...line, w: line.w * by, x: line.x - (align === 'right' ? 1 : align === 'center' ? 0.5 : 0) * line.w * (by - 1) })
+  return { ...page, items: page.items.map(item => (item.kind === 'text' && isName(item) ? { ...item, size: item.size * by, lines: item.lines.map(line => larger(line, item)) } : item)) }
+}
+
+// ---- what the eye would say
+
+type Letters = Line & Pick<TextItem, 'font' | 'weight' | 'size'> & { ink: Box }
+
+function remarksOn(page: Page): string[] {
+  const found = new Set<string>(), phone = page.kind === 'greeting' && page.h > page.w, edge = SAFE[page.kind], [top, bottom] = phone ? [250, 270] : [edge, edge] // a phone covers the ends of an upright picture
+  const free = { x: edge, y: top, w: page.w - 2 * edge, h: page.h - top - bottom }
+  const words = page.items.filter(item => item.kind === 'text').map(item => ({ item, lines: item.lines.filter(({ text }) => text.trim()).map(line => lettersOf(item, line)) }))
+  const things = page.items.filter(item => item.kind !== 'text' && item.id !== 'sign' && !isGround(page, item.box)) // words may stand on the sign of a day
+  words.forEach(({ item, lines }, n) => {
+    const { id, box, size } = item, hair = 0.03 * size
+    if (lines.some(({ ink }) => !within(ink, free, hair))) found.add(`${id} is too near the edge`)
+    if (lines.some(({ ink, x, w }) => (ink.x < box.x - hair && x < box.x - hair) || (ink.x + ink.w > box.x + box.w + hair && x + w > box.x + box.w + hair))) found.add(`${id} leaves its place`)
+    lines.slice(1).forEach((line, i) => { if (touch(lines[i]!, line)) found.add(`two lines of ${id} touch`) })
+    for (const other of words.slice(n + 1)) if (lines.some(a => other.lines.some(b => touch(a, b)))) found.add(`${id} touches ${other.item.id}`)
+    for (const thing of things) if (lines.some(({ ink }) => meet(smaller(ink, hair), thing.box) && !(thing.kind === 'shape' && within(ink, thing.box, hair)))) found.add(`${id} runs into ${thing.id}`)
+  })
+  return [...found]
+}
+
+function lettersOf({ font, weight, size, spacing }: TextItem, line: Line): Letters {
+  const { up, down, left, right } = here.kit.ink(line.text, font, weight)
+  return { ...line, font, weight, size, ink: { x: line.x - left * size, y: line.base - up * size, w: line.w + (left + (spacing ? 0 : right)) * size, h: (up + down) * size } }
+}
+const smaller = ({ x, y, w, h }: Box, by: number): Box => ({ x: x + by, y: y + by, w: w - 2 * by, h: h - 2 * by })
+const within = (a: Box, b: Box, hair: number): boolean => a.x >= b.x - hair && a.y >= b.y - hair && a.x + a.w <= b.x + b.w + hair && a.y + a.h <= b.y + b.h + hair
+
+const glass = document.createElement('canvas').getContext('2d', PLAIN)!, tried = new Map<string, boolean>()
+/** Do the letters of two lines touch, or nearly? The first is drawn with a thin rim, and the second only where the first has ink. */
+function touch(a: Letters, b: Letters): boolean {
+  const rim = 0.05 * Math.min(a.size, b.size), around = smaller(a.ink, -rim)
+  if (!meet(around, b.ink)) return false
+  const key = JSON.stringify([a.text, a.font, a.size, b.text, b.font, b.size, (a.x - b.x).toFixed(2), (a.base - b.base).toFixed(2)]), before = tried.get(key)
+  if (before !== undefined) return before
+  const scale = Math.min(20, 800 / Math.max(around.w, around.h)), { canvas } = glass
+  canvas.width = Math.ceil(around.w * scale)
+  canvas.height = Math.ceil(around.h * scale)
+  for (const [line, width] of [[a, rim], [b, 0]] as const) {
+    glass.setTransform((line.size * scale) / SET_AT, 0, 0, (line.size * scale) / SET_AT, (line.x - around.x) * scale, (line.base - around.y) * scale)
+    takeFont(glass, fontAt(line.font, line.weight))
+    glass.direction = line.dir
+    glass.lineWidth = (2 * width * SET_AT) / line.size
+    glass.lineJoin = 'round'
+    if (width) glass.strokeText(line.text, 0, 0)
+    else glass.globalCompositeOperation = 'source-in'
+    glass.fillText(line.text, 0, 0)
+  }
+  const { data } = glass.getImageData(0, 0, canvas.width, canvas.height), both = data.some((value, i) => i % 4 === 3 && value > 128)
+  tried.set(key, both)
+  return both
+}
+
+// ---- the sample
+
+/** Names of two and three parts, as most lists have them. */
+const EVERYDAY = [['محمد الصفار', 'Mohammed Al-Saffar'], ['عبدالرحمن الشرباتي', 'Abdulrahman Al-Sharabati'], ['نورة خالد الحداد', 'Noura Khalid Al-Haddad'], ['عبدالله محمد الوراق', 'Abdullah Mohammed Al-Warraq'], ['محمد رفيق النجار', 'Mohammed Rafiq Al-Najjar']]
+/** What the check says about the finished pages of the sample office and of five people with everyday names, for each look. */
+export function sampleStory(): Record<string, string[]> {
+  const people = [...here.people, ...EVERYDAY.map(([nameAr, nameEn], i): Person => ({ ...person('p2'), id: `usual${i}`, nameAr, nameEn }))]
+  return Object.fromEntries(looks().map(({ title, design }) => [title, checkPeople(people, { shown: [], sample: true, pages: who => [layout(forPerson(design, who), detailsFor(who, design, OFFICE), here.kit)] }).map(({ person = 'all', code }) => `${person} ${code}`)]))
+}

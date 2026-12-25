@@ -1,5 +1,6 @@
 // Runs in a real browser and answers the tests of this folder: they call proof.… in the page that open.mjs has opened.
 import { cases } from './cases.ts'
+import { nameLooks, readNames, sampleStory, tryNames } from './names.ts'
 import { start, useFonts } from './office.ts'
 import { everyone, everything, folders, measure } from './outputs.ts'
 import { describe, pdf, picture, show, showSignature, showWitness } from './witness.ts'
@@ -7,5 +8,6 @@ import { describe, pdf, picture, show, showSignature, showWitness } from './witn
 Object.assign(window, { proof: {
   useFonts, start, cases: () => cases().map(({ name }) => name),
   describe, showWitness, showSignature, picture, pdf, show,
+  readNames, nameLooks, tryNames, sampleStory,
   everyone, folders, everything, measure,
 } })
