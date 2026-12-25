@@ -9,6 +9,7 @@ import { OCCASIONS } from '../../src/lib/occasions.ts'
 import { isGround, meet, SAFE, type Box, type Line, type Page, type TextItem } from '../../src/lib/page.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import type { Person } from '../../src/lib/person.ts'
+import { withoutMarks } from '../../src/lib/text.ts'
 import { every, here, OFFICE, onEvery, person, titleOf } from './office.ts'
 
 const JOBS = [{ titleAr: 'أخصائي مبيعات', titleEn: 'Sales Specialist' }, { titleAr: 'مساعد مدير التركيب وصيانة ما بعد البيع', titleEn: 'Assistant Manager for Installation and After-Sales Maintenance' }]
@@ -36,23 +37,27 @@ function looks(): Look[] {
 export const nameLooks = (): string[] => looks().map(({ title }) => title)
 
 /**
- * One look with all names. unnoticed: the pages without a remark although the names stand there far larger than the layout allows.
- * endless: does the layout say so when a name cannot fit at all? Both are the test of this test.
+ * One look with all names. torn: names with a line that ends with «بن» or "bin".
+ * unnoticed: the pages without a remark although the names stand there far larger than the layout allows.
+ * endless: does the layout say so when a name cannot fit at all? The last two are the test of this test.
  */
 export function tryNames(index: number) {
-  const { design, photo } = looks()[index]!, tooLong: string[] = [], unnoticed: string[] = [], remarks: Record<string, string[]> = {}
+  const { design, photo } = looks()[index]!, tooLong: string[] = [], torn: string[] = [], unnoticed: string[] = [], remarks: Record<string, string[]> = {}
   const pageFor = ({ photo: picture = '', ...who }: Person) => { const one = { ...who, ...(photo && { photo: picture }) }; return layout(forPerson(design, one), detailsFor(one, design, OFFICE), here.kit) }
   const longIn = (page: Page) => page.items.filter(item => item.kind === 'text' && item.fit === 'too long')
   for (const who of names) {
     const page = pageFor(who)
     if (longIn(page).some(isName)) tooLong.push(who.nameEn!)
+    if (page.items.some(item => item.kind === 'text' && item.lines.slice(0, -1).some(({ text }) => LEADS_ON.test(withoutMarks(text))))) torn.push(who.nameEn!)
     for (const item of longIn(page)) if (!isName(item)) (remarks[`${item.id} is too long`] ??= []).push(who.nameEn!)
     for (const remark of remarksOn(page)) (remarks[remark] ??= []).push(who.nameEn!)
     if (!remarksOn(enlarged(page)).length) unnoticed.push(who.nameEn!)
   }
-  return { tooLong, remarks, unnoticed, endless: longIn(pageFor(ENDLESS)).some(isName) }
+  return { tooLong, torn, remarks, unnoticed, endless: longIn(pageFor(ENDLESS)).some(isName) }
 }
 
+/** No line may end with one of these: they belong to the word that follows. */
+const LEADS_ON = /(^|\s)(بن|آل|في|مع|عبد|أبو|أبي|bin|ibn|al|abu|abdul)$/i
 const ENDLESS: Person = { id: 'endless', nameAr: Array(10).fill('عبدالرحمن بن عبدالعزيز').join(' بن '), nameEn: Array(10).fill('Abdulrahman bin Abdulaziz').join(' bin ') }
 const isName = (item: Page['items'][number]): boolean => item.kind === 'text' && /^(name|first|rest)/.test(item.id)
 /** A mistake made on purpose. */

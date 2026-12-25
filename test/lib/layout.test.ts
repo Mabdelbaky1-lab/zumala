@@ -151,6 +151,16 @@ test('a long name gets a little smaller, then takes two lines, then smaller lett
   }
 })
 
+test('a line of a name ends with "bin" only where smaller letters do not help: 15 % in a signature, and on a card as far as it is easy to read', () => {
+  const inMail = (w: number, nameEn: string) => words(mail(text('n', 0, 0, w, 20, [{ field: 'nameEn' }])), { nameEn }, 'n')
+  const onCard = (w: number, size: number) => words(card([text('n', 5, 5, w, 12, [{ field: 'nameEn' }], { face: 'name', size })]), { nameEn: 'Saad bin Ali Nur' }, 'n')
+  const seen = ({ lines, size }: TextItem) => [...lines.map(line => line.text), Number(size.toFixed(1))]
+  assert.deepEqual(seen(inMail(91, 'Mohammed bin Majed Al-Khayyat')), ['Mohammed bin Majed', 'Al-Khayyat', 9.5])
+  assert.deepEqual(seen(inMail(42, 'Saad bin Ali Nur')), ['Saad bin', 'Ali Nur', 10], 'a quarter smaller would look like another office')
+  assert.deepEqual(seen(onCard(17, 4)), ['Saad', 'bin Ali Nur', 3])
+  assert.deepEqual(seen(onCard(13.5, 3.3)), ['Saad bin', 'Ali Nur', 3.3], 'smaller letters would be hard to read')
+})
+
 test('the reading size is for names on cards and greetings: 2.6 mm and 22 px, and Arabic a little more', () => {
   const smallest = (design: Design, field: string) => Math.min(...ways(design, 'Abe', field as 'nameEn').items.filter(({ fit }) => fit !== 'too long').map(({ size }) => size))
   const greeting = (words: object[], more: object) => dress({ id: 'g', kind: 'greeting', w: 1080, h: 1080, layers: [text('n', 100, 100, 300, 60, words as { field: string }[], { face: 'name', size: 40, ...more })] }, { colour: COLOUR })

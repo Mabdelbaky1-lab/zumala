@@ -207,10 +207,10 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
   const fits = () => lines.every(line => em(line) * size <= room + ROUNDING) && (mail || ((lines.length - 1) * step() + reach().up + reach().down + air()) * size <= box.h + ROUNDING)
   const least = mail ? full * 0.6 : Math.min(full, readable || Math.max((layer.min ?? 0.6) * full, bleed ? SMALLEST.mm : READABLE)), end = mail ? full / 6 : Math.min(full, SMALLEST[bleed ? 'mm' : 'px'])
   while (!fits() && size > end) breakLines(mail ? size - 0.5 : size > least ? Math.max(least, size - full / 60) : Math.max(end, size * 0.97))
-  if (!mail && hangs(lines)) { // rather a little smaller than a line that ends with «في»
-    const [wasSize, wasLines] = [size, lines]
-    for (let i = 0; i < 10 && hangs(lines); i++) breakLines(size * 0.985)
-    if (hangs(lines) || size < least) [size, lines] = [wasSize, wasLines]
+  if (hangs(lines)) { // rather smaller letters than a line that ends with «بن» or «في»
+    const [wasSize, wasLines] = [size, lines], lowest = isName && !mail ? least : Math.max(least, size * 0.85)
+    while (hangs(lines) && size > lowest) breakLines(mail ? size - 0.5 : Math.max(lowest, size * 0.985))
+    if (hangs(lines)) [size, lines] = [wasSize, wasLines]
   }
 
   const down = lead || step() * size, steps = (lines.length - 1) * down
