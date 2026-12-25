@@ -26,9 +26,9 @@ async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: 
   dress(store)
 
   const parts = {} as { frame: Frame; desk: Desk; more: More }, others: Others = { frame: () => parts.frame, desk: () => parts.desk, more: () => parts.more }
-  parts.frame = mountFrame(paper, store, others)
+  parts.more = mountMore(store, others) // draws into the desk, and the desk into the paper. So each one stands before somebody asks it for something.
   parts.desk = mountDesk(desk, store, others)
-  parts.more = mountMore(store, others)
+  parts.frame = mountFrame(paper, store, others)
   keep(store, own?.at)
   listen(store)
   window.onerror = window.onunhandledrejection = null // the page stands, so its browser is not too old
