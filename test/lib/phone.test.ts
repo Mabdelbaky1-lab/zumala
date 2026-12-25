@@ -33,7 +33,7 @@ test('landlines, company numbers and extensions are not mistakes', () => {
   assert.equal(readPhone('920012345').dial, '920012345')
   assert.equal(check('8001234567'), '800 123 4567')
   for (const typed of ['0112345678 ext 214', '0112345678 x214', '011 234 5678 (ext. 214)', '0112345678 تحويلة ٢١٤']) {
-    assert.equal(readPhone(typed).extension, '214', typed)
+    assert.equal(readPhone(typed).state, 'fine', typed)
   }
   assert.equal(check('0112345678 ext 214'), '+966 11 234 5678 ext 214')
 })

@@ -2,7 +2,7 @@
 import { NAME_PARTS, type NamePart, type Reading } from './columns.ts'
 import { wasArabic } from './decode.ts'
 import { FIELDS, type Field, type Person } from './person.ts'
-import { isCut, readPhone } from './phone.ts'
+import { isCut, splitPhone } from './phone.ts'
 import { clean, fold, hasArabic, hasLatin } from './text.ts'
 
 export type LeftOut = { row: number; why: 'no-name' | 'total' | 'heading-again' | 'no-person' } // row: as Excel counts, from 1
@@ -64,10 +64,8 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
     for (const language of ['Ar', 'En'] as const) {
       put(`name${language}`, NAME_PARTS.map(part => parts[language][part] ?? '').filter(Boolean).join(' '))
     }
-    const { extension } = readPhone(person.phone ?? '')
-    if (extension && !person.ext) {
-      Object.assign(person, { ext: extension, phone: person.phone!.slice(0, person.phone!.search(/[^\d+()\s.-]/)).trim() })
-    }
+    const { phone, ext } = splitPhone(person.phone ?? '')
+    if (ext && fold(person.ext ?? ext) === fold(ext)) Object.assign(person, { phone, ext: person.ext ?? ext })
     return Object.fromEntries(FIELDS.filter(field => person[field]).map(field => [field, person[field]]))
   }
 }

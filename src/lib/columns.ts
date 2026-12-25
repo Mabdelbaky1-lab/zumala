@@ -2,7 +2,7 @@
 import { isGarbled, wasArabic } from './decode.ts'
 import type { Field } from './person.ts'
 import { looksLikePhone, readPhone } from './phone.ts'
-import { fold, hasArabic, hasLatin } from './text.ts'
+import { fold, hasArabic, hasLatin, splitName } from './text.ts'
 
 /**
  * What a column can be used for. A field with a language takes the cell as it is. The others (name, title, dept and
@@ -126,6 +126,7 @@ export function readColumns(rows: string[][]): Reading {
   })
   for (const column of columns) correct(column)
   guess(columns)
+  partsOfNames(columns)
   onlyOnce(columns)
   return { firstRow: to, columns: columns.map(column => ({ ...column, examples: column.examples.slice(0, 3) })) }
 }
@@ -166,12 +167,12 @@ function saysTheSame(above: string[], below: string[]): boolean {
   return pairs.filter(([first, second]) => first === second).length * 2 >= pairs.length
 }
 
-/** A heading can be misleading: a "title" of Mr and Mrs, or national ID numbers under "ID". */
+/** A heading can be misleading: a "title" or «اللقب» of Mr and Mrs, or national ID numbers under "ID". */
 function correct(column: Column): void {
   const { use, examples } = column
   const most = (test: (cell: string) => boolean) => examples.length > 0 && examples.filter(test).length > examples.length * 0.6
   if ((use === 'number' || use === 'skip') && most(isNationalId)) column.use = 'private'
-  if (use === 'title' && most(cell => HONORIFICS.test(fold(cell)))) column.use = 'skip'
+  if ((use === 'title' || use === 'family') && most(cell => HONORIFICS.test(fold(cell)))) column.use = 'skip'
 }
 /** Saudi national ID and iqama numbers: ten digits, the first is 1 or 2, and the last one is a check digit (Luhn). */
 export function isNationalId(text: string): boolean {
@@ -221,19 +222,31 @@ function guess(columns: Column[]): void {
   if (columns.length === 1 && columns[0]!.because === 'nothing') Object.assign(columns[0]!, { use: 'name', because: 'content' })
 }
 
+const isPart = ({ use }: Column): boolean => NAME_PARTS.includes(use as NamePart)
+const inArabic = ({ examples }: Column): boolean => examples.filter(wasArabic).length * 2 > examples.length
+
+/**
+ * "Name" beside "Surname" holds only the first name, and beside "First name" only the family name, so it becomes that part.
+ * Beside a whole name the parts say nothing new.
+ */
+function partsOfNames(columns: Column[]): void {
+  for (const column of columns.filter(({ use }) => use.startsWith('name'))) {
+    const parts = columns.filter(part => isPart(part) && inArabic(part) === inArabic(column)).map(({ use }) => use)
+    const single = column.examples.filter(cell => !splitName(cell).rest).length * 2 > column.examples.length
+    if (single && parts.length) column.use = (['first', 'family'] as const).find(part => !parts.includes(part)) ?? 'skip'
+  }
+  const has = (start: string) => columns.some(({ use }) => use.startsWith(start))
+  if (has('name') && !has('first')) for (const column of columns.filter(isPart)) column.use = 'skip'
+}
+
 /** Two columns "Mobile": the first one counts. Names, titles and departments may stand in two columns, one per language. */
 function onlyOnce(columns: Column[]): void {
   const seen = new Set<string>()
   for (const column of columns) {
-    const { use, examples } = column
+    const { use } = column
     if (use === 'skip' || use === 'private') continue
-    const both = ['name', 'title', 'dept', ...NAME_PARTS].includes(use)
-    const key = both ? use + (examples.filter(wasArabic).length * 2 > examples.length ? 'Ar' : 'En') : use
+    const both = ['name', 'title', 'dept', ...NAME_PARTS].includes(use), key = both ? use + (inArabic(column) ? 'Ar' : 'En') : use
     if (seen.has(key)) column.use = 'skip'
     seen.add(key)
-  }
-  // "الموظف" beside "الاسم الأول" … parts of a name only count when no column holds the whole name in that language.
-  if (!columns.some(column => column.use === 'first')) {
-    for (const column of columns) if (NAME_PARTS.includes(column.use as NamePart)) column.use = 'skip'
   }
 }

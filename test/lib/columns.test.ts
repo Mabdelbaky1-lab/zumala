@@ -98,6 +98,23 @@ test('names in parts are put together, in each language', () => {
   assert.deepEqual(list, [{ id: 'p1', nameAr: 'هدى سعد الحربي', nameEn: 'Huda Al-Harbi', email: 'huda@example.com' }])
 })
 
+test('"Name" beside "Surname" holds only the first name, so no family name is lost', () => {
+  const names = (text: string) => people(text).people.map(({ nameAr, nameEn }) => [nameAr, nameEn].filter(Boolean).join(' | '))
+  assert.deepEqual(names('Name,Surname\nHuda,Al-Warraq\nAbdul Rahman,Al-Kayyal'), ['Huda Al-Warraq', 'Abdul Rahman Al-Kayyal'])
+  assert.deepEqual(names('Surname,Name\nAl-Warraq,Huda'), ['Huda Al-Warraq'])
+  assert.deepEqual(names('الاسم,اسم الأب,العائلة\nهدى,سعد,الوراق\nعبد الرحمن,,الكيال'), ['هدى سعد الوراق', 'عبد الرحمن الكيال'])
+  assert.deepEqual(names('الاسم,العائلة,Name,Surname\nهدى,الوراق,Huda,Al-Warraq'), ['هدى الوراق | Huda Al-Warraq'])
+  assert.deepEqual(names('الاسم,Name,Surname\nهدى الوراق,Huda,Al-Warraq'), ['هدى الوراق | Huda Al-Warraq'], 'only one language is in parts')
+  // The whole name stands there already, so its parts say nothing new
+  assert.deepEqual(people('Name,Surname\nHuda Al-Warraq,Al-Warraq\nShafiq,\nReem Al-Kayyal,Al-Kayyal').uses, ['name', 'skip'])
+  assert.deepEqual(names('الموظف,اسم الأب,اسم العائلة\nهدى سعد الوراق,سعد,الوراق'), ['هدى سعد الوراق'])
+  assert.deepEqual(names('First Name,Name\nHuda,Al-Warraq'), ['Huda Al-Warraq'], 'here "Name" is the family name')
+  assert.deepEqual(names('Name,First Name,Surname\nHuda,Huda,Al-Warraq'), ['Huda Al-Warraq'])
+  assert.deepEqual(names('Surname,Mobile\nAl-Warraq,0500000001'), ['Al-Warraq'], 'better than nobody')
+  // «اللقب» is the family name in one office and "Mr" or "Dr" in the next
+  assert.deepEqual(people('اللقب,الاسم\nد.,هدى\nالسيد,خالد').uses, ['skip', 'name'])
+})
+
 test('an Arabic name that lost letters stays an Arabic name, and does not push the English one out', () => {
   const lost = new TextDecoder('windows-1252').decode(new TextEncoder().encode('الحداد').subarray(0, -1)) // "Ø§Ù„Ø\u00ADØ¯Ø§Ø"
   const expected = [{ id: 'p1', nameAr: lost.replaceAll('\u00AD', ''), nameEn: 'Khalid' }]
@@ -122,6 +139,32 @@ test('no headings: the cells say what they are', () => {
   assert.equal(list.length, 2)
   assert.ok(columns.every(column => column.because === 'content'))
   assert.deepEqual(people('هدى الحربي\nأحمد الزهراني\nنورة').people.map(p => p.nameAr), ['هدى الحربي', 'أحمد الزهراني', 'نورة'])
+})
+
+test('no headings: file names of photos, office phones and departments are known by their looks too', () => {
+  const { uses, people: list } = people([
+    'هدى الوراق\thuda.jpg\t0500000001\t0110000001\tالمبيعات', 'خالد الحداد\tkhalid.PNG\t0500000002\t0110000002\tالموارد البشرية',
+  ].join('\n'))
+  assert.deepEqual(uses, ['nameAr', 'photo', 'mobile', 'phone', 'dept'])
+  assert.deepEqual(list[0], {
+    id: 'p1', nameAr: 'هدى الوراق', deptAr: 'المبيعات', mobile: '0500000001', phone: '0110000001', photo: 'huda.jpg',
+  })
+  assert.deepEqual(people('هدى الوراق\t0110000001').uses, ['nameAr', 'phone'], 'also when nobody has a mobile')
+  assert.deepEqual(people('هدى الوراق\t0500000001\t0500000002').uses, ['nameAr', 'mobile', 'phone'], 'two mobiles: none is lost')
+})
+
+test('"011 123 4567 ext 4518" in one cell is a phone number and an extension, both as they were typed', () => {
+  const read = (phone: string, ext = '') => {
+    const [person] = people(`Name,Phone,Ext\nHuda Al-Warraq,${phone},${ext}`).people
+    return [person!.phone, person!.ext]
+  }
+  assert.deepEqual(read('+966 00 123 4500 ext. 4518'), ['+966 00 123 4500', '4518'])
+  assert.deepEqual(read('(011) 000-0001 (x4518)'), ['(011) 000-0001', '4518'])
+  assert.deepEqual(read('٠١١٠٠٠٠٠٠١ تحويلة ٤٥١٨'), ['٠١١٠٠٠٠٠٠١', '٤٥١٨'])
+  assert.deepEqual(read('تحويلة 4518'), [undefined, '4518'], 'nothing but the extension')
+  assert.deepEqual(read('+966 00 123 4500'), ['+966 00 123 4500', undefined])
+  assert.deepEqual(read('+966 00 123 4500 ext 4518', '٤٥١٨'), ['+966 00 123 4500', '٤٥١٨'], 'the same one in a column of its own')
+  assert.deepEqual(read('+966 00 123 4500 ext 4518', '4600'), ['+966 00 123 4500 ext 4518', '4600'], 'two different ones: both stay')
 })
 
 test('a heading that only says "number": the cells decide what it is, and 1, 2, 3 is left out', () => {

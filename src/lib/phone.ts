@@ -65,7 +65,6 @@ export type Phone = {
   by: number          // digits missing (short) or too many (long)
   show: string        // how to print it: "+966 50 123 4567". Anything that is not surely right stays as typed.
   dial?: string       // for a link: "+966501234567"
-  extension?: string
   country?: Country
   kind?: Kind
   digits?: [number, number]  // how many it has after the country code, and how many it needs: "8 of 9 digits"
@@ -78,6 +77,12 @@ const CUT = /^(#{2,}|\d(?:[.,]\d+)?e\+\d{1,3})$/i
 export const isCut = (text: string): boolean => CUT.test(latinDigits(clean(text)).replace(/\s/g, ''))
 const ABROAD = /^[\s(]*(?:\+|00)/
 
+/** The number and the extension of "011 123 4567 ext 4518", both as they were typed. */
+export function splitPhone(typed: string): { phone: string; ext: string } {
+  const end = EXTENSION.exec(latinDigits(typed))?.index ?? typed.length
+  return { phone: typed.slice(0, end).trim(), ext: typed.slice(end).match(/\p{N}+/u)?.[0] ?? '' }
+}
+
 /**
  * Reads a number the way a person would who works in the home country. sample: our own sample is open, and there an example
  * number is right.
@@ -88,8 +93,8 @@ export function readPhone(typed: string, home: Country = 'SA', sample = false): 
   if (!rest) return as('empty')
   if (isCut(rest) || DAMAGED.test(rest.replace(/\s/g, ''))) return as('damaged')
 
-  const extension = EXTENSION.exec(rest), tail = extension ? ' ' + show.slice(extension.index).trim() : ''
-  if (extension) rest = rest.slice(0, extension.index)
+  const { phone } = splitPhone(show), tail = show.slice(phone.length).trim()
+  rest = rest.slice(0, phone.length)
   if (/[^\d\s+().\-\u2010-\u2015]/.test(rest) || (rest.match(/\+/g) ?? []).length > 1) return as('unsure') // words, or two numbers
 
   const typedDigits = rest.replace(/\D/g, ''), abroad = ABROAD.test(rest)
@@ -112,15 +117,14 @@ export function readPhone(typed: string, home: Country = 'SA', sample = false): 
     country,
     digits,
     ...(match.kind && { kind: match.kind }),
-    ...(extension && { extension: extension[1]! }),
     dial: local ? national : `+${code}${national}`,
-    show: typedInArabic || example ? show : (local ? grouped : `+${code} ${grouped}`) + tail,
+    show: typedInArabic || example ? show : `${local ? '' : `+${code} `}${grouped} ${tail}`.trim(),
   }
 }
 
 /** What a phone dials for a printed number: without the extension. Nothing when it is not clearly one number. */
 export function toDial(shown: string): string | undefined {
-  const number = latinDigits(clean(shown)).replace(EXTENSION, ''), known = ABROAD.test(number) ? readPhone(number).dial : undefined
+  const number = latinDigits(splitPhone(clean(shown)).phone), known = ABROAD.test(number) ? readPhone(number).dial : undefined
   return known ?? (/^\+?[\d ().-]{5,24}$/.test(number) ? number.replace(/[^+\d]/g, '') : undefined)
 }
 

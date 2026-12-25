@@ -109,7 +109,7 @@ All of it comes from `src/lib/index.ts`, with its types. What is not there may c
 | `rowsOf(people, headings): string[][]` | The list as rows, for `writeXlsx`. |
 | `matchPhotos(fileNames, people): { found: Map<id, fileName>, unsure: string[] }` | A whole folder of photos, matched by the file name that the list gives, the staff number, the name in both languages, or the first part of the e-mail address. Of two photos for one person the one that the list names is taken, else the shorter name. The other one is `unsure`, like every file that fits nobody or more than one person. |
 | `homeOf(numbers: string[]): Country` | The country that most mobile numbers belong to. The person must be able to change it: 05x and seven digits is a mobile number in Saudi Arabia and in the Emirates. |
-| `readPhone(typed, home = 'SA', sample = false): Phone` | `{ state: 'empty' \| 'fine' \| 'example' \| 'short' \| 'long' \| 'damaged' \| 'unsure', by, show, dial?, extension?, country?, kind?, digits? }`. `digits: [8, 9]` is "8 of 9 digits". A number like +966 00 123 4567 is an `'example'`: nobody has it. With `sample` it is `'fine'`. |
+| `readPhone(typed, home = 'SA', sample = false): Phone` | `{ state: 'empty' \| 'fine' \| 'example' \| 'short' \| 'long' \| 'damaged' \| 'unsure', by, show, dial?, country?, kind?, digits? }`. `digits: [8, 9]` is "8 of 9 digits". A number like +966 00 123 4567 is an `'example'`: nobody has it. With `sample` it is `'fine'`. |
 | `takeOver(people, before): Person[]` | A new list over an old one. Whoever is found again by staff number, e-mail or name keeps id, photo, languages, short name and what was called right. |
 | `tidyCount(people, home?): number` | How many phone numbers are now written in one way. In words: `tidied(n)`. |
 | `webFrom(people): string \| undefined` | The web address of the office, as the e-mail addresses say it. |
@@ -275,7 +275,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | --- | --- |
 | `Lang`, `Dir`, `Both` | `'ar' \| 'en'`, `'rtl' \| 'ltr'`, a text in both languages: `{ ar, en }` |
 | `Sheet`, `Table` | `{ name, hidden, front?, read(withHidden?): Promise<Table> }`, `{ rows: string[][], hiddenRows, mended }` |
-| `Reading`, `Column`, `Use` | What `readColumns` found. `Use`: a `Field`, `name`, `title` or `dept` (the letters decide about the language), `first`, `father`, `grandfather`, `family` (put together to one name), `skip`, `private`. |
+| `Reading`, `Column`, `Use` | What `readColumns` found. `Use`: a `Field`, `name`, `title` or `dept` (the letters decide about the language), `first`, `father`, `grandfather`, `family` (put together to one name; a column "Name" beside "Surname" counts as `first`), `skip`, `private`. |
 | `Taken`, `LeftOut`, `Matched`, `Changed` | The results of `takePeople`, `matchPhotos` and `changedSince`. `LeftOut.why`: `no-name`, `total`, `heading-again`, `no-person` (a line that stands alone, such as the name of a department). |
 | `ListTrouble` | Why a file cannot be used: `old-excel`, `locked`, `broken`, `big`, `empty`, `not-a-list`, `no-names`, `photo`, `logo`, `not-saved-here`, `newer`. |
 | `Detail`, `Details`, `OfficeField` | Everything that a look can print: `FIELDS` (12, of the person), `OFFICE_FIELDS` (7, of the office), and `first`, `rest`, `initial`, `mark` with `Ar` or `En`. |
