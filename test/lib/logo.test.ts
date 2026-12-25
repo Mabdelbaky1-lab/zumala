@@ -64,6 +64,8 @@ test('a white sign on a coloured square keeps its square on light grounds and le
   assert.ok(logo.sign!.width < 110)
   assert.ok(far(logo.colours[0]!, '#5b3a8c') < 5)
   assert.deepEqual(middle(oneColour(logo, '#ffffff')), [255, 255, 255, 255])
+  const tile = (sign: string) => readLogo(make(200, 200, '#101010', [[sign, disc(100, 100, 60)]])).colours
+  assert.deepEqual([tile('#e2202c'), tile('#ffffff')], [['#e2202c'], ['#101010']], 'black counts only when there is no other colour')
 })
 
 test('a clean PNG stays as it is, only the empty margin goes', () => {
@@ -106,6 +108,16 @@ test('two parts that touch can be told apart in one colour, and one flat colour 
   assert.ok(at(two, 20, y)[3]! > 250)
   assert.ok(light < 160 && light > 100)
   assert.equal(at(oneColour(readLogo(make(200, 160, '#ffffff', [['#0e6f78', disc(100, 80, 40)]])), '#ffffff'), 40, 40)[3], 255)
+  const onNavy = oneColour(readLogo(make(240, 160, '#14305a', [['#ffffff', disc(90, 80, 40)], ['#6fa8dc', disc(150, 80, 40)]])), '#ffffff')
+  assert.deepEqual(
+    [20, onNavy.width - 20].map(x => at(onNavy, x, onNavy.height >> 1)[3]! > 250),
+    [true, false],
+    'on a dark ground the light part is the strong one')
+})
+
+test('a picture without anything in it does no harm', () => {
+  const empty = readLogo(make(40, 30, null, []))
+  assert.deepEqual([empty.colours, empty.own.width, oneColour(empty, '#ffffff').data.some(Boolean)], [[], 40, false])
 })
 
 test('of two good colours the one that carries white words comes first, the other becomes the bright thread', () => {

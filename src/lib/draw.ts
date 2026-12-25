@@ -115,7 +115,8 @@ function cloth(box: Box, name: string, day: Sign, colours: string[]): Mark[] {
   const spaced = day.map(row => '..' + row + '..')
   const part = (y: number, h: number): Box => ({ ...box, y: box.y + y, h })
   // The day stands on the company colour, and there not every thread can be seen.
-  const inner = [edge, contrast(light, edge) < 2.2 ? ground : light, contrast(spark, edge) < 1.6 ? light : spark, ground, ground]
+  const sign = contrast(light, edge) < 2.2 ? ground : light, grain = contrast(spark, edge) < 1.6 ? sign : spark
+  const inner = [edge, sign, grain, ground, ground]
   return [
     ...wovenSign(spaced, part(0, thin), inner, { sides: 1 }),
     ...weave(name, part(thin, wide), colours, { sides: 3 }),

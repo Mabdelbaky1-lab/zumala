@@ -8,7 +8,7 @@ import { dress, PHRASES, type Look, type Phrases } from '../../src/lib/design.ts
 import { dpiFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
-import { stepsOf, type Box, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
+import { stepsOf, type Box, type Item, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Office, type Person, type Version } from '../../src/lib/person.ts'
 import { picture } from '../../src/lib/picture.ts'
 import { teamCloth, teamSheets } from '../../src/lib/poster.ts'
@@ -17,13 +17,13 @@ import { CRADLE, evening, scene } from '../../src/lib/scene.ts'
 import { behind, colourAt, letterBoxes, touching } from '../../src/lib/seen.ts'
 import { cut, print } from '../../src/lib/table.ts'
 import { bare, fold, withoutMarks, type Lang } from '../../src/lib/text.ts'
-import { FACES } from '../../src/lib/type.ts'
+import { cutsOf, FACES } from '../../src/lib/type.ts'
 import { letters, nameSign, weave } from '../../src/lib/weave.ts'
 import {
   certificate, certificateWords, CLOTH, DAYS, FOUND, greetingWords, hours, type Certificate, type Facts,
 } from '../../src/lib/words.ts'
 import { crc32 } from '../../src/lib/zip.ts'
-import { COLOUR, daysOf, dressed, each, EVERYONE, inside, PAGES, pageOf, paper, textsOf, titleOf, touch, VERSIONS } from './kit.ts'
+import { card, COLOUR, daysOf, dressed, each, EVERYONE, inside, PAGES, pageOf, paper, textsOf, titleOf, touch, VERSIONS } from './kit.ts'
 
 // An everyday name, nobody's photo, the longest
 const MADE: Certificate[] = ['thanks', 'attended', 'finished'], FEW = [EVERYONE[1]!, EVERYONE[6]!, EVERYONE[28]!]
@@ -424,6 +424,11 @@ test('on no look do two parts touch, and a logo that somebody made too large is 
       wide))
   assert.deepEqual(of(1.2), [])
   assert.deepEqual(of(2), [['number', 'logo']])
+  const lower = layout(
+    dressed(pageOf('card', 'weave', 'front'), { changes: { nameEn: { dy: 5 } } }),
+    detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE),
+    paper)
+  assert.deepEqual(touching(lower), [['nameEn', 'titleAr']], 'two lines of words')
 })
 
 test('every word of every look can be read on what really lies behind it, for hard company colours too', () => {
@@ -534,6 +539,32 @@ test('drawings are plain outlines with plain colours, and the same every time', 
   }
 })
 
+test('the day above and below a name in cloth can be seen on every company colour', () => {
+  for (const colour of RUDE) for (const day of OCCASIONS) {
+    const design = dressed(pageOf('greeting', 'cloth', 'square'), { colour, day }), { edge } = design.colours
+    const cloth = layout(design, detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper).items.find(({ kind }) => kind === 'drawing')!
+    const { w, h } = cloth.box
+    const points = Array.from({ length: 400 }, (_, i) => ({ x: ((i % 40) + 0.5) / 40 * w, y: (Math.floor(i / 40) + 0.5) / 50 * h }))
+    const signs = points.map(point => colourAt([cloth], point)).filter(seen => seen !== edge)
+    assert.ok(signs.length > 40, `${colour}, ${day}`)
+    for (const sign of signs) assert.ok(contrast(sign, edge) >= 1.6, `${colour}, ${day}: ${sign}`)
+  }
+})
+
+test('a drawing is the same wherever it stands, and the sign of a day also has a face in one colour', () => {
+  const p = palette(COLOUR), from = { x: 0, y: 0, w: 1080, h: 1920 }, to = { ...from, x: 30, y: -20 }
+  for (const day of OCCASIONS) {
+    const [here, there] = [scene(day, from, 1480, p), scene(day, to, 1480, p)].map((marks, i) => {
+      const item: Item = { kind: 'drawing', id: 'scene', box: [from, to][i]!, radius: 0, opacity: 1, marks }, { x, y } = item.box
+      return [[540, 300], [200, 900], [880, 1300]].map(([across, down]) => colourAt([item], { x: x + across!, y: y + down! }))
+    })
+    assert.deepEqual(here, there, day)
+  }
+  const sign = card([{ id: 'sign', kind: 'drawing', draw: 'sign', colors: ['#112233'], box: { x: 5, y: 5, w: 20, h: 20 } }])
+  const [item] = layout(sign, {}, paper).items
+  assert.ok(item?.kind === 'drawing' && item.marks.length && item.marks.every(({ fill }) => fill === '#112233'))
+})
+
 // ---- words, numbers and days
 
 const spaced = (text: string) => text.replaceAll('\u00A0', ' ')
@@ -616,6 +647,8 @@ test('the names of the font families stand in one place, and no look names a fon
     for (const { page } of seen(look, COLOUR)) for (const { font } of textsOf(page)) assert.ok(families.has(font), font)
   }
   assert.ok(!/family|Tahoma|sans-serif/.test(JSON.stringify(PAGES)))
+  const loaded = (hand: boolean) => cutsOf(hand).some(({ family }) => family === FACES.hand.ar.family)
+  assert.deepEqual([loaded(true), loaded(false)], [true, false], 'the handwritten face is loaded only when it is used')
 })
 
 // ---- nothing moves without somebody seeing it
