@@ -223,7 +223,7 @@ await onStage(async ({ open }) => {
   assert.ok(await old.run(everything) === await current.run(everything), 'everybody gets the same there, with the same questions')
 
   const sentences = `[...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && !e.children.length && e.innerText?.trim() && e.id !== 'skip').map(e => [e.lang, getComputedStyle(e).direction, e.innerText])`
-  const both = name => [['ar', 'rtl', TEXTS.ar.more[name]], ['en', 'ltr', TEXTS.en.more[name]]]
+  const both = name => [['ar', 'rtl', TEXTS.ar[name]], ['en', 'ltr', TEXTS.en[name]]]
   const isSaid = `!document.getElementById('old').hidden`
   for (const [what, first, ready] of [['without CompressionStream', 'delete window.CompressionStream', 'window.zumala'], ['without toReversed', 'delete Array.prototype.toReversed', isSaid], ['that fails in another way', 'HTMLCanvasElement.prototype.getContext = () => null', isSaid]]) {
     const window = await open({ first, ready })
