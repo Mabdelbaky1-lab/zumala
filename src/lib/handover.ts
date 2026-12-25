@@ -66,7 +66,7 @@ export async function signaturesOf(job: Job, where: Where): Promise<Signatures> 
   const folder = where === 'web' ? (office.pictureFolder ?? '').replace(/\/*$/, '/') : '', addresses = new Map<string, string>(), files = new Map<string, Uint8Array>()
   for await (const person of oneByOne(job, 'signature')) {
     // On the page for everyone a colleague types a mobile number, or takes it out. A photo beside it may then be cut higher or lower.
-    const ways = where === 'web' ? [person, { ...person, mobile: person.mobile ? '' : '+966 50 000 0000' }] : [person]
+    const ways = where === 'web' ? [person, { ...person, mobile: person.mobile ? '' : '+966 00 000 0000' }] : [person]
     for (const item of ways.flatMap(way => pageOf(way)?.items ?? [])) {
       if (item.kind !== 'image' || addresses.has(cutOf(item))) continue
       const name = await nameFor(item, pictures)

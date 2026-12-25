@@ -9,6 +9,7 @@ import { describe, pdf, picture, show, showSignature, showWitness } from './witn
 Object.assign(window, { proof: {
   useFonts, start, cases: () => cases().map(({ name }) => name),
   describe, showWitness, showSignature, picture, pdf, show,
+  printed: () => cases().filter(({ kind }) => kind !== 'letters').map(({ name, page }) => ({ name, texts: page().items.flatMap(item => (item.kind === 'text' ? item.lines.map(({ text }) => text).join(' ') : [])) })),
   readNames, nameLooks, tryNames, sampleStory,
   everyone, folders, everything, edges, measure,
   photoFile, pictureFile, logoSeen,
