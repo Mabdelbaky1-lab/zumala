@@ -1,0 +1,15 @@
+/* An empty desk: the places where a signature, a card and a greeting will lie */
+.d-empty { grid-row: 1 / -1; display: grid; grid-template-rows: .8fr 1.1fr; gap: 26px; min-height: 0; padding-block: 74px 40px }
+.d-empty > div { display: flex; gap: 24px; min-height: 0 }
+.d-empty :is(p, i) { display: grid; place-items: center; border: 2px dashed rgba(255, 255, 255, .34); color: var(--ondesk2); text-align: center }
+.d-empty p { padding: 20px; border-radius: 6px }
+.d-empty i { flex: .63; border-radius: 12px }
+.d-empty i:last-child { flex: .8; border-radius: 4px }
+
+@media (max-width: 1279px) {
+  .d-empty { grid-template-rows: auto; gap: 18px; padding-block: 22px 28px }
+  .d-empty > div { gap: 14px }
+  .d-empty p { min-height: 150px }
+  .d-empty i { aspect-ratio: 54 / 85.6 }
+  .d-empty i:last-child { align-self: start; aspect-ratio: 4 / 5 }
+}

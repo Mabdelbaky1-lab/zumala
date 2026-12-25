@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<!-- This rule forbids the page every connection: "connect-src 'none'". Your browser keeps to it, whatever the program below tries. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>{{en.title}}</title>
+<meta name="description" content="{{en.description}} {{ar.description}}">
+<meta property="og:title" content="{{en.title}}">
+<meta property="og:description" content="{{en.description}} {{ar.description}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{site}}">
+<meta property="og:image" content="{{site}}social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{site}}">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/readex-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/readex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alyamama-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alyamama-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="first.js"></script>
+<link rel="stylesheet" href="{{file.style}}">
+<script src="{{file.app}}" defer></script>
+</head>
+<body data-paper="list" data-place="list">
+<a class="skip" id="skip" href="#desk"></a>
+<div id="app">
+<aside class="paper" id="paper"></aside>
+<main class="desk" id="desk" tabindex="-1"></main>
+</div>
+<p class="heard" aria-live="polite"></p>
+<div class="old" id="old" hidden>
+<p lang="ar" dir="rtl">{{ar.more.tooOld}}</p>
+<p lang="en" dir="ltr">{{en.more.tooOld}}</p>
+</div>
+<noscript>
+<div class="old">
+<p lang="ar" dir="rtl">{{ar.more.noScript}}</p>
+<p lang="en" dir="ltr">{{en.more.noScript}}</p>
+</div>
+</noscript>
+<!-- The red pencil: a line that shakes a little and leaves out some grain of the paper. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="pencil" x="-15%" y="-25%" width="130%" height="150%">
+<feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="4" result="shake"/>
+<feDisplacementMap in="SourceGraphic" in2="shake" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="line"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.25" numOctaves="2" seed="9" result="paper"/>
+<feColorMatrix in="paper" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.6 2.75" result="grain"/>
+<feComposite in="line" in2="grain" operator="in"/>
+</filter>
+</svg>
+</body>
+</html>

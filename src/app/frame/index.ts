@@ -1,0 +1,18 @@
+// The paper: the name of the page, its promise, and the list.
+import type { MountFrame } from '../contract.ts'
+import { fill, h, sign, words } from '../dom.ts'
+
+export const mountFrame: MountFrame = (paper, store) => {
+  const draw = (): void => {
+    const t = words()
+    fill(paper,
+      h('header', { class: 'f-brand pad' }, sign(), h('strong', {}, t.name), h('span', { lang: t.otherLang }, t.name2),
+        h('button', { class: 'quiet', lang: t.otherLang, 'data-key': 'language', onclick: () => store.show({ lang: words().otherLang }) }, t.other)),
+      h('div', { class: 'f-hello pad' }, h('h1', {}, t.h1), h('p', {}, t.trust)),
+      h('div', { class: 'f-head pad' }, h('h2', {}, t.listName)),
+      h('div', { class: 'f-rows' }))
+  }
+  store.on('view', draw)
+  draw()
+  return { nextProblem() {}, openPerson() {}, bring() {} }
+}
