@@ -1,9 +1,10 @@
 // A list, a saved file or a logo can come from a stranger. This test gives the real page names that try to be code, and looks
 // at everything that comes out: the page itself, the page for the staff, the signatures, the contacts, the names of the files.
-// It brings files that never end, and pictures that hold a program. Then it builds mistakes into the page, such as a tag that
-// is not made harmless, and the same look has to find each of them.
+// It brings files that never end, and pictures that hold a program or the place where they were taken. Then it builds mistakes
+// into the page, such as a tag that is not made harmless, and the same look has to find each of them.
 //   npm run danger
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { deflateSync } from 'node:zlib'
 import { PHRASES } from '../../src/lib/design.ts'
 import { OCCASIONS } from '../../src/lib/occasions.ts'
@@ -215,6 +216,19 @@ const bring = (page, file, as = 'list', type = '') => page.play(async ({ store, 
   return { answer, ms }
 }, file.toString('base64'), as, type)
 
+/** A photo as a phone saves it, with a note that says where it was taken. */
+const PLACE = 'GPS 24.7136 46.6753'
+function photoFromPhone() {
+  const photo = readFileSync(new URL('../files/rowena.jpg', import.meta.url)), note = Buffer.from(`\xff\xe1..Exif\0\0${PLACE}`, 'latin1')
+  note.writeUInt16BE(note.length - 2, 2)
+  return Buffer.concat([photo.subarray(0, 2), note, photo.subarray(2)])
+}
+/** Whether that note is still in the picture that the page keeps and gives away. */
+const knowsPlace = (page, as) => page.play(async ({ store }, file, as, place) => {
+  const name = await store.putPicture(new Blob([Uint8Array.from(atob(file), letter => letter.charCodeAt(0))]), as)
+  return (await store.pictures.get(name).file.text()).includes(place)
+}, photoFromPhone().toString('base64'), as, PLACE)
+
 /** Places that keep a stranger's words harmless, each with the mistake that somebody could make there. */
 const MISTAKES = {
   'a tag that is not made harmless': ['src/lib/html.ts', 'escape(String(value))', 'String(value)'],
@@ -247,6 +261,7 @@ await onStage(async ({ open, goPublic, browser }) => {
       Math.round(most)} ms`)
   }
   assert.deepEqual(await page.run(HARM), [])
+  for (const as of ['photo', 'logo']) assert.ok(!await knowsPlace(page, as), `the ${as} still says where it was taken`)
   console.log(`${Object.keys(FILES).length} files that never end or that hold a program: refused, or harmless, and none holds up the page.`)
 
   for (const [name, change] of Object.entries(MISTAKES)) {
