@@ -53,11 +53,14 @@ export function arrows(event: KeyboardEvent, group: readonly HTMLElement[], besi
   return group[to]
 }
 
-/** A page as a picture, so many CSS pixels wide and as sharp as this screen can show it. name: what a screen reader says. */
-export function paint(page: Page, pictures: Pictures, width: number, name: string): HTMLCanvasElement {
-  const canvas = draw(page, pictures, { scale: width / page.w * devicePixelRatio, bleed: 0 })
-  canvas.style.width = `${width}px`
-  canvas.style.height = `${width / page.w * page.h}px`
+/**
+ * A page as a picture, so many CSS pixels wide and as sharp as this screen can show it. name: what a screen reader says.
+ * bleed: how much of the edge that a print shop cuts away is seen too, in the units of the page. The picture is so much larger then.
+ */
+export function paint(page: Page, pictures: Pictures, width: number, name: string, bleed = 0): HTMLCanvasElement {
+  const unit = width / page.w, canvas = draw(page, pictures, { scale: unit * devicePixelRatio, bleed })
+  canvas.style.width = `${unit * (page.w + 2 * bleed)}px`
+  canvas.style.height = `${unit * (page.h + 2 * bleed)}px`
   canvas.setAttribute('role', 'img')
   canvas.setAttribute('aria-label', name)
   return canvas

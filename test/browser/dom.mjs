@@ -322,6 +322,11 @@ await onStage(async ({ open }) => {
       colours > 50,
     ]
   }), [200, true, 300, 'img', 'Staff card of Huda', true])
+  // With the edge that a print shop cuts away it is so much larger, and the card in it keeps its size
+  assert.deepEqual(await play(({ paint, store }) => {
+    const { page } = store.pages(store.doc.people[1])[1], { width, height } = paint(page, store.pictures, 540, '', 3).style
+    return [width, height].map(length => Math.round(parseFloat(length)))
+  }), [600, 916])
 
   // ---- circle(), marker() and icon()
   assert.deepEqual(await play(({ h, circle, marker, icon }) => {
