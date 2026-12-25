@@ -263,6 +263,22 @@ test('a new picture has a name that none had before, so the next download knows 
   assert.deepEqual([...store.pictures.keys()], pictures)
 })
 
+test('a photo that is replaced a year later has a new name too', async () => {
+  const store = opened(OWN), first = await store.putPicture(PHOTO, 'photo')
+  store.change({ people: withPerson(store, 'p1', { photo: first }) })
+  store.change({ given: givenNow({ ...store.doc, designs: store.designs() }, ['card']) })
+  // Replaced and saved before anybody downloads again: the saved file has only the second photo, but what went out names the first.
+  const second = await store.putPicture(PHOTO, 'photo')
+  store.change({ people: withPerson(store, 'p1', { photo: second }) })
+  const { project, pictures } = store.toSave()
+
+  const next = opened(OWN)
+  mock.timers.setTime(Date.UTC(2027, 11, 24, 6))
+  await next.open(project, pictures)
+  next.change({ people: withPerson(next, 'p1', { photo: await next.putPicture(PHOTO, 'photo') }) })
+  assert.deepEqual(newSince({ ...next.doc, designs: next.designs() }, next.doc.given!).card, ['p1'])
+})
+
 test('the place of a photo belongs to one person, and it is a step of Undo too', async () => {
   const store = opened(OWN), photo = await store.putPicture(PHOTO, 'photo'), place = () => { const { middle, zoom } = store.pictures.get(photo)!; return { middle, zoom } }
   store.change({ people: withPerson(store, 'p1', { photo }) })
