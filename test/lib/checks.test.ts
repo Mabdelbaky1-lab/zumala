@@ -1,11 +1,11 @@
 // The list is read the way a careful colleague would read it: every mistake once, at the right person, in plain words, and no false alarms.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { accept, checkLogo, checkPage, checkPeople, circleOn, nextToFix, toFix, type Code, type Problem } from '../../src/lib/checks.ts'
+import { accept, checkLogo, checkPage, checkPeople, circleOn, countOf, nextToFix, toFix, type Code, type Problem } from '../../src/lib/checks.ts'
 import { forPerson } from '../../src/lib/design.ts'
 import { fileName } from '../../src/lib/files.ts'
 import { layout } from '../../src/lib/layout.ts'
-import { detailsOf, FIELDS, languageOf, type Person } from '../../src/lib/person.ts'
+import { detailsOf, FIELDS, languageOf, type Field, type Person } from '../../src/lib/person.ts'
 import { detailsFor } from '../../src/lib/handover.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, mendedIn, MOON, namesFound, noName, PROGRAMS, question, sentence, tidied, TROUBLE } from '../../src/lib/say.ts'
@@ -151,14 +151,18 @@ test('a list in one language is no mistake thirty times over: one remark says wh
 
 test('one number for a whole branch is one question, not eight', () => {
   const people = Array.from({ length: 40 }, (_, i): Person => ({ id: `p${i}`, nameEn: `Huda ${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))}`, mobile: i < 8 ? '0501234567' : `05012345${10 + i}` }))
-  const problems = checkPeople(people, { shown: ['nameEn', 'mobile'] })
-  assert.deepEqual(problems, [{ code: 'mobile.twice', field: 'mobile', sure: false, value: '0501234567', others: people.slice(0, 8).map(person => person.id) }])
-  assert.match(sentence(problems[0]!, people).reason.en, /^Huda AA, Huda BA, Huda CA \+5 have the same mobile number/)
+  const [names, shared, ...rest] = checkPeople(people, { shown: ['nameEn', 'mobile'] })
+  assert.deepEqual([names!.code, rest], ['name.ar.missing', []])
+  assert.deepEqual(shared, { code: 'mobile.twice', field: 'mobile', sure: false, value: '0501234567', others: people.slice(0, 8).map(person => person.id) })
+  assert.equal(sentence(shared!, people).reason.en, '8 people have the same mobile number. Is that right?')
+  const three = checkPeople(people.slice(5), { shown: ['nameEn', 'mobile'] }).filter(({ person }) => person)
+  assert.deepEqual(codes(three), ['p5 mobile.twice mobile ?', 'p6 mobile.twice mobile ?', 'p7 mobile.twice mobile ?'])
+  assert.equal(sentence(three[0]!, people).reason.en, 'Huda GA, Huda HA have the same mobile number. Is that right?', 'a few people are named')
 })
 
 test('a wrong column with thousands of equal names does not stop the page', () => {
   const people = Array.from({ length: 10_000 }, (_, i): Person => ({ id: `p${i}`, nameEn: 'Sales', mobile: '0501234567', email: 'sales@example.com' })), start = performance.now()
-  assert.deepEqual(checkPeople(people, { shown: ['nameEn', 'mobile', 'email'] }).map(p => [p.code, p.others!.length]), [['mobile.twice', 10_000], ['email.twice', 10_000]])
+  assert.deepEqual(checkPeople(people, { shown: ['nameEn', 'mobile', 'email'] }).map(p => [p.code, p.others!.length]), [['name.ar.missing', 10_000], ['mobile.twice', 10_000], ['email.twice', 10_000]])
   assert.ok(performance.now() - start < 2_000)
 })
 
@@ -237,6 +241,18 @@ test('many long names are one question for all of them, and one answer settles i
   assert.deepEqual(long(accept(people, all!)), [])
 })
 
+test('a photo that is too small: its own size as the computer shows it, and a size in round numbers that is really enough', () => {
+  const frame = card([{ id: 'photo', kind: 'picture', from: 'photo', box: { x: 5, y: 5, w: 25.4, h: 30 } }])
+  const small = (w: number, h: number, zoom = 1) => checkPage(layout(frame, detailsOf({ id: 'p1', photo: 'p1.jpg' }, {}), { ...paper, picture: () => ({ w, h, zoom }) }))
+  const [remark] = small(118, 148)
+  assert.deepEqual([remark!.code, remark!.pixels], ['photo.small', { has: [118, 148], needs: [150, 180] }])
+  assert.equal(sentence(remark!).help!.en, 'It has 118 × 148 pixels. This card needs at least 150 × 180.')
+  assert.equal(sentence(remark!).help!.ar, 'مقاسها \u2066118\u00A0×\u00A0148\u2069 بكسل، وهذه البطاقة تحتاج إلى \u2066150\u00A0×\u00A0180\u2069 على الأقل.')
+  assert.deepEqual([small(150, 180), small(150, 2000), small(2000, 180)], [[], [], []], 'whatever its shape')
+  assert.deepEqual(small(150, 180, 1.5)[0]!.pixels, { has: [150, 180], needs: [230, 270] }, 'closer to the face, fewer pixels are left')
+  assert.deepEqual(small(230, 270, 1.5), [])
+})
+
 test('parts that lie on top of each other: a mail cannot show them', () => {
   const signature = (y: number) => layout(mail(text('name', 0, 0, 100, 20, ['Huda']), text('title', 50, y, 100, 20, ['Accountant'])), {}, paper)
   assert.deepEqual(checkPage(signature(10)), [{ code: 'parts.overlap', field: 'signature', sure: true, parts: ['name', 'title'] }])
@@ -245,7 +261,12 @@ test('parts that lie on top of each other: a mail cannot show them', () => {
 
 test('a signature that Gmail would refuse', () => {
   const flaps = (count: number) => layout(mail(...Array.from({ length: count }, (_, i) => ({ id: `f${i}`, kind: 'shape' as const, fill: '#112233' as const, box: { x: (i % 10) * 20, y: Math.floor(i / 10) * 20, w: 10, h: 10 } }))), {}, paper)
-  assert.deepEqual([checkPage(flaps(10), 'p1'), checkPage(flaps(60), 'p1')], [[], [{ code: 'signature.long', field: 'signature', sure: true, person: 'p1' }]])
+  const long = (sure: boolean) => ({ code: 'signature.long', field: 'signature', sure, person: 'p1' })
+  assert.deepEqual([10, 40, 60].map(count => checkPage(flaps(count), 'p1')), [[], [long(false)], [long(true)]], 'close to the limit is only a warning')
+  const everybody = find(() => {}, { pages: (person: Person) => [flaps(person.id === 'p2' ? 40 : 60)] })
+  assert.deepEqual(everybody.map(({ sure, person, others }) => [sure, person, others!.length]), [[true, undefined, 7], [false, undefined, 1]])
+  assert.deepEqual(countOf(everybody), { fix: 0, ask: 0 }, 'it is said beside the look, and no person can repair it')
+  assert.deepEqual(sentence(everybody[1]!).reason, { ar: 'قريب من حد Gmail وهو 10,000 حرف.', en: 'Close to the limit of Gmail (10,000).' })
 })
 
 test('a logo that touches the number after it was made larger is one remark for all, and the circle finds the place', () => {
@@ -350,9 +371,11 @@ test('every remark is a full sentence in both languages', () => {
       if (part === 'label') assert.ok(both.en.length < 26 && both.ar.length < 26, `${code}: the label must fit beside the circle`)
     }
   }
-  const short = (count: number) => sentence({ code: 'phone.short', person: 'p1', field: 'mobile', sure: true, count }).label
-  assert.deepEqual([1, 2, 3, 11].map(n => short(n).ar), ['ينقصه رقم', 'ينقصه رقمان', 'تنقصه 3 أرقام', 'ينقصه 11 رقمًا'])
-  assert.deepEqual([1, 2].map(n => short(n).en), ['One digit short', '2 digits short'])
+  const label = (code: Code, count: number, field: Field = 'mobile') => sentence({ code, person: 'p1', field, sure: true, count }).label
+  assert.deepEqual([1, 2, 3, 11].map(n => label('phone.short', n).ar), ['الجوال ينقصه رقم', 'الجوال ينقصه رقمان', 'الجوال تنقصه 3 أرقام', 'الجوال ينقصه 11 رقمًا'])
+  assert.deepEqual([1, 2].map(n => label('phone.short', n).en), ['One digit short', '2 digits short'])
+  assert.deepEqual([1, 2].map(n => label('phone.long', n).ar), ['في الجوال رقم زائد', 'في الجوال رقمان زائدان'])
+  assert.deepEqual([label('phone.short', 1, 'phone').ar, label('phone.letter', 1, 'phone').ar], ['الهاتف ينقصه رقم', 'في الهاتف حرف'], 'the row shows two numbers, so the note says which one it means')
   const same = (...others: string[]) => sentence({ code: 'number.twice', person: 'p1', field: 'number', value: '0101', sure: true, others }).reason
   assert.deepEqual([same('p2').en, same('p2', 'p3').en], ['Two people have the staff number 0101.', '3 people have the staff number 0101.'])
   assert.equal(same('p2').ar, 'الرقم الوظيفي 0101 عند موظفين اثنين.')

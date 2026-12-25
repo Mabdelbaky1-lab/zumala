@@ -5,11 +5,11 @@ import { PHRASES, type Kind } from './design.ts'
 import { groupBy } from './groups.ts'
 import type { Logo } from './logo.ts'
 import { SMALLEST, type Item, type Page } from './page.ts'
-import { FIELDS, numberOf, type Field, type Person } from './person.ts'
+import { FIELDS, languageOf, numberOf, type Field, type Person } from './person.ts'
 import { isCut, readPhone, type Country } from './phone.ts'
 import { touching } from './seen.ts'
 import { signatureOf } from './signature.ts'
-import { clean, fold, hasArabic, hasLatin, tidyName } from './text.ts'
+import { clean, fold, hasArabic, hasLatin, shortName, tidyName } from './text.ts'
 
 export type Code =
   | 'name.ar.missing' | 'name.en.missing' | 'name.ar.letters' | 'name.en.letters' | 'name.en.form' | 'name.lost' | 'name.long' | 'person.twice'
@@ -78,8 +78,8 @@ export function checkPeople(people: Person[], { shown, home, sample, hasPicture,
     if (use('photo') && person.photo && hasPicture && !hasPicture(person.photo)) add('photo.unknown', person, 'photo')
   }
 
-  missing('nameAr', 'name.ar.missing', 0)
-  missing('nameEn', 'name.en.missing', 0)
+  missingName('nameAr', 'name.ar.missing')
+  missingName('nameEn', 'name.en.missing')
   missing('number', 'number.missing', MOST)
   missing('mobile', 'phone.missing', MOST)
   missing('email', 'email.missing', MOST)
@@ -103,13 +103,19 @@ export function checkPeople(people: Person[], { shown, home, sample, hasPicture,
   }
   return gather(open(problems, people), people)
 
-  /** A gap counts when enough others have the detail. When nobody has it, or when many have not, that is one question and not thirty circles. Only a name is needed from everybody. */
+  /** Nobody can do without a name. Only a list with names in one language is made in that language, and then the other one is mentioned once. */
+  function missingName(field: 'nameAr' | 'nameEn', code: Code): void {
+    const without = people.filter(person => !person[field]), foreign = languageOf(people) === (field === 'nameAr' ? 'en' : 'ar')
+    if (foreign && (use('nameAr') || use('nameEn')) && (!use(field) || without.length === people.length)) problems.push({ code, field, sure: false, others: without.map(person => person.id) })
+    else if (use(field)) for (const person of without) add(code, person, field)
+  }
+
+  /** A gap counts when enough others have the detail. When nobody has it, or when many have not, that is one question and not thirty circles. */
   function missing(field: Field, code: Code, enough: number, beside?: Field): void { // beside: when this is missing too, that has been said already
-    if (!use(field) || !people.length) return
-    const without = people.filter(person => !person[field]), some = people.length - without.length
-    if (!without.length || (some && some / people.length < enough)) return
-    const gaps = without.filter(person => !beside || person[beside])
-    if (!some || (gaps.length > MANY && !field.startsWith('name'))) { if (gaps.length) problems.push({ code, field, sure: false, others: (some ? gaps : people).map(person => person.id) }) }
+    if (!use(field)) return
+    const without = people.filter(person => !person[field]), some = people.length - without.length, gaps = without.filter(person => !beside || person[beside])
+    if (!gaps.length || (some && some / people.length < enough)) return
+    if (!some || gaps.length > MANY) problems.push({ code, field, sure: false, others: (some ? gaps : people).map(person => person.id) })
     else for (const person of gaps) add(code, person, field)
   }
 
@@ -187,22 +193,31 @@ export function accept(people: Person[], problem: Problem): Person[] {
   return people.map(one => (about.has(one.id) ? { ...one, right: { ...one.right, ...Object.fromEntries([answer(one, problem)]) } } : one))
 }
 
-/**
- * Everything is said once. A name that is too long for the card in both languages is one remark, and so are many long names. Two
- * parts that touch are one remark for all, and the same trouble for most of the list has one cause, such as a wrong column.
- */
+/** Everything is said once: a name that is too long in both languages is one remark, and what many people have in common is one remark for all of them. */
 function gather(problems: Problem[], people: Person[]): Problem[] {
-  const place = new Map(people.map((person, i) => [person.id, i])), out: Problem[] = [], topic = (p: Problem) => `${p.code} ${p.code === 'name.long' ? '' : p.field} ${p.parts ?? ''} ${p.code === 'name.en.form' ? p.why : ''}`
-  const different = [...new Map(problems.toReversed().map(p => [`${p.person} ${topic(p)} ${p.code === 'words.long' ? p.part : ''}`, p])).values()].reverse()
-  for (const group of groupBy(different, topic).values()) {
-    const first = group[0]!, all = first.code === 'parts.touch' || (first.code === 'name.long' || first.code === 'name.en.form' ? group.length > MANY : group.length >= MANY && group.length > people.length * 0.6)
-    if (all && first.person) {
-      const { code, field, parts, why } = first, sure = first.sure && code !== 'phone.example' // a whole list of examples is a try, and no mistake
-      out.push({ code, field, sure, ...(parts && { parts }), ...(code === 'name.en.form' && { why }), others: [...new Set(group.map(p => p.person!))] })
-    } else out.push(...group)
-  }
-  return out.sort((a, b) => (place.get(a.person ?? '') ?? -1) - (place.get(b.person ?? '') ?? -1) || Number(b.sure) - Number(a.sure))
+  const place = new Map(people.map((person, i) => [person.id, i]))
+  const topic = ({ code, field, parts, why, sure }: Problem) => [code, code === 'name.long' ? '' : field, parts, code === 'name.en.form' && why, code === 'signature.long' && sure].join(' ')
+  const different = once(problems, p => [p.person, topic(p), p.code === 'words.long' && p.part].join(' '))
+  return [...groupBy(different, topic).values()].flatMap(group => (group[0]!.person && isCommon(group, people) ? [together(group)] : group))
+    .sort((a, b) => (place.get(a.person ?? '') ?? -1) - (place.get(b.person ?? '') ?? -1) || Number(b.sure) - Number(a.sure))
 }
+
+const once = (problems: readonly Problem[], keyOf: (problem: Problem) => string): Problem[] => [...groupBy(problems, keyOf).values()].map(([first]) => first!)
+
+/** A look is the same for everybody. Long names and names in capitals become one choice from the sixth on. Whatever else most of the list has comes from one cause, such as a wrong column. */
+function isCommon(group: Problem[], people: Person[]): boolean {
+  const { code } = group[0]!
+  if (code === 'parts.touch' || code === 'signature.long') return true
+  return code === 'name.long' || code === 'name.en.form' ? group.length > MANY : group.length >= MANY && group.length > people.length * 0.6
+}
+
+/** One remark for all of them, with what they have in common. */
+function together(group: Problem[]): Problem {
+  const { code, field, parts, why, value } = group[0]!, sure = code === 'person.twice' || (!CHOICES.includes(code) && group.some(p => p.sure)) // most of the list twice is no coincidence
+  return { code, field, sure, ...(parts && { parts }), ...(code === 'name.en.form' && { why }), ...(value && group.every(p => p.value === value) && { value }), others: [...new Set(group.map(p => p.person!))] }
+}
+/** A mistake for one person, but no mistake for many: numbers for a try, photos that come later, and long names, for which there is one button. */
+const CHOICES: Code[] = ['phone.example', 'photo.unknown', 'name.long']
 
 /** What only the finished page shows: a name that fits only in letters that are hard to read, a photo that is too small for printing, two parts that touch. */
 export function checkPage(page: Page, person?: string): Problem[] {
@@ -217,9 +232,9 @@ export function checkPage(page: Page, person?: string): Problem[] {
       return [...at('name.long', field), ...(item.size <= SMALLEST[page.unit] ? at('text.long', field) : [])] // these two pages can show a shorter form of the name
     }
     if (item.kind === 'image' && sharpness(item, page) < (paper ? PRINT : 1)) {
-      const points = (size: number) => (paper ? (size / 25.4) * PRINT : size)
-      return at(item.id === 'logo' ? 'logo.small' : 'photo.small', item.id === 'logo' ? 'logo' : 'photo', { pixels: {
-        has: [Math.round(item.crop.w), Math.round(item.crop.h)], needs: [Math.ceil(points(item.box.w)), Math.ceil(points(item.box.h))] } })
+      const { box, crop, full } = item, zoom = (Math.min(full.w / box.w, full.h / box.h) * box.w) / crop.w
+      const needs = (size: number) => Math.ceil((size * zoom * (paper ? PRINT / 25.4 : 1)) / 10 - 1e-6) * 10 // a round number is easier to look for
+      return at(item.id === 'logo' ? 'logo.small' : 'photo.small', item.id === 'logo' ? 'logo' : 'photo', { pixels: { has: [full.w, full.h], needs: [needs(box.w), needs(box.h)] } })
     }
     if (item.kind === 'code' && paper && item.step < 0.33) return at('code.small', page.kind, { sure: false })
     return []
@@ -228,12 +243,12 @@ export function checkPage(page: Page, person?: string): Problem[] {
   return found.concat(touching(page).map(parts => ({ code: 'parts.touch', field: page.kind, sure: false, parts, ...(person && { person }) })))
 }
 
-/** Whether a mail can show it, and whether Gmail takes it: 10,000 characters with all formatting. */
+/** Whether a mail can show it, and whether Gmail takes it: 10,000 characters with all formatting. Who comes near is told before it is too late. */
 function checkSignature(page: Page, person?: string): Problem[] {
   if (page.kind !== 'signature') return []
   const signature = signatureOf(page, () => 'x'.repeat(90)) // the address of a picture on the web is about that long
   if ('clash' in signature) return [{ code: 'parts.overlap', field: 'signature', sure: true, parts: signature.clash }]
-  return signature.length === 'too long' ? [{ code: 'signature.long', field: 'signature', sure: true, ...(person && { person }) }] : []
+  return signature.length === 'fine' ? [] : [{ code: 'signature.long', field: 'signature', sure: signature.length === 'too long', ...(person && { person }) }]
 }
 
 /** Dots per inch on paper that a photo needs. Print shops ask for 300, and with half of that a face at arm's length still looks sharp. */
@@ -254,17 +269,39 @@ export const checkLogo = ({ logo }: { logo?: Logo }): Problem[] => (logo?.ground
 
 /**
  * One after the other for a person who works through them. A pair is one thing to do, and so is one mistake in most of the list: it
- * has no person, and it comes first. Questions and choices about the whole list have no place in it, and neither have remarks about a look.
+ * has no person, and it comes first. Questions and choices about the whole list have no place in it, see linesOf(), and neither have remarks about a look.
  */
-export function toFix(problems: Problem[]): Problem[] {
-  const work = ({ code, person, field, sure, others }: Problem) => person || (sure && others && FIELDS.includes(field as Field) && code !== 'name.long' && code !== 'photo.unknown')
-  return [...new Map(problems.filter(work).toReversed().map(p => [p.code.endsWith('.twice') ? `${p.code} ${[p.person, ...p.others!].sort()}` : `${p.code} ${p.field} ${p.person}`, p])).values()].reverse()
+export function toFix(problems: readonly Problem[]): Problem[] {
+  const work = problems.filter(({ person, field, sure, others }) => FIELDS.includes(field as Field) && (person || (sure && others)))
+  return once(work, ({ code, field, person, others }) => [code, ...(code.endsWith('.twice') ? [person, ...others!].sort() : [field, person])].join(' '))
 }
 
-/** The next one below this person in the list, and then again from the top, where a mistake in most of the list stands. */
-export function nextToFix(problems: Problem[], people: Person[], after?: string): Problem | undefined {
-  const place = new Map(people.map((person, i) => [person.id, i])), here = place.get(after ?? '') ?? -1, left = toFix(problems)
+/** For the button at the head of the list: "6 to fix", and when that is done, "2 questions". */
+export function countOf(problems: readonly Problem[]): { fix: number; ask: number } {
+  const all = toFix(problems), fix = all.filter(({ sure }) => sure).length
+  return { fix, ask: all.length - fix }
+}
+
+/** The next one below this person in the list, and then again from the top, where a mistake in most of the list stands. Questions wait until nothing certain is left. */
+export function nextToFix(problems: readonly Problem[], people: Person[], after?: string): Problem | undefined {
+  const place = new Map(people.map((person, i) => [person.id, i])), here = place.get(after ?? '') ?? -1, all = toFix(problems), certain = all.filter(({ sure }) => sure), left = certain.length ? certain : all
   return left.find(({ person }) => (person ? place.get(person)! > here : !after)) ?? left[0]
+}
+
+/** Changes everybody whom a remark about the whole list is about, and nobody else. */
+function forOthers(people: Person[], { others }: Problem, change: (person: Person) => Partial<Person>): Person[] {
+  const about = new Set(others)
+  return people.map(person => (about.has(person.id) ? { ...person, ...change(person) } : person))
+}
+/** "Use first and last name", on cards and greetings. */
+export const shortenAll = (people: Person[], problem: Problem): Person[] =>
+  forOthers(people, problem, ({ nameAr, nameEn }) => ({ short: { ...(nameAr && { nameAr: shortName(nameAr) }), ...(nameEn && { nameEn: shortName(nameEn) }) } }))
+/** "Write them all like Huda Al-Warraq". */
+export const tidyAll = (people: Person[], problem: Problem): Person[] => forOthers(people, problem, ({ nameEn = '' }) => ({ nameEn: tidyName(nameEn) }))
+/** "Remove the second one": of the rows for one person the second goes, whichever of them the remark was opened from. */
+export function withoutSecond(people: Person[], { person, others = [] }: Problem): Person[] {
+  const second = people.filter(({ id }) => id === person || others.includes(id))[1]
+  return people.filter(one => one !== second)
 }
 
 /** The part of a page that a circle goes around. For a photo that is missing it is what stands in its place. A name that is missing has no place, so nothing is circled there. */

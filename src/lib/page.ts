@@ -26,8 +26,8 @@ export const stepsOf = (d: string): [letter: string, numbers: number[]][] =>
 /** Never leaves its box. The marks are made when somebody looks at them: a check of 200 people draws nothing. */
 export type DrawingItem = { kind: 'drawing'; id: string; box: Box; radius: number; opacity: number; readonly marks: Mark[] }
 
-/** ink: the picture in one colour, for a logo on a coloured ground. */
-export type ImageItem = { kind: 'image'; id: string; box: Box; src: string; ink?: string; crop: Box; radius: number; alt: string }
+/** ink: the picture in one colour, for a logo on a coloured ground. full: the whole picture, and crop: the part of it that is seen, both in its own pixels. */
+export type ImageItem = { kind: 'image'; id: string; box: Box; src: string; ink?: string; full: { w: number; h: number }; crop: Box; radius: number; alt: string }
 export type CodeItem = { kind: 'code'; id: string; box: Box; cells: boolean[][]; step: number; color: string } // step: one square
 export type Item = TextItem | ShapeItem | DrawingItem | ImageItem | CodeItem
 

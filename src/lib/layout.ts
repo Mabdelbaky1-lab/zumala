@@ -135,7 +135,7 @@ function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: 
   const picture = ink === wish ? first : kit.picture(src, ink)
   if (!picture) return []
   const [name, other] = layer.from === 'photo' ? [all.nameAr, all.nameEn] : [all.officeAr, all.officeEn], alt = (version === 'en' ? other || name : name || other) ?? ''
-  const image = { kind: 'image' as const, id: layer.id, src, ...(ink && { ink }), radius: layer.radius ?? 0, alt }
+  const image = { kind: 'image' as const, id: layer.id, src, ...(ink && { ink }), full: { w: picture.w, h: picture.h }, radius: layer.radius ?? 0, alt }
   if (!layer.whole) {
     placed.photo = picture
     return [{ ...image, box: now, crop: cover(picture, now) }]

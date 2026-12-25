@@ -13,9 +13,9 @@ export { shortName, tidyName } from './text.ts'
 export { SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from './sample.ts'
 
 // 2. What a careful colleague would say about it
-export { accept, checkLogo, checkPage, checkPeople, circleOn, nextToFix, toFix } from './checks.ts'
+export { accept, checkLogo, checkPage, checkPeople, circleOn, countOf, nextToFix, shortenAll, tidyAll, toFix, withoutSecond } from './checks.ts'
 export {
-  ADJUSTED, changedIn, colleagues, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, making, mendedIn, messageForAll, MOON, namesFound, nextOccasion, noName, partName, PROGRAMS, question, sentence, tidied, TROUBLE, whiteOn,
+  ADJUSTED, changedIn, colleagues, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, linesOf, making, mendedIn, messageForAll, MOON, namesFound, nextOccasion, noName, partName, PROGRAMS, question, sentence, tidied, TROUBLE, whiteOn,
 } from './say.ts'
 
 // 3. The looks, with the choices of the office
@@ -64,7 +64,7 @@ export type { Detail, Details, Field, Office, OfficeField, Person, Version } fro
 export type { Matched } from './photos.ts'
 export type { Country, Phone } from './phone.ts'
 export type { Project, SavedPicture } from './project.ts'
-export type { Said } from './say.ts'
+export type { Act, Line, Said } from './say.ts'
 export type { Offering, Settings } from './settings.ts'
 export type { Signature } from './signature.ts'
 export type { Changed, Given, Piece } from './staff.ts'
