@@ -126,12 +126,13 @@ await onStage(async ({ open, server }) => {
   // ---- Two windows beside each other: both can be seen all the time, and whoever clicks into one sees the newer list
   for (const window of [first, second]) await window.tell('Emulation.setFocusEmulationEnabled', { enabled: true })
   assert.deepEqual([await first.run('document.hidden'), await second.run('document.hidden')], [false, false])
-  await first.play(({ store }) => store.show({ person: 'p1' }))
+  await first.play(({ store }) => store.show({ tab: 'card', person: 'p1', together: true }))
   await second.play(({ store }) => store.change({ people: store.doc.people.toReversed() }))
   await wait(SAVED)
   await first.run(`dispatchEvent(new Event('focus'))`)
   await first.until(`zumala.store.doc.people[0].id === 'p2'`)
-  assert.equal(await first.run('zumala.store.view.person'), 'p1', 'it is the same list, so the same person stays chosen')
+  const { tab, person, together } = await first.run('zumala.store.view')
+  assert.deepEqual([tab, person, together], ['card', 'p1', true], 'it is the same list, so the screen stays as it was')
 
   // ---- Remove everything, from one of them
   await first.run(`localStorage.setItem('other', 1), caches.open('other').then(() => new Promise(done => { indexedDB.open('other').onsuccess = done })).then(() => 1)`) // another project of the same owner, at the same address

@@ -1,9 +1,12 @@
-// Every state that the page can be in, for the tests that look at all of it. Only two are missing, because they come with a
-// download: the bar while it is made, and "ready".
-const FIRST = { tab: 'all', together: false, paper: 'list', slip: undefined, part: undefined, sheet: undefined }
+// Every state that the page can be in, for the tests that look at all of it. Each one is asked for in the way the page itself
+// does it, so whatever belongs to it opens too. "making" and "ready" are missing, because they come with a download.
 const VIEWS = [
-  {}, { together: true }, { paper: 'bring' }, { slip: 'crop' }, { tab: 'card', slip: 'part', part: { page: 'front', id: 'nameEn' } },
-  ...['signature', 'card', 'greeting', 'certificate'].flatMap(tab => [{ tab }, { tab, slip: tab }, { tab, slip: 'look' }]),
+  {}, { slip: 'look' }, { paper: 'bring' },
+  ...['signature', 'card', 'greeting', 'certificate'].flatMap(tab => [{ tab }, { tab, together: true }]),
+  ...[
+    ['card', 'front', 'nameEn'], ['card', 'front', 'photo'], ['card', 'back', 'pleaseAr'], ['greeting', 'square', 'greetingAr'],
+    ['certificate', 'certificate', 'afterAr'],
+  ].map(([tab, page, id]) => ({ tab, part: { page, id } })),
   ...['handout', 'letters', 'privacy', 'about', 'remove'].map(sheet => ({ sheet })),
 ]
 const DRAWN = `new Promise(done => requestAnimationFrame(() => setTimeout(done, 50)))`
@@ -11,7 +14,10 @@ const DRAWN = `new Promise(done => requestAnimationFrame(() => setTimeout(done, 
 /** Shows one state after the other. look gets the name of each. */
 export async function everyView(page, look) {
   for (const view of VIEWS) {
-    await page.play(({ store }, view) => store.show(view), { ...FIRST, ...view })
+    await page.play(({ store }, view) => {
+      store.show({ tab: 'all', place: 'list' }) // closes whatever is open
+      store.show(view)
+    }, view)
     await page.run(DRAWN)
     await look(JSON.stringify(view))
   }

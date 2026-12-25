@@ -11,10 +11,34 @@ import { OPEN } from './open.ts'
 export const SAMPLE = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true } as const satisfies Project
 export const FIRST_VIEW: Omit<View, 'lang'> = { tab: 'all', person: 'p2', together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list' }
 
+/** The slip that is open in a tab as long as nothing on the piece is chosen. */
+const OWN_SLIP = { all: undefined, signature: 'signature', card: 'card', greeting: 'greeting', certificate: 'certificate' } as const
+/** The sheets that take the place of the pieces. On a phone they are the place "Download". */
+const HANDING_OUT: readonly View['sheet'][] = ['handout', 'making', 'ready']
+
 /** How wide the paper is: the whole list, only the names beside an open slip or a large piece, or all the room for a list that comes in. */
 export function paperOf({ paper, tab, slip, sheet }: View): 'list' | 'narrow' | 'wide' {
   if (paper === 'bring') return 'wide'
-  return tab !== 'all' || slip || sheet === 'handout' || sheet === 'making' || sheet === 'ready' ? 'narrow' : 'list'
+  return tab !== 'all' || slip || HANDING_OUT.includes(sheet) ? 'narrow' : 'list'
+}
+
+/**
+ * The view after somebody has asked for something. What belongs to it is decided here, so each part of the page only says what
+ * it wants, and does not have to know what the others have open. What is named always holds.
+ */
+function viewAfter(now: View, next: Partial<View>): View {
+  const to = { ...now }, set = (more: Partial<View>): void => { Object.assign(to, more) }
+  const tab = next.tab ?? (next.slip === 'look' ? 'all' : now.tab), whole = { slip: OWN_SLIP[tab], part: undefined }
+  if (next.tab || next.slip === 'look') set({ ...whole, tab, together: false, paper: 'list', sheet: undefined, place: 'results' })
+  if (next.together) set(whole)
+  if (next.person !== undefined || next.part) set({ together: false })
+  if ('part' in next) set(next.part ? { slip: next.part.id === 'photo' ? 'crop' : 'part' } : whole)
+  if (next.paper === 'bring') set({ sheet: undefined, place: 'list' })
+  if (HANDING_OUT.includes(next.sheet)) set({ place: 'download' })
+  else if ('sheet' in next && now.place === 'download') set({ place: 'results' })
+  if (next.place) set({ sheet: undefined })
+  set(next)
+  return to
 }
 
 const STEPS = 20      // of Undo
@@ -143,7 +167,7 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
       if (said) tell(said)
     },
     show(next) {
-      const to = { ...view, ...next }
+      const to = viewAfter(view, next)
       if (!placesOf(view, to).length) return
       view = to
       news('view')

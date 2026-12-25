@@ -99,9 +99,9 @@ export function keep(store: Store, at = 0): { stop(): void } {
     if (!newer || newer.at <= at) return // a tab that comes to the front looks twice at the same moment
     at = newer.at
     isTaking = isOwn = true // what comes from there does not have to be written again
-    const { person } = store.view
+    const { person, together } = store.view
     try { await store.open(newer.project, newer.pictures) } finally { isTaking = false }
-    if (store.doc.people.some(({ id }) => id === person)) store.show({ person }) // the same list, only newer, so the same person stays chosen
+    if (store.doc.people.some(({ id }) => id === person)) store.show({ person, together }) // the same list, only newer, so the screen stays as it was
   }
 
   const off = [store.on('doc', changed), store.on('pictures', changed)]

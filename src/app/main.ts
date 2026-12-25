@@ -57,7 +57,7 @@ function dress({ view }: Store): void {
 function listen(store: Store): void {
   skip.addEventListener('click', event => {
     event.preventDefault()
-    store.show({ place: 'results' }) // on a phone the results are a place of their own
+    if (store.view.place === 'list') store.show({ place: 'results' }) // on a phone the desk is hidden behind the list
     desk.focus()
   })
   document.addEventListener('keydown', event => {

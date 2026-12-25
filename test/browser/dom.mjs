@@ -355,7 +355,7 @@ await onStage(async ({ open }) => {
       assert.deepEqual(await page.run('[document.documentElement.lang, document.dir]'), [lang, TEXTS[lang].dir])
       assert.deepEqual([await page.fonts('h1, h2'), await page.fonts()], [['Alyamama'], ['Alyamama', 'Readex Pro']], `${where}: the real letters`)
       seen[lang] = []
-      for (const view of [{ tab: 'all' }, { tab: 'card' }, { paper: 'bring', tab: 'all' }, { paper: 'list', place: 'results' }]) {
+      for (const view of [{}, { tab: 'card' }, { paper: 'bring' }, { tab: 'all' }]) {
         await page.run(`zumala.store.show(${JSON.stringify(view)})`)
         seen[lang].push(await page.run(halves))
         assert.ok(await page.run('document.documentElement.scrollWidth <= innerWidth'), `${where}: nothing sticks out at the side`)
@@ -370,6 +370,16 @@ await onStage(async ({ open }) => {
     else assert.deepEqual([list, results].map(halves => halves.map(half => half && half[1])), [[w, 0], [0, w]], `${w} × ${h}: one thing at a time`)
     if (w === 1440) assert.deepEqual([list, narrow, wide].map(([paper]) => paper[1]), [639, 337, 1080], 'as wide as in the design')
   }
+
+  // The first stop of the Tab key leads past the list, on a phone to the place where the results are. It closes nothing.
+  const phone = await open({ w: 390, h: 844, mobile: true })
+  const skipFrom = async view => {
+    await phone.play(({ store }, view) => { store.show(view); document.querySelector('#skip').focus() }, view)
+    await phone.key('Enter')
+    return phone.run(`[document.activeElement.id, document.body.dataset.place, zumala.store.view.sheet ?? 'no sheet']`)
+  }
+  assert.deepEqual(await skipFrom({ place: 'list' }), ['desk', 'results', 'no sheet'])
+  assert.deepEqual(await skipFrom({ sheet: 'handout' }), ['desk', 'download', 'handout'])
 
   // It is a light page, also on a computer that is set to dark
   const photos = []

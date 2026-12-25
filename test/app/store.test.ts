@@ -78,7 +78,7 @@ test('a change that changes nothing is no step and no news', () => {
   store.change({ people: store.doc.people.map(person => ({ ...person })), settings: { ...store.doc.settings } })
   assert.deepEqual([told, store.undo()], [0, false])
   const stop = store.on('view', () => told++)
-  store.show({ tab: 'all' })
+  store.show({ person: store.view.person })
   assert.equal(told, 0)
   store.show({ tab: 'card' })
   stop()
@@ -335,3 +335,50 @@ test('the paper is as wide as the work on it needs', () => {
   for (const sheet of ['letters', 'privacy', 'about', 'remove'] as const) assert.equal(width({ sheet }), 'list', `${sheet} lies over the page, and nothing moves below it`)
   for (const view of [{}, { tab: 'card' }, { slip: 'look' }] as const) assert.equal(width({ ...view, paper: 'bring' }), 'wide', 'a list that comes in needs all the room')
 })
+test('what belongs together on the screen changes together', () => {
+  const store = opened()
+  const name = { page: 'front', id: 'nameEn' } as const, photo = { page: 'front', id: 'photo' } as const, after = { page: 'certificate', id: 'afterAr' } as const
+  /** What is asked for, everything that changes by it, and why. Each line begins where the one before has ended. */
+  const steps: [Partial<View>, Partial<View>, string][] = [
+    [{ sheet: 'privacy' }, { sheet: 'privacy' }, 'a window lies over the page, and nothing changes below it'],
+    [{ sheet: undefined }, { sheet: undefined }, 'nor when it is closed'],
+    [{ tab: 'card' }, { tab: 'card', slip: 'card', place: 'results' }, 'a tab brings its slip, and on a phone the results'],
+    [{ part: name }, { part: name, slip: 'part' }, 'a part that somebody has clicked has a slip of its own'],
+    [{ person: 'p3' }, { person: 'p3' }, 'the next person: the same part stays chosen'],
+    [{ part: photo }, { part: photo, slip: 'crop' }, 'a photo is placed'],
+    [{ part: undefined }, { part: undefined, slip: 'card' }, 'back to all settings of the card'],
+    [{ part: name }, { part: name, slip: 'part' }, 'and to a part again'],
+    [{ together: true }, { together: true, part: undefined, slip: 'card' }, 'all at once: no part is chosen'],
+    [{ lang: 'ar' }, { lang: 'ar' }, 'another language changes nothing else'],
+    [{ person: 'p4' }, { person: 'p4', together: false }, 'a click on one of them makes it large'],
+    [{ sheet: 'handout' }, { sheet: 'handout', place: 'download' }, 'handing out is a place of its own on a phone'],
+    [{ person: 'p5' }, { person: 'p5' }, 'who looks at somebody else is still handing out'],
+    [{ place: 'list' }, { place: 'list', sheet: undefined }, 'who goes to another place is not'],
+    [{ together: true }, { together: true }, 'all at once again'],
+    [{ sheet: 'making' }, { sheet: 'making', place: 'download' }, 'the files are being made'],
+    [{ sheet: 'ready' }, { sheet: 'ready' }, 'and are ready'],
+    [{ sheet: undefined }, { sheet: undefined, place: 'results' }, 'then the results are there again'],
+    [{ sheet: 'handout' }, { sheet: 'handout', place: 'download' }, 'handing out again'],
+    [{ tab: 'greeting' }, { tab: 'greeting', slip: 'greeting', together: false, sheet: undefined, place: 'results' }, 'another tab begins with one piece'],
+    [{ sheet: 'handout' }, { sheet: 'handout', place: 'download' }, 'once more'],
+    [{ tab: 'all', place: 'list', person: 'p12' }, { tab: 'all', slip: undefined, sheet: undefined, place: 'list', person: 'p12' }, '"Fix first": what is named holds, here the list'],
+    [{ slip: 'look' }, { slip: 'look', place: 'results' }, 'logo and colour'],
+    [{ slip: undefined }, { slip: undefined }, 'can be closed'],
+    [{ tab: 'certificate' }, { tab: 'certificate', slip: 'certificate' }, 'the certificate'],
+    [{ place: 'list' }, { place: 'list' }, '"12 chosen": the ticks are in the list, and the tab stays open'],
+    [{ together: true }, { together: true }, 'all certificates'],
+    [{ part: after }, { part: after, slip: 'part', together: false }, 'a part belongs to one piece'],
+    [{ slip: 'look' }, { slip: 'look', tab: 'all', part: undefined, place: 'results' }, 'logo and colour belong to all pieces'],
+    [{ sheet: 'handout' }, { sheet: 'handout', place: 'download' }, 'and a last time'],
+    [{ paper: 'bring' }, { paper: 'bring', sheet: undefined, place: 'list' }, 'a list comes in'],
+    [{ tab: 'all' }, { slip: undefined, paper: 'list', place: 'results' }, 'and is there'],
+    [{ tab: 'all' }, {}, 'what is there already is no news'],
+  ]
+  for (const [asked, changed, why] of steps) {
+    const before = store.view
+    store.show(asked)
+    const names = Object.keys(before) as (keyof View)[]
+    assert.deepEqual(Object.fromEntries(names.filter(name => store.view[name] !== before[name]).map(name => [name, store.view[name]])), changed, why)
+  }
+})
+
