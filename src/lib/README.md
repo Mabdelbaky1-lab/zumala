@@ -18,7 +18,7 @@ node test/browser/everyone.mjs    the page for colleagues, used the way a collea
 
 `npm run agree -- webkit` does the same in the engine of Safari, on a Mac with Xcode, and `npm run agree -- greeting letters` checks only these kinds. `folders` and `ends` know `webkit` too. `SLOWER=4 npm run measure` slows the processor down four times.
 
-Contents: 1 The idea. 2 The data. 3 What the screens call. 4 From each thing on the screens to its call. 5 The looks. 6 How a look is written. 7 Type and fonts. 8 Colour and logo. 9 The remarks. 10 Phone numbers. 11 Dates and printed words. 12 Safety. 13 Decisions that are not obvious. 14 What is proven. 15 What is not proven. 16 The files.
+Contents: [1 The idea](#1-the-idea) · [2 The data](#2-the-data) · [3 What the screens call](#3-what-the-screens-call) · [4 From each thing on the screens to its call](#4-from-each-thing-on-the-screens-to-its-call) · [5 The looks](#5-the-looks) · [6 How a look is written](#6-how-a-look-is-written) · [7 Type and fonts](#7-type-and-fonts) · [8 Colour and logo](#8-colour-and-logo) · [9 The remarks](#9-the-remarks) · [10 Phone numbers](#10-phone-numbers) · [11 Dates and printed words](#11-dates-and-printed-words) · [12 Safety](#12-safety) · [13 Decisions that are not obvious](#13-decisions-that-are-not-obvious) · [14 What is proven](#14-what-is-proven) · [15 What is not proven](#15-what-is-not-proven) · [16 The files](#16-the-files)
 
 ## 1. The idea
 
@@ -188,7 +188,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 
 Show the code of a mail in an `iframe` with `srcdoc` and `sandbox`, never in the page itself.
 
-**Your name, woven.** Every name becomes its own band. These calls give the band alone, as a `Page` for `draw` and `pngOf`:
+**Your name, woven.** Every name becomes its own band, inspired by Sadu weaving. These calls give the band alone, as a `Page` for `draw` and `pngOf`:
 
 | Call | Result |
 | --- | --- |
@@ -500,7 +500,7 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 | What Excel has destroyed is said, never guessed. | A wrong number on a card is worse than none. |
 | Letters that Windows has garbled are put right only when nothing but ordinary letters comes out. | The same: a name that is only nearly right is a wrong name. |
 | The second download is remembered piece by piece. | With one common mark a change of the greeting would say that everybody needs a new card. |
-| A greeting for the Founding Day is not proposed in the middle of Ramadan by a rule for that year, but because every greeting stays for a week. | The calendar moves. A list of exceptions would be wrong in the next year. |
+| A week after its day a greeting makes room for the next one, also in the middle of Ramadan. | In 2027 the Founding Day falls into Ramadan. A rule for that one year would be wrong in the next. |
 | The page for everyone asks for nothing newer than iOS 16.0. | Everybody has to open it, also with an old phone. What is older still reads one sentence that says so. |
 | The functions of the library are pure wherever they can be. | Most of it runs in Node, so 294 tests need no browser. |
 
@@ -520,11 +520,11 @@ Seen on 25 December 2026 on one Mac (Apple M5, macOS 27.3, Node 26.13, Chrome 15
 
 Made on purpose: letters that are not joined, in 259 words, and phone numbers without their direction marks, in 13 lines. All were found. It takes about 90 seconds.
 
-**The names, `npm run names`.** 200 invented names of two to four parts, as they stand in lists in Riyadh, in every look, in Arabic, in English and in both, for five occasions, with and without a photo: 105,600 pages in about a minute. No letter leaves its place, no two parts touch, and every name is large enough to be read, but for eight names on the narrow card Weave with two languages (seven of them only without a photo). The page says so about each of them, and offers a shorter form.
+**The names, `npm run names`.** 200 invented names of two to four parts, built the way names are in an office in Riyadh, in every look, in Arabic, in English and in both, for five occasions, with and without a photo: 105,600 pages in about a minute. No letter leaves its place, no two parts touch, and every name is large enough to be read, but for eight names on the narrow card Weave with two languages (seven when there is no photo, one beside a photo). The page says so about each of them, and offers a shorter form.
 
 **Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. The same check finds 209 places when one rule after the other is taken away.
 
-**Words, `npm run words`.** 7,725 texts in the program, 968 on the page, 2,392 on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
+**Words, `npm run words`.** 7,724 texts in the program, 968 on the page, 2,392 on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
 
 **The files, `node test/browser/folders.mjs`.** Everything for five difficult people is there, in the right size, under names that Windows and macOS accept, in Chrome and in the engine of Safari. The sizes that are told before the download are right within 12 %. Seven logos lose their white box and their margin, and keep their colours. The programs of macOS open the ZIP, the PDF (cards of 53.98 × 85.60 mm with 3 mm around them), the pictures and the Excel file, and Python reads the ZIP too.
 
@@ -532,19 +532,19 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 **Without a browser, `npm test`.** 294 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
 
-**Speed, `npm run measure 30 200`.** The slowest step decides how a page feels, so the longest moment without an answer is measured too:
+**Speed, `npm run measure`.** The slowest step decides how a page feels, so the longest moment without an answer is measured too:
 
 | | 30 people | 200 people |
 | --- | --- | --- |
-| Layout and all checks | 0.03 s | 0.14 s |
-| One greeting as a picture | 0.01 s, 93 KB | 0.01 s |
-| Page for everyone, without its fonts | 0.52 s, 308 KB | 0.61 s, 367 KB |
-| Greetings, two each | 0.99 s, 6.0 MB | 6.7 s, 39.8 MB |
-| Cards for the print shop | 0.83 s, 12.4 MB | 5.7 s, 80.6 MB |
-| Folder for each person | 3.7 s, 33.2 MB | 24.8 s, 220 MB |
-| Everything in one ZIP | 1.4 s, 17.3 MB | 9.4 s, 106 MB |
-| Longest moment without an answer | 0.03 s | 0.14 s, while all are checked at once |
-| Most memory | 890 MB | 888 MB |
+| Layout and all checks | 0.02 s | 0.14 s |
+| One greeting as a picture | 0.02 s, 93 KB | 0.01 s |
+| Page for everyone, without its fonts | 0.54 s, 314 KB | 0.61 s, 373 KB |
+| Greetings, two each | 1.0 s, 6.0 MB | 6.7 s, 39.8 MB |
+| Cards for the print shop | 0.8 s, 12.4 MB | 5.2 s, 80.6 MB |
+| Folder for each person | 3.6 s, 33.2 MB | 21.9 s, 220 MB |
+| Everything in one ZIP | 1.4 s, 17.3 MB | 9.1 s, 106 MB |
+| Longest moment without an answer | 0.03 s | 0.14 s, while everybody is checked at once |
+| Most memory | 953 MB | 949 MB |
 
 The first look at the sample, with its fonts, its pictures and all checks, is ready after 0.7 s.
 
@@ -557,8 +557,9 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 - The Arabic was not read by a native reader yet. One should read all of it once, best somebody from an office in Riyadh.
 - The logo reader was tested with drawn logos and one photo of a sign. A soft shadow or a colour gradient behind a logo is the hard case.
 - A preview inside a mail or chat app may not run the page for everyone. Then it shows a line that says so.
-- 200 people need up to 0.9 GB of memory, which may be too much for a phone. There offer the page for everyone and single pictures.
-- On the narrow card Weave with two languages, 8 of 200 long names get letters that are hard to read, and the page says so. Four others have a line that ends with "bin".
+- Making the files takes up to 1 GB of memory, for 30 people as for 200. That may be too much for a phone. There offer the page for everyone and single pictures.
+- On the narrow card Weave with two languages, 8 of 200 long names get letters that are hard to read, and the page says so. Four names have a line there that ends with "bin" when there is no photo.
+- An Arabic job title of more than about 45 letters gets too small on the two-language card Weave. From about 55 letters on it also gets too small on Letter, and comes close to the staff number on Axis. The page says so, and the office has to shorten it.
 - The invented company names (Ghaima Shades, and two more in the tests) were searched only once. Search again before the page goes public.
 
 ## 16. The files

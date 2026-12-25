@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 const at = (path: string) => new URL(`../../${path}`, import.meta.url), read = (path: string) => readFileSync(at(path), 'utf8')
 const GUIDE = read('src/lib/README.md')
 const chapter = (number: number) => new RegExp(`^## ${number}\\. [^]*?(?=^## |(?![^]))`, 'm').exec(GUIDE)![0]
-const wordsIn = (text: string) => new Set(text.match(/[\w.-]+/g))
+const wordsIn = (text: string) => new Set(text.match(/[\w-]+/g))
 const codeIn = (text: string) => [...text.matchAll(/```[^]*?```|`[^`]+`/g)].join(' ')
 
 /** What index.ts exports: functions, constants and types. */
@@ -15,7 +15,7 @@ const GIVEN = [...read('src/lib/index.ts').matchAll(/^export (?:type )?\{([^}]+)
   .filter(Boolean)
 
 test('the guide names everything that the library gives', () => {
-  const named = new Set(codeIn(GUIDE).match(/\w+/g))
+  const named = wordsIn(codeIn(GUIDE))
   assert.ok(GIVEN.length > 120)
   assert.deepEqual(GIVEN.filter(name => !named.has(name)), [])
 })
@@ -39,7 +39,8 @@ test('its commands, files and modules exist', () => {
   const files = GUIDE.match(/\b(?:src|test|tools|fonts)\/[\w./-]*\w/g)!
   assert.ok(files.length > 15)
   assert.deepEqual(files.filter(file => !existsSync(at(file))), [])
-  const modules = readdirSync(at('src/lib')).filter(file => file.endsWith('.ts')).map(file => file.slice(0, -3)), named = wordsIn(chapter(16))
+  const modules = readdirSync(at('src/lib')).filter(file => file.endsWith('.ts')).map(file => file.slice(0, -3))
+  const named = wordsIn(chapter(16))
   assert.deepEqual(modules.filter(name => !named.has(name)), [])
   assert.match(GUIDE, new RegExp(`\\b${modules.length} files\\b`))
 })
