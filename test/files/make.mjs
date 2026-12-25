@@ -3,6 +3,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { mock } from 'node:test'
 import { chrome } from '../../tools/chrome.mjs'
+import { portrait } from '../../src/lib/portrait.ts'
 import { openProof } from '../browser/open.mjs'
 import { lists } from './lists.ts'
 
@@ -42,6 +43,8 @@ const PHOTOS = {
   '0129.jpg': 29,
   '0130.jpg': 30,
 }
+/** The sample has no photo of Rowena. This is the one that she sends when somebody asks her. */
+const ROWENA = portrait({ kind: 'long', skin: 2, wear: '#7a3f4b', shirt: '#f4ead8', hair: '#1a1310' })
 
 const TEAL = '#0f5c5a', SUN = '#e08a2c', WHITE = '#ffffff', BLACK = '#000000'
 const svg = (w, h, inside) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inside}</svg>`
@@ -109,6 +112,7 @@ const browser = await chrome()
 try {
   const { page } = await openProof(browser)
   for (const [name, place] of Object.entries(PHOTOS)) await write(`photos/${name}`, await page.run(`proof.photoFile('p${place}', 500)`))
+  await write('rowena.jpg', await page.run(`proof.pictureFile(${JSON.stringify(ROWENA)}, 'image/jpeg')`))
   for (const [name, drawing] of Object.entries(LOGOS)) {
     const type = name.endsWith('.png') ? 'png' : 'jpeg'
     if (name.endsWith('.svg')) await writeFile(at(`logos/${name}`), drawing)

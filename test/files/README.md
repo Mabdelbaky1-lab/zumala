@@ -25,6 +25,7 @@ Drop any of these files on the page to see what it makes of them. `test/lib/offi
 | File | What for |
 | --- | --- |
 | `photos/` | 30 drawn portraits for the sample office, named the way people name such files: `0102.jpg`, `120.jpg`, `0115 Hamdi.JPG`, `IMG_0117 (2).jpg`, `ندى الكحال.jpg`. 28 find their owner. `IMG_4471.jpg` could be anybody, and `waleed (1).jpg` is a second one of Waleed. Rowena has none, and `0125.jpg` is too small for print |
+| `rowena.jpg` | The photo that is missing there. Rowena's card has a red circle until somebody chooses this file |
 | `logos/two-colours.svg`, `with-name.svg` | A sign in two colours, and the same with a name beside it |
 | `logos/from-illustrator.svg` | The first one, saved by a program that adds an element of its own. A browser shows such a drawing, but nothing that was made from it could be saved |
 | `logos/white-box.jpg` | A logo in a white box with a wide margin |

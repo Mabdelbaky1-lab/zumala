@@ -1,5 +1,6 @@
 // The photos and logos of test/files: draws them for make.mjs, and says what the library sees in a logo.
 import { loadLogo } from '../../src/lib/browser.ts'
+import { PLAIN } from '../../src/lib/canvas.ts'
 import { here, person } from './office.ts'
 
 /** The photo of somebody of the sample, so many pixels high at most. */
@@ -16,7 +17,7 @@ export const pictureFile = (svg: string, type: string): Promise<string> => new P
 
 function fileOf(image: CanvasImageSource, w: number, h: number, type: string): string {
   const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
-  canvas.getContext('2d')!.drawImage(image, 0, 0, w, h)
+  canvas.getContext('2d', PLAIN)!.drawImage(image, 0, 0, w, h)
   return canvas.toDataURL(type, 0.8).split(',')[1]!
 }
 

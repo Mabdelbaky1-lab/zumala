@@ -132,6 +132,12 @@ test('28 of the 30 photos are found by their names', () => {
   ])
   for (const name of files) assert.deepEqual(sizeOf(bytesOf(`photos/${name}`)), name === '0125.jpg' ? [118, 148] : [400, 500], name)
 })
+
+test('and the one that the sample still misses is found by the first name alone', () => {
+  assert.deepEqual([...matchPhotos(['rowena.jpg'], SAMPLE_PEOPLE).found], [['p7', 'rowena.jpg']])
+  assert.deepEqual(sizeOf(bytesOf('rowena.jpg')), [480, 600])
+})
+
 /** Width and height stand behind the mark FF C0 of a JPG. */
 function sizeOf(jpg: Uint8Array): [number, number] {
   const at = jpg.findIndex((byte, i) => byte === 0xff && jpg[i + 1] === 0xc0), view = new DataView(jpg.buffer)
