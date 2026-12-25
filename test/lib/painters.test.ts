@@ -142,6 +142,19 @@ test('screen and print are the same drawing: every point moves by the same facto
   }
 })
 
+test('every line is written in one piece, exactly where the layout has put it', () => {
+  // In two pieces, the Arabic letters at the seam would not be joined.
+  const place = (words: unknown, x: number, y: number) => [words, x.toFixed(6), y.toFixed(6)]
+  for (const look of PAGES) {
+    const page = layout(dressed(look), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper), { pen, calls } = record()
+    paint(page, pen, { scale: 2, picture: name => name })
+    assert.deepEqual(
+      calls.filter(({ name }) => name === 'fillText').map(({ numbers, other }) => place(other[0], numbers[0]!, numbers[1]!)),
+      textsOf(page).flatMap(({ lines }) => lines.map(({ text, x, base }) => place(text, 2 * (x + page.bleed), 2 * (base + page.bleed)))),
+      titleOf(look))
+  }
+})
+
 test('wide letters stand where a browser puts them, also those that a font sets closer together', () => {
   const widthOf = (line: string) => line.length / 2 - (line.includes('TO') ? 0.1 : 0), { pen, calls } = record(widthOf)
   const page = layout(card([text('t', 5, 5, 60, 12, ['TOP'], { size: 10, spacing: 0.2 })]), {}, { ...paper, width: widthOf })
@@ -186,6 +199,21 @@ test('QR codes: the smallest size that holds the text, and a pattern that two re
   assert.equal(qr('x'.repeat(2332)), undefined)
   const rows = qr('هدى https://example.com')!.map(row => row.map(dark => (dark ? 1 : 0)).join(''))
   assert.equal(crc32(new TextEncoder().encode(rows.join('\n'))), 1250244505) // read by Vision and by Core Image, two readers of Apple
+})
+
+test('a code stands in the middle of a white field, four squares away from every edge', () => {
+  const design = card([{ id: 'q', kind: 'code', holds: 'contact', color: '#112233', box: { x: 10, y: 10, w: 30, h: 30 } }])
+  const page = layout(design, detailsOf({ id: '1', nameEn: 'Huda' }), paper), { pen, calls } = record(), [code] = page.items
+  assert.ok(code?.kind === 'code')
+  paint(page, pen, { scale: 1, picture: () => undefined })
+  const boxes = (kind: string) => calls.filter(({ name }) => name === kind).map(({ numbers }) => numbers), [field] = boxes('roundRect')
+  const near = (is: number, wanted: number) => assert.ok(Math.abs(is - wanted) < 1e-9, `${is}, not ${wanted}`)
+  assert.deepEqual(calls.find(({ name }) => name === 'fill')!.other, ['#ffffff', 1])
+  assert.deepEqual(field, [code.box.x + page.bleed, code.box.y + page.bleed, code.box.w, code.box.h, 0])
+  for (const [from, size] of [[0, 2], [1, 3]] as const) {
+    near(Math.min(...boxes('rect').map(square => square[from]!)), field![from]! + 4 * code.step)
+    near(Math.max(...boxes('rect').map(square => square[from]! + square[size]!)), field![from]! + field![size]! - 4 * code.step)
+  }
 })
 
 // ---- the files

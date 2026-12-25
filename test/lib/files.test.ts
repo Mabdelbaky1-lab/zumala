@@ -3,11 +3,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readColumns } from '../../src/lib/columns.ts'
+import { contactCard } from '../../src/lib/contact.ts'
 import { fileName, unique } from '../../src/lib/files.ts'
 import { mainSheet, openList, openText, type List } from '../../src/lib/list.ts'
 import { ListError } from '../../src/lib/list-error.ts'
 import { rowsOf, takePeople } from '../../src/lib/people.ts'
-import { FIELDS, type Field, type Person } from '../../src/lib/person.ts'
+import { detailsOf, FIELDS, type Field, type Person } from '../../src/lib/person.ts'
 import { matchPhotos } from '../../src/lib/photos.ts'
 import { isProject, openProject, saveProject, type Project } from '../../src/lib/project.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
@@ -174,6 +175,22 @@ const PROJECT: Project = {
     greeting: { day: '2026-11-30', people: PEOPLE.slice(0, 1), look: 0 },
   },
 }
+
+test('a person as a contact: the lines that every phone understands, in the wanted language or in the one that is there', () => {
+  const office = { ...SAMPLE_OFFICE, officePhone: '+966 00 123 4500' }
+  const huda: Person = { ...PEOPLE[0]!, titleAr: 'مديرة العمليات', titleEn: 'Operations Manager, North', mobile: '+966 00 123 4518' }
+  const contact = (person: Person, lang?: 'ar' | 'en') => contactCard(detailsOf(person, office), lang).split('\r\n')
+  assert.deepEqual(contact(huda), [
+    'BEGIN:VCARD', 'VERSION:3.0', 'N:Al-Warraq;Huda', 'FN:Huda Al-Warraq', 'ORG:Ghaima Shades', 'TITLE:Operations Manager\\, North',
+    'TEL;TYPE=CELL:+966001234518', 'EMAIL:huda.w@example.com', 'END:VCARD', '',
+  ])
+  assert.deepEqual(contact({ ...huda, phone: '+966 00 123 4518', mobile: undefined, email: undefined }, 'ar'), [
+    'BEGIN:VCARD', 'VERSION:3.0', 'N:الوراق;هدى', 'FN:هدى الوراق', 'ORG:غيمة للمظلات', 'TITLE:مديرة العمليات',
+    'TEL;TYPE=WORK:+966001234518', 'END:VCARD', '',
+  ])
+  assert.equal(contact(PEOPLE[2]!, 'ar')[3], 'FN:Shafiq Mondal')
+  assert.deepEqual(contact({ id: 'p5', number: '0111' }), [''], 'nobody without a name stands in a phone book')
+})
 
 test('a project file brings everything back', async () => {
   const file = new Blob([Uint8Array.of(1, 2, 3)])
