@@ -15,6 +15,7 @@ import { FIELD_NAMES } from '../../src/lib/say.ts'
 import { START, type Settings } from '../../src/lib/settings.ts'
 import { writeXlsx } from '../../src/lib/xlsx.ts'
 import { ZipWriter } from '../../src/lib/zip.ts'
+import { newerIn } from '../browser/old.ts'
 
 const PEOPLE: Person[] = [
   { id: 'p1', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq', number: '0102', email: 'huda.w@example.com' },
@@ -135,14 +136,11 @@ test('a project file that cannot be opened says why', async () => {
 })
 
 test('nothing asks for a browser newer than Chrome 110, Firefox 115 and Safari 16', () => {
-  // Names from the tables of MDN. A look-behind in a pattern would stop the whole script, not only its line.
-  const newer = [/\b(Map|Object)\.groupBy\b/, /\(\?<[=!]/, /\(\?[ims-]+:/, /\bwithResolvers\b/, /\bPromise\.try\b/, /\bArray\.fromAsync\b/, /\bIterator\b/, /\bstatic \{/, /\bIntl\.(Segmenter|DurationFormat)\b/, /\bRegExp\.escape\b/,
-    /\.(union|intersection|difference|symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom|isWellFormed|toWellFormed|toBase64|toHex)\(/, /\bfromBase64\b/, /\bSymbol\.(async)?[dD]ispose\b/, /\bAbortSignal\.any\b/,
-    /(\.(values|keys|entries)\(\)|\bmatchAll\([^()]*\))\.(map|filter|some|every|find|reduce|flatMap|forEach|take|drop|toArray)\(/]
+  const written = [/\(\?<[=!]/, /\(\?[ims-]+:/, /\bstatic \{/, /\bSymbol\.(async)?[dD]ispose\b/] // a look-behind in a pattern would stop the whole script, not only its line
   const folder = new URL('../../src/lib/', import.meta.url), found: string[] = []
   for (const name of readdirSync(folder).filter(name => name.endsWith('.ts'))) {
     const code = readFileSync(new URL(name, folder), 'utf8').replace(/\/\*\*[^]*?\*\/|\/\/ .*/g, '')
-    for (const pattern of newer) if (pattern.test(code)) found.push(`${name}: ${pattern.exec(code)![0]}`)
+    for (const newer of [...newerIn(code), ...written.flatMap(pattern => pattern.exec(code)?.[0] ?? [])]) found.push(`${name}: ${newer}`)
   }
   assert.deepEqual(found, [])
 })

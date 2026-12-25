@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { chrome } from '../../tools/chrome.mjs'
 import { readPng } from '../../tools/pixels.mjs'
+import { PHONE_OF_2022 } from './old.ts'
 import { askedNobody, openProof } from './open.mjs'
 
 const STRANGER = {
@@ -16,12 +17,6 @@ const shown = `[...document.querySelectorAll('.people li')].filter(li => !li.hid
 const buttonWith = text => `[...document.querySelectorAll('button')].find(b => b.textContent === '${text}')`
 const type = (into, text) => `(i => { i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')) })(${into})`
 const drawn = `document.querySelector('.picture canvas')`, framed = `document.querySelector('iframe').style.height`, samePicture = (a, b) => Buffer.from(readPng(a).pixels).equals(Buffer.from(readPng(b).pixels))
-
-/** What came after Chrome 110, Firefox 115 and Safari 16. A phone that is as old as that does not have it. */
-const PHONE_OF_2022 = `
-  for (const [on, names] of [[Map, 'groupBy'], [Object, 'groupBy'], [Promise, 'withResolvers try'], [Array, 'fromAsync'], [RegExp, 'escape'], [Intl, 'DurationFormat'], [AbortSignal, 'any'],
-    [Set.prototype, 'union intersection difference symmetricDifference isSubsetOf isSupersetOf isDisjointFrom'], [String.prototype, 'isWellFormed toWellFormed'], [Uint8Array.prototype, 'toBase64 toHex'],
-    [Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]())), 'map filter some every find reduce flatMap forEach take drop toArray']]) for (const name of names.split(' ')) delete on[name]`
 
 const browser = await chrome()
 try {
