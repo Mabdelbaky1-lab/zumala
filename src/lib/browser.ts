@@ -180,13 +180,16 @@ async function drawnOnce(image: HTMLImageElement, file: Blob): Promise<CanvasRen
   return pen
 }
 
-/** An image element keeps the small file and unpacks it when it is drawn. 200 unpacked photos would take 600 MB. */
-async function imageOf(file: Blob): Promise<HTMLImageElement> {
+/**
+ * An image element keeps the small file and unpacks it when it is drawn. 200 unpacked photos would take 600 MB. We do not wait for
+ * decode(): Chrome answers that only when somebody looks at the tab, and many people open a link behind the page that they are reading.
+ */
+const imageOf = (file: Blob): Promise<HTMLImageElement> => new Promise((done, failed) => {
   const image = new Image()
+  image.onload = () => done(image)
+  image.onerror = () => { URL.revokeObjectURL(image.src); failed(new Error('This is not a picture.')) }
   image.src = URL.createObjectURL(file)
-  try { await image.decode() } catch (error) { URL.revokeObjectURL(image.src); throw error }
-  return image
-}
+})
 
 function isSolid(pen: CanvasRenderingContext2D): boolean {
   const { data } = pen.getImageData(0, 0, pen.canvas.width, pen.canvas.height)
