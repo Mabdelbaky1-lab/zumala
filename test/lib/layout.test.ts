@@ -123,12 +123,52 @@ test('a stack closes the gap of a missing line and stays at the top, in the midd
 })
 
 test('a name that shrank to two lines stays in its box, so it never runs into the job title', () => {
-  const design = card([text('n', 5, 10, 20, 7, [{ field: 'nameEn' }], { size: 4, min: 0.4 }), text('t', 5, 17, 20, 4, ['x'], { size: 3 })])
+  const design = card([text('n', 5, 10, 20, 9, [{ field: 'nameEn' }], { size: 4, min: 0.4 }), text('t', 5, 19, 20, 4, ['x'], { size: 3 })])
   for (const nameEn of ['Huda', 'Abdulrahman Abdulaziz', 'Abdulrahman bin Abdulaziz Al-Sharabati']) {
-    const { lines, box } = words(design, { nameEn }, 'n')
-    assert.ok(lines.at(-1)!.base <= box.y + box.h + 1e-9, nameEn)
+    const { lines, box, size } = words(design, { nameEn }, 'n')
+    assert.ok(lines.at(-1)!.base + paper.ink('', '', 0).down * size <= box.y + box.h + 1e-9, nameEn)
     assert.ok(nameEn === 'Huda' || lines.length > 1)
   }
+})
+
+// ---- long names
+
+/** What becomes of a name that grows word by word: each way of setting it once, in the order in which they come. */
+const ways = (design: Design, word: string, field: 'nameAr' | 'nameEn') => {
+  const items = Array.from({ length: 30 }, (_, i) => words(design, { [field]: Array(i + 1).fill(word).join(' ') }, 'n'))
+  return { items, seen: [...new Set(items.map(({ lines, fit }) => `${lines.length} ${fit}`))] }
+}
+
+test('a long name gets a little smaller, then takes two lines, then smaller letters again, and is too long only when it is hard to read', () => {
+  for (const [field, word, scale, size, h] of [['nameEn', 'Abe', 1, 4, 9], ['nameEn', 'Abe', 1, 3.6, 8.5], ['nameAr', 'هدى', 1.14, 4, 11.5]] as const) { // room for two lines and not for three
+    const { items, seen } = ways(card([text('n', 5, 5, 40, h, [{ field }], { face: 'name', size, oneLine: true })]), word, field), least = 2.6 * scale
+    assert.deepEqual(seen.slice(0, 5), ['1 as designed', '1 smaller', '2 as designed', '2 smaller', '2 too long'], field)
+    for (const { lines, fit, size, full } of items) {
+      if (fit !== 'too long') assert.ok(size >= least - 1e-9, `${field}: ${size}`)
+      else assert.ok(size < least, `${field}: ${size} can still be read`)
+      if (lines.length === 1 && fit === 'smaller') assert.ok(size >= full * 0.66 && size >= least * 1.15 - 1e-9, `${field}: ${size} is broken into two lines instead`)
+    }
+  }
+})
+
+test('the reading size is for names on cards and greetings: 2.6 mm and 22 px, and Arabic a little more', () => {
+  const smallest = (design: Design, field: string) => Math.min(...ways(design, 'Abe', field as 'nameEn').items.filter(({ fit }) => fit !== 'too long').map(({ size }) => size))
+  const greeting = (words: object[], more: object) => dress({ id: 'g', kind: 'greeting', w: 1080, h: 1080, layers: [text('n', 100, 100, 300, 60, words as { field: string }[], { face: 'name', size: 40, ...more })] }, { colour: COLOUR })
+  const certificate = dress({ id: 'c', kind: 'certificate', w: 297, h: 210, layers: [text('n', 20, 20, 60, 14, [{ field: 'nameEn' }], { size: 10, min: 0.35 })] }, { colour: COLOUR })
+  assert.ok(smallest(greeting([{ field: 'nameEn' }], { min: 0.9 }), 'nameEn') < 23, 'whatever the look says')
+  assert.ok(smallest(greeting([{ field: 'nameEn' }], {}), 'nameEn') >= 22)
+  const other = words(greeting([{ field: 'titleEn' }], { min: 0.9 }), { titleEn: 'Abe Abe Abe Abe Abe' }, 'n')
+  assert.deepEqual([other.fit, other.size > 22], ['too long', true], 'other words keep the limit of the look')
+  assert.ok(smallest(certificate, 'nameEn') >= 3.5 - 1e-9, 'a name on a certificate begins large, so it stops earlier')
+  const small = words(card([text('n', 5, 5, 40, 4, [{ field: 'nameEn' }], { size: 2 })]), { nameEn: 'Huda' }, 'n')
+  assert.equal(small.fit, 'as designed', 'a look may print a name small on purpose')
+})
+
+test('a text that had to shrink to two lines stays in its box, with everything that hangs below its last line', () => {
+  const design = card([text('t', 5, 5, 20, 7, [{ field: 'titleEn' }], { size: 3 })]), [short, long] = ['Nurse', 'Assistant Manager for Sales'].map(titleEn => words(design, { titleEn }, 't')) as [TextItem, TextItem]
+  assert.deepEqual([long.lines.length, long.fit], [2, 'smaller'])
+  assert.ok(long.lines[1]!.base + paper.ink('', '', 0).down * long.size <= 12 + 1e-9)
+  assert.ok(long.lines[0]!.base <= short.lines[0]!.base && long.lines[0]!.base >= 5 + long.size - 1e-9, 'the first line may climb, but not out of the box')
 })
 
 test('pictures: a photo fills its frame, a logo is never cropped, a missing one leaves no hole', () => {

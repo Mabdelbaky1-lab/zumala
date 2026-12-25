@@ -68,6 +68,13 @@ test('on every card nothing touches, and all words stay 3 mm away from the cut',
   }
 })
 
+test('in an upright greeting a phone covers no word, no photo and no logo', () => { // it writes over the ends of the picture: 250 px above, 270 px below
+  for (const look of PAGES.filter(({ part }) => part === 'upright')) for (const day of OCCASIONS) for (const { page, title } of each(look, { day }, FEW)) for (const item of page.items) {
+    if (item.kind !== 'text' && item.kind !== 'image') continue
+    for (const { y, h } of item.kind === 'text' ? letterBoxes(item) : [item.box]) assert.ok(y >= 250 && y + h <= page.h - 270, `${title}: ${item.id} from ${y} to ${y + h}`)
+  }
+})
+
 test('the back of a card says nothing about a person, so a print shop needs it only once', () => {
   for (const look of PAGES.filter(({ part }) => part === 'back')) for (const version of VERSIONS) {
     const design = dressed(look, { version }), back = JSON.stringify(layout(design, detailsOf({ id: '' }, SAMPLE_OFFICE), paper))

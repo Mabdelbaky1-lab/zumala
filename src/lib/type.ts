@@ -5,7 +5,7 @@
 const NAMES = 'Alyamama, Tahoma, Arial, sans-serif'
 const TEXT = 'Readex Pro, Tahoma, Arial, sans-serif'
 const HAND = 'Aref Ruqaa, Tahoma, Arial, sans-serif'
-const MAIL = 'Tahoma, Arial, sans-serif' // what every computer has: a mail brings no fonts along
+const MAIL = 'Tahoma,Arial,sans-serif' // what every computer has: a mail brings no fonts along, and Gmail counts its letters
 
 /**
  * scale: Arabic size for an English size of 1. lead: line step for a size of 1.

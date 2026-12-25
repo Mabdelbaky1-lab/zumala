@@ -7,11 +7,8 @@ import type { Version } from './person.ts'
 import type { Lang } from './text.ts'
 
 const SHORT = 53.98, LONG = 85.6, end = { align: 'end' } as const
-/**
- * The letters of a name are large, so a long name may shrink further than other words before anybody has trouble to read it.
- * Where two languages share a narrow card, names of three parts stay on one line, never below 6 points. Longer ones take two.
- */
-const name = { min: 0.35 } as const, oneLine = (share: number) => ({ ...name, oneLine: share })
+/** A name: rather a little smaller than broken, and one that takes two lines keeps clear of what stands above and below. */
+const mid = { stand: 'middle', oneLine: true } as const, low = { stand: 'bottom', oneLine: true } as const
 const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
 /** The name of the office, small and in one place: the Arabic one, or the English one on an English card and where there is no other. */
 const office = (w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end'): Layer[] => [
@@ -25,17 +22,17 @@ const weaveFront: Look = { id: 'weave', kind: 'card', part: 'front', w: SHORT, h
   shape('ground', '', full(SHORT, LONG), 'cream'),
   // with a photo: a narrow band, and the photo fills everything beside it
   ...bySide(SHORT, 'photo', [52.4, -3, 4.6, 91.6], (w, at) => shape('edge', w, at, 'edge')), ...bySide(SHORT, 'photo', [40.5, -3, 13.48, 91.6], (w, at) => band(w, at, { turn: true, cap: true })),
-  ...bySide(SHORT, 'photo', [-3, -3, 43.5, 48], (w, at) => photo(w, at)),
+  ...bySide(SHORT, 'photo', [-3, -3, 43.5, 46.4], (w, at) => photo(w, at)),
   // without a photo: the band is the picture
   ...bySide(SHORT, '!photo', [51.4, -3, 5.6, 91.6], (w, at) => shape('edge', w, at, 'edge')), ...bySide(SHORT, '!photo', [33, -3, 20.98, 91.6], (w, at) => band(w, at, { turn: true, cap: true })),
   // both languages: everything leans on the band
-  text('nameAr', 'both photo', [3.5, 49, 34, 7.3], ['$nameAr'], 'name', 5.5, 'ink', name), text('nameEn', 'both photo', [3.5, 57.4, 34, 5.4], ['$nameEn'], 'name', 4, 'ink', { ...oneLine(0.55), ...end }),
-  text('titleAr', 'both photo', [3.5, 64.6, 34, 3.4], ['$titleAr'], 'text', 2.45, 'brandText'), text('titleEn', 'both photo', [3.5, 68.7, 34, 6.2], ['$titleEn'], 'text', 2.3, 'brandText', end),
-  text('firstAr', 'both !photo', [3.5, 37.4, 26.5, 9], ['$firstAr'], 'big', 7, 'ink', name), text('restAr', 'both !photo', [3.5, 47.4, 26.5, 6], ['$restAr'], 'name', 4.6, 'ink', name), text('nameEn', 'both !photo', [3.5, 55.2, 26.5, 5], ['$nameEn'], 'name', 3.3, 'ink', { ...oneLine(0.65), ...end }),
-  text('titleAr', 'both !photo', [3.5, 61.6, 26.5, 3.4], ['$titleAr'], 'text', 2.45, 'brandText'), text('titleEn', 'both !photo', [3.5, 65.7, 26.5, 6.2], ['$titleEn'], 'text', 2.3, 'brandText', end),
+  text('nameAr', 'both photo', [3.5, 45.2, 34, 11], ['$nameAr'], 'name', 5.5, 'ink', mid), text('nameEn', 'both photo', [3.5, 56.4, 34, 7.6], ['$nameEn'], 'name', 4, 'ink', { ...end, ...mid }),
+  text('titleAr', 'both photo', [3.5, 65, 34, 3.4], ['$titleAr'], 'text', 2.45, 'brandText'), text('titleEn', 'both photo', [3.5, 69.1, 34, 6.2], ['$titleEn'], 'text', 2.3, 'brandText', end),
+  text('firstAr', 'both !photo', [3.5, 34.2, 26.5, 9], ['$firstAr'], 'big', 7, 'ink'), text('restAr', 'both !photo', [3.5, 43.8, 26.5, 10], ['$restAr'], 'name', 4.6, 'ink', mid), text('nameEn', 'both !photo', [3.5, 54.2, 26.5, 7.4], ['$nameEn'], 'name', 3.4, 'ink', { ...end, ...mid }),
+  text('titleAr', 'both !photo', [3.5, 62.3, 26.5, 4.9], ['$titleAr'], 'text', 2.45, 'brandText'), text('titleEn', 'both !photo', [3.5, 67, 26.5, 6.2], ['$titleEn'], 'text', 2.3, 'brandText', end),
   // one language: the first name leads
-  ...tall('first', 'photo', [3.5, 48.1, 34, 9.6], 'first', 'big', 7.8, 'ink', name), ...tall('rest', 'photo', [3.5, 59.6, 34, 6], 'rest', 'name', 4.7, 'ink', name), ...tall('title', 'photo', [3.5, 66.9, 34, 7.6], 'title', 'text', 2.7, 'brandText'),
-  ...tall('first', '!photo', [3.5, 42.9, 26.5, 9], 'first', 'big', 7.4, 'ink', name), ...tall('rest', '!photo', [3.5, 53.8, 26.5, 6], 'rest', 'name', 4.7, 'ink', name), ...tall('title', '!photo', [3.5, 61, 26.5, 7.6], 'title', 'text', 2.7, 'brandText'),
+  ...tall('first', 'photo', [3.5, 46.4, 34, 9.6], 'first', 'big', 7.8, 'ink'), ...tall('rest', 'photo', [3.5, 57, 34, 8.8], 'rest', 'name', 4.7, 'ink', mid), ...tall('title', 'photo', [3.5, 66.9, 34, 6.8], 'title', 'text', 2.7, 'brandText'),
+  ...tall('first', '!photo', [3.5, 40.4, 26.5, 9], 'first', 'big', 7.4, 'ink'), ...tall('rest', '!photo', [3.5, 50.7, 26.5, 9.9], 'rest', 'name', 4.7, 'ink', mid), ...tall('title', '!photo', [3.5, 61, 26.5, 7.6], 'title', 'text', 2.7, 'brandText'),
   // the company and the staff number
   ...bySide(SHORT, 'logo', [4, 75.2, 15, 6.2], (w, at) => logo(w, at, 'end')),
   ...office(SHORT, '!logo photo', [4, 76.6, 23, 6], 2.1, 2, 'ink', 'end'), ...office(SHORT, '!logo !photo', [3.5, 4.6, 26.5, 7], 2.5, 2.4, 'ink', 'start'),
@@ -65,14 +62,14 @@ const axisFront: Look = { id: 'axis', kind: 'card', part: 'front', w: LONG, h: S
   // both languages: photo or band hangs in the middle, Arabic runs to the left, English to the right
   photo('both photo', [AX - 13, -3, 26, 35]), shape('edge', 'both !photo', [AX - 5.4, -3, 10.8, 4], 'edge'), ...band('both !photo', [AX - 5.4, -3, 10.8, 35], { turn: true, cap: true }),
   shape('axis', 'both', [AX - 0.15, 35.2, 0.3, 21.8], 'brand'),
-  text('nameAr', 'both', [4, 34.6, AX - 5.9, 7], ['$nameAr'], 'name', 4.9, 'ink', oneLine(0.55)), text('nameEn', 'both', [AX + 1.9, 34.6, AX - 5.9, 7], ['$nameEn'], 'name', 4.6, 'ink', oneLine(0.55)),
-  text('titleAr', 'both', [4, 42.4, AX - 5.9, 6.4], ['$titleAr'], 'text', 2.35, 'brandText'), text('titleEn', 'both', [AX + 1.9, 42.4, AX - 5.9, 6.4], ['$titleEn'], 'text', 2.35, 'brandText'),
+  text('nameAr', 'both', [4, 32.8, AX - 5.9, 8.4], ['$nameAr'], 'name', 4.8, 'ink', low), text('nameEn', 'both', [AX + 1.9, 32.8, AX - 5.9, 8.4], ['$nameEn'], 'name', 4.5, 'ink', low),
+  text('titleAr', 'both', [4, 43, AX - 5.9, 6.4], ['$titleAr'], 'text', 2.35, 'brandText'), text('titleEn', 'both', [AX + 1.9, 43, AX - 5.9, 6.4], ['$titleEn'], 'text', 2.35, 'brandText'),
   logo('both logo', [4.5, 4.5, 20, 9], 'end'), text('officeEn', 'both !logo', [4.5, 4.4, 22, 7], ['$officeEn'], 'strong', 2.3, 'ink'), text('officeAr', 'both !logo', [LONG - 26.5, 4.4, 22, 7], ['$officeAr'], 'strong', 2.3, 'ink'),
   // one language: the axis moves to the side where it begins
   ...bySide(LONG, '!both photo', [54.4, -3, 34.2, 59.98], (w, at) => photo(w, at)),
   ...bySide(LONG, '!both !photo', [70.3, -3, 10.8, 4], (w, at) => shape('edge', w, at, 'edge')), ...bySide(LONG, '!both !photo', [70.3, -3, 10.8, 43], (w, at) => band(w, at, { turn: true, cap: true })),
-  ...wide('first', 'photo', [4.5, 20.8, 45.6, 10], 'first', 'big', 8, 'ink', name), ...wide('rest', 'photo', [4.5, 32.2, 45.6, 6.4], 'rest', 'name', 5, 'ink', name), ...wide('title', 'photo', [4.5, 40.4, 45.6, 5.6], 'title', 'text', 2.7, 'brandText'),
-  ...wide('first', '!photo', [4.5, 20.8, 61.6, 10], 'first', 'big', 8, 'ink', name), ...wide('rest', '!photo', [4.5, 32.2, 61.6, 6.4], 'rest', 'name', 5, 'ink', name), ...wide('title', '!photo', [4.5, 40.4, 61.6, 5.6], 'title', 'text', 2.7, 'brandText'),
+  ...wide('first', 'photo', [4.5, 20.8, 45.6, 10], 'first', 'big', 8, 'ink'), ...wide('rest', 'photo', [4.5, 32.2, 45.6, 6.4], 'rest', 'name', 5, 'ink'), ...wide('title', 'photo', [4.5, 40.4, 45.6, 5.6], 'title', 'text', 2.7, 'brandText'),
+  ...wide('first', '!photo', [4.5, 20.8, 61.6, 10], 'first', 'big', 8, 'ink'), ...wide('rest', '!photo', [4.5, 32.2, 61.6, 6.4], 'rest', 'name', 5, 'ink'), ...wide('title', '!photo', [4.5, 40.4, 61.6, 5.6], 'title', 'text', 2.7, 'brandText'),
   ...bySide(LONG, '!both logo', [4.5, 4.5, 20, 9], (w, at) => logo(w, at, 'end')), text('officeAr', 'ar !logo', [4.5, 4.6, 40, 4], ['$officeAr'], 'strong', 2.6, 'ink', end), text('officeEn', 'en !logo', [LONG - 44.5, 4.6, 40, 4], ['$officeEn'], 'strong', 2.5, 'ink', end),
   text('number', 'both', [4.5, 46.4, 12, 4], ['$number'], 'strong', 2.9, 'soft'), text('number', 'ar', [4.5, 46.4, 16, 4], ['$number'], 'strong', 2.9, 'soft'), text('number', 'en', [LONG - 20.5, 46.4, 16, 4], ['$number'], 'strong', 2.9, 'soft', end),
 ] }
@@ -88,9 +85,9 @@ const letterFront: Look = { id: 'letter', kind: 'card', part: 'front', w: SHORT,
   shape('ground', '', full(SHORT, LONG), 'brand'),
   photo('photo', [-3, -3, 59.98, 52.6]),
   text('initialAr', '!en !photo', [3.4, 3, SHORT - 6.8, 44], ['$initialAr'], 'poster', 38.6, 'onBrand', { align: 'center', stand: 'middle' }), text('initialEn', 'en !photo', [3.4, 3, SHORT - 6.8, 44], ['$initialEn'], 'poster', 44, 'onBrand', { align: 'center', stand: 'middle' }),
-  text('nameAr', 'both', [4.5, 52.6, 44.98, 7.3], ['$nameAr'], 'name', 6, 'onBrand', name), text('nameEn', 'both', [4.5, 61.2, 44.98, 6], ['$nameEn'], 'name', 4.6, 'onBrand', name),
-  text('titleAr', 'both', [SHORT / 2 + 0.7, 69.2, 21.8, 7], ['$titleAr'], 'text', 2.35, 'softBrand'), text('titleEn', 'both', [4.5, 69.2, 21.8, 7], ['$titleEn'], 'text', 2.25, 'softBrand'),
-  ...tall('first', '', [4.5, 50.2, 44.98, 10], 'first', 'big', 8.4, 'onBrand', name), ...tall('rest', '', [4.5, 63.2, 44.98, 6.6], 'rest', 'name', 5.2, 'onBrand', name), ...tall('title', '', [4.5, 71.3, 44.98, 4.8], 'title', 'text', 2.7, 'softBrand'),
+  text('nameAr', 'both', [4.5, 51, 44.98, 9.6], ['$nameAr'], 'name', 6, 'onBrand', mid), text('nameEn', 'both', [4.5, 60.8, 44.98, 7.6], ['$nameEn'], 'name', 4.6, 'onBrand', mid),
+  text('titleAr', 'both', [SHORT / 2 + 0.7, 69.2, 21.8, 6.6], ['$titleAr'], 'text', 2.35, 'softBrand'), text('titleEn', 'both', [4.5, 69.2, 21.8, 6.6], ['$titleEn'], 'text', 2.25, 'softBrand'),
+  ...tall('first', '', [4.5, 50.2, 44.98, 10], 'first', 'big', 8.4, 'onBrand'), ...tall('rest', '', [4.5, 61.6, 44.98, 9], 'rest', 'name', 5.2, 'onBrand', mid), ...tall('title', '', [4.5, 71.3, 44.98, 4], 'title', 'text', 2.7, 'softBrand'),
   ...bySide(SHORT, 'logo', [4.5, 77.4, 14, 5], (w, at) => logo(w, at, 'end', 'onBrand')),
   ...office(SHORT, '!logo', [4.5, 78, 32, 4], 2.1, 2, 'onBrand', 'end'),
   text('number', '!en', [SHORT - 16.5, 77.8, 12, 4.4], ['$number'], 'strong', 2.9, 'onBrand', end), text('number', 'en', [4.5, 77.8, 12, 4.4], ['$number'], 'strong', 2.9, 'onBrand'),

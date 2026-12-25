@@ -15,11 +15,15 @@ import { certificateWords, hours, type Certificate, type Facts } from '../../src
 
 /** Every sign is half an em wide. The ink is that of the highest and the lowest letters of the handwritten face, as measured. */
 export const paper: Kit = {
-  width: text => [...text.replace(/[\u200E\u200F\u202A\u202C]/g, '')].length * 0.5,
+  width: text => lettersIn(text) * 0.5,
   rise: () => ({ up: 0.9, down: 0.3 }),
   ink: () => ({ up: 1.36, down: 0.45, left: 0, right: 0 }),
   picture: name => (name === 'gone' ? undefined : name === 'wide' ? { w: 400, h: 100 } : { w: 480, h: 600 }),
 }
+
+const lettersIn = (text: string) => [...text.replace(/[\u200E\u200F\u202A\u202C]/g, '')].length
+/** The same with the average letter and ink of the names in the sample, as measured in their real face. */
+export const usual: Kit = { ...paper, width: text => lettersIn(text) * 0.475, ink: () => ({ up: 0.75, down: 0.3, left: 0, right: 0 }) }
 
 // ---- small pages, made for one question
 

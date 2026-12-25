@@ -37,5 +37,7 @@ export type Page = { kind: Kind; unit: 'px' | 'mm'; w: number; h: number; bleed:
 /** A part that covers the whole page is its ground. */
 export const isGround = (page: Page, { x, y, w, h }: Box): boolean => x <= 0 && y <= 0 && x + w >= page.w && y + h >= page.h
 
+/** No letter gets smaller than this, in the units of the page: 4.5 points, because print shops promise nothing smaller, and 8 px. What does not fit even then leaves its place. */
+export const SMALLEST: Record<Page['unit'], number> = { mm: 1.6, px: 8 }
 /** Words never come closer to the edge than this, whatever a person moves or enlarges. In the units of the page. */
 export const SAFE: Record<Kind, number> = { signature: 0, greeting: 32, card: 3, certificate: 10, poster: 3 }

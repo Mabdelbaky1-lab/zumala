@@ -4,7 +4,7 @@ import { isGarbled } from './decode.ts'
 import { PHRASES, type Kind } from './design.ts'
 import { groupBy } from './groups.ts'
 import type { Logo } from './logo.ts'
-import type { Item, Page } from './page.ts'
+import { SMALLEST, type Item, type Page } from './page.ts'
 import { FIELDS, numberOf, type Field, type Person } from './person.ts'
 import { isCut, readPhone, type Country } from './phone.ts'
 import { touching } from './seen.ts'
@@ -93,11 +93,11 @@ export function checkPeople(people: Person[], { shown, home, sample, hasPicture,
   if (use('number')) for (const [person, fix] of lostZeros(people)) add('number.zero', person, 'number', { sure: false, fix })
   if (use('email')) for (const { person, fix, count } of strayDomains(people)) add('email.domain', person, 'email', { fix, count })
   if (pages) for (const person of people) {
-    const found = pages(person).flatMap(page => checkPage(page, person.id)), long = found.filter(({ code }) => code === 'name.long')
-    const chosen = ({ field }: Problem) => person.smaller || person.short?.[field as 'nameAr' | 'nameEn'] || long.some(problem => isRight(person, problem))
+    const found = pages(person).flatMap(page => checkPage(page, person.id)), long = found.find(({ code }) => code === 'name.long')
+    const small = person.smaller || (long && isRight(person, long)) // somebody has chosen small letters for this name
     for (const problem of found) {
-      // A long name is one remark for all pages. When somebody has chosen how the card shows it, only letters that nobody can read are worth another.
-      if (problem.field.startsWith('name') && (chosen(problem) ? problem.code === 'name.long' : long.length && problem.code === 'text.long')) continue
+      // A long name is one remark for all pages. Where small letters were chosen, only a name that leaves its place even then is worth another.
+      if (problem.field.startsWith('name') && long && problem.code === (small ? 'name.long' : 'text.long')) continue
       problems.push(problem.field in person ? { ...problem, value: person[problem.field as Field]! } : problem)
     }
   }
@@ -204,16 +204,17 @@ function gather(problems: Problem[], people: Person[]): Problem[] {
   return out.sort((a, b) => (place.get(a.person ?? '') ?? -1) - (place.get(b.person ?? '') ?? -1) || Number(b.sure) - Number(a.sure))
 }
 
-/** What only the finished page shows: a name that is too long for its place, a photo that is too small for printing, two parts that touch. */
+/** What only the finished page shows: a name that fits only in letters that are hard to read, a photo that is too small for printing, two parts that touch. */
 export function checkPage(page: Page, person?: string): Problem[] {
   const paper = page.unit === 'mm', of = (field: Problem['field']) => ({ field, ...(person && field !== 'logo' && field !== page.kind && { person }) })
   const found = checkSignature(page, person).concat(page.items.flatMap((item): Problem[] => {
     const at = (code: Code, field: Problem['field'], more: Partial<Problem> = {}): Problem[] => [{ code, ...of(field), sure: true, part: item.id, ...more }]
     if (item.kind === 'text') {
       const [first] = item.fields, field = first && FIELD_OF[first]
-      const long = field?.startsWith('name') && page.kind === 'card' && item.lines.length > 1 ? at('name.long', field) : [] // nothing is wrong with it, but the person may write the name in a shorter way
-      if (item.fit !== 'too long' || !first) return long
-      return field ? [...long, ...at('text.long', field)] : OWN.test(first) ? at('words.long', page.kind) : []
+      if (item.fit !== 'too long' || !first) return []
+      if (!field) return OWN.test(first) ? at('words.long', page.kind) : []
+      if (!field.startsWith('name') || (page.kind !== 'card' && page.kind !== 'greeting')) return at('text.long', field)
+      return [...at('name.long', field), ...(item.size <= SMALLEST[page.unit] ? at('text.long', field) : [])] // these two pages can show a shorter form of the name
     }
     if (item.kind === 'image' && sharpness(item, page) < (paper ? PRINT : 1)) {
       const points = (size: number) => (paper ? (size / 25.4) * PRINT : size)

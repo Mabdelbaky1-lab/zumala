@@ -3,6 +3,7 @@
 import { loadPicture, loadLogo, pngFrom, type Pictures } from './browser.ts'
 import type { Office, Person } from './person.ts'
 import { portrait, type Portrait } from './portrait.ts'
+import { bare } from './text.ts'
 
 export const SAMPLE_OFFICE: Office = {
   officeAr: 'غيمة للمظلات', officeEn: 'Ghaima Shades', addressAr: 'شارع المثال 12، الرياض', addressEn: '12 Sample Street, Riyadh',
@@ -19,7 +20,7 @@ const BLACK = '#1a1310', TINY = '0125' // this one comes from an old staff list:
 
 /**
  * Six mistakes that every list has: 0107 has no photo, 0109 no Arabic name, a digit is missing in the mobile number of 0112,
- * two people have the number 0118, the photo of 0125 is tiny, and the name of 0129 is too long for one line of the card.
+ * two people have the number 0118, the photo of 0125 is tiny, and the name of 0129 is too long for the card.
  */
 const ROWS: [number: string, nameEn: string, nameAr: string, titleEn: string, titleAr: string, mobile: string, drawn?: Portrait][] = [
   ['0101', 'Waleed Al-Saffar', 'وليد الصفار', 'General Manager', 'المدير العام', '4501', ghutra(2, { beard: 2 })],
@@ -50,14 +51,14 @@ const ROWS: [number: string, nameEn: string, nameAr: string, titleEn: string, ti
   ['0126', 'Ali Al-Saqqa', 'علي السقا', 'Safety Officer', 'مسؤول السلامة', '4595', ghutra(3, { red: true, beard: 1, glasses: true })],
   ['0127', 'Noura Al-Hayek', 'نورة الحايك', 'Payroll Accountant', 'محاسبة رواتب', '4596', hijab(2, '#5d7a94', '#20303c')],
   ['0128', 'Tomas Reyes', 'توماس رييس', 'Painter', 'دهّان', '4597', { kind: 'curls', skin: 2, wear: '#8a6a45', shirt: '#eef2ea', hair: '#2a1e19', stache: true }],
-  ['0129', 'Abdulrahman bin Abdulaziz Al-Sharabati', 'عبدالرحمن بن عبدالعزيز الشرباتي', 'Assistant Manager for Installation and After-Sales Maintenance', 'مساعد مدير التركيب وصيانة ما بعد البيع', '4598', ghutra(1, { beard: 1 })],
+  ['0129', 'Eng. Abdulrahman bin Abdulaziz bin Abdulmohsen Al-Sharabati', 'المهندس عبدالرحمن بن عبدالعزيز بن عبدالمحسن الشرباتي', 'Assistant Manager for Installation and After-Sales Maintenance', 'مساعد مدير التركيب وصيانة ما بعد البيع', '4598', ghutra(1, { beard: 1 })],
   ['0130', 'Mona Bakri', 'منى بكري', 'Archive Officer', 'مسؤولة الأرشيف', '4599', hijab(4, '#cfa552', '#2b2f3b')],
 ]
 const photoOf = ([number, nameEn, , , , , drawn]: typeof ROWS[number]) => (drawn ? `${number} ${nameEn}.jpg` : '')
 
 export const SAMPLE_PEOPLE: Person[] = ROWS.map((row, i) => {
   const [number, nameEn, nameAr, titleEn, titleAr, mobile] = row, photo = photoOf(row)
-  return { id: `p${i + 1}`, ...(nameAr && { nameAr }), nameEn, ...(titleAr && { titleAr }), titleEn, number, mobile: `+966 00 123 ${mobile}`, email: `${nameEn.split(' ')[0]!.toLowerCase()}@example.com`, ...(photo && { photo }) }
+  return { id: `p${i + 1}`, ...(nameAr && { nameAr }), nameEn, ...(titleAr && { titleAr }), titleEn, number, mobile: `+966 00 123 ${mobile}`, email: `${bare(nameEn).split(' ')[0]!.toLowerCase()}@example.com`, ...(photo && { photo }) }
 })
 
 /** The pictures of the sample, drawn when they are needed: the logo, and a portrait without a face for each person. */

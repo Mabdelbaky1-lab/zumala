@@ -1,11 +1,11 @@
 // layout(design, details, kit) -> Page. Same input, same numbers. Every decision about place and size is made here, once.
 import { contrast, quiet, readable, type Colour } from './colour.ts'
 import { contactCard } from './contact.ts'
-import { holds, type Design, type Layer, type Phrase, type Words } from './design.ts'
+import { holds, type Design, type Kind, type Layer, type Phrase, type Words } from './design.ts'
 import { draw, strip } from './draw.ts'
 import { groupBy } from './groups.ts'
 import { linkFor } from './html.ts'
-import { SAFE, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
+import { SAFE, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
 import { versionFor, type Detail, type Details, type Version } from './person.ts'
 import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
@@ -27,8 +27,8 @@ export interface Kit {
 
 const BLEED = 3          // mm that are printed around a card and cut away
 const DOT = 25.4 / 300   // mm, one dot of a 300 dpi printer. Two dots of a 600 dpi printer.
-const SMALLEST = 1.6     // mm, 4.5 points: print shops promise nothing smaller
 const READABLE = 20      // px in a greeting: a phone shows it at about a third, and 7 px is the least that eyes forgive
+const NAME: Partial<Record<Kind, number>> = { card: 2.6, greeting: 22 } // the smallest name that is easy to read: 2.6 mm (7.4 points) and 22 px in English. Arabic gets the factor of the type table
 const ROUNDING = 1e-6
 
 /** was: as designed. now: for this person. moved: how far it went down because of what stands above it. gap: what it keeps free above itself. */
@@ -171,8 +171,9 @@ function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { blee
 
 /**
  * In a signature a long text takes more lines and the box grows; only a word that is wider than the box gets smaller,
- * because in a mail it would push the whole table apart. Everywhere else the box is fixed, so the text gets smaller. Below
- * the limit of the look it is reported as too long, but it goes on getting smaller, so it never runs into its neighbours.
+ * because in a mail it would push the whole table apart. Everywhere else the box is fixed, so the text gets smaller. A name
+ * has a limit of its own, because it must be easy to read; other words have the limit of the look. Below it the text is
+ * reported as too long, but it goes on getting smaller, so it never runs into its neighbours.
  */
 function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { design, who, kit, mail, bleed, paint }: Page0): TextItem {
   const { align = 'start', stand = 'top', oneLine = false } = layer, dir = dirOf(filled), text = anchor(filled, dir)
@@ -185,21 +186,26 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
   const em = (line: string) => (byInk ? width(line) + inkOf(line).left + inkOf(line).right : width(line))
   const room = mail ? box.w * 0.97 : box.w // mail programs measure with their own fonts, so a little stays free
   const full = mail ? Math.round(layer.size * scale) : layer.size * scale
+  const isName = layer.words.some(word => isField(word) && /^(name|first|rest)(Ar|En)$/.test(word.field)), readable = isName ? (NAME[design.kind] ?? 0) * scale : 0
 
   let size = full, lines: string[] = []
   const breakLines = (now: number) => { size = now; lines = wrap(text, line => em(line) * size, room, !mail) }
   breakLines(full)
-  if (oneLine && lines.length > 1 && room / em(text) >= full * (oneLine === true ? 0.66 : oneLine)) breakLines(mail ? Math.floor((room / em(text)) * 2) / 2 : room / em(text)) // rather a little smaller than broken
+  const downTo = typeof oneLine === 'number' ? full * oneLine : Math.max(full * 0.66, readable * 1.15)
+  if (oneLine && lines.length > 1 && room / em(text) >= downTo) breakLines(mail ? Math.floor((room / em(text)) * 2) / 2 : room / em(text)) // rather a little smaller than broken, but not when a name gets hard to read
 
   const lead = mail ? Math.round(full * leadOf) : 0
   /** Written lines never reach into each other. */
   const step = () => (climbs ? Math.max(leadOf, ...lines.slice(1).map((line, i) => inkOf(lines[i]!).down + inkOf(line).up + 0.05)) : leadOf)
-  /** Large words are fitted by their real ink. */
-  const reach = () => (!mail && (climbs || stand === 'middle') ? { up: inkOf(lines[0]!).up, down: inkOf(lines.at(-1)!).down } : { up: 1, down: 0 })
+  /** Large words are fitted by their real ink. In a block at the top that had to shrink, what hangs below the last line counts too. */
+  const reach = () => {
+    if (!mail && (climbs || stand === 'middle')) return { up: inkOf(lines[0]!).up, down: inkOf(lines.at(-1)!).down }
+    return { up: 1, down: !mail && stand === 'top' && size < full && lines.length > 1 ? inkOf(lines.at(-1)!).down : 0 }
+  }
   /** Made for one line and in need of more: the block keeps clear of what stands above and below. */
   const air = () => (oneLine && stand === 'middle' && lines.length > 1 ? 0.36 : 0)
   const fits = () => lines.every(line => em(line) * size <= room + ROUNDING) && (mail || ((lines.length - 1) * step() + reach().up + reach().down + air()) * size <= box.h + ROUNDING)
-  const least = mail ? full * 0.6 : Math.min(full, Math.max((layer.min ?? 0.6) * full, bleed ? SMALLEST : READABLE)), end = mail ? full / 6 : Math.min(full, bleed ? SMALLEST : 8)
+  const least = mail ? full * 0.6 : Math.min(full, readable || Math.max((layer.min ?? 0.6) * full, bleed ? SMALLEST.mm : READABLE)), end = mail ? full / 6 : Math.min(full, SMALLEST[bleed ? 'mm' : 'px'])
   while (!fits() && size > end) breakLines(mail ? size - 0.5 : size > least ? Math.max(least, size - full / 60) : Math.max(end, size * 0.97))
   if (!mail && hangs(lines)) { // rather a little smaller than a line that ends with «في»
     const [wasSize, wasLines] = [size, lines]
@@ -216,7 +222,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
   } else if (stand === 'middle') { // a calm line stands on the middle of its letters, a climbing one on the middle of its ink, and neither leaves its place
     const { up, down: below } = reach(), middle = box.y + (box.h - steps) / 2 + (climbs ? (up - below) / 2 : centre) * size
     first = Math.max(box.y + up * size, Math.min(middle, box.y + box.h - steps - below * size))
-  } else first = stand === 'bottom' ? box.y + box.h - steps : Math.min(box.y + layer.size, box.y + box.h - steps) // bottom: the last baseline lies on the edge. top: the first one lies one English size below it, the same line in both languages, unless the last one needs that room.
+  } else first = stand === 'bottom' ? box.y + box.h - steps : Math.min(box.y + layer.size, box.y + box.h - steps - reach().down * size) // bottom: the last baseline lies on the edge. top: the first one lies one English size below it, the same line in both languages, unless the last one needs that room.
 
   if (held > 0) { // a box that the lower edge held back leaves the rest of the way to its letters, as far as they are free of that edge themselves
     const on = Math.min(held, design.h - SAFE[design.kind] - first - steps - reach().down * size)

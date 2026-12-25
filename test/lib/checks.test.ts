@@ -6,11 +6,12 @@ import { forPerson } from '../../src/lib/design.ts'
 import { fileName } from '../../src/lib/files.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { detailsOf, FIELDS, languageOf, type Person } from '../../src/lib/person.ts'
+import { detailsFor } from '../../src/lib/handover.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, mendedIn, MOON, namesFound, noName, PROGRAMS, question, sentence, tidied, TROUBLE } from '../../src/lib/say.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { nextNumber } from '../../src/lib/staff.ts'
-import { card, dressed, mail, pageOf, paper, text } from './kit.ts'
+import { card, dressed, mail, pageOf, paper, text, textsOf, usual } from './kit.ts'
 
 /** Eight people without a single mistake, with the numbers of our sample. Every test spoils one thing and looks for exactly that. */
 const office = (): Person[] => SAMPLE_PEOPLE.slice(0, 6).concat(SAMPLE_PEOPLE.slice(12, 14)).map(({ nameAr, nameEn }, i) => ({
@@ -200,34 +201,39 @@ test('the finished pages are looked at together with the list, and everything is
   assert.deepEqual(codes(find(p => { long(p); p[2]!.smaller = true }, { pages })), ['list logo.small logo'], '"Smaller letters" was chosen for this person')
 })
 
-/** A card with room for one line of a name. In these tests every letter is half as wide as it is high. */
+/** A card with room for one line of a name. In these tests every letter is half as wide as it is high, so 26 English letters are easy to read there. */
 const nameCard = card([text('nameAr', 5, 5, 34, 5, [{ field: 'nameAr' }], { size: 4, min: 0.35 }), text('nameEn', 5, 12, 34, 5, [{ field: 'nameEn' }], { size: 4, min: 0.35 })])
 const named = (count: number, more: Partial<Person> = {}): Person[] => Array.from({ length: 20 }, (_, i) => ({ id: `p${i}`, nameAr: `هدى الوراق ${i}`, nameEn: `Huda Al-Warraq ${i}`,
   ...(i < count && { nameAr: `عبد المجيد بن عبد العزيز آل زهراني ${i}`, nameEn: `Abdulmajeed bin Abdulaziz Al-Zahrani ${i}`, ...more }) }))
-const long = (people: Person[]) => checkPeople(people, { shown: ['nameAr', 'nameEn'], pages: person => [layout(forPerson(nameCard, person), detailsOf(person, {}), paper)] })
-test('a name that only gets a little smaller is no mistake; one that needs a second line is one remark for both languages', () => {
+const long = (people: Person[]) => checkPeople(people, { shown: ['nameAr', 'nameEn'], pages: person => [layout(forPerson(nameCard, person), detailsFor(person, nameCard, {}), paper)] })
+test('a name that only gets a little smaller is no mistake; one in letters that are hard to read is one remark for both languages', () => {
   const usual = named(1, { nameAr: 'عبد الرحمن الشرباتي', nameEn: 'Abdulrahman Al-Sharabati' })
   assert.ok(layout(nameCard, detailsOf(usual[0]!, {}), paper).items.every(item => item.kind === 'text' && item.lines.length === 1 && item.fit === 'smaller'))
   assert.deepEqual(long(usual), [])
   assert.deepEqual(codes(long(named(1))), ['p0 name.long nameAr'])
+  const roomy = card([text('nameEn', 5, 5, 34, 9, [{ field: 'nameEn' }], { size: 4 })]), page = layout(roomy, detailsOf(named(1)[0]!, {}), paper), [name] = textsOf(page)
+  assert.ok(name!.lines.length === 2 && name!.size >= 2.6)
+  assert.deepEqual(checkPage(page), [], 'two lines are fine')
 })
 
-test('when somebody has chosen how the card shows a long name, it is not said again', () => {
+test('when somebody has settled how a long name is shown, it is not said again', () => {
   const people = named(1), [remark] = long(people), change = (more: Partial<Person>) => codes(long([{ ...people[0]!, ...more }, ...people.slice(1)]))
-  assert.equal(sentence(remark!).keep!.en, 'Two lines')
-  assert.deepEqual(long(accept(people, remark!)), [], 'two lines, in both languages')
-  assert.deepEqual(change({ smaller: true }), [], 'smaller letters')
+  assert.equal(sentence(remark!).keep!.en, 'Leave it in small letters')
+  assert.deepEqual(long(accept(people, remark!)), [], 'small letters, in both languages')
+  assert.deepEqual(change({ smaller: true }), [], 'one line in smaller letters, chosen for this person')
   assert.deepEqual(change({ short: { nameAr: 'عبد المجيد الزهراني', nameEn: 'Abdulmajeed Al-Zahrani' } }), [], 'a shorter name')
   assert.deepEqual(change({ short: { nameAr: 'عبد المجيد الزهراني' } }), ['p0 name.long nameEn'], 'the English name is still as long as before')
+  assert.deepEqual(change({ short: { nameAr: 'عبد المجيد الزهراني', nameEn: 'Abdulmajeed bin Abdulaziz Al-Zahrani' } }), ['p0 name.long nameEn'], 'a shorter form that is still too long')
   assert.deepEqual(codes(long(accept(people, remark!).map(person => (person.id === 'p0' ? { ...person, nameEn: person.nameEn + ' Al-Harbi' } : person)))), ['p0 name.long nameAr'], 'another name is another question')
-  assert.deepEqual(change({ smaller: true, nameEn: 'Abdulmajeedbinabdulazizbinabdulrahmanalzahrani' }), ['p0 text.long nameEn'], 'letters that nobody can read are said in any case')
+  assert.deepEqual(change({ smaller: true, nameEn: 'Abdulmajeedbinabdulazizbinabdulrahmanalzahrani' }), ['p0 text.long nameEn'], 'a name that leaves its place is said in any case')
 })
 
 test('many long names are one question for all of them, and one answer settles it', () => {
   assert.equal(long(named(5)).length, 5)
   const people = named(6), [all, ...rest] = long(people), said = sentence(all!, people)
   assert.deepEqual([all!.code, all!.person, all!.others!.length, rest, toFix([all!])], ['name.long', undefined, 6, [], []])
-  assert.deepEqual([said.label.en, said.reason.en], ['Names too long for the card: 6', 'These names are too long for one line of the card.'])
+  assert.deepEqual([said.reason.en, said.reason.ar, said.keep!.en], ['6 names are too long for the card.', '6 أسماء أطول من مكانها على البطاقة.', 'Leave them as they are'])
+  assert.match(sentence({ ...all!, others: Array(12).fill('p0') }, people).reason.ar, /^12 اسمًا أطول من مكانه على البطاقة\.$/)
   assert.deepEqual(long(accept(people, all!)), [])
 })
 
@@ -261,7 +267,9 @@ test('a logo that is a photo is one question about the logo', () => {
 
 // ---- working through the remarks
 
-const sample = (people = SAMPLE_PEOPLE) => checkPeople(people, { shown: [...FIELDS], home: 'SA', sample: true, hasPicture: () => true, pages: person => designsOf(START, SAMPLE_OFFICE, people, '2026-12-24').map(design => layout(design, detailsOf(person, SAMPLE_OFFICE), { ...paper, picture: name => (name.includes('Ramesh') ? { w: 180, h: 240 } : { w: 900, h: 1200 }) })) })
+const sample = (people = SAMPLE_PEOPLE, look = 'weave') => checkPeople(people, { shown: [...FIELDS], home: 'SA', sample: true, hasPicture: () => true,
+  pages: person => designsOf({ ...START, signature: { ...START.signature, look }, card: { ...START.card, look } }, SAMPLE_OFFICE, people, '2026-12-24')
+    .map(design => layout(forPerson(design, person), detailsFor(person, design, SAMPLE_OFFICE), { ...usual, picture: name => (name.includes('Ramesh') ? { w: 118, h: 148 } : { w: 900, h: 1200 }) })) })
 test('the sample office has exactly the mistakes that its story tells, and the arrow leads from one to the next', () => {
   const problems = sample(), left = toFix(problems)
   assert.deepEqual(codes(problems).filter(code => !code.includes('?')).sort(), ['p12 phone.short mobile', 'p18 number.twice number', 'p19 number.twice number', 'p25 photo.small photo', 'p29 name.long nameAr', 'p7 photo.missing photo', 'p9 name.ar.missing nameAr'])
@@ -270,13 +278,14 @@ test('the sample office has exactly the mistakes that its story tells, and the a
   for (let at: string | undefined, i = 0; i < 7; i++) { at = nextToFix(problems, SAMPLE_PEOPLE, at)!.person; visited.push(at!) }
   assert.deepEqual(visited, ['p7', 'p9', 'p12', 'p18', 'p25', 'p29', 'p7'], 'after the last one it begins again at the top')
   assert.equal(nextToFix([], SAMPLE_PEOPLE), undefined)
+  assert.deepEqual(['weave', 'axis', 'letter'].map(look => toFix(sample(SAMPLE_PEOPLE, look)).map(({ code, person }) => `${person} ${code}`)).map(all => [all.length, all.includes('p29 name.long')]), [[6, true], [6, true], [5, false]], 'the card with the most room for a name holds the longest one')
 })
 
 test('the sample: 30 invented people whom nobody can call or write to, and nothing is left to say after the six corrections', () => {
   for (const { mobile, email, nameEn } of SAMPLE_PEOPLE) assert.ok(/^\+966 00 /.test(mobile!) && /@example\.com$/.test(email!), nameEn)
   assert.ok(/^\+966 00 /.test(SAMPLE_OFFICE.officePhone!) && /example\.com$/.test(SAMPLE_OFFICE.web!) && SAMPLE_PEOPLE.length === 30)
   const right: Record<string, Partial<Person>> = {
-    p7: { photo: '0107.jpg' }, p9: { nameAr: 'شفيق موندال', titleAr: 'قصّاص أقمشة' }, p12: { mobile: '+966 00 123 4512' }, p19: { number: nextNumber(SAMPLE_PEOPLE) }, p25: { photo: '0125 new.jpg' }, p29: { smaller: true },
+    p7: { photo: '0107.jpg' }, p9: { nameAr: 'شفيق موندال', titleAr: 'قصّاص أقمشة' }, p12: { mobile: '+966 00 123 4512' }, p19: { number: nextNumber(SAMPLE_PEOPLE) }, p25: { photo: '0125 new.jpg' }, p29: { short: { nameAr: 'المهندس عبدالرحمن الشرباتي', nameEn: 'Eng. Abdulrahman Al-Sharabati' } },
   }
   const people = SAMPLE_PEOPLE.map(person => ({ ...person, ...right[person.id] }))
   assert.deepEqual(codes(sample(people)), [])

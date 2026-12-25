@@ -10,7 +10,8 @@ import { detailsOf, type Details, type Office, type Person } from '../../src/lib
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { behind } from '../../src/lib/seen.ts'
 import { cut } from '../../src/lib/table.ts'
-import { COLOUR, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, VERSIONS } from './kit.ts'
+import { FACES } from '../../src/lib/type.ts'
+import { COLOUR, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, usual, VERSIONS } from './kit.ts'
 
 const who = (person: Partial<Person> = {}, office: Office = {}): Details => detailsOf({ ...SAMPLE_PEOPLE[13]!, photo: 'p', ...person }, { ...SAMPLE_OFFICE, logo: 'l', ...office })
 const find = <Item>(page: Page, id: string) => page.items.find(item => item.id === id) as Item
@@ -42,12 +43,14 @@ test('one change holds with and without a photo and in every language', () => {
   }
 })
 
-test('a larger line grows from its baseline and from the side where its language begins', () => {
-  const page = (changes = {}) => layout(dressed(letter, { changes }), who({ nameAr: 'هدى', nameEn: 'Huda' }), paper), was = page(), now = page({ nameAr: { scale: 1.2 }, nameEn: { scale: 1.2 } })
-  for (const id of ['nameAr', 'nameEn']) {
-    const [a, b] = [was, now].map(page => find<TextItem>(page, id).lines[0]!) as [TextItem['lines'][0], TextItem['lines'][0]]
-    assert.ok(Math.abs(a.base - b.base) < 1e-9 && b.w > a.w, id)
-    assert.ok(Math.abs(id === 'nameAr' ? a.x + a.w - b.x - b.w : a.x - b.x) < 1e-9, id)
+test('a larger line grows from the side where its language begins, a title from its baseline and a name from the middle of its letters', () => {
+  const by = { scale: 1.1 }, page = (changes = {}) => layout(dressed(letter, { changes }), who({ nameAr: 'هدى', nameEn: 'Huda', titleAr: 'محاسبة', titleEn: 'Clerk' }), usual)
+  const was = page(), now = page({ nameAr: by, nameEn: by, titleAr: by, titleEn: by })
+  for (const id of ['nameAr', 'nameEn', 'titleAr', 'titleEn']) {
+    const [a, b] = [was, now].map(page => find<TextItem>(page, id)) as [TextItem, TextItem], [from, to] = [a.lines[0]!, b.lines[0]!], centre = id.startsWith('name') ? FACES.name[id === 'nameAr' ? 'ar' : 'en'].centre : 0
+    assert.ok(Math.abs(b.size / a.size - 1.1) < 1e-9 && to.w > from.w, id)
+    assert.ok(Math.abs(from.base - centre * a.size - (to.base - centre * b.size)) < 1e-9, id)
+    assert.ok(Math.abs(id.endsWith('Ar') ? from.x + from.w - to.x - to.w : from.x - to.x) < 1e-9, id)
   }
 })
 

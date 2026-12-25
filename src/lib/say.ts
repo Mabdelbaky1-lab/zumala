@@ -76,8 +76,8 @@ const SENTENCES: Record<Code, (v: Values) => Said> = {
     keep: AS_IS, take: whole ? both(`كتابتها كلها مثل ${fix}`, `Write them all like ${fix}`) : both(`استخدام ${fix}`, `Use ${fix}`) }),
   'name.lost': () => ({ label: both('ضاعت الأحرف', 'Letters are lost'), reason: both('ضاعت أحرف الاسم حين حُفظ الملف.', 'The letters of this name were lost when the file was saved.'),
     help: both('اكتب الاسم من جديد، أو احفظ القائمة بصيغة ‎.xlsx وافتحها مرة أخرى.', 'Type the name again, or save the list as .xlsx and open it once more.') }),
-  'name.long': ({ whole }) => ({ label: { ar: 'أطول من البطاقة', en: 'Too long for the card' }, reason: whole ? both('هذه الأسماء أطول من سطر البطاقة.', 'These names are too long for one line of the card.') : { ar: 'هذا الاسم أطول من سطر البطاقة.', en: 'This name is too long for one line of the card.' },
-    help: whole ? both('اختر كيف تظهر على البطاقة.', 'Choose how the card should show them.') : { ar: 'اختر كيف يظهر على البطاقة.', en: 'Choose how the card should show it.' }, keep: both('على سطرين', 'Two lines') }),
+  'name.long': () => ({ label: both('الاسم طويل', 'Name too long'), reason: both('هذا الاسم أطول من مكانه على البطاقة.', 'This name is too long for the card.'),
+    help: both('استخدم صيغة أقصر على البطاقة والتهنئة، ويبقى الاسم الكامل في التوقيع.', 'Use a shorter form on the card and the greeting. The signature keeps the full name.'), keep: both('إبقاؤه بخط صغير', 'Leave it in small letters') }),
   'text.long': ({ name }) => ({ label: both('أطول من المساحة', 'Too long for its place'), reason: both(`لا يتسع المكان لهذا النص (${name.ar}) إلا بخط صغير تصعب قراءته.`, `${name.en}: this text only fits in letters that are too small to read.`), keep: AS_IS }),
   'person.twice': ({ names }) => ({ label: { ar: 'الاسم مكرر', en: 'In the list twice' }, reason: both(`الشخص نفسه مكتوب أكثر من مرة: ${names.ar}.`, `The same person is in the list more than once: ${names.en}.`), help: both('احذف الصف الزائد.', 'Remove the extra row.'), keep: { ar: 'هما موظفان مختلفان', en: 'They are two people' } }),
   'number.missing': () => ({ label: both('بلا رقم وظيفي', 'No staff number'), reason: both('لدى الآخرين رقم وظيفي، وهذا الصف بلا رقم.', 'The others have a staff number, this row has none.'), keep: EMPTY }),
@@ -120,16 +120,18 @@ const SENTENCES: Record<Code, (v: Values) => Said> = {
 /** One mistake in most of the list has one cause, so the words speak about all of them at once. */
 const ALL_RIGHT = both('كلها صحيحة', 'All are right')
 const ONE_CAUSE = { reason: both('يبدو أنه خطأ واحد في القائمة كلها، كعمود في غير مكانه.', 'This looks like one mistake in the whole list, such as a wrong column.'), keep: ALL_RIGHT }
-const FOR_ALL: Partial<Record<Code, (said: Said, name: Both) => Omit<Said, 'label'>>> = {
+const AS_THEY_ARE = both('إبقاؤها كما هي', 'Leave them as they are')
+const FOR_ALL: Partial<Record<Code, (said: Said, name: Both, n: number) => Omit<Said, 'label'>>> = {
   'name.ar.letters': () => ONE_CAUSE, 'name.en.letters': () => ONE_CAUSE, 'phone.short': () => ONE_CAUSE, 'phone.long': () => ONE_CAUSE, 'phone.letter': () => ONE_CAUSE, 'email.broken': () => ONE_CAUSE,
   'phone.damaged': ({ help }) => ({ reason: both('اختصر إكسل هذه الأرقام وضاعت بقيتها.', 'Excel shortened these numbers and the rest of them is gone.'), ...(help && { help }) }),
   'phone.example': (_, name) => ({ reason: both(`أرقام ${name.ar} في هذه القائمة للتجربة، ولا تصل إلى أحد.`, `The ${name.en.toLowerCase()} numbers in this list are examples. Nobody can be reached on them.`) }),
+  'name.long': (_, __, n) => ({ reason: both(`${count(n, 'اسم واحد أطول من مكانه', 'اسمان أطول من مكانهما', '# أسماء أطول من مكانها', '# اسمًا أطول من مكانه')} على البطاقة.`, `${n} names are too long for the card.`), keep: AS_THEY_ARE }),
   'name.lost': () => ({ reason: both('ضاعت أحرف هذه الأسماء حين حُفظ الملف.', 'The letters of these names were lost when the file was saved.'), help: both('احفظ القائمة بصيغة ‎.xlsx وافتحها من جديد.', 'Save the list as .xlsx and open it again.') }),
   'person.twice': () => ({ reason: both('معظم الموظفين مكتوبون أكثر من مرة.', 'Most people are in the list more than once.'), help: both('ربما لُصقت القائمة مرتين.', 'Perhaps it was pasted twice.'), keep: ALL_RIGHT }),
   'number.twice': ({ reason }) => ({ reason, help: both('ربما ليس هذا عمود الرقم الوظيفي.', 'Perhaps this column does not hold the staff numbers.'), keep: ALL_RIGHT }),
   'photo.unknown': ({ help }) => ({ reason: both('القائمة تذكر صورًا لم تُضف بعد.', 'The list names photos that have not been added yet.'), ...(help && { help }) }),
   'photo.small': () => ({ reason: both('هذه الصور صغيرة على الطباعة.', 'These photos are too small for print.'), keep: both('طباعتها كما هي', 'Print them like this') }),
-  'text.long': (_, name) => ({ reason: both(`لا يتسع المكان لهذه النصوص (${name.ar}) إلا بخط صغير تصعب قراءته.`, `${name.en}: these texts only fit in letters that are too small to read.`), keep: both('إبقاؤها كما هي', 'Leave them as they are') }),
+  'text.long': (_, name) => ({ reason: both(`لا يتسع المكان لهذه النصوص (${name.ar}) إلا بخط صغير تصعب قراءته.`, `${name.en}: these texts only fit in letters that are too small to read.`), keep: AS_THEY_ARE }),
 }
 
 /** The heading of a remark about many, with their number behind it. «ينقصه رقم: 30» would say that number 30 is missing. */
@@ -157,7 +159,7 @@ export function sentence(problem: Problem, people: Person[] = []): Said {
   if (!whole) return said
   if (problem.code === 'name.en.missing' && others.length === people.length) return { label: said.label, reason: { ar: 'في قائمتك أسماء عربية فقط، لذلك كل شيء بالعربية.', en: 'Your list has Arabic names only, so everything is made in Arabic.' } }
   if (problem.code === 'name.ar.missing' && others.length === people.length) return { label: said.label, reason: { ar: 'في قائمتك أسماء إنجليزية فقط، لذلك كل شيء بالإنجليزية.', en: 'Your list has English names only, so everything is made in English.' } }
-  const all = FOR_ALL[problem.code]?.(said, FIELD_NAMES[problem.field]), short = HEADINGS[problem.code] ?? said.label, label = both(`${short.ar}: ${others.length}`, `${short.en}: ${others.length}`), lack = LACKS[problem.code]?.(problem.field), n = others.length
+  const all = FOR_ALL[problem.code]?.(said, FIELD_NAMES[problem.field], others.length), short = HEADINGS[problem.code] ?? said.label, label = both(`${short.ar}: ${others.length}`, `${short.en}: ${others.length}`), lack = LACKS[problem.code]?.(problem.field), n = others.length
   if (!lack) return { ...(all ?? said), label }
   return { label, ...(said.keep && { keep: said.keep }), reason: n === people.length ? both(`لا أحد في القائمة لديه ${lack.ar}.`, `Nobody in the list has a${lack.en.startsWith('e') ? 'n' : ''} ${lack.en}.`)
     : both(`${count(n, 'موظف واحد', 'موظفان', '# موظفين', '# موظفًا')} بلا ${lack.ar}، منهم ${named('ar').join(' و')}. هل هذا مقصود؟`, `${n} people have no ${lack.en}, among them ${named('en').join(', ')}. Is that right?`) }
