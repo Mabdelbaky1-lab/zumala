@@ -2,7 +2,7 @@
 import { contrast, quiet, readable, type Colour } from './colour.ts'
 import { contactCard } from './contact.ts'
 import { holds, type Design, type Kind, type Layer, type Phrase, type Words } from './design.ts'
-import { draw, strip } from './draw.ts'
+import { marksFor, strip } from './draw.ts'
 import { groupBy } from './groups.ts'
 import { linkFor } from './html.ts'
 import { SAFE, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
@@ -55,7 +55,8 @@ type Placed = {
   photo?: Picture
   calm?: (ground: string) => void
 }
-type Page0 = {
+/** What every layer of a page may need to know. */
+type Context = {
   design: Design
   version: Version
   who: Details
@@ -83,13 +84,13 @@ export function layout(design: Design, who: Details, kit: Kit): Page {
       all[from] = ''
     }
 
-  const base: Page0 = {
+  const context: Context = {
     design, version, who, all, kit, mail, bleed,
     paint: colour => (colour.startsWith('#') ? colour : design.colours[colour as keyof typeof design.colours]),
   }
   const placed = layers.filter(layer => holds(layer.when, version, detail => !!all[detail as Detail])).map((layer): Placed => {
     const was = layer.box, one: Placed = { layer, was, now: { ...was }, items: [], moved: 0, gap: Infinity }
-    if (!layer.hidden) one.items = fillIn(one, base)
+    if (!layer.hidden) one.items = fillIn(one, context)
     return one
   })
   if (mail) {
@@ -125,8 +126,8 @@ export function fill(words: Words, all: Partial<Record<Detail | Phrase, string>>
     .map(line => line.map(word => (isField(word) ? all[word.field] ?? '' : word)).join('').replace(/ {2,}/g, ' ').trim()).join('\n').trim()
 }
 
-function fillIn(placed: Placed, base: Page0): Item[] {
-  const { layer, now } = placed, { design, all, mail, paint } = base
+function fillIn(placed: Placed, context: Context): Item[] {
+  const { layer, now } = placed, { design, all, mail, paint } = context
   switch (layer.kind) {
     case 'shape':
       return [{
@@ -137,14 +138,14 @@ function fillIn(placed: Placed, base: Page0): Item[] {
         ...(layer.to && { to: paint(layer.to) }),
         radius: layer.radius ?? 0,
       }]
-    case 'picture': return setPicture(placed, base)
+    case 'picture': return setPicture(placed, context)
     case 'code': {
-      const text = layer.holds === 'contact' ? contactCard(base.who) : fill(layer.holds, all)
-      return text ? setCode(layer, text, now, base) : []
+      const text = layer.holds === 'contact' ? contactCard(context.who) : fill(layer.holds, all)
+      return text ? setCode(layer, text, now, context) : []
     }
     case 'text': {
       const text = fill(layer.words, all)
-      return text ? [setText(layer, text, now, base)] : []
+      return text ? [setText(layer, text, now, context)] : []
     }
     case 'outline': {
       const { view, radius = 0, opacity = 1 } = layer, kx = now.w / view.w, ky = now.h / view.h
@@ -162,9 +163,9 @@ function fillIn(placed: Placed, base: Page0): Item[] {
       if (layer.draw === 'strip') return strip(of, now, colours ?? []).map(cell => ({ kind: 'shape', id: layer.id, radius: 0, ...cell }))
       if (mail) return [] // a mail has no drawings
       if (layer.draw === 'lines' && colours) {
-    placed.calm = ground => { if (contrast(ground, colours![0]!) > 1.3) colours = [quiet(ground)] }
-  }
-      return [drawing(layer.id, now, layer.radius ?? 0, 1, () => draw(layer, now, of, colours, design.colours, design.day))]
+        placed.calm = ground => { if (contrast(ground, colours![0]!) > 1.3) colours = [quiet(ground)] }
+      }
+      return [drawing(layer.id, now, layer.radius ?? 0, 1, () => marksFor(layer, now, of, colours, design.colours, design.day))]
     }
   }
 }
@@ -181,7 +182,7 @@ const moveOutline = (d: string, x: number, y: number, kx: number, ky: number): s
 
 // ---- pictures and codes
 
-function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: Page0): Item[] {
+function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: Context): Item[] {
   const layer = placed.layer as Layer & { kind: 'picture' }, { was, now } = placed, src = all[layer.from]
   if (!src) return []
   const plate = design.plate && layer.from === 'logo' && !!layer.ink, wish = plate ? undefined : layer.ink && paint(layer.ink)
@@ -238,7 +239,7 @@ export function cover({ w, h, middle, zoom = 1 }: Picture, frame: Box): Box {
 }
 
 /** Every square is a whole number of printer dots and starts on one. Painters never have to round. */
-function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { bleed, paint }: Page0): Item[] {
+function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { bleed, paint }: Context): Item[] {
   const cells = qr(text)
   if (!cells) return [] // more than any code can hold
   const across = cells.length + 8, dot = bleed ? DOT : 1 // 4 empty squares on each side
@@ -256,7 +257,7 @@ function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { blee
  * has a limit of its own, because it must be easy to read; other words have the limit of the look. Below it the text is
  * reported as too long, but it goes on getting smaller, so it never runs into its neighbours.
  */
-function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { design, who, kit, mail, bleed, paint }: Page0): TextItem {
+function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { design, who, kit, mail, bleed, paint }: Context): TextItem {
   const { align = 'start', stand = 'top', oneLine = false } = layer, dir = dirOf(filled), text = anchor(filled, dir)
   const {
     family, weight, scale, lead: leadOf, centre, climbs = false,

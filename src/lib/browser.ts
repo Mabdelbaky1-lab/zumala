@@ -72,7 +72,7 @@ function pictureOf(pictures: Pictures, name: string, ink?: string): Loaded | und
 
 // ---- drawing
 
-export type Drawing = {
+export type DrawOptions = {
   scale?: number        // pixels for one px or mm
   dpi?: number          // instead of scale, for pages in mm
   bleed?: number        // 0 draws the card without the edge that is cut away
@@ -82,7 +82,7 @@ export type Drawing = {
 export function draw(
   page: Page,
   pictures: Pictures,
-  { dpi, scale = dpi ? dpi / 25.4 : 1, bleed = page.bleed }: Drawing = {},
+  { dpi, scale = dpi ? dpi / 25.4 : 1, bleed = page.bleed }: DrawOptions = {},
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas'), w = (page.w + 2 * bleed) * scale, h = (page.h + 2 * bleed) * scale
   canvas.width = Math.round(w)
@@ -98,9 +98,9 @@ export function draw(
   return canvas
 }
 
-export async function pngOf(page: Page, pictures: Pictures, drawing: Drawing = {}): Promise<Uint8Array> {
-  const png = await bytesOf(draw(page, pictures, drawing))
-  return drawing.dpi ? withResolution(png, drawing.dpi) : png
+export async function pngOf(page: Page, pictures: Pictures, options: DrawOptions = {}): Promise<Uint8Array> {
+  const png = await bytesOf(draw(page, pictures, options))
+  return options.dpi ? withResolution(png, options.dpi) : png
 }
 
 /**
@@ -249,5 +249,3 @@ export function save(data: Blob | Uint8Array | string, name: string): void {
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
-
-export { pause } from './zip.ts'

@@ -283,7 +283,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | `Kind`, `Part`, `Look`, `Layer`, `Words`, `Phrase`, `Phrases` | How a look is written, chapter 6. `Phrases`: `greeting`, `wish`, `found`, `please`, `heading`, `before`, `after`, `signer`, `signerTitle`, each with `Ar` or `En`. |
 | `Offered`, `Choices`, `Offering`, `Certificate` | A look with its pages, what `dress` takes, the four kinds that have settings, the three kinds of certificates. |
 | `Role`, `Colour`, `Palette` | The name of one of the 19 colours, that or a hex value, and the whole set. |
-| `Picture`, `Drawing` | What `kit.picture(name)` answers: `{ w, h, middle?, zoom?, pale? }`. How `draw` draws: `{ scale?, dpi?, bleed? }`. |
+| `Picture`, `DrawOptions` | What `kit.picture(name)` answers: `{ w, h, middle?, zoom?, pale? }`. How `draw` draws: `{ scale?, dpi?, bleed? }`. |
 | `Changes`, `Signature` | `{ [partId]: Change }`. One signature: `{ html, text, length }`. |
 | `EveryoneOptions`, `EveryoneParts`, `Font` | For the page for everyone. `Font = { family, weight, range?, data }`: WOFF2, `weight` is `'700'` or `'400 900'`, `range` says which letters come from this file, as in `unicode-range`. |
 | `Entry`, `SavedPicture`, `Where` | One thing in the ZIP: a key of `Contents`. A picture in a saved file: `{ file, middle?, zoom? }`. Where the pictures of a signature lie. |

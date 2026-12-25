@@ -48,13 +48,13 @@ export function paint<Picture>(page: Page, pen: Pen<Picture>, tools: Tools<Pictu
   pen.translate(bleed * scale, bleed * scale)
   for (const item of page.items) {
     pen.save()
-    draw(item, pen, tools)
+    paintItem(item, pen, tools)
     pen.restore()
   }
   pen.restore()
 }
 
-function draw<Picture>(item: Item, pen: Pen<Picture>, { scale, picture }: Tools<Picture>): void {
+function paintItem<Picture>(item: Item, pen: Pen<Picture>, { scale, picture }: Tools<Picture>): void {
   const x = item.box.x * scale, y = item.box.y * scale, w = item.box.w * scale, h = item.box.h * scale
   const frame = (radius: number) => { pen.beginPath(); pen.roundRect(x, y, w, h, radius * scale) }
   switch (item.kind) {

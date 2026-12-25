@@ -1,5 +1,5 @@
 // What the office gives away: signatures, a folder for each colleague, pictures for a chat, and one PDF for the print shop.
-import { draw, pause, pictureForMail, pngOf, type Pictures } from './browser.ts'
+import { draw, pictureForMail, pngOf, type Pictures } from './browser.ts'
 import { contactCard } from './contact.ts'
 import { forPerson, type Design, type Part } from './design.ts'
 import { fileName, unique } from './files.ts'
@@ -13,7 +13,7 @@ import { FILE_NAMES } from './say.ts'
 import { outlookFile, signatureOf, type Signature } from './signature.ts'
 import type { Lang } from './text.ts'
 import { CLOTH, DAYS } from './words.ts'
-import { join, ZipWriter, type FileOut } from './zip.ts'
+import { join, pause, ZipWriter, type FileOut } from './zip.ts'
 
 export type Job = {
   people: Person[]

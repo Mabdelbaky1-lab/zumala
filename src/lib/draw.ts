@@ -8,7 +8,7 @@ import { daySign, lines, scene } from './scene.ts'
 import { bare, hasArabic, splitName } from './text.ts'
 import { letters, weave, wovenSign, type Sign } from './weave.ts'
 
-export function draw(
+export function marksFor(
   layer: Layer & { kind: 'drawing' },
   box: Box,
   of: string,
