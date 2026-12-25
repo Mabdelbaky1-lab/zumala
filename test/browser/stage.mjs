@@ -9,9 +9,10 @@
 //     assert.deepEqual(await page.fonts('h1, h2'), ['Alyamama'])
 //   })
 //
-// shot() writes into dist-shots/, and tools/side.mjs puts the picture beside the one of the design. play() runs a function of the
-// test in the page, with the store, the three parts and everything from dom.ts, run() any code: what each file of the program
-// offers is there. fonts() names the fonts that these letters are really drawn with, or all letters when it gets no word.
+// shot() writes into dist-shots/, and tools/side.mjs puts the picture beside the one of the design. It fails when the page is wider than
+// its window. play() runs a function of the test in the page, with the store, the three parts and everything from dom.ts, run() any
+// code: what each file of the program offers is there. fonts() names the fonts that these letters are really drawn with, or all
+// letters when it gets no word.
 // Afterwards every page must have said nothing, and must have asked nobody else for anything. When a test fails, there is a picture of
 // every open window: dist-shots/failed-<test>-1.png.
 import assert from 'node:assert/strict'
@@ -68,7 +69,7 @@ export async function onStage(play, { without = [] } = {}) {
     const page = await browser.page('about:blank', { lang, w, h, scale, first: CLOCK + first, visitor, zone: 'Asia/Riyadh', ...more })
     const { close } = page
     pages.push(Object.assign(page, {
-      control, shot: name => shot(page, name),
+      control, shot: async name => { await fits(page, name); return shot(page, name) },
       play: (act, ...given) => page.run(`(${act})({ ...zumala, ...zumala.files['src/app/dom.ts'] }, ...${JSON.stringify(given)})`),
       fonts: (find = 'body *') => fontsOf(page, find),
       close: () => { behaved(page, server.address); pages.splice(pages.indexOf(page), 1); return close() },
@@ -108,6 +109,12 @@ function behaved({ log, asked }, address) {
     [],
     'the page has asked somebody else for something',
   )
+}
+
+/** Nobody has to push the page sideways. innerWidth would not tell: on a phone it grows with the page. */
+async function fits(page, name) {
+  const [wide, window] = await page.run('(({ scrollWidth, clientWidth }) => [scrollWidth, clientWidth])(document.documentElement)')
+  assert.ok(wide <= window, `${name}: the page is ${wide} px wide, its window ${window} px`)
 }
 
 /** One that is not ours says so: “Geeza Pro of this computer”. A file with all weights calls itself after the lightest one. */

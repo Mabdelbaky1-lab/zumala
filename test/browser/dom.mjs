@@ -567,7 +567,7 @@ await onStage(async ({ open }) => {
       for (const view of [{}, { tab: 'card' }, { paper: 'bring' }, { tab: 'all' }]) {
         await page.run(`zumala.store.show(${JSON.stringify(view)})`)
         seen[lang].push(await page.run(halves))
-        assert.ok(await page.run('document.documentElement.scrollWidth <= innerWidth'), `${where}: nothing sticks out at the side`)
+        assert.equal(await page.run('document.documentElement.scrollWidth'), w, `${where}: nothing sticks out at the side`)
         if (roomy)
           assert.equal(await page.run('document.documentElement.scrollHeight'), h, `${where}: paper and desk scroll, the page does not`)
       }

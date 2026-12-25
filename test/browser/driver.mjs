@@ -173,11 +173,16 @@ await writeFile(broken, `import { onStage } from ${JSON.stringify(new URL('stage
       await page.run(paper + '.innerHTML = "<button>Two</button><a href=#>Two</a><button hidden>Two</button><button>One</button>"')
       await page.click(page.control('Two', paper))
     },
+    wide: async (page, open) => {
+      const phone = await open({ w: 390, h: 800, mobile: true })
+      await phone.run('document.querySelector("#paper").innerHTML = "<p style=width:600px>Too wide</p>"')
+      await phone.shot('too-wide')
+    },
   }
   await onStage(async ({ open }) => {
     const page = await open()
     await open({ lang: 'ar', w: 390, h: 800 })
-    await mistakes[process.argv[2]](page)
+    await mistakes[process.argv[2]](page, open)
   })`)
 const stage = mistake => spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', broken, mistake], { encoding: 'utf8' })
 for (const [mistake, ...forms] of [
@@ -186,6 +191,7 @@ for (const [mistake, ...forms] of [
   ['leaves', /the page has said something/, /the page says this/],
   ['nobody', /No controls are called “Nobody”/],
   ['twice', /2 controls are called “Two”. There are: Two \| Two \| One/],
+  ['wide', /too-wide: the page is 6\d\d px wide, its window 390 px/],
 ]) {
   const { status, stderr } = stage(mistake)
   assert.equal(status, 1, `${mistake} went unnoticed`)
