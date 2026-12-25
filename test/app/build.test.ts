@@ -1,12 +1,15 @@
 // The build: what it writes, and every mistake that has to stop it. Each stop is proven by making the mistake on purpose.
+// Then the page itself: what is true of its finished files and of its code, whoever writes the next line of it.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { runInNewContext, Script } from 'node:vm'
+import { gzipSync } from 'node:zlib'
 import { build, missingIn, type Files } from '../../tools/build.mjs'
+import { newerIn } from '../browser/old.ts'
 
 const texts = (en: string, ar: string): string => `const T = { en: ${en}, ar: ${ar} }\nexport const TEXTS = T\n`
 
@@ -171,4 +174,67 @@ test('a mistake in an import says which file and which name', async () => {
 
 test('a place in index.html without a text stops the build', async () => {
   await stops({ 'src/index.html': SMALL['src/index.html']!.replace('en.title', 'en.titel') }, /en\.titel/, /index\.html/)
+})
+
+// ---- The page itself
+
+const PROJECT = new URL('../../', import.meta.url)
+/** Every file of a folder of the project, name → content without its comments. */
+const read = (folder: string, form: RegExp): [string, string][] => readdirSync(new URL(folder, PROJECT), { recursive: true }).filter(name => form.test(name)).sort()
+  .map(name => [folder + name, readFileSync(new URL(folder + name, PROJECT), 'utf8').replace(/\/\*[^]*?\*\/|(?<=^|\s)\/\/ .*/gm, '')])
+/** Looks for something in all these files, and proves with examples that it would be found. */
+function nowhere(files: [string, string][], find: (code: string) => string[], examples: string[]): void {
+  assert.ok(files.length)
+  assert.deepEqual(files.flatMap(([name, code]) => find(code).map(found => `${name}: ${found}`)), [])
+  for (const example of examples) assert.equal(find(example).length, 1, `${example} is not found`)
+}
+const matching = (form: RegExp) => (code: string): string[] => code.match(form) ?? []
+
+test('the page begins with the rule that forbids it every connection', async () => {
+  const page = textOf(await build(), /^index/), [, first] = /<head>\s*(<[^>]+>)/.exec(page)!
+  assert.equal(first, `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">`)
+  assert.ok(page.indexOf('<meta charset="utf-8">') < 1000, 'browsers look for it in the first 1024 bytes only')
+  assert.doesNotMatch(page, /<script(?![^>]*src=)|<style|\son\w+=/, 'the rule would stop a script and a style that stand in the page itself')
+})
+
+test('the first visit is small', async () => {
+  const files = await build(), names = ['index.html', ...[...textOf(files, /^index/).matchAll(/ (?:href|src)="([^"#:]+)"/g)].map(([, name]) => name!)], fonts = names.filter(name => name.endsWith('.woff2'))
+  const size = (names: string[], sizeOf: (content: Buffer) => number): number => names.reduce((sum, name) => sum + sizeOf(files.get(name)!), 0)
+  assert.deepEqual(fonts, ['readex-arabic', 'readex-latin', 'alyamama-arabic', 'alyamama-latin'].map(name => `fonts/${name}.woff2`))
+  assert.equal(size(fonts, content => content.length), 111_412)
+  const all = size(names, content => gzipSync(content).length) / 1024
+  assert.ok(all < 420, `${all.toFixed()} KB`)
+  assert.ok(!names.some(name => name.startsWith('staff')), 'the file for the staff page comes with the first download')
+})
+
+test('the same files again, byte by byte, wherever the project lies', async () => {
+  const print = (files: Files): string[] => [...files].map(([name, content]) => `${name} ${content.toString('base64')}`), first = print(await build())
+  const same = (files: Files): void => assert.ok(print(files).every((file, i) => file === first[i]) && files.size === first.length)
+  same(await build())
+  const folder = mkdtempSync(join(tmpdir(), 'zumala copy '))
+  try {
+    for (const name of readdirSync(PROJECT)) if (/^(src|fonts|public|LICENSE|THIRD-PARTY\.md)$/.test(name)) cpSync(new URL(name, PROJECT), join(folder, name), { recursive: true })
+    same(await build({ root: pathToFileURL(folder + '/') }))
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
+test('no line of the page asks anybody for anything', () => {
+  const asks = /\b(?:fetch|importScripts)\(|\b(?:XMLHttpRequest|WebSocket|WebTransport|EventSource|RTCPeerConnection|sendBeacon)\b/g
+  nowhere([...read('src/lib/', /\.(ts|css)$/), ...read('src/app/', /\.(ts|css)$/), ...read('src/', /^first\.js$/)], matching(asks), ['await fetch(url)', 'new XMLHttpRequest()', 'new WebSocket(url)', 'new EventSource(url)', 'navigator.sendBeacon(url)', 'new RTCPeerConnection()'])
+  assert.deepEqual(read('src/', /^sw\.ts$/).flatMap(([, code]) => code.match(/.*\bfetch\(.*/g)!.map(line => line.trim())), ['return await caches.match(wanted, { ...ANY, cacheName: NOW }) ?? await caches.match(wanted, ANY) ?? fetch(request)'], 'only the service worker fetches, and only what the page itself asks for')
+})
+
+test('nothing asks for a browser that is newer than Chrome 110, Firefox 115 and Safari 16.4', () => {
+  nowhere([...read('src/app/', /\.ts$/), ...read('src/', /^sw\.ts$/)], newerIn, ['Map.groupBy(people, by)', 'new Set(a).union(b)', 'found.values().map(name)', 'text.matchAll(form).map(name)', 'row.checkVisibility()', 'URL.canParse(text)', 'requestIdleCallback(check)'])
+  assert.deepEqual(newerIn('people.map(name).filter(Boolean).find(isHuda), Object.values(all).map(name), [...found.values()].map(name)'), [], 'lists could do this always')
+
+  const modern = /:(?:has|dir|popover-open)\b|\b(?:color-mix|light-dark|anchor)\(|@(?:starting-style|scope|position-try)|\bsubgrid\b|&[ :.[]/g, nested = /\{[^{}]*\{/
+  const styles = [...read('src/app/', /\.css$/), ...read('src/lib/', /\.css$/)]
+  nowhere(styles, matching(modern), ['.row:has(.on) {', 'color: color-mix(in srgb, red, blue)', '.row { &:hover {', '.i:dir(rtl) {', 'color: light-dark(#000, #fff)'])
+  /** A rule in a rule. Only @media and its like may hold others. */
+  const inside = (css: string): string[] => { const bare = css.replace(/@(?:media|supports|keyframes)[^{]*\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g, '$1'); return nested.exec(bare)?.slice(0, 1) ?? [] }
+  nowhere(styles, inside, ['.row { color: red; .name { color: blue } }', '@media (width > 1px) { .row { .name { color: blue } } }'])
+  assert.deepEqual(inside('@media (width > 1px) { .row { color: red } .name { color: blue } } .row { color: red }'), [])
 })
