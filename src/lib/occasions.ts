@@ -61,12 +61,16 @@ export const offeredUntil = ({ day, date }: Pick<Coming, 'day' | 'date'>): Day =
 /** A number stays with its word and a date stays on one line: no-break spaces. */
 export const together = (text: string): string => text.replaceAll(' ', '\u00A0')
 
-/** A date in words. In Arabic with both calendars: 14 رجب 1448هـ الموافق 23 ديسمبر 2026م */
-export function written(day: Day, lang: 'ar' | 'en', both = true): string {
+/**
+ * A date in words: 23 December 2026, 23 ديسمبر 2026. short: without the year, for a day that is near. both: in Arabic with both
+ * calendars, 14 رجب 1448هـ الموافق 23 ديسمبر 2026م.
+ */
+export function written(day: Day, lang: 'ar' | 'en', how?: 'short' | 'both'): string {
   const show = (locale: string) =>
-    together(new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-      .formatToParts(toTime(day)).filter(part => part.type !== 'era').map(part => part.value).join('').trim())
+    together(new Intl.DateTimeFormat(locale, {
+      day: 'numeric', month: 'long', year: how === 'short' ? undefined : 'numeric', timeZone: 'UTC',
+    }).formatToParts(toTime(day)).filter(part => part.type !== 'era').map(part => part.value).join('').trim())
   if (lang === 'en') return show('en-GB')
   const common = show('ar-SA-u-ca-gregory-nu-latn')
-  return both ? `${show('ar-SA-u-ca-islamic-umalqura-nu-latn')}هـ الموافق ${common}م` : common
+  return how === 'both' ? `${show('ar-SA-u-ca-islamic-umalqura-nu-latn')}هـ الموافق ${common}م` : common
 }

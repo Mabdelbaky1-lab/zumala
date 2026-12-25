@@ -13,7 +13,8 @@ import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { inDays, nextOccasion, whiteOn } from '../../src/lib/say.ts'
 import { cornersOf } from '../../src/lib/change.ts'
 import {
-  changeCorners, changeOf, changeParts, changeWords, designsOf, KINDS, occasionOf, START, type Settings,
+  changeCorners, changeOf, changeParts, changeWords, designsOf, KINDS, missingFact, occasionOf, signerOf, START, ticked,
+  type Settings,
 } from '../../src/lib/settings.ts'
 import { greetingWords, type Certificate } from '../../src/lib/words.ts'
 import { paper, textsOf } from './kit.ts'
@@ -112,14 +113,48 @@ test('a certificate: its facts, its date, who signs it, and who gets one', () =>
   assert.match(words.beforeEn!, /^The management of Ghaima Shades|^Ghaima Shades/)
   assert.match(words.afterEn!, /Safety/)
   assert.ok(
-    words.afterEn!.includes(written('2026-12-23', 'en')) && words.afterAr!.includes(written('2026-12-23', 'ar', false)),
+    words.afterEn!.includes(written('2026-12-23', 'en')) && words.afterAr!.includes(written('2026-12-23', 'ar')),
     JSON.stringify(words))
   assert.deepEqual(
     [words.signerAr, words.signerEn, words.signerTitleEn],
     [SAMPLE_PEOPLE[0]!.nameAr, SAMPLE_PEOPLE[0]!.nameEn, SAMPLE_PEOPLE[0]!.titleEn])
-  assert.equal(wordsOn(one(START, 'certificate')).signerAr, undefined, 'nobody signs until somebody is chosen')
   const typed = changeWords(settings, 'certificate', { signerEn: 'Somebody Else' })
   assert.equal(wordsOn(one(typed, 'certificate')).signerEn, 'Somebody Else')
+})
+
+test('the general manager signs, as long as nobody else is chosen', () => {
+  const chosen = (signer?: string): Settings => ({ ...START, certificate: { ...START.certificate, signer } })
+  assert.deepEqual(
+    [undefined, 'p2', '', 'p99'].map(signer => wordsOn(one(chosen(signer), 'certificate')).signerEn),
+    ['Waleed Al-Saffar', 'Huda Al-Warraq', undefined, undefined],
+    'the general manager, somebody else, nobody, and somebody who is no longer in the list')
+  const signs = (title: string) => signerOf([{ id: 'p1', titleEn: 'Accountant' }, { id: 'p2', titleEn: title }], START)?.id === 'p2'
+    && signerOf([{ id: 'p1', titleAr: 'محاسب' }, { id: 'p2', titleAr: title }], START)?.id === 'p2'
+  const bosses = ['General Manager', 'general  manager', 'GM', 'G.M.', 'المدير العام', 'مدير عام', 'المديرة العامة', 'المدير العــام']
+  const others = [
+    'Assistant General Manager', 'General Manager Office', 'Sales Manager', 'نائب المدير العام', 'مدير عام المبيعات', 'مدير',
+    'سكرتيرة المدير العام', '',
+  ]
+  assert.deepEqual([...bosses, ...others].filter(signs), bosses)
+})
+
+test('somebody who was ticked and has left the list gets no certificate', () => {
+  const settings: Settings = { ...START, certificate: { ...START.certificate, people: ['p5', 'p99', 'p2'] } }
+  assert.deepEqual(ticked(SAMPLE_PEOPLE, settings).map(({ id }) => id), ['p2', 'p5'], 'in the order of the list')
+  assert.deepEqual(one(settings, 'certificate').only, ['p2', 'p5'])
+})
+
+test('without the name of the course there is no certificate for it, and one language is enough', () => {
+  const settings = (kind: Certificate, ar?: string, en?: string): Settings =>
+    ({ ...START, certificate: { ...START.certificate, kind, facts: { ar: { course: ar }, en: { course: en } } } })
+  assert.deepEqual(
+    [settings('thanks'), settings('attended'), settings('finished', ' ', ''), settings('attended', 'السلامة'), settings('finished', '', 'Safety')]
+      .map(missingFact),
+    [undefined, 'course', 'course', undefined, undefined])
+  const after = (made: Settings) => Object.entries(wordsOn(one(made, 'certificate'))).flatMap(([id, text]) => (/^after/.test(id) ? [text] : []))
+  assert.ok(after(settings('finished', '', 'Excel')).every(text => text.includes('Excel')), 'a course that has only an English name')
+  assert.ok(after(settings('attended', 'السلامة')).every(text => text.includes('السلامة')))
+  assert.ok(after(settings('attended')).every(text => text.includes('…')), 'a hole that everybody sees')
 })
 
 test('hours can be typed as a number, and each kind of certificate says them in its own way', () => {
@@ -206,11 +241,11 @@ test('the five days in their order, their dates in both calendars, and how long 
     ['ramadan', '2027-02-08'], ['founding', '2027-02-22'], ['fitr', '2027-03-09'], ['adha', '2027-05-16'],
     ['national', '2027-09-23'],
   ])
-  assert.equal(written('2026-12-23', 'ar').replaceAll('\u00A0', ' '), '14 رجب 1448هـ الموافق 23 ديسمبر 2026م')
-  assert.ok(
-    !written('2026-12-23', 'ar').replace('الموافق', '').replaceAll(/هـ | /g, '').includes(' ')
-      && !written('2026-12-23', 'en').includes(' '),
-    'a date never breaks in the middle')
+  const dates = ([undefined, 'short', 'both'] as const).flatMap(how => (['ar', 'en'] as const).map(lang => written('2026-12-23', lang, how)))
+  assert.deepEqual(dates.map(date => date.replaceAll('\u00A0', ' ')), [
+    '23 ديسمبر 2026', '23 December 2026', '23 ديسمبر', '23 December', '14 رجب 1448هـ الموافق 23 ديسمبر 2026م', '23 December 2026',
+  ])
+  assert.deepEqual(dates.map(date => date.split(' ').length), [1, 1, 1, 1, 3, 1], 'a date never breaks in the middle')
   assert.deepEqual(coming.map(offeredUntil), ['2027-03-09', '2027-03-04', '2027-03-19', '2027-05-26', '2027-10-03'])
   assert.deepEqual(
     occasionsFrom('2027-03-01')[0],

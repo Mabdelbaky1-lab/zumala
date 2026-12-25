@@ -5,7 +5,7 @@ import { dress, type Design, type Kind, type Look, type Phrases } from './design
 import { lookOf } from './looks.ts'
 import { occasionsFrom, today, written, type Coming, type Day, type Occasion } from './occasions.ts'
 import { languageOf, type Office, type Person, type Version } from './person.ts'
-import { cleanLines, latinDigits, type Lang } from './text.ts'
+import { clean, cleanLines, fold, latinDigits, type Lang } from './text.ts'
 import { certificateWords, hours, type Certificate, type Facts } from './words.ts'
 
 /** version: the languages. Left out, they follow from the list. */
@@ -30,7 +30,7 @@ export type Settings = {
     kind: Certificate
     facts: Record<Lang, Facts>
     date?: Day
-    signer?: string                                    // the id of a person in the list
+    signer?: string                                    // the id of a person in the list. Left out: the general manager. '': nobody
     people: string[]                                   // the ids of those who get one
     hand?: boolean
   }
@@ -73,34 +73,48 @@ export function designsOf(settings: Settings, office: Office, people: Person[], 
       plate,
       version: settings[kind].version ?? usual,
       changes: { ...own, ...Object.fromEntries(off.map(id => [id, { hidden: true, ...own[id] }])) },
-      texts: { ...(kind === 'certificate' && signedBy(certificate, people)), ...settings.texts[wordsOf(settings, kind, from)] },
+      texts: { ...(kind === 'certificate' && signedBy(signerOf(people, settings))), ...settings.texts[wordsOf(settings, kind, from)] },
       ...(kind === 'greeting' && { day, dayColours: greeting.dayColours, hand: greeting.hand }),
       ...(kind === 'certificate' && {
         usual: certificateWords(certificate.kind, factsOf(certificate, office, from)),
         hand: certificate.hand,
-        only: certificate.people,
+        only: ticked(people, settings).map(({ id }) => id),
       }),
     })
   }))
 }
 
-function factsOf({ kind, facts, date }: Settings['certificate'], office: Office, from: Day): Record<Lang, Facts> {
-  const of = (lang: Lang, name = ''): Facts => {
+/** No sentence can do without the names of the company and of the course. When one is missing here, the other language has it. */
+function factsOf({ kind, facts, date }: Settings['certificate'], { officeAr, officeEn }: Office, from: Day): Record<Lang, Facts> {
+  const of = (lang: Lang, office = '', course = ''): Facts => {
     const n = Number(latinDigits(facts[lang].hours ?? '')) // a plain number is said the way this sentence needs it, «ساعتان» or «ساعتين»
     return {
-      office: name,
-      date: written(date ?? from, lang, false),
+      date: written(date ?? from, lang),
       ...facts[lang],
+      office,
+      course,
       ...(Number.isInteger(n) && n > 0 && { hours: hours(n, lang, kind === 'finished') }),
     }
   }
-  // A sentence cannot do without the name
-  return { ar: of('ar', office.officeAr || office.officeEn), en: of('en', office.officeEn || office.officeAr) }
+  const [ar, en] = [clean(facts.ar.course ?? ''), clean(facts.en.course ?? '')]
+  return { ar: of('ar', officeAr || officeEn, ar || en), en: of('en', officeEn || officeAr, en || ar) }
 }
-function signedBy({ signer }: Settings['certificate'], people: Person[]): Phrases {
-  const boss = people.find(({ id }) => id === signer)
-  return { signerAr: boss?.nameAr, signerEn: boss?.nameEn, signerTitleAr: boss?.titleAr, signerTitleEn: boss?.titleEn }
-}
+/** What nobody has typed yet although this kind of certificate cannot do without it. */
+export const missingFact = ({ certificate: { kind, facts } }: Settings): 'course' | undefined =>
+  (kind === 'thanks' || clean(facts.ar.course ?? '') || clean(facts.en.course ?? '') ? undefined : 'course')
+
+/** Who gets a certificate. Somebody who has left the list keeps the tick, but nothing is made for them. */
+export const ticked = (people: Person[], { certificate }: Settings): Person[] =>
+  people.filter(({ id }) => certificate.people.includes(id))
+
+/** As fold() writes it. A title that says more is another one: the deputy of the general manager, or that of the sales. */
+const GENERAL_MANAGER = /^(general manager|g ?m|(ال)?مديره? (ال)?عامه?)$/
+/** Who signs the certificates: the chosen person, or the general manager as long as nobody has chosen. */
+export const signerOf = (people: Person[], { certificate: { signer } }: Settings): Person | undefined =>
+  people.find(({ id, titleAr = '', titleEn = '' }) =>
+    (signer === undefined ? [titleAr, titleEn].some(title => GENERAL_MANAGER.test(fold(title))) : id === signer))
+const signedBy = (person?: Person): Phrases =>
+  ({ signerAr: person?.nameAr, signerEn: person?.nameEn, signerTitleAr: person?.titleAr, signerTitleEn: person?.titleEn })
 
 /** Where the changes of a page are kept. Both shapes of a greeting share theirs. */
 const changesOf = ({ kind, id, part }: Pick<Look, 'kind' | 'id' | 'part'>): string => `${kind}.${id}${kind === 'card' ? `.${part}` : ''}`

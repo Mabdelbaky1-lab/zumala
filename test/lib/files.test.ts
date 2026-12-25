@@ -185,7 +185,12 @@ test('a project file brings everything back', async () => {
   assert.ok(
     !isProject(await writeXlsx([['x']], { sheet: 'x' })) && !isProject(Uint8Array.of(80, 75)),
     'an Excel file is a ZIP too, and still no project')
-  const start: Project = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true }
+  const start: Project = {
+    people: SAMPLE_PEOPLE,
+    office: SAMPLE_OFFICE,
+    settings: { ...START, certificate: { ...START.certificate, signer: '' } }, // nobody signs, and not the general manager
+    sample: true,
+  }
   assert.deepEqual(
     (await openProject(await bytesOf(await saveProject(start, new Map())))).project,
     start,

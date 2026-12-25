@@ -73,6 +73,13 @@ test('how large they will be is known before', async () => {
   assert.deepEqual(Object.values(sizes), await Promise.all(zip.names.map(async name => (await zip.read(name))!.length)))
 })
 
+test('there is no file of certificates when nobody of these people was ticked', async () => {
+  const designs = designsOf({ ...START, certificate: { ...START.certificate, people: ['p2'] } }, SAMPLE_OFFICE, SAMPLE_PEOPLE)
+  const others = { ...job('en', SAMPLE_PEOPLE.filter(({ id }) => id !== 'p2')), designs }, contents = { certificates: true, list: true }
+  assert.deepEqual((await opened(await packageZip(others, contents))).names, ['1 For next time/Staff list.xlsx'])
+  assert.deepEqual(Object.keys(await sizesOf(others, contents)), ['list'])
+})
+
 test('what a download brings to everybody', () => {
   const page = {} as NonNullable<Contents['page']>
   const downloads: Contents[] = [

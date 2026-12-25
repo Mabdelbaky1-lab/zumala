@@ -24,11 +24,13 @@ export {
 
 // 3. The looks, with the choices of the office
 export { LOOKS } from './looks.ts'
-export { changeCorners, changeOf, changeParts, changeWords, designsOf, occasionOf, START } from './settings.ts'
+export {
+  changeCorners, changeOf, changeParts, changeWords, designsOf, missingFact, occasionOf, signerOf, START, ticked,
+} from './settings.ts'
 export { cornersOf } from './change.ts'
 export { dress, fieldsIn, forPerson } from './design.ts'
 export { contrast, palette } from './colour.ts'
-export { occasionsFrom, offeredUntil, today } from './occasions.ts'
+export { occasionsFrom, offeredUntil, today, written } from './occasions.ts'
 export { certificateWords, DAYS, greetingWords, hours } from './words.ts'
 
 // 4. On the screen

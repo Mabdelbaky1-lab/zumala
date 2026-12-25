@@ -124,7 +124,7 @@ function readSettings(raw: Known): Settings {
       ...oneOf(certificate, 'kind', Object.keys(CERTIFICATE_WORDS) as Certificate[]),
       facts: { ar: pick(record(facts.ar), FACTS), en: pick(record(facts.en), FACTS) },
       ...(isDay(certificate.date) && { date: certificate.date }),
-      ...pick(certificate, ['signer']),
+      ...(typeof certificate.signer === 'string' && { signer: text(certificate.signer) }), // '' says something too: nobody signs
       people: list(certificate.people).slice(0, MOST_PEOPLE).map(id => text(id)).filter(Boolean),
       ...yes(certificate, 'hand'),
     },

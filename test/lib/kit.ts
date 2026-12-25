@@ -5,8 +5,7 @@ import type { Changes } from '../../src/lib/change.ts'
 import { dress, type Choices, type Design, type Layer, type Look } from '../../src/lib/design.ts'
 import { layout, type Kit } from '../../src/lib/layout.ts'
 import { LOOKS } from '../../src/lib/looks.ts'
-import type { Occasion } from '../../src/lib/occasions.ts'
-import { OCCASIONS, written } from '../../src/lib/occasions.ts'
+import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
 import type { Box, Page, TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Office, type Person, type Version } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
@@ -54,7 +53,7 @@ const FACTS: Record<Lang, Facts> = {
     reason: 'مشروع مظلات المدارس',
     course: 'السلامة عند العمل في الأماكن المرتفعة',
     place: 'الرياض',
-    date: written('2026-12-23', 'ar', false),
+    date: written('2026-12-23', 'ar'),
     hours: hours(6, 'ar'),
   },
   en: {

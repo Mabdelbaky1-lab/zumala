@@ -251,7 +251,7 @@ test('every certificate carries every text, and its date stays on one line', () 
       calm(page, `${title}, ${kind}`)
       if (kind !== 'thanks') for (const { lines, id } of textsOf(page).filter(({ id }) => id.startsWith('after')))
         assert.ok(
-          lines.some(({ text }) => withoutMarks(text).includes(written('2026-12-23', id === 'afterAr' ? 'ar' : 'en', false))),
+          lines.some(({ text }) => withoutMarks(text).includes(written('2026-12-23', id === 'afterAr' ? 'ar' : 'en'))),
           `${title}, ${kind}: the date of ${id} is broken`)
     }
   }

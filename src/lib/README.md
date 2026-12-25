@@ -5,7 +5,7 @@ One list of names goes in. Everyone's e-mail signature, staff card, greeting car
 TypeScript for the browser and for Node, without any package: 61 files, about 9,200 lines. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
 ```
-npm test                 297 unit tests of the library and those of the page, about 45 seconds, no browser needed
+npm test                 the unit tests of the library, about 300, and those of the page: about 45 seconds, no browser needed
 npm run types            type check over src and test
 npm run agree            the proof of the Arabic: what we draw is compared with what the browser itself would set, line by line and letter by letter
 npm run names            200 real-looking names in every look, language and occasion: does each one have its room?
@@ -63,7 +63,7 @@ type Settings = {                                // what the office has chosen. 
   card:        { look, version?, exact? }        // exact: for a card printer in the office
   greeting:    { look, version?, shape: 'square' | 'upright', day?: Occasion, dates?, dayColours?, hand? }
   certificate: { look, version?, kind: 'thanks' | 'attended' | 'finished', facts: { ar: Facts, en: Facts },
-                 date?: Day, signer?: id, people: ids[], hand? }
+                 date?: Day, signer?: id, people: ids[], hand? }  // signer left out: the general manager. '': nobody
   texts:   Record<string, Phrases>               // own words: 'card', 'greeting.ramadan', 'certificate.thanks'
   changes: Record<string, Record<partId, Change>>// by hand: 'signature.weave', 'card.weave.front', 'greeting.scene', 'certificate.axis'
 }
@@ -167,8 +167,12 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `offeredUntil({ day, date }): Day` | The last day on which a greeting is offered to the colleagues. |
 | `today(now?): Day` | The day on the calendar at the wall of the person. |
 | `DAYS`, `greetingWords(day, second = false): Phrases` | Name, colours and two sets of words for each occasion. |
+| `written(day, lang, how?: 'short' \| 'both'): string` | A date in words: "8 February 2027" / «8 فبراير 2027». `'short'`: without the year. `'both'`: in Arabic with the Umm al-Qura calendar too. |
 | `certificateWords(kind, { ar, en }): Phrases`, `hours(n, lang, after = false): string` | The three sentences of a certificate, and "3 hours" with the right Arabic form. |
 
+| `ticked(people, settings): Person[]` | Who gets a certificate. `settings.certificate.people` may still hold somebody who has left the list, so count these. |
+| `signerOf(people, settings): Person \| undefined` | Who signs the certificates: the chosen person, or the general manager as long as nobody has chosen. |
+| `missingFact(settings): 'course' \| undefined` | What nobody has typed yet although this kind of certificate cannot do without it. One language is enough: then the name of the course stands in both sentences. |
 ### 3.4 On the screen
 
 | Call | Result |
@@ -287,7 +291,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 
 | On the screens | Call |
 | --- | --- |
-| The next occasion, its date, "in 46 days", "expected" | `occasionOf`, `occasionsFrom`, `inDays`, `nextOccasion`, `MOON` |
+| The next occasion, "8 February, in 46 days", "expected" | `occasionOf`, `occasionsFrom`, `written(date, lang, 'short')`, `inDays`, `nextOccasion`, `MOON` |
 | Another occasion, or a date set by hand | `settings.greeting.day`, `.dates` |
 | The woven band above the pieces and in a row of the list | `ribbon` |
 | "Type your name", every letter with its sign, "Save this band" | `wovenName`, `letters`, `letterSigns`, `bandToSave` |
@@ -302,7 +306,8 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | What a change has done to the others | `checkPeople` with `pages`: `parts.touch`, `text.long`, `words.long`; `item.wish` and `ADJUSTED` |
 | Greeting words, second line, back of the card | `changeWords`, `greetingWords(day, true)` for the other set |
 | Handwritten letters | `settings.greeting.hand`, `settings.certificate.hand`, `loadFonts(true)` |
-| Kind of certificate, reason, date, signer, who gets one | `settings.certificate` |
+| Kind of certificate, reason, date, who gets one | `settings.certificate` |
+| "12 chosen", "Signed by", the name of the course that is missing | `ticked`, `signerOf`, `missingFact` |
 | "6 to fix", the next one, the circle | `countOf`, `nextToFix`, `circleOn` |
 | The lines above the list and their buttons | `linesOf`; `shortenAll`, `tidyAll`, `accept` |
 | The words beside a circle and its buttons | `sentence`: `take` puts in `problem.fix`, `keep` is `accept`, `drop` is `withoutSecond` |
@@ -502,7 +507,7 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 | The second download is remembered piece by piece. | With one common mark a change of the greeting would say that everybody needs a new card. |
 | A week after its day a greeting makes room for the next one, also in the middle of Ramadan. | In 2027 the Founding Day falls into Ramadan. A rule for that one year would be wrong in the next. |
 | The page for everyone asks for nothing newer than iOS 16.0. | Everybody has to open it, also with an old phone. What is older still reads one sentence that says so. |
-| The functions of the library are pure wherever they can be. | Most of it runs in Node, so 297 tests need no browser. |
+| The functions of the library are pure wherever they can be. | Most of it runs in Node, so about 300 tests need no browser. |
 
 ## 14. What is proven
 
@@ -530,7 +535,7 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 **The page for everyone, `node test/browser/everyone.mjs`.** A name is found in both languages and in other spellings, the copied signature is the one of the office letter by letter, the saved greeting pixel by pixel. After the last day the greeting is gone. The page asks nobody for anything, and the browser stops it when it is made to try. With the functions of an iPhone of 2022 it is the same page, and an older one gets a sentence.
 
-**Without a browser, `npm test`.** 297 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
+**Without a browser, `npm test`.** About 300 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
 
 **Speed, `npm run measure`.** The slowest step decides how a page feels, so the longest moment without an answer is measured too:
 

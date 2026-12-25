@@ -70,8 +70,8 @@ function makings(
   { page, cards, poster, greetings, folders, certificates, project, contacts, list }: Contents,
 ): Making[] {
   const names = FILE_NAMES[language]
-  const getOne = designs.find(({ kind }) => kind === 'certificate')?.only ?? []
   const count = (only?: string[]) => chosen(people, only).length
+  const certified = count(designs.find(({ kind }) => kind === 'certificate')?.only ?? [])
   const one = (name: string, make: (job: Job) => FileOut['data'] | Promise<FileOut['data']>) =>
     async function* (job: Job): AsyncGenerator<FileOut> { yield { name, data: await make(job) } }
   return [ // weight: about how many milliseconds it takes. Only the proportions count, for the share that is done
@@ -105,10 +105,10 @@ function makings(
       weight: count(folders.only) * 73,
       files: (job: Job) => folderFiles({ ...job, people: chosen(job.people, folders.only) }),
     },
-    certificates && getOne.length && {
+    certificates && certified && {
       entry: 'certificates',
       folder: names.toHandOver,
-      weight: getOne.length * 45,
+      weight: certified * 45,
       files: one(`${names.certificates}.pdf`, job => printPdf(job, 'certificate')),
     },
     project && {
