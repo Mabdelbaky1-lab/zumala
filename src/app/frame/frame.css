@@ -27,6 +27,5 @@
   .f-rows { background-image: repeating-linear-gradient(180deg, var(--bar) 0 56px, #fff 56px 112px) }
 }
 @media (min-width: 700px) and (max-width: 1279px) {
-  .f-hello h1 { max-width: 35ch }
-  .f-hello h1:lang(ar) { max-width: 42ch }
+  .f-hello h1 { max-width: 50ch } /* two even lines in both languages */
 }

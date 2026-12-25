@@ -348,12 +348,14 @@ await onStage(async ({ open }) => {
     const { left, right, width, height } = document.querySelector(find).getBoundingClientRect()
     return width && [document.dir === 'rtl' ? innerWidth - right : left, width, height].map(Math.round)
   })`
+  const rows = find => `(e => Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)))(document.querySelector('${find}'))`
   for (const [w, h, mobile] of [[1920, 1080], [1440, 900], [1366, 768], [1280, 720], [1279, 800], [1024, 768], [768, 1024], [390, 844, true], [320, 568, true]]) {
     const roomy = w >= 1280, seen = {}
     for (const lang of ['en', 'ar']) {
       const page = await open({ lang, w, h, mobile, scale: 1 }), where = `${w} × ${h} ${lang}`
       assert.deepEqual(await page.run('[document.documentElement.lang, document.dir]'), [lang, TEXTS[lang].dir])
       assert.deepEqual([await page.fonts('h1, h2'), await page.fonts()], [['Alyamama'], ['Alyamama', 'Readex Pro']], `${where}: the real letters`)
+      if (w >= 700 && !roomy) assert.equal(await page.run(rows('h1')), 2, `${where}: the first sentence stands in two lines`)
       seen[lang] = []
       for (const view of [{}, { tab: 'card' }, { paper: 'bring' }, { tab: 'all' }]) {
         await page.run(`zumala.store.show(${JSON.stringify(view)})`)
