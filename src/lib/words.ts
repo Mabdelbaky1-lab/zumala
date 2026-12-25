@@ -24,7 +24,7 @@ export const DAYS: Record<Occasion, Words & { name: Both; second: Words; colour:
     second: { greeting: { ar: 'عيدكم مبارك', en: 'Eid Mubarak' }, wish: { ar: 'عساكم من عوّاده، وكل عام وأنتم بخير', en: 'May you see many more, in good health' } },
   },
   national: {
-    name: { ar: 'اليوم الوطني', en: 'Saudi National Day' }, colour: '#1f6b4a', spark: '#f2b84b',
+    name: { ar: 'اليوم الوطني', en: 'National Day' }, colour: '#1f6b4a', spark: '#f2b84b',
     greeting: { ar: 'كل عام ووطننا بخير', en: 'Happy National Day' }, wish: { ar: 'نهنّئكم باليوم الوطني السعودي، أدام الله على بلادنا الأمن والرخاء', en: '23 September. To our country and everyone who calls it home' },
     second: { greeting: { ar: 'اليوم الوطني السعودي', en: 'Happy National Day' }, wish: { ar: 'فخورون بما بنيناه معًا، ومتفائلون بما هو قادم', en: 'Proud of what we have built, hopeful for what comes next' } },
   },

@@ -32,7 +32,7 @@ async function fontFiles(): Promise<Font[]> {
 }
 
 /** The page for everyone, and what the office itself would hand to the second person of the list. web: there is a public folder for pictures. */
-export async function everyone(web: boolean, stranger: Partial<Person>, more: { mobiles?: boolean; until?: string; fonts?: boolean } = {}) {
+export async function everyone(web: boolean, stranger: Partial<Person>, more: { mobiles?: boolean; until?: string; fonts?: boolean; shape?: 'square' | 'upright' } = {}) {
   const huda = person('p2'), all = jobFor([...here.people, { ...stranger, id: 'stranger' }], designs(), officeFor(web))
   const blob = await everyonePage(all, PARTS, { colour: START.colour, ask: 'reem@example.com', ...more, fonts: more.fonts ? await fontFiles() : [] }), greeting = pagesOf(huda, all).find(({ design }) => design.part === 'square')!
   const { mobile: _mobile, ...without } = huda, signatures = await signaturesOf(all, web ? 'web' : 'none')

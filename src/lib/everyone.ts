@@ -19,6 +19,7 @@ export type Handout = {
   people: Person[]                    // names and what else is printed. Never a photo or a staff number.
   signature?: Design
   greetings: Design[]
+  shape?: 'square' | 'upright'        // of the greeting that is shown first
   until?: Day                         // after this day the greeting is not shown any more
   mobiles: boolean                    // the mobile numbers are in the file
   ask?: Person                        // who answers questions
@@ -37,9 +38,10 @@ export type EveryoneOptions = {
   ask?: string                        // the e-mail address for questions
   until?: Day                         // see offeredUntil()
   fonts?: Font[]
+  shape?: 'square' | 'upright'        // the greeting that is shown first. Everyone finds both.
 }
 
-export async function everyonePage(job: Job, parts: EveryoneParts, { colour, second, mobiles = false, ask = '', until, fonts = [] }: EveryoneOptions): Promise<Blob> {
+export async function everyonePage(job: Job, parts: EveryoneParts, { colour, second, mobiles = false, ask = '', until, fonts = [], shape }: EveryoneOptions): Promise<Blob> {
   const { office, language } = job, designs = job.designs.filter(({ kind }) => kind === 'signature' || kind === 'greeting'), signature = designs.find(({ kind }) => kind === 'signature'), web = isWebFolder(office.pictureFolder)
   const withPhoto = web && signature && fieldsIn([signature]).includes('photo'), kept: Field[] = ['photo', 'number', ...(mobiles ? [] : ['mobile' as const])]
   const fields = [...new Set<Field>(['nameAr', 'nameEn', ...fieldsIn(designs)])].filter(field => !kept.includes(field))
@@ -68,7 +70,7 @@ export async function everyonePage(job: Job, parts: EveryoneParts, { colour, sec
     }))) }) }
   }
   const { pictureFolder: _folder, ...shared } = office, address = ask.trim().toLowerCase(), data: Handout = {
-    language, office: shared, people, greetings: designs.filter(({ kind }) => kind === 'greeting'), mobiles, pictures: inside, ...(signature && { signature }), ...(until && { until }),
+    language, office: shared, people, greetings: designs.filter(({ kind }) => kind === 'greeting'), mobiles, pictures: inside, ...(signature && { signature }), ...(shape && { shape }), ...(until && { until }),
     ...(address && { ask: people.find(({ email }) => email?.toLowerCase() === address) ?? { id: '', email: address } }), ...(addresses && { addresses: Object.fromEntries(addresses) }),
   }
   const colours = Object.entries(palette(colour, second)).map(([role, value]) => `--${role}:${value}`).join(';')

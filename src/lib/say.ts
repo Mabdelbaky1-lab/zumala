@@ -2,7 +2,7 @@
 import type { Code, Problem } from './checks.ts'
 import type { Kind, Part } from './design.ts'
 import type { ListTrouble } from './list-error.ts'
-import type { Coming } from './occasions.ts'
+import type { Coming, Occasion } from './occasions.ts'
 import type { LeftOut } from './people.ts'
 import { FIELDS, firstNameOf, nameOf, type Field, type Person } from './person.ts'
 import type { Changed } from './staff.ts'
@@ -366,7 +366,6 @@ export const making = ({ what, done, all }: { what: 'signature' | 'folder' | 'ca
 export const EVERYONE = {
   title: both('توقيع بريدك', 'your e-mail signature'),
   find: { ar: 'ابحث عن اسمك', en: 'Find your name' },
-  promise: both('وستجد توقيع بريدك وتهنئتك.', 'Then copy your e-mail signature and save your greeting.'),
   search: { ar: 'اسمك', en: 'Your name' },
   tryAgain: { ar: 'جرّب كتابة أخرى، أو الحروف الأولى فقط.', en: 'Try another spelling, or only the first letters.' },
   missing: { ar: 'اسمك غير موجود؟', en: 'Is your name missing?' },
@@ -390,28 +389,34 @@ export const EVERYONE = {
   where: { ar: 'لصقه في برنامج البريد', en: 'Paste it into your mail program' },
   plainText: { ar: 'نسخ كنص عادي', en: 'Copy as plain text' },
   saveContact: both('حفظ جهة الاتصال', 'Save contact'),
-  greeting: both('تهنئتك', 'Your greeting'),
   shape: { ar: 'المقاس', en: 'Shape' },
-  square: { ar: 'للمحادثة', en: 'For a chat' },
-  upright: { ar: 'للحالة', en: 'For a status' },
+  square: { ar: 'مربع', en: 'Square' },
+  upright: { ar: 'طولي', en: 'Upright' },
   share: { ar: 'مشاركة', en: 'Share' },
   save: { ar: 'حفظ الصورة', en: 'Save picture' },
   saved: { ar: 'ابحث عن الصورة في مجلد التنزيلات.', en: 'Look for the picture in your Downloads folder.' },
+  savedOnPhone: { ar: 'الصورة في مجلد التنزيلات. ولإضافتها إلى صورك: اضغط مطوّلًا على التهنئة أعلاه، ثم اختر الحفظ.', en: 'The picture is in your downloads. To have it among your photos, hold your finger on the greeting above, then choose to save it.' },
   noGreeting: { ar: 'لا توجد تهنئة في هذه الصفحة.', en: 'There is no greeting on this page.' },
   foot: { ar: 'كل ما في هذه الصفحة يجري على جهازك، ولا يُرسل منها شيء.', en: 'Everything on this page happens on your device. Nothing is sent.' },
   old: { ar: 'متصفحك قديم ولا يمكنه عرض هذه الصفحة. حدّث جهازك، أو افتح الرابط من جهاز آخر.', en: 'This browser is too old to show this page. Please update your device, or open the link on another one.' },
   plain: { ar: 'افتح هذا الملف في متصفح الإنترنت. على الكمبيوتر: نزّله ثم انقر عليه مرتين. وعلى الجوال: افتح رابط الصفحة لا الملف المحفوظ.', en: 'Open this file in a web browser. On a computer, download it and then double-click it. On a phone, open the link to the page, not a saved file.' },
 } satisfies Record<string, Both>
 
+export const yourGreeting = (day: Occasion): Both => both(`تهنئة ${DAYS[day].name.ar} باسمك`, `Your ${DAYS[day].name.en} greeting`)
+/** What waits behind the own name. After the last day the greeting is gone, and the signature stays. */
+export const promised = (signature: boolean, day?: Occasion): Both => {
+  const ar = [signature && 'توقيع بريدك', day && yourGreeting(day).ar], en = [signature && 'copy your e-mail signature', day && `save your ${DAYS[day].name.en} greeting`]
+  return both(`وستجد ${ar.filter(Boolean).join(' و')}.`, `Then ${en.filter(Boolean).join(' and ')}.`)
+}
 export const noName = (words: string): Both => both(`لا يوجد اسم فيه «${words}»`, `No name with “${words}”`)
-export const namesFound = (n: number): Both => both(`النتائج: ${count(n, 'اسم واحد', 'اسمان', '# أسماء', '# اسمًا')}`, `${n === 1 ? '1 name' : `${n} names`} found`)
+export const namesFound = (n: number): Both => (n ? both(`النتائج: ${count(n, 'اسم واحد', 'اسمان', '# أسماء', '# اسمًا')}`, `${n === 1 ? '1 name' : `${n} names`} found`) : both('لا نتائج', 'No name found'))
 export const colleagues = (n: number): Both => both(count(n, 'موظف واحد', 'موظفان', '# موظفين', '# موظفًا'), n === 1 ? '1 colleague' : `${n} colleagues`)
 export const writeTo = (person: Person): Both => both(`مراسلة ${firstNameOf(person, 'ar')}`, `Write to ${firstNameOf(person, 'en')}`)
 
-/** Where the signature goes. The words of the menus are the ones that the help pages of these programs show. Nobody has tried them in the programs yet. */
+/** Where the signature goes. What stands in <b> is the name of a menu, as the help pages of these programs show it. Nobody has tried them in the programs yet. */
 export const PROGRAMS: { id: 'outlook' | 'gmail' | 'apple' | 'phone'; name: Both; steps: Both[]; note?: Both }[] = [
-  { id: 'outlook', name: { ar: 'Outlook', en: 'Outlook' }, steps: [{ ar: 'من إعدادات إلى الحسابات ثم تواقيع.', en: 'Open Settings, then Accounts, then Signatures.' }, { ar: 'إضافة توقيع، ثم اللصق في المربع الفارغ.', en: 'Add a signature and paste into the empty box.' }, { ar: 'اختياره للرسائل الجديدة، ثم حفظ.', en: 'Choose it for new messages and save.' }], note: { ar: 'في Outlook الأقدم على ويندوز: من رسالة جديدة «الرسالة»، ثم «توقيع»، ثم «تواقيع».', en: 'Older Outlook for Windows: in a new message choose Message, Signature, Signatures.' } },
-  { id: 'gmail', name: { ar: 'Gmail', en: 'Gmail' }, steps: [{ ar: 'من رمز الإعدادات إلى عرض جميع الإعدادات.', en: 'Open Settings, then See all settings.' }, { ar: 'في قسم التوقيع: إنشاء توقيع، ثم اللصق في المربع.', en: 'Go down to Signature, create one and paste into the box.' }, { ar: 'زر حفظ التغييرات في أسفل الصفحة.', en: 'Press Save Changes at the bottom of the page.' }] },
-  { id: 'apple', name: { ar: 'Apple Mail', en: 'Apple Mail' }, steps: [{ ar: 'من البريد إلى الإعدادات ثم التوقيعات.', en: 'Open Mail, then Settings, then Signatures.' }, { ar: 'إضافة توقيع بزر الزائد، ثم اللصق مكان النص الموجود.', en: 'Add a signature with the plus button and paste over its text.' }, { ar: 'إلغاء مطابقة الخط الافتراضي للرسالة دومًا.', en: 'Switch off Always match my default message font.' }] },
+  { id: 'outlook', name: { ar: 'Outlook', en: 'Outlook' }, steps: [{ ar: 'من <b>إعدادات</b> إلى <b>الحسابات</b> ثم <b>تواقيع</b>.', en: 'Open <b>Settings</b>, then <b>Accounts</b>, then <b>Signatures</b>.' }, { ar: 'إضافة توقيع، ثم اللصق في المربع الفارغ.', en: 'Add a signature and paste into the empty box.' }, { ar: 'اختياره للرسائل الجديدة، ثم <b>حفظ</b>.', en: 'Choose it for new messages and save.' }], note: { ar: 'في Outlook الأقدم على ويندوز: من رسالة جديدة «الرسالة»، ثم «توقيع»، ثم «تواقيع».', en: 'Older Outlook for Windows: in a new message choose Message, Signature, Signatures.' } },
+  { id: 'gmail', name: { ar: 'Gmail', en: 'Gmail' }, steps: [{ ar: 'من رمز الإعدادات إلى <b>عرض جميع الإعدادات</b>.', en: 'Open <b>Settings</b>, then <b>See all settings</b>.' }, { ar: 'في قسم <b>التوقيع</b>: إنشاء توقيع، ثم اللصق في المربع.', en: 'Go down to <b>Signature</b>, create one and paste into the box.' }, { ar: 'زر <b>حفظ التغييرات</b> في أسفل الصفحة.', en: 'Press <b>Save Changes</b> at the bottom of the page.' }] },
+  { id: 'apple', name: { ar: 'Apple Mail', en: 'Apple Mail' }, steps: [{ ar: 'من <b>البريد</b> إلى <b>الإعدادات</b> ثم <b>التوقيعات</b>.', en: 'Open <b>Mail</b>, then <b>Settings</b>, then <b>Signatures</b>.' }, { ar: 'إضافة توقيع بزر الزائد، ثم اللصق مكان النص الموجود.', en: 'Add a signature with the plus button and paste over its text.' }, { ar: 'إلغاء <b>مطابقة الخط الافتراضي للرسالة دومًا</b>.', en: 'Switch off <b>Always match my default message font</b>.' }] },
   { id: 'phone', name: { ar: 'الجوال', en: 'Phone' }, steps: [{ ar: 'يُضبط التوقيع على الكمبيوتر أولًا.', en: 'Set it up on your computer first.' }, { ar: 'ثم يستخدمه تطبيق Gmail في الجوال، ما لم يكن للتطبيق توقيع خاص.', en: 'The Gmail app then uses it too, unless it has a signature of its own.' }], note: { ar: 'وتطبيقات البريد الأخرى كثيرًا ما تحتفظ بالكلام وحده، ولها:', en: 'Other mail apps often keep only the words. For them:' } },
 ]

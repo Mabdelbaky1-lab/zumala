@@ -50,8 +50,10 @@ try {
     assert.deepEqual(await search('هدي'), ['هدى الوراق'], 'found with another spelling')
     assert.deepEqual(await search('warraq  HUDA'), ['هدى الوراق'], 'found in the other language')
     assert.deepEqual(await search('nobody at all'), [])
-    assert.match(await page.run(`document.querySelector('.count').textContent`), /nobody at all/)
+    assert.deepEqual(await page.run(`[...document.querySelectorAll('.count, .count + .hint')].map(p => p.innerText)`), ['لا نتائج', 'لا يوجد اسم فيه «nobody at all» جرّب كتابة أخرى، أو الحروف الأولى فقط.'])
     await search('هدى')
+
+    assert.equal(await page.run(`document.querySelector('h1 + p').textContent`), 'وستجد توقيع بريدك وتهنئة رمضان باسمك.')
 
     // The signature on the clipboard is letter by letter the one that the office made.
     await page.click(`${shown}[0].querySelector('button')`)
@@ -65,6 +67,8 @@ try {
     assert.equal(made.signature.html.includes('https://www.example.com/mail/'), web, 'pictures come from the public folder')
     assert.equal(await page.run(`!!${buttonWith('حفظ الشعار')}`), !web, 'without a folder the logo can be saved')
     assert.equal(await page.run(`[...document.querySelectorAll('.hint')].filter(p => p.textContent.startsWith('المربع الرمادي')).length`), web ? 1 : 0, 'the grey field in place of the photo is explained')
+    assert.deepEqual(await page.run(`[...document.querySelector('details').querySelectorAll('li b')].map(b => b.textContent)`), ['إعدادات', 'الحسابات', 'تواقيع', 'حفظ'], 'the names of the menus can be found at a glance')
+    assert.ok(await page.run(`!document.querySelector('details').textContent.includes('<')`))
 
     // Her own number: it is checked, it goes into her signature, and nowhere else. The button says "copy" again.
     await page.run(type(`document.querySelector('#mobile')`, '+966 00 123 451'))
@@ -79,7 +83,8 @@ try {
     const greeting = await save('حفظ الصورة')
     assert.equal(greeting.name, 'هدى الوراق.png')
     assert.ok(samePicture(greeting.data, Buffer.from(made.greeting, 'base64')))
-    await page.click(buttonWith('للحالة'))
+    assert.ok(await page.run(`[...document.querySelectorAll('h2')].some(h2 => h2.textContent === 'تهنئة رمضان باسمك')`))
+    await page.click(buttonWith('طولي'))
     await page.until(`${drawn}.height === 1920`)
     assert.deepEqual(await page.run(`[...document.querySelectorAll('.shapes button')].map(b => b.getAttribute('aria-pressed'))`), ['false', 'true'])
     const contact = await save('حفظ جهة الاتصال')
@@ -127,7 +132,7 @@ try {
   // An older phone shows the same. One that is too old says so in both languages, instead of showing an empty page.
   const plain = await office.run(`proof.everyone(false, {}, { fonts: true })`)
   await writeFile(FILE, Buffer.from(plain.file, 'base64'))
-  const older = await browser.page(FILE.href, { first: PHONE_OF_2022 })
+  const older = await browser.page(FILE.href, { first: PHONE_OF_2022, mobile: true, w: 390, h: 844 })
   if (await older.run(`document.documentElement.lang`) !== 'ar') await older.click(buttonWith('العربية'))
   await older.run(type(`document.querySelector('#search')`, 'هدى'))
   await older.click(`${shown}[0].querySelector('button')`)
@@ -135,16 +140,26 @@ try {
   const saved = older.file()
   await older.click(buttonWith('حفظ الصورة'))
   assert.ok(samePicture((await saved).data, Buffer.from(plain.greeting, 'base64')))
+  assert.match(await older.run(`[...document.querySelectorAll('.told')].at(-1).textContent`), /^الصورة في مجلد التنزيلات\. ولإضافتها إلى صورك/, 'on a phone people look for it among their photos')
   assert.deepEqual(older.log, [])
   const tooOld = await browser.page(FILE.href, { first: 'delete Array.prototype.toReversed' })
   assert.deepEqual(await tooOld.run(`[...document.querySelectorAll('body *')].filter(e => e.checkVisibility() && e.children.length === 0).map(e => [e.lang, e.dir])`), [['ar', 'rtl'], ['en', 'ltr']])
   assert.match(await tooOld.run('document.body.innerText'), /متصفحك قديم[^]*This browser is too old/)
   console.log('A phone from 2022 shows the same page, and an older one a sentence.')
 
+  // An office that has chosen the upright greeting finds it on the page of its colleagues, too.
+  const upright = await office.run(`proof.everyone(false, {}, { shape: 'upright' })`)
+  await writeFile(FILE, Buffer.from(upright.file, 'base64'))
+  const tall = await browser.page(FILE.href)
+  await tall.click(`${shown}[0].querySelector('button')`)
+  await tall.until(`${drawn}?.height === 1920`)
+  assert.deepEqual(await tall.run(`[...document.querySelectorAll('.shapes button')].map(b => b.getAttribute('aria-pressed'))`), ['false', 'true'], 'and the two shapes stand in the same order')
+
   // After the day, the greeting is gone and the signature is still there.
   const late = await office.run(`proof.everyone(false, {}, { until: '2020-01-01' })`)
   await writeFile(FILE, Buffer.from(late.file, 'base64'))
   const page = await browser.page(FILE.href)
+  assert.match(await page.run(`document.querySelector('h1 + p').textContent`), /^(Then copy your e-mail signature|وستجد توقيع بريدك)\.$/, 'and nobody is promised one')
   await page.click(`${shown}[0].querySelector('button')`)
   await page.until(framed)
   assert.ok(await page.run(`!${drawn} && [...document.querySelectorAll('.hint')].some(p => /^(There is no greeting|لا توجد تهنئة)/.test(p.textContent))`))

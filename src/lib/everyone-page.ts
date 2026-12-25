@@ -11,14 +11,14 @@ import { today } from './occasions.ts'
 import type { ImageItem, Page } from './page.ts'
 import { detailsOf, nameOf, type Detail, type Person } from './person.ts'
 import { readPhone } from './phone.ts'
-import { colleagues, EVERYONE as SAY, FIELD_NAMES, namesFound, noName, PROGRAMS, sentence, writeTo } from './say.ts'
+import { colleagues, EVERYONE as SAY, FIELD_NAMES, namesFound, noName, PROGRAMS, promised, sentence, writeTo, yourGreeting } from './say.ts'
 import { signatureOf, type Signature } from './signature.ts'
 import { byName, find } from './staff.ts'
 import type { Both, Lang } from './text.ts'
 
-const { office, people, signature, greetings, until, mobiles, ask, pictures: inside, addresses, language: usual } = JSON.parse(document.getElementById('data')!.textContent!) as Handout
+const { office, people, signature, greetings, until, mobiles, ask, pictures: inside, addresses, shape: first, language: usual } = JSON.parse(document.getElementById('data')!.textContent!) as Handout
 let language: Lang = /^(ar|en)\b/.exec(navigator.language)?.[1] as Lang | undefined ?? usual
-const pictures: Pictures = new Map(), kit = browserKit(pictures), bare = { ...kit, picture: () => undefined }, offered = until && today() > until ? [] : greetings
+const pictures: Pictures = new Map(), kit = browserKit(pictures), bare = { ...kit, picture: () => undefined }, offered = until && today() > until ? [] : greetings, day = offered[0]?.day
 const uses = (field: Detail | Phrase, designs = signature ? [signature] : []) => designs.some(({ layers }) => layers.some(layer => !layer.hidden && layer.kind === 'text' && layer.words.some(word => typeof word !== 'string' && word.field === field)))
 const ready = Promise.all([loadFonts(greetings.some(({ hand }) => hand)), ...Object.entries(inside).map(async ([name, { data, inks = {}, ...picture }]) => {
   const loaded = data ? await loadMade(blobFrom(data)) : { image: draw({ kind: 'greeting', unit: 'px', w: 40, h: 50, bleed: 0, items: [{ kind: 'shape', id: '', box: { x: 0, y: 0, w: 40, h: 50 }, fill: '#d9dde2', radius: 0 }] }, pictures, { scale: picture.w / 40 }), file: new Blob() } // in place of a photo that is only on the web
@@ -35,6 +35,8 @@ function make<Tag extends keyof HTMLElementTagNameMap>(tag: Tag, set: Partial<Re
 }
 const say = (key: keyof typeof SAY): string => SAY[key][language]
 const said = (text?: Both): string => text?.[language] ?? ''
+/** The names of menus stand in <b>. */
+const marked = (text: string): Node[] => text.split(/<b>(.*?)<\/b>/).map((words, i) => (i % 2 ? make('b', {}, words) : new Text(words)))
 const button = (text: string, onclick: () => void, className = ''): HTMLButtonElement => make('button', { type: 'button', onclick, className }, text)
 /** A mail to the person who answers questions, with a ready subject and nothing else. */
 const askLink = (): Node[] => (ask?.email ? [make('a', { href: `mailto:${ask.email}?subject=${encodeURIComponent(say('subject'))}` }, said(writeTo(ask)))] : [])
@@ -55,22 +57,23 @@ function show(content: () => Node[], focus = true): void {
 
 function names(): Node[] {
   const sorted = byName(people, language).map(person => ({ person, name: nameOf(person, language) })), list = make('ul', { className: 'people' })
-  const count = make('p', { className: 'count', role: 'status' }), hint = make('p', { className: 'hint', hidden: true }, say('tryAgain'))
+  const count = make('p', { className: 'count', role: 'status' }), nobody = make('p', { className: 'hint', hidden: true })
   const rows = new Map(sorted.map(({ person, name }) => {
     const other = nameOf(person, language === 'ar' ? 'en' : 'ar')
     return [person, make('li', {}, make('button', { type: 'button', onclick: () => show(own(person)) }, make('b', {}, make('bdi', {}, name)), ...(other === name ? [] : [make('small', {}, make('bdi', {}, other))])))]
   }))
   list.append(...rows.values())
   const search = make('input', { id: 'search', type: 'search', autocomplete: 'off', oninput: () => {
-    const found = new Set(find(people, search.value))
+    const typed = search.value.trim(), found = new Set(find(people, typed))
     for (const [person, row] of rows) row.hidden = !found.has(person)
-    count.textContent = said(!search.value.trim() ? colleagues(people.length) : found.size ? namesFound(found.size) : noName(search.value.trim()))
-    hint.hidden = found.size > 0
+    count.textContent = said(typed ? namesFound(found.size) : colleagues(people.length))
+    nobody.hidden = found.size > 0
+    nobody.replaceChildren(make('b', {}, said(noName(typed))), ' ', say('tryAgain'))
   }, onkeydown: ({ key }: KeyboardEvent) => { const left = [...rows].filter(([, row]) => !row.hidden); if (key === 'Enter' && left.length === 1) show(own(left[0]![0])) } })
   count.textContent = said(colleagues(people.length))
   return [
-    make('h1', { tabIndex: -1 }, say('find')), make('p', {}, say('promise')),
-    ...(people.length > 12 ? [make('label', { htmlFor: 'search' }, say('search')), search] : []), count, hint, list,
+    make('h1', { tabIndex: -1 }, say('find')), ...(signature || day ? [make('p', {}, said(promised(!!signature, day)))] : []),
+    ...(people.length > 12 ? [make('label', { htmlFor: 'search' }, say('search')), search] : []), count, nobody, list,
     make('p', {}, say('missing'), ' ', ...askLink(), ...(offered.length ? [' ', button(say('write'), () => show(own()), 'plain')] : [])),
     make('p', { className: 'hint' }, say(mobiles ? 'safeIn' : 'safe')),
   ]
@@ -142,14 +145,14 @@ function mySignature(now: Person): Node[] {
     make('h2', {}, say('signature')), make('div', { className: 'preview' }, frame), ...(addresses && now.photo && shows('photo') ? [make('p', { className: 'hint' }, say('photo'))] : []), copyIt, told,
     ...(!addresses && office.logo && shows('logo') ? [make('p', { className: 'hint' }, say('logo')), button(say('saveLogo'), saveLogo, 'plain')] : []),
     make('h2', {}, say('where')),
-    ...PROGRAMS.map(({ id, name, steps, note }, i) => make('details', { name: 'program', open: i === 0 }, make('summary', {}, said(name)), make('ol', {}, ...steps.map(step => make('li', {}, said(step)))), ...(note ? [make('p', {}, said(note))] : []),
+    ...PROGRAMS.map(({ id, name, steps, note }, i) => make('details', { name: 'program', open: i === 0 }, make('summary', {}, said(name)), make('ol', {}, ...steps.map(step => make('li', {}, ...marked(said(step))))), ...(note ? [make('p', {}, said(note))] : []),
       ...(id === 'phone' ? [copyPlain] : []))),
     ...(contact ? [button(say('saveContact'), () => save(contactCard(detailsOf(now, office), language), fileName(nameOf(now, language)) + '.vcf'), 'plain')] : []))]
 }
 
 function myGreeting(now: Person, write: boolean): Node {
   const place = make('div', { className: 'picture' }), told = make('p', { className: 'told', role: 'status' })
-  let shape = offered[0]!.part, count = 0
+  let shape = (offered.find(({ part }) => part === first) ?? offered[0]!).part, count = 0
   const page = (): Page => { const design = forPerson(offered.find(({ part }) => part === shape)!, now), shown = { ...now, ...now.short }; return layout(design, detailsOf(nameOf(shown) ? shown : { ...shown, nameAr: '…' }, office), kit) }
   const refresh = async () => {
     const mine = ++count
@@ -159,17 +162,17 @@ function myGreeting(now: Person, write: boolean): Node {
   }
   const field = (key: 'nameAr' | 'nameEn' | 'titleAr' | 'titleEn') => make('label', {}, FIELD_NAMES[key][language],
     make('input', { value: now[key] ?? '', maxLength: 80, dir: key.endsWith('Ar') ? 'rtl' : 'ltr', oninput: ({ target }: Event) => { now[key] = (target as HTMLInputElement).value; void refresh() } }))
-  const file = async () => new File([await pngOf(page(), pictures) as BlobPart], `${fileName(nameOf(now, language) || say('greeting'))}.png`, { type: 'image/png' })
+  const file = async () => new File([await pngOf(page(), pictures) as BlobPart], `${fileName(nameOf(now, language) || said(yourGreeting(day!)))}.png`, { type: 'image/png' })
   const share = button(say('share'), async () => { try { await navigator.share({ files: [await file()] }) } catch { /* the person closed the sheet */ } }, 'plain')
   share.hidden = !navigator.canShare?.({ files: [new File([], 'a.png', { type: 'image/png' })] })
   void refresh()
-  return make('section', {}, make('h2', {}, say('greeting')), ...(write ? [make('div', { className: 'fields' }, ...(['nameAr', 'nameEn', 'titleAr', 'titleEn'] as const).filter(key => uses(key, offered)).map(field))] : []), place,
+  return make('section', {}, make('h2', {}, said(yourGreeting(day!))), ...(write ? [make('div', { className: 'fields' }, ...(['nameAr', 'nameEn', 'titleAr', 'titleEn'] as const).filter(key => uses(key, offered)).map(field))] : []), place,
     ...(offered.length > 1 ? [make('div', { className: 'shapes', role: 'group', 'aria-label': say('shape') }, ...offered.map(({ part }) => {
       const choice = button(say(part as 'square' | 'upright'), () => { shape = part; choice.parentElement!.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === choice))); void refresh() }, 'plain')
       choice.setAttribute('aria-pressed', String(part === shape))
       return choice
     }))] : []),
-    make('div', { className: 'row' }, button(say('save'), async () => { const picture = await file(); save(picture, picture.name); told.textContent = say('saved') }), share), told)
+    make('div', { className: 'row' }, button(say('save'), async () => { const picture = await file(); save(picture, picture.name); told.textContent = say(matchMedia('(pointer: coarse)').matches ? 'savedOnPhone' : 'saved') }), share), told)
 }
 
 function blobFrom(address: string): Blob {

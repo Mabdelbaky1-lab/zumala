@@ -8,7 +8,7 @@ import { layout } from '../../src/lib/layout.ts'
 import { detailsOf, FIELDS, languageOf, type Field, type Person } from '../../src/lib/person.ts'
 import { detailsFor } from '../../src/lib/handover.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
-import { ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, mendedIn, MOON, namesFound, noName, PROGRAMS, question, sentence, tidied, TROUBLE } from '../../src/lib/say.ts'
+import { ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, mendedIn, MOON, namesFound, noName, PROGRAMS, promised, question, sentence, tidied, TROUBLE, yourGreeting } from '../../src/lib/say.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { nextNumber } from '../../src/lib/staff.ts'
 import { card, dressed, mail, pageOf, paper, text, textsOf, usual } from './kit.ts'
@@ -394,6 +394,26 @@ test('every other text of the tool is there in both languages, and Arabic number
   for (const { ar, en } of files) assert.deepEqual([fileName(ar), fileName(en)], [ar, en], 'a name for a file that every system accepts')
   assert.deepEqual([1, 2, 3, 11, 99, 100, 102, 103, 111, 200].map(n => colleagues(n).ar), ['موظف واحد', 'موظفان', '3 موظفين', '11 موظفًا', '99 موظفًا', '100 موظف', '102 موظف', '103 موظفين', '111 موظفًا', '200 موظف'])
   assert.deepEqual([2, 10, 46, 103, 200].map(n => inDays(n).ar), ['بعد يومين', 'بعد 10 أيام', 'بعد 46 يومًا', 'بعد 103 أيام', 'بعد 200 يوم'])
+})
+
+test('the staff page calls the greeting by its day, and promises only what it holds', () => {
+  assert.deepEqual(promised(true, 'ramadan'), { ar: 'وستجد توقيع بريدك وتهنئة رمضان باسمك.', en: 'Then copy your e-mail signature and save your Ramadan greeting.' })
+  assert.deepEqual(promised(true), { ar: 'وستجد توقيع بريدك.', en: 'Then copy your e-mail signature.' }, 'after the last day the greeting is gone')
+  assert.deepEqual(promised(false, 'fitr'), { ar: 'وستجد تهنئة عيد الفطر باسمك.', en: 'Then save your Eid al-Fitr greeting.' })
+  assert.deepEqual(yourGreeting('national'), { ar: 'تهنئة اليوم الوطني باسمك', en: 'Your National Day greeting' })
+  assert.deepEqual([namesFound(0), namesFound(1), namesFound(2)].map(({ en }) => en), ['No name found', '1 name found', '2 names found'])
+  assert.equal(namesFound(0).ar, 'لا نتائج')
+})
+
+test('the names of menus are marked in the steps for each mail program, and nothing else is', () => {
+  const menus = (text: string) => [...text.matchAll(/<b>([^<>]+)<\/b>/g)].map(([, menu]) => menu)
+  for (const { id, steps, note } of PROGRAMS) for (const lang of ['ar', 'en'] as const) {
+    const texts = [...steps, ...(note ? [note] : [])].map(step => step[lang])
+    assert.equal(texts.flatMap(menus).length > 0, id !== 'phone', `${id}, ${lang}`)
+    for (const text of texts) assert.doesNotMatch(text.replace(/<\/?b>/g, ''), /[<>]/, text)
+    for (const text of texts) assert.equal(text.split('<b>').length - 1, menus(text).length, `every mark is closed: ${text}`)
+  }
+  assert.deepEqual(PROGRAMS[0]!.steps.flatMap(({ ar }) => menus(ar)), ['إعدادات', 'الحسابات', 'تواقيع', 'حفظ'])
 })
 
 test('"Copy a question for Khalid": ready to paste, in both languages, and only when that person knows the answer', () => {
