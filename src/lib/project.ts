@@ -73,7 +73,7 @@ export async function openProject(bytes: Uint8Array): Promise<{ project: Project
 function readPeople(raw: unknown): Person[] {
   const taken = new Set<string>()
   return list(raw).slice(0, MOST_PEOPLE).map(record).map((person, i) => {
-    let id = /^p\d{1,9}$/.test(String(person.id)) ? String(person.id) : `p${i + 1}`
+    let id = /^p\d{1,15}$/.test(String(person.id)) ? String(person.id) : `p${i + 1}`
     for (let n = 1; taken.has(id); n++) id = `p${MOST_PEOPLE + i + n}`
     taken.add(id)
     const short = pick(record(person.short), ['nameAr', 'nameEn'])

@@ -13,6 +13,7 @@ import { isProject, openProject, saveProject, type Project } from '../../src/lib
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { FIELD_NAMES } from '../../src/lib/say.ts'
 import { START, type Settings } from '../../src/lib/settings.ts'
+import { newId } from '../../src/lib/staff.ts'
 import { writeXlsx } from '../../src/lib/xlsx.ts'
 import { ZipWriter } from '../../src/lib/zip.ts'
 import { newerIn } from '../browser/old.ts'
@@ -164,6 +165,7 @@ const PROJECT: Project = {
   people: [
     { ...PEOPLE[0]!, short: { nameAr: 'هدى' }, version: 'ar', smaller: true, right: { 'phone.short': '+966 00 123 456' } },
     ...PEOPLE.slice(1),
+    { id: newId(PEOPLE), nameEn: 'Somebody New' },
   ],
   office: { officeAr: 'غيمة للمظلات', home: 'SA', pictureFolder: 'https://www.example.com/mail' },
   settings: SETTINGS,

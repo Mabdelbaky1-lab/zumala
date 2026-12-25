@@ -11,7 +11,9 @@ import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { changedIn, hiddenRows, making, mendedIn, messageForAll, tidied } from '../../src/lib/say.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { messageFor, signatureOf, type Signature } from '../../src/lib/signature.ts'
-import { byName, changedSince, find, givenNow, newSince, nextNumber, takeOver, tidyCount, webFrom, PIECES } from '../../src/lib/staff.ts'
+import {
+  byName, changedSince, find, givenNow, newId, newSince, nextNumber, PIECES, takeOver, tidyCount, webFrom,
+} from '../../src/lib/staff.ts'
 import { paper } from './kit.ts'
 
 const DAY = '2026-12-24', names = (people: Person[]) => people.map(({ id }) => id)
@@ -72,7 +74,8 @@ test('a staff number that Excel cut short is nobody’s number', () => {
   const majed: Person = { id: 'p1', nameAr: 'ماجد السقا', number: '1E+07' }
   assert.equal(nextNumber([huda, { ...majed, number: '0102' }]), '0103')
   assert.equal(nextNumber([huda, majed]), '')
-  assert.deepEqual(takeOver([majed], [huda]), [{ ...majed, id: 'p2' }], 'Majed does not get the photo of Huda')
+  const [next] = takeOver([majed], [huda])
+  assert.deepEqual(next, { ...majed, id: next!.id }, 'Majed does not get the photo of Huda')
 })
 
 test('the web address follows from the e-mail addresses, but never from private ones', () => {
@@ -131,13 +134,24 @@ test('a new list over the old one: the same people keep their photo, their langu
       plain(majed, 'p4'),
     ],
     before)
-  assert.deepEqual(names(next), ['p4', 'p2', 'p5', 'p3'], 'somebody new gets a number that nobody had')
+  assert.deepEqual([next[1]!.id, next[3]!.id], ['p2', 'p3'])
   assert.deepEqual(
     [next[1]!.photo, next[1]!.version, next[1]!.right, next[1]!.short, next[1]!.smaller, next[1]!.titleEn],
     ['mine.jpg', 'ar', { 'phone.short': '1' }, { nameEn: 'Huda' }, true, 'Managing Director'])
   assert.equal(next[2]!.photo, undefined, 'a second person with the same name is somebody else')
   const [married] = takeOver([{ ...plain(huda, 'x'), nameEn: 'Huda Al-Saffar' }], before)
   assert.deepEqual([married!.id, married!.photo, married!.short], ['p2', 'mine.jpg', undefined], 'a new name needs no old short form')
+})
+
+test('somebody new gets an id that nobody ever had, because ticks and downloads remember people by it', () => {
+  const [waleed, huda, majed] = SAMPLE_PEOPLE as [Person, Person, Person]
+  const list = takeOver([{ id: 'p1', nameEn: 'Lama' }, { id: 'p2', nameEn: 'Omar' }, waleed], [waleed, majed]) // Huda has left
+  const more: Person = { id: newId(list), nameEn: 'Reem' }, last: Person = { id: newId([...list, more]), nameEn: 'Sami' }
+  const ids = [...list, more, last].map(({ id }) => id)
+  assert.ok(ids.includes(waleed.id) && ![huda.id, majed.id].some(id => ids.includes(id)), ids.join())
+  assert.equal(new Set(ids).size, 5)
+  assert.ok(ids.every(id => /^p\d{1,15}$/.test(id)), 'a saved file takes this form only')
+  assert.equal(newId([{ id: 'p5000000000000' }]), 'p5000000000001', 'also when the clock of this computer was wrong')
 })
 
 test('since the last download: who is new, and what is different', () => {

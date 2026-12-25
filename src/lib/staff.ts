@@ -45,6 +45,15 @@ export function nextNumber(people: Person[]): string {
   return last.before + String(Number(last.digits) + 1).padStart(last.digits.length, '0')
 }
 
+/**
+ * From the clock, so that nobody ever had this number, not even somebody who has left: ticks for certificates and what went
+ * out last remember people by their id.
+ */
+const numberFor = (people: Person[]): number =>
+  people.reduce((next, { id }) => Math.max(next, (Number(id.slice(1)) || 0) + 1), Date.now())
+/** The id for somebody who is added to the list. */
+export const newId = (people: Person[]): string => `p${numberFor(people)}`
+
 const PRIVATE = /^(gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|gmx|mail)\./
 /** The address of the office on the web, as the e-mail addresses say it. Nothing when most people have a private address. */
 export function webFrom(people: Person[]): string | undefined {
@@ -70,12 +79,11 @@ export function takeOver(people: Person[], before: Person[]): Person[] {
       .map(([kind, value]) => `${kind} ${fold(value!)}`)
   const known = new Map<string, Person | undefined>() // undefined: more than one person has it, so it says nothing
   for (const person of before) for (const key of new Set(keys(person))) known.set(key, known.has(key) ? undefined : person)
-  const taken = new Set<string>(), ids = new Set(before.map(({ id }) => id))
-  let next = 0
-  const fresh = () => { do next++; while (ids.has(`p${next}`)); return `p${next}` }
+  const taken = new Set<string>()
+  let next = numberFor(before)
   return people.map(person => {
     const old = keys(person).map(key => known.get(key)).find(one => one && !taken.has(one.id))
-    if (!old) return { ...person, id: fresh() }
+    if (!old) return { ...person, id: `p${next++}` }
     taken.add(old.id)
     const { photo, version, short, smaller, right } = old, same = old.nameAr === person.nameAr && old.nameEn === person.nameEn
     return {

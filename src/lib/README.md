@@ -115,6 +115,7 @@ All of it comes from `src/lib/index.ts`, with its types. What is not there may c
 | `webFrom(people): string \| undefined` | The web address of the office, as the e-mail addresses say it. |
 | `languageOf(people): Version` | The languages that the list can be made in. |
 | `find(people, words): Person[]` | Search in names, job titles, staff number, mobile number and e-mail. احمد finds أحمد. |
+| `newId(people): string` | The `id` for somebody who is added. Nobody ever had it, not even somebody who has left: ticks for certificates and what went out last remember people by it. |
 | `nextNumber(people): string` | The next free staff number, written like the others: `0131`, `HR-08`, or empty. |
 | `byName(people, lang): Person[]` | In the order of the alphabet, without looking at titles such as «م.» or "Dr.". |
 | `tidyName(name): string` | "AL-WARRAQ, HUDA" becomes "Huda Al-Warraq". It is only offered (`name.en.form`), never done alone. |
@@ -166,13 +167,13 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `occasionsFrom(day, set?): Coming[]` | All five occasions, the next one first. `set`: dates that the office put in by hand. |
 | `offeredUntil({ day, date }): Day` | The last day on which a greeting is offered to the colleagues. |
 | `today(now?): Day` | The day on the calendar at the wall of the person. |
-| `DAYS`, `greetingWords(day, second = false): Phrases` | Name, colours and two sets of words for each occasion. |
 | `written(day, lang, how?: 'short' \| 'both'): string` | A date in words: "8 February 2027" / «8 فبراير 2027». `'short'`: without the year. `'both'`: in Arabic with the Umm al-Qura calendar too. |
+| `DAYS`, `greetingWords(day, second = false): Phrases` | Name, colours and two sets of words for each occasion. |
 | `certificateWords(kind, { ar, en }): Phrases`, `hours(n, lang, after = false): string` | The three sentences of a certificate, and "3 hours" with the right Arabic form. |
-
 | `ticked(people, settings): Person[]` | Who gets a certificate. `settings.certificate.people` may still hold somebody who has left the list, so count these. |
 | `signerOf(people, settings): Person \| undefined` | Who signs the certificates: the chosen person, or the general manager as long as nobody has chosen. |
 | `missingFact(settings): 'course' \| undefined` | What nobody has typed yet although this kind of certificate cannot do without it. One language is enough: then the name of the course stands in both sentences. |
+
 ### 3.4 On the screen
 
 | Call | Result |
@@ -314,7 +315,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | "Copy a question for Khalid" | `question` |
 | Languages of a piece, "Different for Huda" | `settings[kind].version`, `person.version` |
 | "5,502 characters. Gmail stops at 10,000." | `signature.html.length`, `signature.length` |
-| Search, "Add a person", the next number | `find`, `nextNumber` |
+| Search, "Add a person", the next number | `find`, `newId`, `nextNumber` |
 | A new list over an own list, "11 phone numbers were tidied" | `takeOver`, `tidyCount`, `tidied` |
 | "Which one can you read?" | `list.other` |
 | "7 rows are hidden in Excel", "Names were put right" | `table.hiddenRows`, `sheet.read(true)`, `table.mended`; `hiddenRows`, `mendedIn` |
