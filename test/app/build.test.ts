@@ -197,6 +197,18 @@ test('the page begins with the rule that forbids it every connection', async () 
   assert.doesNotMatch(page, /<script(?![^>]*src=)|<style|\son\w+=/, 'the rule would stop a script and a style that stand in the page itself')
 })
 
+test('every font file is asked for only when one of its letters is on the page', () => {
+  /** What is wrong with a list of ranges. The browser drops the whole list when one range ends before it begins, and says nothing. */
+  const wrongIn = (ranges: string): string[] => ranges.split(',').map(range => range.trim()).filter(range => {
+    const [, from, to] = /^U\+([\dA-F]{4,5})(?:-([\dA-F]{4,5}))?$/.exec(range) ?? []
+    return !from || parseInt(to ?? from, 16) < parseInt(from, 16)
+  })
+  assert.deepEqual(wrongIn('U+0600-06FF, U+0750, U+10EC9-10EE, 600-6FF'), ['U+10EC9-10EE', '600-6FF'])
+  const faces = read('fonts/', /^fonts\.css$/)[0]![1].match(/@font-face\{[^}]+\}/g)!
+  assert.equal(faces.length, 8)
+  for (const face of faces) assert.deepEqual(wrongIn(/unicode-range:([^;}]+)/.exec(face)![1]!), [], /url\([^)]+\)/.exec(face)![0])
+})
+
 test('the first visit is small', async () => {
   const files = await build(), names = ['index.html', ...[...textOf(files, /^index/).matchAll(/ (?:href|src)="([^"#:]+)"/g)].map(([, name]) => name!)], fonts = names.filter(name => name.endsWith('.woff2'))
   const size = (names: string[], sizeOf: (content: Buffer) => number): number => names.reduce((sum, name) => sum + sizeOf(files.get(name)!), 0)
