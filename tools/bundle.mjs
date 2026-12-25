@@ -10,7 +10,7 @@ const COMMENT = /^[ \t]*(?:\/\/.*|\/\*(?:(?!\*\/)[^])*\*\/)[ \t]*$/gm           
 const UNKNOWN = /^(?:import|export)\b(?!\s*\().*/m
 const namesIn = list => list.split(',').map(name => name.trim()).filter(Boolean).map(name => name.split(/\s+as\s+/)).map(([name, as = name]) => ({ name, as }))
 
-/** root: the folder of the project, as an address. scope: the name under which the script holds what the entry offers. sources: path → code without types and comments. */
+/** root: the folder of the project, as an address. scopes: path → the name under which the script holds what this file offers. scope: the one of the entry. sources: path → code without types and comments. */
 export async function bundle(entry, root) {
   const files = new Map(), sources = new Map(), out = []
 
@@ -50,5 +50,6 @@ export async function bundle(entry, root) {
   }
 
   const { scope } = await take(new URL(entry, root), 'The build')
-  return { code: `'use strict'\n${out.join('\n')}`.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n'), scope, sources }
+  const scopes = new Map([...files].map(([path, file]) => [path, file.scope]))
+  return { code: `'use strict'\n${out.join('\n')}`.replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n'), scope, scopes, sources }
 }

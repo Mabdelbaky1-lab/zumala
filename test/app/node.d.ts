@@ -17,7 +17,10 @@ declare module 'node:test' {
 }
 declare module 'node:url' { export function pathToFileURL(path: string): URL }
 declare module '*/tools/serve.mjs' { export function serve(folder: string | URL, port?: number): Promise<{ address: string; asked: string[]; close(): Promise<void> }> }
-declare module 'node:vm' { export class Script { constructor(code: string) } }
+declare module 'node:vm' {
+  export class Script { constructor(code: string) }
+  export function runInNewContext(code: string, globals: Record<string, unknown>): unknown
+}
 declare module '*/tools/build.mjs' {
   export type Files = Map<string, Buffer>
   export function build(options?: { root?: URL; test?: boolean; site?: string }): Promise<Files>

@@ -1,6 +1,6 @@
 // Builds the page with Node alone.
 //   npm run build                        writes dist/, which goes public as it is
-//   node tools/build.mjs --test          writes dist-test/, the same page with window.zumala, so that a test can jump to a state
+//   node tools/build.mjs --test          writes dist-test/, the same page with window.zumala: the store, the parts, and every file of the program
 //   SITE=https://… npm run build         with the lines for shared links, which need the full address of the page
 // It stops for a text in one language only, for an address of another site, and for a file that is named or kept for offline work and is not there.
 import { createHash } from 'node:crypto'
@@ -47,7 +47,7 @@ export async function build({ root = PROJECT, test = false, site = '' } = {}) {
   const file = {
     style: named('app', withoutComments([fonts.replace(/url\((?=[\w-]+\.woff2)/g, 'url(fonts/'), ...[...styles.values()].slice(1)].join('')), 'css'),
     app: named('app', `// Zumala, MIT licence. The files that this one is made of, with their comments: ${links.CODE}\n${
-      inFunction(app.code + (test ? `\n${app.scope}.page.then(page => { window.zumala = page })` : ''), `const STAFF_FILE = './${staff}'\n`)}\n`, 'js'),
+      inFunction(app.code + (test ? forTests(app) : ''), `const STAFF_FILE = './${staff}'\n`)}\n`, 'js'),
   }
 
   put('first.js', await readFile(new URL('src/first.js', root)))
@@ -61,10 +61,13 @@ export async function build({ root = PROJECT, test = false, site = '' } = {}) {
 
   const sources = await read(await find('{src/**/*.*,public/*.{svg,webmanifest},fonts/fonts.css}'), 'utf8')
   problems.push(...missingIn(files), ...foreignIn(files, [site, ...Object.values(links)].filter(Boolean), sources))
-  if (site) for (const name of ['LICENSE', 'THIRD-PARTY.md', 'social.png']) if (!files.has(name)) problems.push(`${name} is not there, and the page does not go public without it`)
+  if (site) problems.push(...WITH_IT.filter(name => !files.has(name)).map(name => `${name} is not there, and the page does not go public without it`))
   if (problems.length) throw new Error(problems.join('\n'))
   return new Map([...files].sort(([a], [b]) => (a < b ? -1 : 1)))
 }
+
+/** window.zumala = what main.ts offers, and files: path → what this file offers. A test can jump to a state with it, and try every helper in the real page. */
+const forTests = ({ scope, scopes }) => `\nconst files = { ${[...scopes].map(([path, scope]) => `'${path}': ${scope}`).join(', ')} }\n${scope}.page.then(page => { window.zumala = { ...page, files } })`
 
 /** The page may not load anything by code, so the fonts of the staff page come as text in a script. Only the download asks for it. */
 function staffFile(parts, css, files) {
@@ -99,18 +102,20 @@ function wordsInCode(sources) {
     [...code.replace(/\s\/\/ .*$/gm, '').matchAll(spoken)].map(([, inside, name, arabic]) => `${path}: ${inside ?? name ?? arabic} is written into the code. Words for people stand in src/app/texts.ts, in both languages`))
 }
 
+const WITH_IT = ['LICENSE', 'THIRD-PARTY.md', 'social.png']
 const isKept = name => name !== 'sw.js' && name !== 'social.png' // that picture is for shared links only, and the page never shows it
 const NAMED = {
   html: /\b(?:src|href)="([^":#]+)"/g,
-  css: /url\(["']?([^"':)]+)["']?\)/g,
+  css: /url\(["']?([^"':)#]+)["']?\)/g,
   js: /["'`](?:\.\/)?([\w./-]+\.js)["'`]/g,
   webmanifest: /"src"\s*:\s*"([^"]+)"/g,
 }
+const namedIn = (name, content) => [...String(content).matchAll(NAMED[name.split('.').at(-1)] ?? /(?!)/g)].map(([, file]) => file).filter(file => !file.startsWith('//'))
 /** Every file that is named has to be there, and the service worker has to keep exactly the files that are there. */
 export function missingIn(files) {
   const kept = JSON.parse(String(files.get('sw.js')).match(/^const FILES = (\[.*?\])/m)[1])
   return [
-    ...[...files].flatMap(([name, content]) => [...String(content).matchAll(NAMED[name.split('.').at(-1)] ?? /(?!)/g)].map(([, file]) => file).filter(file => !file.startsWith('//') && !files.has(file)).map(file => `${name} names ${file}, and there is no such file`)),
+    ...[...files].flatMap(([name, content]) => namedIn(name, content).filter(file => !files.has(file)).map(file => `${name} names ${file}, and there is no such file`)),
     ...[...files.keys()].filter(name => isKept(name) && !kept.includes(name)).map(name => `${name} is missing from the list of the service worker, so the page would not work without the internet`),
     ...kept.filter(name => !files.has(name)).map(name => `the service worker keeps ${name}, and there is no such file`),
   ]
@@ -151,6 +156,10 @@ export async function proofPage() {
 if (import.meta.main) {
   const test = process.argv.includes('--test'), folder = test ? 'dist-test/' : 'dist/', files = await build({ test, site: process.env.SITE }).catch(error => { console.error(`${error.message}\nNothing was written.`); process.exit(1) })
   await write(files, new URL(folder, PROJECT))
-  const kb = bytes => `${(bytes / 1024).toFixed(1)} KB`.padStart(9), small = content => gzipSync(content).length, longest = Math.max(...[...files.keys()].map(name => name.length))
-  for (const [name, content] of files) console.log(`${folder}${name.padEnd(longest)} ${kb(content.length)} ${kb(small(content))} compressed`)
+  const kb = bytes => `${(bytes / 1024).toFixed(1)} KB`.padStart(9), small = new Map([...files].map(([name, content]) => [name, gzipSync(content).length])), longest = Math.max(...[...files.keys()].map(name => name.length))
+  for (const [name, content] of files) console.log(`${folder}${name.padEnd(longest)} ${kb(content.length)} ${kb(small.get(name))} compressed`)
+  const sum = names => names.reduce((all, name) => all + small.get(name), 0), first = ['index.html', ...namedIn('index.html', files.get('index.html'))]
+  console.log(`\nThe first visit asks for ${first.length} files, ${kb(sum(first)).trim()} compressed. For the work without the internet the browser then keeps all ${files.size}, ${kb(sum([...files.keys()])).trim()}.`)
+  const missing = WITH_IT.filter(name => !files.has(name))
+  if (missing.length) console.log(`Not there yet, and needed before the page goes public: ${missing.join(', ')}`)
 }

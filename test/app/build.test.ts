@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { Script } from 'node:vm'
+import { runInNewContext, Script } from 'node:vm'
 import { build, missingIn, type Files } from '../../tools/build.mjs'
 
 const texts = (en: string, ar: string): string => `const T = { en: ${en}, ar: ${ar} }\nexport const TEXTS = T\n`
@@ -28,7 +28,7 @@ const SMALL: Record<string, string> = {
   'src/sw.ts': `const all: string[] = FILES\nself.name = VERSION + all.length\n`,
   'src/app/main.ts': `import { TEXTS } from './texts.ts'\nimport { mountFrame } from './frame/index.ts'\nexport const page = Promise.resolve([TEXTS, mountFrame])\n`,
   'src/app/frame/index.ts': `/** A comment that nobody needs in the page. */\nimport { CODE as code } from '../links.ts'\nexport const mountFrame = (name: string) => [name, code, () => import(STAFF_FILE)]\n`,
-  'src/app/frame/frame.css': `/* the frame */\n.f-row{color:red}\n`,
+  'src/app/frame/frame.css': `/* the frame */\n.f-row{color:red;filter:url(#pencil)}\n`,
   'src/app/base.css': `body{margin:0}\n`,
   'src/app/texts.ts': texts(`{ title: 'Zumala & co', more: { noScript: 'Needs "JavaScript"', n: (n: number) => \`\${n} people\` } }`, `{ title: 'زملاء', more: { noScript: 'تحتاج إلى جافاسكربت', n: (n: number) => \`\${n} موظفين\` } }`),
   'src/app/links.ts': `export const CODE = 'https://code.example/zumala'\n`,
@@ -83,7 +83,7 @@ test('the build puts the page together, and the names of its files tell their co
   assert.ok([...files.keys()].filter(name => name.startsWith('app.')).every(name => page.includes(`"${name}"`)))
   assert.doesNotMatch(app, /A comment/)
   assert.ok(app.includes(`'./${[...files.keys()].find(name => name.startsWith('staff'))}'`), 'the program knows the name of the staff file')
-  assert.match(style, /url\(fonts\/some\.woff2\)[^]*body\{margin:0\}[^]*\.f-row\{color:red\}/, 'fonts, then the ground, then the parts')
+  assert.match(style, /url\(fonts\/some\.woff2\)[^]*body\{margin:0\}[^]*\.f-row\{color:red;/, 'fonts, then the ground, then the parts')
   assert.doesNotMatch(style, /the frame/)
   assert.ok([...files.keys()].filter(name => name !== 'sw.js').every(name => worker.includes(`"${name}"`)), 'the service worker keeps every file')
   assert.match(staff, /export const parts[^]*main\{margin:0;\}[^]*export const fonts[^]*Some Face[^]*160 700[^]*U\+0600-06FF, U\+0750/)
@@ -94,9 +94,12 @@ test('the build puts the page together, and the names of its files tell their co
   assert.notEqual(textOf(await built({ 'src/first.js': `document.title = 'y'\n` }), /^sw/), worker, 'only a changed service worker makes a browser look for the new version, also of a file that keeps its name')
 })
 
-test('only the page for tests lets a test jump to a state', async () => {
+test('only the page for tests lets a test jump to a state and use every file of the program', async () => {
   assert.doesNotMatch(textOf(await built(), /^app.*js$/), /window\.zumala/)
-  assert.match(textOf(await built({}, { test: true }), /^app.*js$/), /window\.zumala = /)
+  const code = textOf(await built({}, { test: true }), /^app.*js$/), window: { zumala?: { files: Record<string, { mountFrame(name: string): string[] }> } } = {}
+  runInNewContext(code, { window })
+  await new Promise(done => setTimeout(done))
+  assert.equal(window.zumala?.files['src/app/frame/index.ts']?.mountFrame('x')[1], 'https://code.example/zumala')
 })
 
 test('a page that goes public has the lines for shared links, and everything that has to travel with it', async () => {
