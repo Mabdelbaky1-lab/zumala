@@ -1,14 +1,14 @@
 // The front door for lists: whatever a person drops or pastes becomes sheets with rows of text.
 import { readColumns, type Reading } from './columns.ts'
-import { decode, mend, type Encoding } from './decode.ts'
+import { decode, type Encoding } from './decode.ts'
 import { ListError } from './list-error.ts'
 import { takePeople } from './people.ts'
-import { readRows } from './rows.ts'
+import { mendRows, readRows } from './rows.ts'
 import { openXlsx, type Sheet, type Table } from './xlsx.ts'
 
 export type { Sheet, Table } from './xlsx.ts'
-/** mended: how many garbled names were repaired. other: the same file, read in another way. Then a person has to say which one can be read. */
-export type List = { kind: 'excel' | 'text'; encoding?: Encoding; sheets: Sheet[]; mended: number; other?: List }
+/** other: the same file, read in another way. Then a person has to say which one can be read. */
+export type List = { kind: 'excel' | 'text'; encoding?: Encoding; sheets: Sheet[]; other?: List }
 
 const MOST_BYTES = 30_000_000, MOST_SHEETS = 30
 
@@ -17,7 +17,7 @@ export async function openList(bytes: Uint8Array): Promise<List> {
   if (!bytes.length) throw new ListError('empty')
   if (bytes.length > MOST_BYTES) throw new ListError('big')
   const starts = (...signs: number[]) => signs.every((sign, i) => bytes[i] === sign)
-  if (starts(0x50, 0x4b, 3, 4)) return { kind: 'excel', sheets: await openXlsx(bytes), mended: 0 }
+  if (starts(0x50, 0x4b, 3, 4)) return { kind: 'excel', sheets: await openXlsx(bytes) }
   if (starts(0xd0, 0xcf, 0x11, 0xe0)) throw new ListError(holds(bytes, 'EncryptedPackage') ? 'locked' : 'old-excel')
   if (starts(0x25, 0x50, 0x44, 0x46) || starts(0x89, 0x50, 0x4e, 0x47) || starts(0xff, 0xd8, 0xff)) throw new ListError('not-a-list')
   const { text, encoding, other } = decode(bytes)
@@ -43,15 +43,9 @@ export async function mainSheet({ sheets }: Pick<List, 'sheets'>): Promise<{ she
 
 /** The same for pasted text. */
 export function openText(text: string): List {
-  let mended = 0
-  const rows = readRows(text).map(row => row.map(cell => {
-    const better = mend(cell)
-    if (better) mended++
-    return better ?? cell
-  }))
-  if (!rows.length) throw new ListError('empty')
-  const table: Table = { rows, hiddenRows: 0 }
-  return { kind: 'text', sheets: [{ name: '', hidden: false, read: async () => table }], mended }
+  const table: Table = { ...mendRows(readRows(text)), hiddenRows: 0 }
+  if (!table.rows.length) throw new ListError('empty')
+  return { kind: 'text', sheets: [{ name: '', hidden: false, read: async () => table }] }
 }
 
 /** Old Excel files hold their names in UTF-16. */

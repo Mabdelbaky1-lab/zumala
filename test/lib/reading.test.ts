@@ -1,11 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { decode, mend } from '../../src/lib/decode.ts'
+import { decode, isGarbled, mend } from '../../src/lib/decode.ts'
 import { mainSheet, openList, openText } from '../../src/lib/list.ts'
 import { ListError } from '../../src/lib/list-error.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import { detailsOf } from '../../src/lib/person.ts'
 import { readRows } from '../../src/lib/rows.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { writeXlsx } from '../../src/lib/xlsx.ts'
 import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
 
@@ -35,15 +36,53 @@ test('a Spanish letter in an English list is not taken for Arabic', () => {
   assert.deepEqual(decode(bytes), { text: 'Name,Title\nJosé Muñoz,Chef', encoding: 'windows-1252' })
 })
 
-test('names that another program garbled are repaired, real names stay as they are', () => {
-  const as1252 = (bytes: Uint8Array) => new TextDecoder('windows-1252').decode(bytes)
-  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض']) {
-    assert.equal(mend(as1252(utf8(name))), name)
-    assert.equal(mend(as1252(in1256(name))), name)
+const as = (encoding: string, bytes: Uint8Array) => new TextDecoder(encoding).decode(bytes)
+
+test('names that another program garbled are repaired', () => {
+  // Windows in English reads UTF-8 as windows-1252 (Ù‡Ø¯Ù‰), Windows in Arabic as windows-1256 (ظ‡ط¯ظ‰)
+  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض', 'فهد يوسف الشريف', 'صالح الفلاح', 'محمد حافظ', 'آلاء إبراهيم', 'Huda هدى', 'مكتب ٢٠٣']) for (const encoding of ['windows-1252', 'windows-1256']) {
+    const garbled = as(encoding, utf8(name))
+    assert.equal(mend(garbled), name, `${encoding} ${garbled}`)
+    // ح and ف hide an invisible sign, and some programs drop it on the way. At the end of a text a letter may just as well have been cut off, and nobody guesses names.
+    const without = garbled.replace(/[\u0080-\u009F\u00AD]/g, ''), open = without !== garbled && (/ح$/.test(name) || (/ف$/.test(name) && encoding === 'windows-1252'))
+    assert.equal(mend(without), open ? undefined : name, `${encoding}, invisible signs lost: ${garbled}`)
+    if (open) assert.ok(isGarbled(without), without)
   }
-  for (const name of ['José Muñoz', 'Zoë', 'هدى', 'Huda', 'Çağrı Öztürk', 'Åsa Öberg', '????']) assert.equal(mend(name), undefined, name)
-  assert.equal(openText(as1252(utf8(LIST))).mended, 4)
-  assert.equal(openText('Name\t' + as1252(utf8('هدى'))).mended, 1)
+  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض']) assert.equal(mend(as('windows-1252', in1256(name))), name) // an old Arabic file on an English Windows
+  for (const text of ['Sales – North', 'José Muñoz', 'Head of “People”', 'Al\u00A0Harbi']) assert.equal(mend(as('windows-1252', utf8(text))), text)
+})
+
+test('real names and texts are never taken for garbled ones', () => {
+  const names = ['José Muñoz', 'Zoë', 'هدى', 'Huda', 'Çağrı Öztürk', 'Åsa Öberg', 'Øystein Ødegård', 'Ørsted', 'CAFÉ®', 'MÜ»', '????', '', 'ط', '3ط،', 'طط', '«ع»', 'أ. د. صالح طلال', 'شركة طلال® للتقنية',
+    'پروین چنگیزی', 'گلناز ژاله', 'ہما ڈار', 'م/ هدى – الإدارة', 'ه‍.', 'عُمَر بن عبدالعزيز', 'مكتب ٢٠٣، الدور ٣', 'ظکطشک', 'طط؛']
+  for (const name of names) assert.equal(mend(name), undefined, name)
+  const texts = [...SAMPLE_PEOPLE.flatMap(person => Object.values(person)), ...Object.values(SAMPLE_OFFICE)].filter(value => typeof value === 'string')
+  assert.ok(texts.length > 150)
+  for (const text of texts) assert.equal(mend(text), undefined, text)
+})
+
+test('what cannot be repaired is at least seen', () => {
+  for (const encoding of ['windows-1252', 'windows-1256']) {
+    const cut = as(encoding, utf8('عبد الرحمن').slice(0, -1)), short = as(encoding, utf8('حفص')).replace(/[\u0080-\u009F\u00AD]/g, '')
+    assert.equal(mend(cut), undefined, cut) // cut in the middle of a letter: a database had only room for so many bytes
+    assert.ok(isGarbled(cut), cut)
+    assert.ok([undefined, 'حفص'].includes(mend(short)), short) // too little is left to be sure, but never a wrong name
+  }
+  for (const text of ['عبد الرحمن', 'طلال', 'ط، ظ، ع', 'مكتب ط»', 'José Muñoz', 'Øystein', 'CAFÉ®', 'چنگیز', '', 'Huda']) assert.ok(!isGarbled(text), text)
+})
+
+test('a garbled list is repaired as a whole, pasted or in an Excel file, and says how much was repaired', async () => {
+  const right = readRows(LIST), garbled = (encoding: string) => right.map(row => row.map(cell => as(encoding, utf8(cell))))
+  for (const encoding of ['windows-1252', 'windows-1256']) {
+    const pasted = await mainSheet(openText(garbled(encoding).map(row => row.join('\t')).join('\n')))
+    assert.deepEqual([pasted.table.rows, pasted.table.mended], [right, 4], encoding)
+    const file = await mainSheet(await openList(await writeXlsx(garbled(encoding))))
+    assert.deepEqual([file.table.rows, file.table.mended], [right, 4], encoding + ' in Excel')
+  }
+  const fine = await mainSheet(await openList(await writeXlsx(right)))
+  assert.deepEqual([fine.table.rows, fine.table.mended], [right, 0])
+  const one = await openText('Name\t' + as('windows-1252', utf8('هدى'))).sheets[0]!.read()
+  assert.equal(one.mended, 1)
 })
 
 test('rows: tabs, commas, semicolons, quotes and line breaks inside a cell', async () => {

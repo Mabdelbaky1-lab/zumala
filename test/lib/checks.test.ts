@@ -30,6 +30,8 @@ test('each mistake is found once, at the right person and field', () => {
     [p => { p[2]!.nameAr = 'Khalid' }, ['p3 name.ar.letters nameAr']],
     [p => { p[2]!.nameEn = 'خالد' }, ['p3 name.en.letters nameEn']],
     [p => { p[2]!.nameAr = '???? ???????' }, ['p3 name.lost nameAr']],
+    [p => { p[2]!.nameAr = 'ط®ط§ظ„ ط§ظ„ط­طط§' }, ['p3 name.lost nameAr']], // letters that another program garbled, and nobody can put right
+    [p => { p[2]!.nameAr = 'Ø®Ø§Ù Ø§Ù„Ø' }, ['p3 name.lost nameAr']],
     [p => { p[2]!.nameEn = 'KHALID AL-HADDAD' }, ['p3 name.en.form nameEn ?']],
     [p => { p[2]!.nameEn = 'khalid al-haddad' }, ['p3 name.en.form nameEn ?']],
     [p => { p[2]!.nameEn = 'Al-Haddad, Khalid' }, ['p3 name.en.form nameEn ?']],

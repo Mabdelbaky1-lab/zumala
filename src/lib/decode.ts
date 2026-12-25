@@ -49,27 +49,61 @@ function arabicOrLatin(bytes: Uint8Array): Encoding {
 }
 
 /**
- * Repairs names that another program had already opened with the wrong encoding:
- * "Ù‡Ø¯Ù‰" and "åÏì" are both هدى. Returns undefined when there is nothing to repair for certain.
+ * Repairs text that another program had already opened with the wrong encoding. "Ù‡Ø¯Ù‰" (Windows in English), "ظ‡ط¯ظ‰" (Windows in
+ * Arabic) and "åÏì" (an old Arabic file on Windows in English) are all هدى. Returns undefined when there is nothing to repair for certain.
  */
 export function mend(text: string): string | undefined {
-  if (hasArabic(text) || !/[^\u0000-\u007F]{2}/.test(text)) return undefined
-  const bytes = bytesOf(text)
-  if (!bytes) return undefined
-  if (isUtf8(bytes)) {
-    const better = new TextDecoder().decode(bytes)
-    return hasArabic(better) ? better : undefined
+  if (!/[^\u0000-\u007F]{2}/.test(text)) return undefined
+  if (hasArabic(text)) {
+    const better = SECOND['windows-1256'].test(text) ? asUtf8(text, 'windows-1256') : undefined
+    return (better?.match(/\p{Script=Arabic}/gu)?.length ?? 0) > 1 ? better : undefined // one letter and a sign can also be meant: "3ط،"
   }
-  const words = text.split(/[\u0000-\u0040]+/).filter(Boolean)
-  const strange = words.every(word => !/[a-z]/i.test(word)) && words.some(word => word.length > 2)
-  const better = new TextDecoder('windows-1256').decode(bytes)
-  return strange && /^[\p{Script=Arabic}\p{N}\p{P}\p{M}\s\u0640]+$/u.test(better) ? better : undefined
+  return asUtf8(text, 'windows-1252') ?? asOldArabic(text)
 }
 
-let byteOf: Map<string, number> | undefined
-/** The bytes behind a text that was read as windows-1252, or nothing if it cannot come from there. */
-function bytesOf(text: string): Uint8Array | undefined {
-  byteOf ??= new Map([...new TextDecoder('windows-1252').decode(Uint8Array.from({ length: 256 }, (_, i) => i))].map((sign, i) => [sign, i]))
-  const bytes = [...text].map(sign => byteOf!.get(sign) ?? -1)
+/** Text that is still garbled, because more of it was lost than can be put right. */
+export const isGarbled = (text: string): boolean => pairsIn(text, 'windows-1252') > 1 || pairsIn(text, 'windows-1256') > 1
+
+/** The text again, read as UTF-8 this time. Only when nothing but Arabic, Western letters and usual signs comes out. */
+function asUtf8(text: string, wrong: Wrong): string | undefined {
+  const bytes = SECOND[wrong].test(text) && bytesOf(text, wrong)
+  if (!bytes) return undefined
+  const whole = isUtf8(bytes) ? bytes : withLostBytes(bytes, wrong), lost = whole.length - bytes.length
+  if (!isUtf8(whole) || (lost && lost >= pairsIn(text, wrong))) return undefined // most of the letters have to be whole
+  const better = new TextDecoder().decode(whole)
+  return /^[\u0000-\u007F\u00A0-\u00FF\u0600-\u06FF\u200C-\u200F\u2010-\u2026€™]+$/.test(better) ? better : undefined
+}
+
+/**
+ * ح is D8 AD and ف is D9 81. Read wrongly, their second byte is a sign that nobody sees, and some programs drop it. At the very end nothing
+ * is put back: there a letter may just as well have been cut off, and a wrong name is worse than a circle around it.
+ */
+function withLostBytes(bytes: Uint8Array, wrong: Wrong): Uint8Array {
+  const after: Record<number, number> = wrong === 'windows-1252' ? { 0xd8: 0xad, 0xd9: 0x81 } : { 0xd8: 0xad }
+  return Uint8Array.from([...bytes].flatMap((byte, i) => (after[byte] && i < bytes.length - 1 && !isSecond(bytes[i + 1]) ? [byte, after[byte]] : [byte])))
+}
+const isSecond = (byte = 0): boolean => byte >> 6 === 2 // 80 to BF: never the first byte of a letter in UTF-8
+
+function asOldArabic(text: string): string | undefined {
+  if (!/[À-×Ý-áã-ÿ]/.test(text)) return undefined // only Ø, Ù and â are the first bytes of UTF-8 again, with too much lost to repair it
+  const bytes = bytesOf(text, 'windows-1252'), words = text.split(/[\u0000-\u0040]+/).filter(Boolean)
+  const strange = words.every(word => !/[a-z]/i.test(word)) && words.some(word => word.length > 2)
+  const better = bytes && strange ? new TextDecoder('windows-1256').decode(bytes) : ''
+  return /^[\p{Script=Arabic}\p{N}\p{P}\p{M}\s\u0640]+$/u.test(better) ? better : undefined
+}
+
+type Wrong = 'windows-1252' | 'windows-1256'
+const signsOf = (encoding: Wrong): string[] => [...new TextDecoder(encoding).decode(Uint8Array.from({ length: 256 }, (_, byte) => byte))]
+const byteOf = { 'windows-1252': new Map(signsOf('windows-1252').map((sign, byte) => [sign, byte])), 'windows-1256': new Map(signsOf('windows-1256').map((sign, byte) => [sign, byte])) }
+/** The signs that a second byte becomes. Without any of them a text cannot be garbled UTF-8, and that is quick to see. */
+const second = (encoding: Wrong): string => `[${signsOf(encoding).slice(0x80, 0xc0).join('')}]`
+const SECOND = { 'windows-1252': new RegExp(second('windows-1252')), 'windows-1256': new RegExp(second('windows-1256')) }
+/** Arabic letters begin with D8 or D9: a ط or ظ before such a sign. Only commas and quotes can stand there in a real text. */
+const PAIRS = { 'windows-1252': new RegExp('[ØÙ]' + second('windows-1252'), 'g'), 'windows-1256': new RegExp('[طظ](?![،؛؟«»–—‘’“”])' + second('windows-1256'), 'g') }
+const pairsIn = (text: string, wrong: Wrong): number => text.match(PAIRS[wrong])?.length ?? 0
+
+/** The bytes behind a text that was read in this encoding, or nothing if it cannot come from there. */
+function bytesOf(text: string, wrong: Wrong): Uint8Array | undefined {
+  const bytes = Array.from(text, sign => byteOf[wrong].get(sign) ?? -1)
   return bytes.includes(-1) ? undefined : Uint8Array.from(bytes)
 }

@@ -1,4 +1,5 @@
 // Text -> rows of cells: pasted from Excel (tabs) or a CSV file (comma or semicolon).
+import { mend } from './decode.ts'
 import { ListError } from './list-error.ts'
 
 /** More than any office list needs. More rows are refused and never cut off. Further columns are left out. */
@@ -65,4 +66,15 @@ export function tidy(rows: string[][]): string[][] {
   const used = rows.slice(0, last)
   const width = Math.min(MOST_COLUMNS, used.reduce((widest, row) => Math.max(widest, row.findLastIndex(cell => cell.trim()) + 1), 0))
   return used.map(row => Array.from({ length: width }, (_, i) => row[i] ?? ''))
+}
+
+/** The same rows with garbled letters put right, and in how many cells that was needed. */
+export function mendRows(rows: string[][]): { rows: string[][]; mended: number } {
+  let mended = 0
+  const right = rows.map(row => row.map(cell => {
+    const better = mend(cell)
+    if (better) mended++
+    return better ?? cell
+  }))
+  return { rows: right, mended }
 }

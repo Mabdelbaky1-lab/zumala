@@ -1,10 +1,11 @@
 // Excel files. Reads what a staff list needs: texts, numbers, dates, merged cells. Writes one plain sheet.
 import { ListError } from './list-error.ts'
-import { MOST_COLUMNS, MOST_ROWS, tidy } from './rows.ts'
+import { MOST_COLUMNS, MOST_ROWS, mendRows, tidy } from './rows.ts'
 import { escapeXml, tagsOf } from './xml.ts'
 import { openZip, ZipWriter, type Zip } from './zip.ts'
 
-export type Table = { rows: string[][]; hiddenRows: number }
+/** mended: how many cells had garbled letters and were repaired. */
+export type Table = { rows: string[][]; hiddenRows: number; mended: number }
 export type Sheet = { name: string; hidden: boolean; front?: boolean; read(): Promise<Table> } // front: the one that Excel shows when the file is opened
 
 export async function openXlsx(bytes: Uint8Array): Promise<Sheet[]> {
@@ -118,7 +119,7 @@ function readSheet(xml: string, texts: string[], formats: Format[], from1904: bo
   }
   const all = Array.from(rows, cells => Array.from(cells ?? [], cell => cell ?? ''))
   const taken = all.filter((_, i) => !hidden.has(i))
-  return { rows: tidy(taken), hiddenRows: all.filter((cells, i) => hidden.has(i) && cells.some(Boolean)).length }
+  return { ...mendRows(tidy(taken)), hiddenRows: all.filter((cells, i) => hidden.has(i) && cells.some(Boolean)).length }
 }
 
 function valueOf(value: string, type: string, texts: string[], format: Format, from1904: boolean): string {

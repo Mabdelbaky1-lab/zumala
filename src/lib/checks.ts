@@ -1,5 +1,6 @@
 // Looks over the list the way a careful colleague would. Two rules: say it in plain words, and never cry wolf.
 // The sentences are in say.ts. Here is only what is wrong, where, and how sure we are.
+import { isGarbled } from './decode.ts'
 import { PHRASES, type Kind } from './design.ts'
 import { groupBy } from './groups.ts'
 import type { Logo } from './logo.ts'
@@ -53,8 +54,8 @@ export function checkPeople(people: Person[], { shown, home, hasPicture, pages }
 
   for (const person of people) {
     const { nameAr, nameEn } = person
-    if (use('nameAr') && nameAr && !hasArabic(nameAr)) add(LOST.test(nameAr) ? 'name.lost' : 'name.ar.letters', person, 'nameAr')
-    if (use('nameEn') && nameEn && (hasArabic(nameEn) || LOST.test(nameEn))) add(LOST.test(nameEn) ? 'name.lost' : 'name.en.letters', person, 'nameEn')
+    if (use('nameAr') && nameAr && (!hasArabic(nameAr) || isLost(nameAr))) add(isLost(nameAr) ? 'name.lost' : 'name.ar.letters', person, 'nameAr')
+    if (use('nameEn') && nameEn && (hasArabic(nameEn) || isLost(nameEn))) add(isLost(nameEn) ? 'name.lost' : 'name.en.letters', person, 'nameEn')
     else if (use('nameEn') && nameEn && tidyName(nameEn) !== clean(nameEn)) add('name.en.form', person, 'nameEn', { sure: false, fix: tidyName(nameEn), why: nameEn.includes(',') ? 'comma' : nameEn === nameEn.toUpperCase() ? 'capitals' : 'small' })
 
     if (use('number') && isCut(person.number ?? '')) add('phone.damaged', person, 'number')
@@ -120,7 +121,8 @@ export function checkPeople(people: Person[], { shown, home, hasPicture, pages }
   }
 }
 
-const LOST = /\?{2,}|\uFFFD/ // "????": the program that saved the file did not know Arabic
+/** "????": the program that saved the file did not know Arabic. "ط®ط§ظ„": it read it with the wrong encoding. */
+const isLost = (name: string): boolean => /\?{2,}|\uFFFD/.test(name) || isGarbled(name)
 const LETTER = /^(?=(?:\D*\d){6})[\d\s+().-]*\d\s?\p{L}\s?\d[\d\s().-]*$/u // one letter between digits: 05O1234567. Words like "ask reception" are no mistake.
 const isEmail = (text: string): boolean => /^[^\s@,،;<>()]+@[^\s@,،;<>()]+\.[^\s@,،;<>().]{2,}$/.test(text) && !(hasArabic(text) && hasLatin(text))
 
