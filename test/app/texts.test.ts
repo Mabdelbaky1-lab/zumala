@@ -25,6 +25,11 @@ test('numbers are said the way both languages say them', () => {
   assert.deepEqual(said(TEXTS.en.questions), ['0 questions', '1 question', '2 questions', '3 questions', '11 questions', '100 questions'])
   assert.deepEqual(said(TEXTS.ar.questions), ['0 سؤال', 'سؤال واحد', 'سؤالان', '3 أسئلة', '11 سؤالًا', '100 سؤال'])
   assert.deepEqual([102, 103, 111, 1203].map(TEXTS.ar.people), ['102 موظف', '103 موظفين', '111 موظفًا', '1,203 موظفين'])
+  assert.deepEqual([1, 2, 3].map(n => TEXTS.ar.photos.matched(n, 30)), [
+    'تم ربط صورة واحدة من أصل 30 بصاحبها من اسم الملف',
+    'تم ربط صورتين من أصل 30 بصاحبيهما من اسم الملف',
+    'تم ربط 3 صور من أصل 30 بأصحابها من اسم الملف',
+  ])
   const { p } = TEXTS.en.sheets.handout.cards
   assert.equal(p(1, 86, 54, true).replaceAll('\u00a0', ' '), '2 pages, front and back of 1 card, 86 × 54 mm, exact size.')
 })
