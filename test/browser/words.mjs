@@ -9,6 +9,7 @@ import { fold, withoutMarks } from '../../src/lib/text.ts'
 import { openZip } from '../../src/lib/zip.ts'
 import { openProof } from './open.mjs'
 import { onStage } from './stage.mjs'
+import { everyView } from './views.mjs'
 
 const PROJECT = new URL('../../', import.meta.url)
 /** One line more every year: official slogans of the national days. They belong to those who made them. */
@@ -48,16 +49,14 @@ const HERE = `(function all(root) {
   })
 })(document)`
 
-/** Every state that the page can be in, as far as its words go. */
-const VIEWS = [{}, { paper: 'bring' }, ...['signature', 'card', 'greeting', 'certificate'].flatMap(tab => [{ tab }, { tab, slip: tab }, { tab, slip: 'look' }]), ...['handout', 'letters', 'privacy', 'about', 'remove'].map(sheet => ({ sheet }))]
-const FIRST = { tab: 'all', paper: 'list', slip: undefined, sheet: undefined }, DRAWN = `new Promise(done => requestAnimationFrame(() => setTimeout(done, 50)))`
-
 const wrong = [], count = {}
 const check = (what, where, texts) => { count[what] = (count[what] ?? 0) + texts.length; wrong.push(...wrongIn(where, texts)) }
 
 // ---- the texts in the program and the public papers
 const files = (await readdir(new URL('src/', PROJECT), { recursive: true })).filter(name => name.endsWith('.ts') || name.endsWith('.js'))
 for (const name of files) check('texts in the program', `src/${name}`, textsIn(await readFile(new URL(`src/${name}`, PROJECT), 'utf8')).filter(({ text }) => !/^\.{1,2}\//.test(text)))
+const manifest = Object.values(JSON.parse(await readFile(new URL('public/manifest.webmanifest', PROJECT), 'utf8'))) // the name on the start screen of a phone
+check('texts in the program', 'public/manifest.webmanifest', manifest.filter(text => typeof text === 'string').map(text => ({ text })))
 for (const name of (await readdir(PROJECT)).filter(name => name.endsWith('.md'))) {
   const sections = (await readFile(new URL(name, PROJECT), 'utf8')).split(/^(?=#)/m)
   check('texts in the READMEs', name, sections.flatMap(section => section.split(/\n{2,}/).map(text => ({ text, around: section }))))
@@ -67,11 +66,7 @@ await onStage(async ({ open, browser }) => {
   // ---- the page, in every state and in both languages
   for (const lang of ['ar', 'en']) {
     const page = await open({ lang })
-    for (const view of VIEWS) {
-      await page.play(({ store }, view) => store.show(view), { ...FIRST, ...view })
-      await page.run(DRAWN)
-      check('texts on the page', `the page in ${lang}, ${JSON.stringify(view)}`, await page.run(HERE))
-    }
+    await everyView(page, async view => check('texts on the page', `the page in ${lang}, ${view}`, await page.run(HERE)))
     if (lang === 'ar') { // with a mistake against each rule on the same page, the same look finds every one of them
       await page.run(`document.body.insertAdjacentHTML('beforeend', ${JSON.stringify(MISTAKES.map(text => `<section>${text}</section>`).join(''))})`)
       assert.deepEqual(wrongIn('the page', await page.run(HERE)).map(line => line.split(': ')[1]), Object.keys(RULES))

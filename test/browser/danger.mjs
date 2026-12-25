@@ -14,6 +14,7 @@ import { CERTIFICATE_WORDS } from '../../src/lib/words.ts'
 import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
 import { everyoneParts } from '../../tools/build.mjs'
 import { onStage } from './stage.mjs'
+import { everyView } from './views.mjs'
 
 // ---- the list of a stranger: whatever becomes an element <harm>, gets an attribute harm or runs as code can be found afterwards
 
@@ -51,7 +52,6 @@ const HARM = `(function all(root) {
     ...elements.flatMap(e => (e.contentDocument ? all(e.contentDocument) : [])),
   ]
 })(document)`
-const DRAWN = `new Promise(done => requestAnimationFrame(() => setTimeout(done, 50)))`
 
 /** An HTML file, opened as somebody would. In the page for the staff every name is tried. */
 async function harmInFile(bytes, browser) {
@@ -149,11 +149,7 @@ await onStage(async ({ open, goPublic, browser }) => {
   for (const lang of ['ar', 'en']) {
     const page = await open({ lang }), shows = name => page.run(`document.body.textContent.includes(${JSON.stringify(name)})`), hasList = await shows('هدى الوراق')
     await openIn(page, file)
-    for (const view of [{}, { paper: 'bring' }, ...['signature', 'card', 'greeting', 'certificate'].flatMap(tab => [{ tab }, { tab, slip: tab }]), ...['handout', 'letters', 'privacy', 'about', 'remove'].map(sheet => ({ sheet }))]) {
-      await page.play(({ store }, view) => store.show(view), { tab: 'all', paper: 'list', slip: undefined, sheet: undefined, ...view })
-      await page.run(DRAWN)
-      assert.deepEqual(await page.run(HARM), [], `the page in ${lang}, ${JSON.stringify(view)}`)
-    }
+    await everyView(page, async view => assert.deepEqual(await page.run(HARM), [], `the page in ${lang}, ${view}`))
     if (hasList) assert.ok(await shows(WORDS[0]), 'the words are there, as words')
     const { files, found } = await harmIn(page, browser, parts)
     assert.deepEqual(found, [])
