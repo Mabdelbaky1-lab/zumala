@@ -55,6 +55,12 @@ try {
   assert.deepEqual(await page.run('[navigator.language, new Date(0).toLocaleDateString(undefined, { month: "long" }), new Date(0).getHours()]'), ['ar', 'يناير', 3], 'language and time zone are the ones that were asked for')
   assert.equal(await page.run('!!document.createElement("canvas").getContext("webgl")'), false, 'the processor paints, so the same page is the same picture every time')
 
+  // A browser that expects no new picture offers a pause of 50 ms, else only the time until the next one.
+  const pause = '(async (longest = 0) => { for (let i = 0; i < 8; i++) {'
+    + ' longest = Math.max(longest, await new Promise(done => requestIdleCallback(free => done(free.timeRemaining()))))'
+    + ' } return longest })()'
+  assert.ok(await page.run(pause) < 20, 'a page where nothing moves is still painted, else a photo of it can take seconds')
+
   // Going on, going back to the start, and somebody else at the same computer
   await page.run('sessionStorage.setItem("x", 1), localStorage.setItem("x", 1)')
   await page.goto(address + 'second')
