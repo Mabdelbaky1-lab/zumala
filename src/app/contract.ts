@@ -55,6 +55,7 @@ export type Frame = {
 /** Offered by the desk */
 export type Desk = {
   handOut(only?: string): void                              // the sheet; with an id: the folder of this person at once
+  strip(place: HTMLElement): void                           // on a phone: greeting, card and signature of the chosen person, small and in a row. For the paper, above the list. May be called again at any time
 }
 /** Offered by more. Each of the first three fills the element that it gets, and may be called again at any time. */
 export type More = {

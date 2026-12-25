@@ -6,5 +6,5 @@ export const mountDesk: MountDesk = (desk, store) => {
   const draw = (): void => fill(desk, h('div', { class: 'd-empty' }, h('p', {}, words().empty.desk), h('div', {}, h('i'), h('i'), h('i'))))
   store.on('view', draw)
   draw()
-  return { handOut() {} }
+  return { handOut() {}, strip() {} }
 }
