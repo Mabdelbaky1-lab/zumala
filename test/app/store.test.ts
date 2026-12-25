@@ -1,8 +1,8 @@
 // The store: what is kept, what Undo brings back, and what is worked out again after a change. Without a page, with a ruler of paper.
 import { mock, test } from 'node:test'
 import assert from 'node:assert/strict'
-import type { Doc, Store } from '../../src/app/contract.ts'
-import { createStore, FIRST_VIEW, SAMPLE } from '../../src/app/store.ts'
+import type { Doc, Store, View } from '../../src/app/contract.ts'
+import { createStore, FIRST_VIEW, paperOf, SAMPLE } from '../../src/app/store.ts'
 import {
   changeParts, givenNow, ListError, newSince, openProject, pause, SAMPLE_OFFICE, saveProject, START, toFix, type Both, type Kit, type Page, type Person, type Pictures, type Project, type Settings,
 } from '../../src/lib/index.ts'
@@ -308,4 +308,13 @@ test('everything that goes out comes from the store', () => {
   assert.deepEqual([store.coming().day, store.coming().inDays], ['ramadan', 46])
   later(60 * 24 * 60 * 60 * 1000)
   assert.deepEqual([store.coming().day, store.designs().find(({ kind }) => kind === 'greeting')!.day], ['founding', 'founding'], 'a page that stays open for weeks knows what day it is')
+})
+
+test('the paper is as wide as the work on it needs', () => {
+  const width = (view: Partial<View>): string => paperOf({ lang: 'en', ...FIRST_VIEW, ...view })
+  assert.equal(width({}), 'list')
+  assert.equal(width({ together: true }), 'list')
+  for (const view of [{ tab: 'card' }, { slip: 'look' }, { slip: 'part' }, { sheet: 'handout' }, { sheet: 'making' }, { sheet: 'ready' }] as const) assert.equal(width(view), 'narrow', JSON.stringify(view))
+  for (const sheet of ['letters', 'privacy', 'about', 'remove'] as const) assert.equal(width({ sheet }), 'list', `${sheet} lies over the page, and nothing moves below it`)
+  for (const view of [{}, { tab: 'card' }, { slip: 'look' }] as const) assert.equal(width({ ...view, paper: 'bring' }), 'wide', 'a list that comes in needs all the room')
 })

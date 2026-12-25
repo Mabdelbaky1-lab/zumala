@@ -21,6 +21,8 @@ const en = {
   name: 'Zumala',
   name2: 'زملاء',
   title: 'Zumala: e-mail signatures, staff cards and greeting cards from one list',
+  titleOf: (part: string) => `${part}, Zumala`,
+  description: 'Paste one staff list and get everyone’s e-mail signature, staff card and greeting card, right in Arabic and in English. Free, and your data never leaves your browser.',
   h1: 'Paste one list of names. Get everyone’s e-\u2060mail signature, staff card and greeting\u00a0card, right in Arabic and in English.', // no new line inside “e-mail” and “greeting card”
   paste: 'Paste your list',
   open: 'Open a file',
@@ -540,6 +542,8 @@ const ar: Texts = {
   name: 'زملاء',
   name2: 'Zumala',
   title: 'زملاء: توقيع البريد وبطاقة الموظف وبطاقة التهنئة من قائمة واحدة',
+  titleOf: part => `${part}، زملاء`,
+  description: 'الصق قائمة الموظفين مرة واحدة، وخذ لكل موظف توقيع بريده وبطاقته وتهنئته، مضبوطة بالعربية والإنجليزية. أداة مجانية، وبياناتك لا تخرج من متصفحك.',
   h1: 'الصق قائمة موظفيك مرة واحدة، وخذ لكل موظف توقيع بريده وبطاقته وتهنئته، مضبوطة بالعربية والإنجليزية.',
   paste: 'لصق القائمة',
   open: 'فتح ملف',

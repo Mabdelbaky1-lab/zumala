@@ -11,6 +11,12 @@ import { OPEN } from './open.ts'
 export const SAMPLE = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true } as const satisfies Project
 export const FIRST_VIEW: Omit<View, 'lang'> = { tab: 'all', person: 'p2', together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list' }
 
+/** How wide the paper is: the whole list, only the names beside an open slip or a large piece, or all the room for a list that comes in. */
+export function paperOf({ paper, tab, slip, sheet }: View): 'list' | 'narrow' | 'wide' {
+  if (paper === 'bring') return 'wide'
+  return tab !== 'all' || slip || sheet === 'handout' || sheet === 'making' || sheet === 'ready' ? 'narrow' : 'list'
+}
+
 const STEPS = 20      // of Undo
 const ONE_WORD = 1000 // ms. Two changes in the same place that follow each other this quickly are one step.
 const AT_ONCE = 200   // ms of work for the first answer about a list, so that it does not appear without its circles
