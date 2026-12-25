@@ -19,12 +19,11 @@
   .f-brand { min-height: 56px }
   .f-brand .sign { width: 26px; height: 26px }
   .f-hello { padding-block: 2px 12px }
-  .f-hello h1, .f-hello h1:lang(ar) { font-size: 22px }
   .f-hello p { font-size: 14.5px }
   .f-head h2 { font-size: 17px }
   .f-rows { background-image: repeating-linear-gradient(180deg, var(--bar) 0 56px, #fff 56px 112px) }
 }
 @media (min-width: 700px) and (max-width: 1279px) {
-  .f-hello h1, .f-hello h1:lang(ar) { max-width: 35ch; font-size: 27px }
+  .f-hello h1 { max-width: 35ch }
   .f-hello h1:lang(ar) { max-width: 42ch }
 }
