@@ -1,4 +1,5 @@
-// What the eye sees on a finished page: where the letters stand, which parts touch each other, and what colour lies behind a word.
+// What the eye sees on a finished page: where the letters stand, which parts touch each other, and what colour lies behind them.
+import { readable } from './colour.ts'
 import { isGround, stepsOf, type Box, type Item, type Mark, type Page, type TextItem } from './page.ts'
 
 type Point = { x: number; y: number }
@@ -36,14 +37,20 @@ export function colourAt(items: Item[], p: Point): string {
   }
   return '#ffffff'
 }
+const below = ({ items }: Page, item: Item): Item[] => items.slice(0, items.indexOf(item))
+/** The colour behind the middle of a part. */
+export const groundOf = (page: Page, item: Item): string =>
+  colourAt(below(page, item), { x: item.box.x + item.box.w / 2, y: item.box.y + item.box.h / 2 })
 /** The colours behind a text, looked up from the beginning to the end of each line. */
 export function behind(page: Page, text: TextItem): string[] {
-  const below = page.items.slice(0, page.items.indexOf(text))
-  return [...new Set(text.lines.flatMap(line => [0.03, 0.27, 0.5, 0.73, 0.97].map(part => colourAt(below, {
+  const items = below(page, text)
+  return [...new Set(text.lines.flatMap(line => [0.03, 0.27, 0.5, 0.73, 0.97].map(part => colourAt(items, {
     x: line.x + line.w * part,
     y: line.base - 0.25 * text.size,
   }))))]
 }
+/** The colour for a text, as near to the wish as it can be read there. 4.4 is what the colours of an office reach on quiet lines. */
+export const legible = (page: Page, text: TextItem, wish = text.color): string => readable(wish, behind(page, text), 4.4)
 
 /** An outline of M, L, C and Z as straight pieces, each curve in twelve. Kept, because every line of words asks for the same outlines. */
 const known = new WeakMap<Mark, { box: Box; ways: number[][] }>()

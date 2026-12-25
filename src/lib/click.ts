@@ -1,11 +1,11 @@
 // A click on a page: which part is it, what can be changed on it, and the numbers that the panel beside it shows.
 // The change itself is made in change.ts, and the names of the parts are in say.ts.
 import type { Change } from './change.ts'
-import { readable, type Role } from './colour.ts'
+import { linesOn, logoOn, signOn, type Role } from './colour.ts'
 import { holds, type Design, type Look, type Words } from './design.ts'
 import type { Picture } from './layout.ts'
 import { isGround, SAFE, type Box, type ImageItem, type Item, type Page } from './page.ts'
-import { behind, letterBoxes } from './seen.ts'
+import { groundOf, legible, letterBoxes } from './seen.ts'
 
 /** Words are where their letters are, not in the empty room around them. */
 const seenAt = (item: Item): Box[] => (item.kind === 'text' ? letterBoxes(item) : [item.box])
@@ -103,7 +103,14 @@ export function panelFor(design: Design, page: Page, id: string): Panel | undefi
   const letters = item.kind === 'text'
   const size = letters ? item.full : item.box.w
   const from = letters ? (item.align === 'center' ? 'middle' : item.align) : 'left'
-  const ground = letters ? behind(page, item) : []
+  const layer = design.layers.find(layer => layer.id === id), drawn = layer?.kind === 'drawing' ? layer.draw : undefined
+  const ground = groundOf(page, item)
+  /** What a colour becomes here: the same as layout() makes of one that was picked. */
+  const shown = (wish: string): string => letters ? legible(page, item, wish)
+    : layer?.kind === 'picture' ? logoOn(ground, wish)
+    : drawn === 'lines' ? linesOn(ground, wish)
+    : drawn === 'sign' ? signOn(design.colours, ground, wish)
+    : wish
   const free = {
     side: letters || (frame.x >= 0 && frame.x + frame.w <= page.w),
     top: letters || (frame.y >= 0 && frame.y + frame.h <= page.h),
@@ -121,7 +128,7 @@ export function panelFor(design: Design, page: Page, id: string): Panel | undefi
     side: from === 'right' ? page.w - frame.x - frame.w : from === 'left' ? frame.x : frame.x + frame.w / 2 - page.w / 2,
     from,
     placeStep: paper ? 0.5 : 5, key: paper ? 0.1 : 1,
-    colours: SAMPLES.map(role => ({ role, shown: letters ? readable(design.colours[role], ground, 4.5) : design.colours[role] })),
+    colours: SAMPLES.map(role => ({ role, shown: shown(design.colours[role]) })),
     ...(sister?.kind === 'text' && { pair: (size / sister.full) * 100 }),
   }
 }

@@ -95,7 +95,7 @@ test('the frame around a part holds all its letters, and a part that is not on t
     }
     for (const item of page.items) {
       if (!isGround(page, item.box)) {
-        assert.ok(offers(look, item.id).length || item.kind === 'drawing', `${titleOf(look)}: nothing can be done with ${item.id}`)
+        assert.ok(offers(look, item.id).length, `${titleOf(look)}: nothing can be done with ${item.id}`)
       }
     }
     assert.equal(frameOf(page, 'nobody'), undefined)
@@ -159,4 +159,26 @@ test('no dead control: whatever size or place the panel offers changes the page,
     [photo({ photo: { corners: 1 } }).free, photo({ photo: { corners: 1 } }).offers],
     [{ side: true, top: true }, ['size', 'place', 'off']],
     'a round one stands free')
+})
+
+test('three colours, three results: each looks on the page the way the panel shows it, for every part of every look', () => {
+  let tried = 0
+  for (const look of PAGES) for (const day of daysOf(look)) for (const version of VERSIONS) for (const plate of [false, true]) {
+    const designOf = (changes = {}) => dressed(look, { version, changes, plate, ...(day && { day }) })
+    const pageOf = (changes = {}) => layout(designOf(changes), who(), paper)
+    const all = Object.fromEntries(partsIn(designOf()).flatMap(({ ids }) => ids.map(id => [id, { hidden: false }])))
+    const page = pageOf(all)
+    for (const id of new Set(page.items.map(item => item.id))) {
+      if (!offers(look, id).includes('colour') || (plate && id !== 'logo')) continue
+      const title = `${titleOf(look)} ${day ?? ''} ${version} ${id}${plate ? ' on its plate' : ''}`
+      const results = panelFor(designOf(all), page, id)!.colours.map(({ role, shown }) => {
+        const part = JSON.stringify(pageOf({ ...all, [id]: { hidden: false, color: role } }).items.filter(item => item.id === id))
+        assert.ok(part.includes(shown), `${title}: ${role} is shown as ${shown}`)
+        tried++
+        return part
+      })
+      assert.equal(new Set(results).size, 3, `${title}: a colour that changes nothing`)
+    }
+  }
+  assert.ok(tried > 1000, String(tried))
 })

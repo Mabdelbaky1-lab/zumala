@@ -1,7 +1,9 @@
 // One colour of a company becomes a full set, and everything written in it can be read.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { contrast, palette, parse, readable, ROLES, signOn, threads, toHex, toLCH, warmed, type Palette } from '../../src/lib/colour.ts'
+import {
+  contrast, linesOn, palette, parse, readable, ROLES, signOn, threads, toHex, toLCH, warmed, type Palette,
+} from '../../src/lib/colour.ts'
 
 /** Every hue, every lightness, every strength: 24 x 9 x 4 colours, and the hard cases by hand. */
 const ALL = [
@@ -64,9 +66,21 @@ test('the sign of the day can be seen on every company colour, and the sun stays
 })
 
 test('a colour that can be read stays exactly as it was picked, any other moves as little as possible', () => {
-  assert.equal(readable('#1c50a8', ['#ffffff']), '#1c50a8')
-  assert.ok(contrast(readable('#ffd400', ['#ffffff']), '#ffffff') < 5)
-  assert.ok(contrast(readable('#5a3a10', ['#331a0b']), '#331a0b') >= 4.5)
+  assert.equal(readable('#1c50a8', ['#ffffff'], 4.5), '#1c50a8')
+  assert.ok(contrast(readable('#ffd400', ['#ffffff'], 4.5), '#ffffff') < 5)
+  assert.ok(contrast(readable('#5a3a10', ['#331a0b'], 4.5), '#331a0b') >= 4.5)
+})
+
+test('a quiet line stays quiet in every colour that somebody picks, on every ground, and it can always be seen', () => {
+  for (const brand of ALL) {
+    const p = palette(brand)
+    for (const ground of [p.paper, p.brand, p.ink, p.spark]) for (const wish of [p.ink, p.brand, p.spark]) {
+      const away = contrast(linesOn(ground, wish), ground)
+      assert.ok(away > 1.02 && away <= 1.3, `${wish} on ${ground}: ${away.toFixed(3)}`)
+    }
+  }
+  assert.equal(linesOn('#ffffff', '#dce5f5'), '#dce5f5', 'a colour that is quiet by itself stays as it was picked')
+  assert.equal(linesOn('#1c50a8', '#efab5c'), '#4a6497', 'gold on blue is a thin gold, and no violet, which lies between the two')
 })
 
 test('a colour may be typed the usual ways, and anything else becomes a calm blue', () => {

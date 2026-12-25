@@ -48,7 +48,8 @@ export type Layer = {
   | { kind: 'shape'; fill: Colour; to?: Colour; radius?: number; stretch?: boolean }
   | { kind: 'picture'; from: 'photo' | 'logo'; radius?: number; stretch?: boolean
       whole?: 'start' | 'center' | 'end'     // never cropped: the frame shrinks to it, at this side
-      ink?: Colour }                         // in one colour
+      ink?: Colour                           // in one colour, for example on the colour of the company
+      picked?: Colour }                      // the colour that somebody chose for it. It counts on a white plate too.
   | { kind: 'drawing'; draw: Drawing; of?: Words; colors?: Colour[]; turn?: boolean; sides?: Sides; cap?: boolean; radius?: number }
   // A drawing of its own, in its own units
   | { kind: 'outline'; view: { w: number; h: number }; marks: Mark<Colour>[]; opacity?: number; radius?: number }

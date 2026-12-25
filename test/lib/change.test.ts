@@ -4,11 +4,12 @@ import assert from 'node:assert/strict'
 import { changed, withChange, type Change, type Changes } from '../../src/lib/change.ts'
 import { frameOf, moved, panelFor, photoMoved, resized, type Panel } from '../../src/lib/click.ts'
 import { contrast, palette } from '../../src/lib/colour.ts'
-import { layout } from '../../src/lib/layout.ts'
-import { SAFE, type ImageItem, type Page, type TextItem } from '../../src/lib/page.ts'
+import { layout, type Kit } from '../../src/lib/layout.ts'
+import { OCCASIONS } from '../../src/lib/occasions.ts'
+import { SAFE, type DrawingItem, type ImageItem, type Page, type ShapeItem, type TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Office, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
-import { behind } from '../../src/lib/seen.ts'
+import { behind, groundOf } from '../../src/lib/seen.ts'
 import { cut } from '../../src/lib/table.ts'
 import { FACES } from '../../src/lib/type.ts'
 import { COLOUR, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, usual, VERSIONS } from './kit.ts'
@@ -91,6 +92,40 @@ test('a photo that runs off the card stays on its edge, and a ground stays a gro
   assert.deepEqual([box.x, box.y, +box.w.toFixed(6)], [-3, -3, 34.8])
   assert.deepEqual(find<ImageItem>(page, 'ground').box, { x: -3, y: -3, w: 59.98, h: 91.6 })
   assert.equal(find<{ fill: string }>(page, 'ground').fill, '#ffeedd')
+})
+
+test('on a ground that somebody picked, a logo in one colour stays in sight, also when the look shows it dark', () => {
+  let tried = 0
+  for (const look of PAGES) for (const colour of [COLOUR, '#ffc42e', '#111111']) for (const picked of ['ink', 'brand', 'spark'] as const) {
+    if (!look.layers.some(({ id }) => id === 'ground')) continue
+    const asked = new Set<string | undefined>()
+    const kit: Kit = { ...paper, picture: (name, ink) => { asked.add(ink); return paper.picture(name) } }
+    const page = layout(dressed(look, { colour, changes: { ground: { color: picked } } }), who(), kit)
+    const logo = page.items.find((item): item is ImageItem => item.id === 'logo'), { fill } = find<ShapeItem>(page, 'ground')
+    if (!logo?.ink || groundOf(page, logo) !== fill) continue
+    assert.ok(contrast(logo.ink, fill) >= 3, `${titleOf(look)} in ${colour} on ${picked}: ${contrast(logo.ink, fill).toFixed(2)}`)
+    assert.ok(asked.has(logo.ink), 'the page for everyone brings along only the colours that were asked for')
+    tried++
+  }
+  assert.ok(tried > 20, String(tried))
+})
+
+test('on a ground that somebody picked, quiet lines stay quiet and the sign of the day stays in sight', () => {
+  for (const look of [pageOf('card', 'axis', 'front'), pageOf('card', 'axis', 'back'), pageOf('certificate', 'axis')]) {
+    for (const ground of ['ink', 'brand', 'spark', '#ffffff'] as const) for (const color of [undefined, 'ink', 'brand', 'spark'] as const) {
+      const page = layout(dressed(look, { changes: { ground: { color: ground }, ...(color && { lines: { color } }) } }), who(), paper)
+      const away = contrast(find<DrawingItem>(page, 'lines').marks[0]!.fill!, find<ShapeItem>(page, 'ground').fill)
+      assert.ok(away > 1.03 && away <= 1.3, `${titleOf(look)}, ${color ?? 'as designed'} on ${ground}: ${away.toFixed(2)}`)
+    }
+  }
+  for (const day of OCCASIONS) for (const color of ['ink', 'brand', 'spark', '#ffffff'] as const) {
+    const page = layout(dressed(pageOf('greeting', 'words', 'square'), { day, changes: { ground: { color } } }), who(), paper)
+    const { fill } = find<ShapeItem>(page, 'ground'), { marks } = find<DrawingItem>(page, 'sign')
+    const seen = marks.map(mark => contrast(mark.fill!, fill)), title = `${day} on ${color}: ${seen.map(n => n.toFixed(2))}`
+    assert.ok(Math.max(...seen) >= 1.6, title)
+    if (day === 'founding') assert.equal(marks.at(-1)!.fill, fill, 'the ground is seen through the opening')
+    if (day === 'adha') assert.ok(seen[0]! < seen[1]!, `${title}: the dark part of the moon stays the dark part`)
+  }
 })
 
 test('in a signature a larger name pushes the rest down, and the mail table still comes out whole', () => {

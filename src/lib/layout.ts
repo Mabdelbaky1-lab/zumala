@@ -1,5 +1,5 @@
 // layout(design, details, kit) -> Page. Same input, same numbers. Every decision about place and size is made here, once.
-import { contrast, quiet, readable, type Colour } from './colour.ts'
+import { linesOn, logoOn, type Colour } from './colour.ts'
 import { contactCard } from './contact.ts'
 import { holds, type Design, type Kind, type Layer, type Phrase, type Words } from './design.ts'
 import { marksFor, strip } from './draw.ts'
@@ -10,7 +10,7 @@ import { versionFor, type Detail, type Details, type Version } from './person.ts
 import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
 import { lift, roomAt } from './scene.ts'
-import { behind, colourAt } from './seen.ts'
+import { groundOf, legible } from './seen.ts'
 import { anchor, dirOf, hangs, hasArabic, wrap } from './text.ts'
 import { FACES } from './type.ts'
 
@@ -43,7 +43,7 @@ const ROUNDING = 1e-6
 
 /**
  * was: as designed. now: for this person. moved: how far it went down because of what stands above it. gap: what it keeps free
- * above itself.
+ * above itself. onGround: suits a drawing or a logo to another ground than the one that it was designed for.
  */
 type Placed = {
   layer: Layer
@@ -53,7 +53,7 @@ type Placed = {
   moved: number
   gap: number
   photo?: Picture
-  calm?: (ground: string) => void
+  onGround?: (ground: string) => void
 }
 /** What every layer of a page may need to know. */
 type Context = {
@@ -103,12 +103,12 @@ export function layout(design: Design, who: Details, kit: Kit): Page {
   const items = placed.flatMap(p => p.items)
   const page: Page = { kind, unit: px ? 'px' : 'mm', w, h: mail ? Math.max(0, ...items.map(({ box }) => end(box))) : h, bleed, items }
   // Back to front, so quiet lines are quiet again before the words on them are checked
-  if (design.byHand) for (const { items, calm } of placed) for (const item of items) {
+  if (design.byHand) for (const { items, onGround } of placed) for (const item of items) {
     if (item.kind === 'text') {
-      const color = readable(item.color, behind(page, item), 4.4)
+      const color = legible(page, item)
       if (color !== item.color) Object.assign(item, { wish: item.color, color })
     }
-    calm?.(colourAt(page.items.slice(0, page.items.indexOf(item)), { x: w / 2, y: page.h / 2 }))
+    onGround?.(groundOf(page, item))
   }
   return page
 }
@@ -162,9 +162,9 @@ function fillIn(placed: Placed, context: Context): Item[] {
       if (layer.of && !of) return []
       if (layer.draw === 'strip') return strip(of, now, colours ?? []).map(cell => ({ kind: 'shape', id: layer.id, radius: 0, ...cell }))
       if (mail) return [] // a mail has no drawings
-      if (layer.draw === 'lines' && colours) {
-        placed.calm = ground => { if (contrast(ground, colours![0]!) > 1.3) colours = [quiet(ground)] }
-      }
+      const [wish] = colours ?? []
+      if (wish && layer.draw === 'lines') placed.onGround = ground => { colours = [linesOn(ground, wish)] }
+      if (wish && layer.draw === 'sign') placed.onGround = ground => { colours = [wish, ground] }
       return [drawing(layer.id, now, layer.radius ?? 0, 1, () => marksFor(layer, now, of, colours, design.colours, design.day))]
     }
   }
@@ -185,7 +185,8 @@ const moveOutline = (d: string, x: number, y: number, kx: number, ky: number): s
 function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: Context): Item[] {
   const layer = placed.layer as Layer & { kind: 'picture' }, { was, now } = placed, src = all[layer.from]
   if (!src) return []
-  const plate = design.plate && layer.from === 'logo' && !!layer.ink, wish = plate ? undefined : layer.ink && paint(layer.ink)
+  const plate = design.plate && layer.from === 'logo' && !!layer.ink, colour = layer.picked ?? (plate ? undefined : layer.ink)
+  const wish = colour && paint(colour)
   // A white logo, made for dark grounds, takes the colour of the office on light ones
   const first = kit.picture(src, wish), ink = first?.pale && !wish ? design.colours.brandText : wish
   const picture = ink === wish ? first : kit.picture(src, ink)
@@ -213,6 +214,10 @@ function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: 
   const side = layer.whole === 'center' ? 0.5 : (layer.whole === 'start') === (version !== 'en') ? 1 : 0
   Object.assign(now, { x: whole(was.x + (was.w - w - 2 * air) * side) + air, y: whole(was.y + (was.h - h) / 2), w, h })
   const item: ImageItem = { ...image, box: now, crop: { x: 0, y: 0, w: picture.w, h: picture.h } }
+  if (ink) placed.onGround = ground => {
+    item.ink = logoOn(ground, ink)
+    kit.picture(src, item.ink) // so the page for everyone knows that it has to bring this colour along
+  }
   return plate
     ? [
       {

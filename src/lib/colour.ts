@@ -91,7 +91,7 @@ const toBrown = (h: number) => (h > 60 && h < 115 ? h - (h - 48) * 0.75 : h)
  * A colour picked by hand, as near to the wish as possible: a little darker or lighter, until it can be read on everything
  * behind the words.
  */
-export function readable(colour: string, on: string[], need = 4.5): string {
+export function readable(colour: string, on: string[], need: number): string {
   const [l, c, h] = toLCH(colour), fits = (hex: string) => on.every(surface => contrast(hex, surface) >= need)
   if (fits(colour)) return colour
   for (let d = 0.01; d <= 1; d += 0.01) {
@@ -104,11 +104,25 @@ export function readable(colour: string, on: string[], need = 4.5): string {
 }
 
 /** A line on this ground that is seen only at a second look, and that never makes the small words on it hard to read. */
-export function quiet(ground: string, words?: string): string {
+function quiet(ground: string, words?: string): string {
   const [l, c, h] = toLCH(ground)
   const ways = (l > 0.42 ? [l - 0.055, l + 0.055] : [Math.max(l + 0.07, 0.21), l - 0.055]).map(L => toHex([L, c, h]))
   return ways.find(way => !words || contrast(way, words) >= 4.4) ?? ways[0]!
 }
+/** Quiet lines in a colour that somebody picked, painted so thinly that they are still seen only at a second look. */
+export function linesOn(ground: string, wish: string): string {
+  const colour = contrast(wish, ground) < 1.05 ? quiet(ground) : wish // or there would be no line at all
+  let line = colour
+  for (let share = 0.98; contrast(line, ground) > 1.3; share -= 0.02) line = painted(colour, ground, share)
+  return line
+}
+/** One colour over another one that shines through. share: 1 covers it. */
+const painted = (above: string, below: string, share: number): string => '#' + [1, 3, 5].map(at => {
+  const [a, b] = [above, below].map(hex => parseInt(parse(hex).slice(at, at + 2), 16)) as [number, number]
+  return Math.round(b + (a - b) * share).toString(16).padStart(2, '0')
+}).join('')
+/** A logo in one colour. It is larger than letters, so it needs less contrast than they do. */
+export const logoOn = (ground: string, wish: string): string => readable(wish, [ground], 3)
 
 /** A warm bright colour beside a company colour: gold beside most of them, red beside yellow and orange. */
 export function accent(brand: string): string {

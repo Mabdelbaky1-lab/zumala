@@ -108,7 +108,7 @@ function apply(given: Layer, { dx = 0, dy = 0, scale = 1, color, hidden = given.
         ...layer,
         ...seen,
         box,
-        ...(color && layer.from === 'logo' && { ink: color }),
+        ...(color && layer.from === 'logo' && { picked: color }),
         ...(corners !== undefined && { radius: (corners * Math.min(box.w, box.h)) / 2 }),
       }
     case 'outline':

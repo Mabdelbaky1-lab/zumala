@@ -226,7 +226,7 @@ Show the code of a mail in an `iframe` with `srcdoc` and `sandbox`, never in the
 | `photoMoved(photo, imageItem, dx, dy): { x, y }` | Dragging a photo inside its frame: the new `middle`, for this person only. `zoom` is a number from 1 to 3 beside it. `imageItem.full` is the whole photo, `imageItem.crop` the part of it that is seen. |
 | `partsIn(design): { ids, hidden }[]` | The parts that can be switched off, both languages of a detail as one: for the ticks. |
 
-A colour picked by hand that cannot be read where it stands becomes a little darker or lighter. Then the text item has `wish`, the colour that was picked, and the panel says `ADJUSTED`.
+A colour picked by hand that cannot be read where it stands becomes a little darker or lighter. Then the text item has `wish`, the colour that was picked, and the panel says `ADJUSTED`. In the same way a logo in one colour and the sign of a day stay in sight, and the quiet lines behind the words stay quiet. The three `colours` of the panel are shown the way each of them will look on this page.
 
 ### 3.6 What goes out
 
