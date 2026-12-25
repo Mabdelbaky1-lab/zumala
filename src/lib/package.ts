@@ -49,16 +49,16 @@ function listFile({ people, language }: Job): Promise<Uint8Array> {
 function makings({ language, office, people, designs }: Job, { page, cards, poster, greetings, folders, certificates, project, contacts, list }: Contents): Making[] {
   const names = FILE_NAMES[language], getOne = designs.find(({ kind }) => kind === 'certificate')?.only ?? [], count = (only?: string[]) => chosen(people, only).length
   const one = (name: string, make: (job: Job) => FileOut['data'] | Promise<FileOut['data']>) => async function* (job: Job): AsyncGenerator<FileOut> { yield { name, data: await make(job) } }
-  return [ // weight: how long one takes beside the others
+  return [ // weight: about how many milliseconds it takes. Only the proportions count, for the share that is done
     page && { entry: 'page', folder: names.forColleagues, weight: people.length, files: one(`${names.page}.html`, job => everyonePage(job, page.parts, page)) },
-    cards && count(cards.only) && { entry: 'cards', folder: names.forPrinter, weight: count(cards.only) * 4, files: one(`${names.cards}.pdf`, job => printPdf({ ...job, people: chosen(job.people, cards.only) }, 'card', !cards.exact)) },
-    poster && people.length >= POSTER_FROM && { entry: 'poster', folder: names.forPrinter, weight: 10, files: one(`${names.poster}.pdf`, posterPdf) },
-    greetings && count(greetings.only) && { entry: 'greetings', folder: names.forChat, weight: count(greetings.only) * 2, files: (job: Job) => greetingFiles({ ...job, people: chosen(job.people, greetings.only) }, greetings.shape) },
-    folders && count(folders.only) && { entry: 'folders', folder: names.forOne, weight: count(folders.only) * 12, files: (job: Job) => folderFiles({ ...job, people: chosen(job.people, folders.only) }) },
-    certificates && getOne.length && { entry: 'certificates', folder: names.toHandOver, weight: getOne.length * 10, files: one(`${names.certificates}.pdf`, job => printPdf(job, 'certificate')) },
-    project && { entry: 'project', folder: names.forNextTime, weight: 1, files: one(`${packageName(office, language, '')}.zumala`, project) },
+    cards && count(cards.only) && { entry: 'cards', folder: names.forPrinter, weight: count(cards.only) * 28, files: one(`${names.cards}.pdf`, job => printPdf({ ...job, people: chosen(job.people, cards.only) }, 'card', !cards.exact)) },
+    poster && people.length >= POSTER_FROM && { entry: 'poster', folder: names.forPrinter, weight: 90, files: one(`${names.poster}.pdf`, posterPdf) },
+    greetings && count(greetings.only) && { entry: 'greetings', folder: names.forChat, weight: count(greetings.only) * (greetings.shape ? 16 : 33), files: (job: Job) => greetingFiles({ ...job, people: chosen(job.people, greetings.only) }, greetings.shape) },
+    folders && count(folders.only) && { entry: 'folders', folder: names.forOne, weight: count(folders.only) * 73, files: (job: Job) => folderFiles({ ...job, people: chosen(job.people, folders.only) }) },
+    certificates && getOne.length && { entry: 'certificates', folder: names.toHandOver, weight: getOne.length * 45, files: one(`${names.certificates}.pdf`, job => printPdf(job, 'certificate')) },
+    project && { entry: 'project', folder: names.forNextTime, weight: 14, files: one(`${packageName(office, language, '')}.zumala`, project) },
     contacts && { entry: 'contacts', folder: names.forNextTime, weight: 1, files: one(`${names.contacts}.vcf`, contactsFile) },
-    list && { entry: 'list', folder: names.forNextTime, weight: 1, files: one(`${names.list}.xlsx`, listFile) },
+    list && { entry: 'list', folder: names.forNextTime, weight: 5, files: one(`${names.list}.xlsx`, listFile) },
   ].filter(Boolean) as Making[]
 }
 
