@@ -29,7 +29,8 @@ export async function webkit() {
       const size = (width, height, scale = 1) => { pixels = Math.ceil(width) * scale; return tell({ do: 'size', w: Math.ceil(width), h: Math.ceil(height) }) }
       await size(w, h, scale)
       await tell({ do: 'open', address })
-      return { log: [], asked: [], size, run: code => tell({ do: 'run', code: `return await (${code})` }), photo: async () => Buffer.from(await tell({ do: 'photo', pixels }), 'base64') }
+      const run = async code => JSON.parse(await tell({ do: 'run', code: `return JSON.stringify(await (${code})) ?? null` })) ?? undefined // as text, because Swift gives the parts of an object back in any order
+      return { log: [], asked: [], size, run, photo: async () => Buffer.from(await tell({ do: 'photo', pixels }), 'base64') }
     },
     close: () => new Promise(done => { child.on('exit', done); child.stdin.end() }),
   }
