@@ -1,7 +1,9 @@
 // Three staff cards, front and back, in mm. The page is the cut card (85.60 x 53.98, corners 3.18); everything at the edge runs 3 mm further.
 // The back never names a person, so one back serves everyone and a print shop prints it once.
+import type { Colour } from './colour.ts'
 import type { Layer, Look } from './design.ts'
-import { art, band, bySide, logo, mirrored, photo, shape, text, type At } from './parts.ts'
+import { art, band, bySide, logo, mirrored, photo, shape, text, turn, type At } from './parts.ts'
+import type { Version } from './person.ts'
 import type { Lang } from './text.ts'
 
 const SHORT = 53.98, LONG = 85.6, end = { align: 'end' } as const
@@ -11,6 +13,11 @@ const SHORT = 53.98, LONG = 85.6, end = { align: 'end' } as const
  */
 const name = { min: 0.35 } as const, oneLine = (share: number) => ({ ...name, oneLine: share })
 const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
+/** The name of the office, small and in one place: the Arabic one, or the English one on an English card and where there is no other. */
+const office = (w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end'): Layer[] => [
+  text('officeAr', `!en ${when} officeAr`, at, ['$officeAr'], 'strong', ar, ink, { align: side }), text('officeEn', `both ${when} !officeAr`, at, ['$officeEn'], 'strong', en, ink, { align: side === 'end' ? 'start' : 'end' }),
+  text('officeEn', `en ${when}`, turn(w, at), ['$officeEn'], 'strong', en, ink, { align: side }),
+]
 
 // ---------------------------------------------------------------- 1, Weave: the name's band runs along the edge where the language begins. Upright, light.
 const tall = mirrored(SHORT)
@@ -31,23 +38,23 @@ const weaveFront: Look = { id: 'weave', kind: 'card', part: 'front', w: SHORT, h
   ...tall('first', '!photo', [3.5, 42.9, 26.5, 9], 'first', 'big', 7.4, 'ink', name), ...tall('rest', '!photo', [3.5, 53.8, 26.5, 6], 'rest', 'name', 4.7, 'ink', name), ...tall('title', '!photo', [3.5, 61, 26.5, 7.6], 'title', 'text', 2.7, 'brandText'),
   // the company and the staff number
   ...bySide(SHORT, 'logo', [4, 75.2, 15, 6.2], (w, at) => logo(w, at, 'end')),
-  text('officeAr', '!en !logo photo', [4, 76.6, 23, 6], ['$officeAr'], 'strong', 2.1, 'ink', end), text('officeEn', 'en !logo photo', [SHORT - 27, 76.6, 23, 6], ['$officeEn'], 'strong', 2, 'ink', end),
-  text('officeAr', '!en !logo !photo', [3.5, 4.6, 26.5, 7], ['$officeAr'], 'strong', 2.5, 'ink'), text('officeEn', 'en !logo !photo', [SHORT - 30, 4.6, 26.5, 7], ['$officeEn'], 'strong', 2.4, 'ink'),
+  ...office(SHORT, '!logo photo', [4, 76.6, 23, 6], 2.1, 2, 'ink', 'end'), ...office(SHORT, '!logo !photo', [3.5, 4.6, 26.5, 7], 2.5, 2.4, 'ink', 'start'),
   text('number', '!en photo', [26, 76.6, 11.5, 4.4], ['$number'], 'strong', 2.9, 'soft', end), text('number', 'en photo', [SHORT - 37.5, 76.6, 11.5, 4.4], ['$number'], 'strong', 2.9, 'soft'),
   text('number', '!en !photo', [18.5, 76.6, 11.5, 4.4], ['$number'], 'strong', 2.9, 'soft', end), text('number', 'en !photo', [SHORT - 30, 76.6, 11.5, 4.4], ['$number'], 'strong', 2.9, 'soft'),
 ] }
 
-/** "Found this card?" on any ground: the question, the request, the office, its address and telephone. */
-const found = (when: string, at: At, lang: Lang, ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', k = 1, more = {}): Layer[] => { const L = lang === 'ar' ? 'Ar' : 'En', [x, y, w] = at; return [
+/** "Found this card?" on any ground: the question, the request, the office, its address and telephone. Nobody can return a card to an office without a name. */
+const found = (version: Version, at: At, lang: Lang, ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', k = 1, more = {}): Layer[] => { const L = lang === 'ar' ? 'Ar' : 'En', [x, y, w] = at, when = `${version} office${L}`; return [
   text('found' + L, when, [x, y, w, 4.4 * k], [`$found${L}`], 'name', 3.4 * k, ink, more), text('please' + L, when, [x, y + 5.2 * k, w, 3.2 * k], [`$please${L}`], 'text', 2.2 * k, soft, more),
   text('office' + L, when, [x, y + 8.8 * k, w, 3.2 * k], [`$office${L}`], 'strong', 2.2 * k, ink, more), text('address' + L, when, [x, y + 12.4 * k, w, 3.2 * k], [`$address${L}`], 'text', 2.2 * k, soft, more), text('officePhone', when, [x, y + 16 * k, w, 3.2 * k], ['$officePhone'], 'text', 2.2 * k, soft, lang === 'ar' ? { ...end, ...more } : more)] } // a number starts at the left, so in the Arabic block it is told to go right
 
-/** The name of the office as cloth: the same band three times, one below the other. */
-const officeCloth = (rows: number, h: number, w: number): Layer[] => Array.from({ length: rows }, (_, i) => [
-  art('cloth', 'band', 'officeAr', [-3, -3 + i * h, w + 6, h], '$officeAr', { cap: true }), art('cloth', 'band', '!officeAr', [-3, -3 + i * h, w + 6, h], '$officeEn', { cap: true })]).flat()
+/** Drawn from the name of the office, and from the word for colleagues before it has one. */
+const colleagues = (id: string, draw: 'band' | 'lines', when: string, at: At, more = {}): Layer => art(id, draw, `${when} !officeAr !officeEn`, at, 'زملاء', more)
+const ofOffice = (id: string, draw: 'band' | 'lines', at: At, more = {}): Layer[] => [
+  art(id, draw, 'officeAr', at, '$officeAr', more), art(id, draw, '!officeAr officeEn', at, '$officeEn', more), colleagues(id, draw, '', at, more)]
 const weaveBack: Look = { id: 'weave', kind: 'card', part: 'back', w: SHORT, h: LONG, layers: [
-  shape('ground', '', full(SHORT, LONG), 'cream'), ...officeCloth(3, 11.4, SHORT),
-  ...found('both', [4.5, 36, 44.98, 0], 'ar', 'ink', 'soft'), shape('rule', 'both', [4.5, 58.2, 44.98, 0.2], 'line'), ...found('both', [4.5, 61.6, 44.98, 0], 'en', 'ink', 'soft', 0.94),
+  shape('ground', '', full(SHORT, LONG), 'cream'), ...[-3, 8.4, 19.8].flatMap(y => ofOffice('cloth', 'band', [-3, y, SHORT + 6, 11.4], { cap: true })),
+  ...found('both', [4.5, 36, 44.98, 0], 'ar', 'ink', 'soft'), shape('rule', 'both officeAr', [4.5, 58.2, 44.98, 0.2], 'line'), ...found('both', [4.5, 61.6, 44.98, 0], 'en', 'ink', 'soft', 0.94),
   ...found('ar', [4.5, 45, 44.98, 0], 'ar', 'ink', 'soft', 1.24), ...found('en', [4.5, 45, 44.98, 0], 'en', 'ink', 'soft', 1.18),
 ] }
 
@@ -70,9 +77,9 @@ const axisFront: Look = { id: 'axis', kind: 'card', part: 'front', w: LONG, h: S
   text('number', 'both', [4.5, 46.4, 12, 4], ['$number'], 'strong', 2.9, 'soft'), text('number', 'ar', [4.5, 46.4, 16, 4], ['$number'], 'strong', 2.9, 'soft'), text('number', 'en', [LONG - 20.5, 46.4, 16, 4], ['$number'], 'strong', 2.9, 'soft', end),
 ] }
 const axisBack: Look = { id: 'axis', kind: 'card', part: 'back', w: LONG, h: SHORT, layers: [
-  shape('ground', '', full(LONG, SHORT), 'brand'), art('lines', 'lines', 'officeAr', full(LONG, SHORT), '$officeAr', { colors: ['brandLine'] }), art('lines', 'lines', '!officeAr', full(LONG, SHORT), '$officeEn', { colors: ['brandLine'] }),
+  shape('ground', '', full(LONG, SHORT), 'brand'), ...ofOffice('lines', 'lines', full(LONG, SHORT), { colors: ['brandLine'] }),
   logo('logo', [AX - 16, 6.4, 32, 13], 'center', 'onBrand'), text('nameplate', '!en !logo', [6, 7, LONG - 12, 10], ['$officeAr'], 'big', 5.6, 'onBrand', { align: 'center', stand: 'middle' }), text('nameplate', 'en !logo', [6, 7, LONG - 12, 10], ['$officeEn'], 'big', 5.4, 'onBrand', { align: 'center', stand: 'middle' }),
-  shape('axis', 'both', [AX - 0.15, 27, 0.3, 19.6], 'onBrand'), ...found('both', [4.5, 26, AX - 6.4, 0], 'ar', 'onBrand', 'softBrand'), ...found('both', [AX + 1.9, 26, AX - 6.4, 0], 'en', 'onBrand', 'softBrand'),
+  shape('axis', 'both officeAr', [AX - 0.15, 27, 0.3, 19.6], 'onBrand'), ...found('both', [4.5, 26, AX - 6.4, 0], 'ar', 'onBrand', 'softBrand'), ...found('both', [AX + 1.9, 26, AX - 6.4, 0], 'en', 'onBrand', 'softBrand'),
   ...found('ar', [4.5, 26, LONG - 9, 0], 'ar', 'onBrand', 'softBrand', 1.1, { align: 'center' }), ...found('en', [4.5, 26, LONG - 9, 0], 'en', 'onBrand', 'softBrand', 1.1, { align: 'center' }),
 ] }
 
@@ -85,7 +92,7 @@ const letterFront: Look = { id: 'letter', kind: 'card', part: 'front', w: SHORT,
   text('titleAr', 'both', [SHORT / 2 + 0.7, 69.2, 21.8, 7], ['$titleAr'], 'text', 2.35, 'softBrand'), text('titleEn', 'both', [4.5, 69.2, 21.8, 7], ['$titleEn'], 'text', 2.25, 'softBrand'),
   ...tall('first', '', [4.5, 50.2, 44.98, 10], 'first', 'big', 8.4, 'onBrand', name), ...tall('rest', '', [4.5, 63.2, 44.98, 6.6], 'rest', 'name', 5.2, 'onBrand', name), ...tall('title', '', [4.5, 71.3, 44.98, 4.8], 'title', 'text', 2.7, 'softBrand'),
   ...bySide(SHORT, 'logo', [4.5, 77.4, 14, 5], (w, at) => logo(w, at, 'end', 'onBrand')),
-  text('officeAr', '!en !logo', [4.5, 78, 32, 4], ['$officeAr'], 'strong', 2.1, 'onBrand', end), text('officeEn', 'en !logo', [SHORT - 36.5, 78, 32, 4], ['$officeEn'], 'strong', 2, 'onBrand', end),
+  ...office(SHORT, '!logo', [4.5, 78, 32, 4], 2.1, 2, 'onBrand', 'end'),
   text('number', '!en', [SHORT - 16.5, 77.8, 12, 4.4], ['$number'], 'strong', 2.9, 'onBrand', end), text('number', 'en', [4.5, 77.8, 12, 4.4], ['$number'], 'strong', 2.9, 'onBrand'),
 ] }
 const big = { align: 'center', stand: 'middle', min: 0.4 } as const
@@ -94,7 +101,7 @@ const letterBack: Look = { id: 'letter', kind: 'card', part: 'back', w: SHORT, h
   ...found('both', [4.5, 6.6, 44.98, 0], 'ar', 'ink', 'soft'), ...found('both', [4.5, 30, 44.98, 0], 'en', 'ink', 'soft', 0.94),
   ...found('ar', [4.5, 7.6, 44.98, 0], 'ar', 'ink', 'soft', 1.24), ...found('en', [4.5, 7.6, 44.98, 0], 'en', 'ink', 'soft', 1.18),
   // below: the logo in its own colours, or the first letter of the company
-  logo('logo', [9, 57, SHORT - 18, 21], 'center'),
+  logo('logo', [9, 57, SHORT - 18, 21], 'center'), colleagues('cloth', 'band', '!logo', [-3, 57, SHORT + 6, 21], { cap: true }),
   text('markAr', 'both !logo', [4.5, 51.5, 44.98, 28.6], ['$markAr'], 'poster', 42, 'brandText', big), text('markAr', 'ar !logo', [4.5, 38, 44.98, 42], ['$markAr'], 'poster', 42, 'brandText', big), text('markEn', 'en !logo', [4.5, 38, 44.98, 42], ['$markEn'], 'poster', 54, 'brandText', big),
 ] }
 

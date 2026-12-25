@@ -8,7 +8,7 @@ import { dpiFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { OCCASIONS, written } from '../../src/lib/occasions.ts'
 import { stepsOf, type Box, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
-import { detailsOf, type Office, type Person } from '../../src/lib/person.ts'
+import { detailsOf, type Office, type Person, type Version } from '../../src/lib/person.ts'
 import { teamCloth, teamSheets } from '../../src/lib/poster.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { CRADLE, scene } from '../../src/lib/scene.ts'
@@ -43,6 +43,15 @@ test('every signature becomes a mail table of whole pixels, below 8,000 characte
   }
 })
 
+test('the thin line of the signature is only there when something stands below it', () => {
+  const huda = SAMPLE_PEOPLE[1]!, name = { id: 'p', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq' }, office = { officeAr: 'غيمة للمظلات', officeEn: 'Ghaima Shades', web: 'example.com' }
+  const line = (person: Person, changes = {}) => VERSIONS.map(version => layout(dressed(pageOf('signature', 'weave'), { version, changes }), detailsOf(person, office), paper).items.some(({ id }) => id === 'rule'))
+  assert.deepEqual([line(huda), line({ ...name, mobile: huda.mobile! }), line({ ...name, email: huda.email! }), line({ ...name, phone: '204' })].flat(), Array(12).fill(true))
+  assert.deepEqual(line(name), [false, false, false], 'a list of names only')
+  assert.deepEqual(line(name, { web: { hidden: false } }), [true, true, true], 'the web address of the office was switched on')
+  assert.deepEqual(line(huda, { mobile: { hidden: true }, phone: { hidden: true }, email: { hidden: true } }), [false, false, false], 'the office switched the whole row off')
+})
+
 test('in a mail a long name is woven with its first and its last word, and never with more than 24 cells', () => {
   const cells = (nameAr: string) => layout(dressed(pageOf('signature', 'weave')), { nameAr }, paper).items.filter(({ id }) => id === 'strip').map(item => `${item.box.x} ${item.box.w} ${(item as { fill?: string }).fill}`)
   assert.equal(cells('هدى الوراق').length, 10)
@@ -62,6 +71,28 @@ test('the back of a card says nothing about a person, so a print shop needs it o
   for (const look of PAGES.filter(({ part }) => part === 'back')) for (const version of VERSIONS) {
     const design = dressed(look, { version }), back = JSON.stringify(layout(design, detailsOf({ id: '' }, SAMPLE_OFFICE), paper))
     for (const word of ['nameAr', 'nameEn', 'number', 'mobile', 'email']) assert.ok(!back.includes(`"${word}"`), `${titleOf(look)}: ${word}`)
+  }
+})
+
+test('the back of a card asks for its return only in a language in which the office has a name', () => {
+  const rest = { addressAr: 'طريق النموذج 40', addressEn: '40 Model Road', officePhone: '+966 00 246 8000' }, [both, arabic, english]: Office[] = [{ officeAr: 'غيمة', officeEn: 'Ghaima' }, { officeAr: 'غيمة' }, { officeEn: 'Ghaima' }]
+  for (const look of PAGES.filter(({ part }) => part === 'back')) {
+    const back = (office: Office, version: Version) => layout(dressed(look, { version }), detailsOf({ id: '' }, { ...rest, ...office }), paper)
+    const asks = (office: Office) => VERSIONS.map(version => textsOf(back(office, version)).flatMap(({ lines }) => lines.map(({ text }) => text)).filter(line => line === FOUND.foundAr || line === FOUND.foundEn).join(' '))
+    assert.deepEqual(asks(both!), [`${FOUND.foundAr} ${FOUND.foundEn}`, FOUND.foundAr, FOUND.foundEn], titleOf(look))
+    assert.deepEqual([asks(arabic!), asks(english!)], [Array(3).fill(FOUND.foundAr), Array(3).fill(FOUND.foundEn)], titleOf(look))
+    assert.deepEqual(back(arabic!, 'both'), back(arabic!, 'ar'), `${titleOf(look)}: no empty half`)
+  }
+})
+
+test('before the office has a name the back shows the word for colleagues, woven, and asks for nothing', () => {
+  const drawn = (page: Page) => page.items.flatMap(item => (item.kind === 'drawing' ? item.marks.map(({ d }) => d) : []))
+  for (const look of PAGES.filter(({ part }) => part === 'back')) for (const version of VERSIONS) {
+    const back = (office: Office) => layout(dressed(look, { version }), detailsOf({ id: '' }, { ...office, addressAr: 'طريق النموذج 40', officePhone: '+966 00 246 8000' }), paper), page = back({}), title = `${titleOf(look)}, ${version}`
+    assert.deepEqual([textsOf(page).length, page.items.some(({ id }) => id === 'rule' || id === 'axis')], [0, false], title)
+    assert.ok(drawn(page).length > 0, `${title}: the page is not empty`)
+    if (look.id === 'letter') assert.equal(drawn(back({ officeAr: 'زملاء' })).length, 0, `${title}: a letter takes its place`)
+    else assert.deepEqual(drawn(page), drawn(back({ officeAr: 'زملاء' })), title)
   }
 })
 
@@ -100,7 +131,7 @@ test('an office or a signer with a name in one language only is still named on e
   const [, person] = EVERYONE[1]!, { officeAr: _ar, addressAr: _address, ...english } = SAMPLE_OFFICE, { officeEn: _en, addressEn: _road, ...arabic } = SAMPLE_OFFICE
   for (const look of PAGES) for (const version of VERSIONS) for (const [office, signer, name] of [[english, { signerAr: '', signerTitleAr: '' }, 'Waleed Al-Saffar'], [arabic, { signerEn: '', signerTitleEn: '' }, 'وليد الصفار']] as const) {
     const page = layout(dressed(look, { version, day: 'fitr', texts: signer }), detailsOf(look.part === 'back' ? { id: 'office' } : person, { ...office, logo: '' }), paper), words = textsOf(page).flatMap(({ lines }) => lines.map(line => bare(line.text))).join(' '), title = `${titleOf(look)}, ${version}`
-    if (textsOf(page).some(({ id }) => /^office(Ar|En)$/.test(id)) || look.part === 'back') assert.ok(words.includes(office === english ? english.officeEn! : arabic.officeAr!), `${title}: the office`)
+    assert.ok(words.includes(office === english ? english.officeEn! : arabic.officeAr!), `${title}: the office`)
     if (look.part === 'back') assert.ok(words.includes(office === english ? english.addressEn! : arabic.addressAr!), `${title}: the address`)
     if (look.kind === 'certificate') {
       assert.ok(words.includes(name), `${title}: who signs`)

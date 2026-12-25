@@ -38,7 +38,8 @@ type Page0 = { design: Design; version: Version; who: Details; all: Partial<Reco
 const ALWAYS_NAMED = [['office', 'mark'], ['address'], ['signer', 'signerTitle']] as const
 
 export function layout(design: Design, who: Details, kit: Kit): Page {
-  const { kind, w, h, layers } = design, mail = kind === 'signature', px = mail || kind === 'greeting', bleed = px ? 0 : BLEED, version = versionFor(who, design.version)
+  const { kind, w, h, layers } = design, mail = kind === 'signature', px = mail || kind === 'greeting', bleed = px ? 0 : BLEED
+  const version = versionFor(design.part === 'back' ? { nameAr: who.officeAr, nameEn: who.officeEn } : who, design.version) // the back of a card names the office and nobody else
   const all = { ...design.texts, ...who }
   if (version !== 'both') for (const names of ALWAYS_NAMED) {
     const [here, there] = version === 'ar' ? ['Ar', 'En'] as const : ['En', 'Ar'] as const
@@ -53,8 +54,10 @@ export function layout(design: Design, who: Details, kit: Kit): Page {
     if (!layer.hidden) one.items = fillIn(one, base)
     return one
   })
-  if (mail) settle(placed, true)
-  else for (const [name, stack] of groupBy(placed.filter(p => p.layer.stack), p => p.layer.stack!)) closeUp(stack, design.stacks?.[name] ?? 'top')
+  if (mail) {
+    for (const p of placed) if (separates(p) && !placed.some(({ was, items }) => items.length && was.y >= end(p.was))) p.items = []
+    settle(placed, true)
+  } else for (const [name, stack] of groupBy(placed.filter(p => p.layer.stack), p => p.layer.stack!)) closeUp(stack, design.stacks?.[name] ?? 'top')
 
   const items = placed.flatMap(p => p.items)
   const page: Page = { kind, unit: px ? 'px' : 'mm', w, h: mail ? Math.max(0, ...items.map(({ box }) => end(box))) : h, bleed, items }
@@ -255,6 +258,8 @@ function findRoom(layer: Layer & { kind: 'text' }, box: Box, { kind, day, w, h }
 
 const end = (box: Box): number => box.y + box.h
 const stretches = ({ layer }: Placed): boolean => (layer.kind === 'shape' || layer.kind === 'picture') && !!layer.stretch
+/** A thin line between two parts of a mail. It goes when nothing is left below it. */
+const separates = ({ layer }: Placed): boolean => layer.kind === 'shape' && !layer.stretch
 
 /**
  * Every layer keeps its designed distance to what stands above it. An empty layer gives its place to the next one, and of
