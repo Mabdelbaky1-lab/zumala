@@ -17,6 +17,7 @@ declare module 'node:assert/strict' {
 }
 declare module 'node:fs' {
   export function readFileSync(file: URL, encoding: 'utf8'): string
+  export function readFileSync(file: URL): Uint8Array
   export function writeFileSync(file: URL, text: string): void
   export function readdirSync(folder: URL): string[]
 }

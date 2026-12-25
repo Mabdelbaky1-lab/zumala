@@ -1,0 +1,11 @@
+ط§ظ„ط±ظ‚ظ… ط§ظ„ظˆط¸ظٹظپظٹ	ط§ظ„ط§ط³ظ…	Name	ط§ظ„ظ…ط³ظ…ظ‰ ط§ظ„ظˆط¸ظٹظپظٹ	Job title	ط§ظ„ط¬ظˆط§ظ„	ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ
+0101	ظ†ظˆط±ط© ط§ظ„ط¹ط·ط§ط±	Noura Al-Attar	ظ…ط¯ظٹط±ط© ط§ظ„ظ…ظˆط§ط±ط¯ ط§ظ„ط¨ط´ط±ظٹط©	HR Manager	0522000201	n.attar@example.com
+0102	ط±ظٹط§ظ† ط§ظ„ط®ظٹط§ط·	Rayan Al-Khayat	ط£ط®طµط§ط¦ظٹ طھظˆط¸ظٹظپ	Recruiter	0522000202	r.khayat@example.com
+0103	ط®ط§ظ„ط¯ ط§ظ„ط­ط¯ط§ط¯	Khalid Al-Haddad	ظ…ط¯ظٹط± ط§ظ„ظ…ط¨ظٹط¹ط§طھ	Sales Manager	0522000203	k.haddad@example.com
+0104	ط¨ط¯ط± ط§ظ„ظپط	Bader Al-Farran	ظ…ظ†ط¯ظˆط¨ ظ…ط¨ظٹط¹ط§طھ	Sales Representative	0522000204	b.farran@example.com
+0105	ط£ظ†ط³ ط§ظ„ط­ظ„ط§ظ‚	Anas Al-Hallaq	ظ…ظ†ط³ظ‚ ظ…ط¨ظٹط¹ط§طھ	Sales Coordinator	0522000205	a.hallaq@example.com
+0106	ط±ط؛ط¯ ط§ظ„ظ‚ط·ط§ظ†	Raghad Al-Qattan	ظ…ط¯ظٹط±ط© ط§ظ„طھط³ظˆظٹظ‚	Marketing Manager	0522000206	r.qattan@example.com
+0107	ط¹ظ…ط± ط§ظ„ط²ظٹط§طھ	Omar Al-Zayyat	ظ…طµظ…ظ… ط¬ط±ط§ظپظٹظƒ	Graphic Designer	0522000207	o.zayyat@example.com
+0108	ط؛ط§ط¯ط© ط§ظ„ظƒط§طھط¨	Ghada Al-Kateb	ظƒط§طھط¨ط© ظ…ط­طھظˆظ‰	Content Writer	0522000208	g.kateb@example.com
+0109	ط£ظ…ظٹظ…ط© ط§ظ„ط¨ط³طھط§ظ†ظٹ	Omaima Al-Bustani	ظ…ط·ظˆط±ط© ظˆط§ط¬ظ‡ط§طھ	Front-end Developer	0522000209	o.bustani@example.com
+0110	ط³ط¹ظˆط¯ ط§ظ„ط·ط­ط§ظ†	Saud Al-Tahhan	ظ…ط¯ظٹط± ط§ظ„ظ…ط´طھط±ظٹط§طھ	Procurement Manager	0522000210	s.tahhan@example.com

@@ -1,0 +1,74 @@
+شركة ركن المثال للتجارة													
+كشف الموظفين - محدث ديسمبر 2026													
+													
+م	الاسم	Name	رقم الموظف	رقم الهوية	الوظيفة	Job Title	القسم	رقم التواصل	تحويلة	الايميل	تاريخ المباشرة	الراتب الاساسي	ملاحظات
+1	أ. سلطان عبدالله الدباغ	SULTAN ABDULLAH AL-DABBAGH	101	1000000009	المدير التنفيذي	CEO	الإدارة العليا	522000101	201	s.dabbagh@example.com	01/01/2021	5000	
+2	هند  الصراف 	Hind Al-Sarraf	102	1000000074	مديرة مكتب المدير التنفيذي	Executive Assistant		052 200 0102	202	h.sarraf@example.com	14/01/2021	5100	
+3	نورة العطار	Noura Al-Attar	103	1000000140	مديرة الموارد البشرية	HR Manager	الموارد البشرية	0522000103	210	n.attar@example.com	27/01/2021	5200	
+4	د. سارة المنصور	Dr. Sarah Almansour	104	1000000215	أخصائية تطوير	L&D Specialist		٠٥٢٢٠٠٠١٠٤	211	s.almansour@example.com	09/02/2021	5300	إجازة أمومة
+5	ريان الخياط	Rayan Al-Khayat	105	1000000280	أخصائي توظيف	Recruiter		+966 52-200-0105	212	r.khayat@example.com	22/02/2021	5400	
+6	منيرة السقا	munira alsaqqa	106	1000000355	منسقة تدريب	Training Coordinator		00966522000106		m.saqqa@example.com	07/03/2021	5500	
+7	فيصل الصائغ	Faisal Al-Sayegh	107	1000000421	المدير المالي	Finance Manager	المالية	9.66522E+11	220	f.sayegh@example.com	20/03/2021	5600	
+8	أحمد الصفار	Ahmed Al-Saffar	108	1000000496	محاسب أول	Senior Accountant		0522000108	221	a.saffar@example.com	02/04/2021	5700	
+9	احمد الصفار	Ahmed Al Saffar	109	1000000561	محاسب أول	Senior Accountant		0522000108	221	a.saffar@example.com	15/04/2021	5800	
+10	Priya Nair	Priya Nair	110	1000000637	محاسبة	Accountant		0522000109	222	p.nair@example.com	28/04/2021	5900	
+11	جوسلين سانتوس	Santos, Joselyn	111	1000000702	محاسبة	Accountant		0522000110		j.santos@example.com	11/05/2021	6000	
+12	محـــمد الكيّال	Mohammed Al-Kayyal	112	1000000777	أمين صندوق	Cashier		05220001		m.kayyal@example.con	24/05/2021	6100	
+13	خالد الحداد	Khalid Al-Haddad	113	1000000843	مدير المبيعات	Sales Manager	المبيعات	0522000112	230	k.haddad@example.com	06/06/2021	6200	
+14	عبدالرحمن بن عبدالعزيز بن محمد الشرباتي	Abdulrahman bin Abdulaziz bin Mohammed Al-Sharabati	114	1000000918	مدير حسابات كبار العملاء والقطاع الحكومي	Key Accounts and Government Sector Manager		0522000113	231	a.sharabati@example.com	19/06/2021	6300	
+15	ماجد البنا / Majed Al-Banna		115	1000000983	مندوب مبيعات	Sales Representative		0522000114 / 0522000214		m.banna@example.com	02/07/2021	6400	
+16	لمى النجار	Lama Alnajjar	116	1000001056	مندوبة مبيعات	Sales Representative		0522000l15		l.najjar@ example.com	15/07/2021	6500	
+17	يوسف العطار	Yousef Al-Attar	117	1000001122	مندوب مبيعات	Sales Representative		0522000116		y.attar.example.com	28/07/2021	6600	
+18	يوسف العطار	Yousef Al-Attar	0118	1000001197	مندوب مبيعات	Sales Representative		0522000117		yousef.attar@example.com	10/08/2021	6700	
+19	بدر الفران	Bader Al-Farran	119	1000001262	مندوب مبيعات	Sales Representative		0522000118		B.FARRAN@EXAMPLE.COM	23/08/2021	6800	
+20	أنس الحلاق	Anas Al-Hallaq	120	1000001338	منسق مبيعات	Sales Coordinator		522000119		a.hallaq@example.com	05/09/2021	6900	
+21	ديما الوراق	Deema Al-Warraq	119	1000001403	منسقة مبيعات	Sales Coordinator		0522000120		d.warraq@example.com	18/09/2021	7000	
+22	رغد القطان	Raghad Al-Qattan	122	1000001478	مديرة التسويق	Marketing Manager	التسويق	0522000121	240	r.qattan@example.com	01/10/2021	7100	
+23	عمر الزيات	Omar Al-Zayyat	123	1000001544	مصمم جرافيك	Graphic Designer		0522000122		o.zayyat@example.com	14/10/2021	7200	
+24	غادة الكاتب	Ghada Al-Kateb	124	1000001619	كاتبة محتوى	Content Writer		0522000123		g.kateb@example.com	27/10/2021	7300	
+25	م. طارق السباك	Eng. Tariq Al-Sabbak	125	1000001684	مدير تقنية المعلومات	IT Manager	تقنية المعلومات	0522000124	250	t.sabbak@example.com	09/11/2021	7400	
+26	م. هشام المبرد	Eng Hisham Almubarrad	126	1000001759	مهندس شبكات	Network Engineer		0522000125	251	h.mubarrad@example.com	22/11/2021	7500	
+27	Rahul Menon		127	1000001825		Software Developer		0522000126		r.menon@example.com	05/12/2021	7600	
+28	أميمة البستاني	Omaima Al-Bustani	128	1000001890	مطورة واجهات	Front-end Developer		0522000127		o.bustani@example.com	18/12/2021	7700	
+29	فهد الجمّال	Fahad Al-Jammal	129	1000001965	فني دعم	Support Technician		522000128		f.jammal@example.com	31/12/2021	7800	
+30	سعود الطحان	Saud Al-Tahhan	130	1000002039	مدير المشتريات	Procurement Manager	المشتريات	0522000129	260	s.tahhan@example.com	13/01/2022	7900	
+31	وفاء الحلواني	Wafa Al-Halawani	131	1000002104	مسؤولة مشتريات	Buyer		0522000130		w.halawani@example.com	26/01/2022	8000	
+32	ناصر القصاب	Nasser Al-Qassab	132	1000002179	مسؤول مشتريات	Buyer		-		n.qassab@example.com	08/02/2022	8100	
+33	علي الحمال	Ali Al-Hammal	133	1000002245	مشرف المستودع	Warehouse Supervisor	المستودعات	0522000132	270	a.hammal@example.com	21/02/2022	8200	
+34	محمد رفيق	Mohammed Rafiq	134	1000002310	أمين مستودع	Storekeeper		0522000133		لا يوجد	06/03/2022	8300	
+35	شفيق مندل	Shafiq Mondal	135	1000002385	أمين مستودع	Storekeeper		0522000134			19/03/2022	8400	
+36	راميش ثابا	Ramesh Thapa	136	1000002450	عامل مستودع	Warehouse Worker		0522000135			01/04/2022	8500	
+37	بلال أنصاري	Bilal Ansari	137	1000002526	سائق	Driver		0522000136			14/04/2022	8600	
+38	كمال الدين	Kamal Uddin	138	1000002591	سائق	Driver		0522000137			27/04/2022	8700	
+													
+م	الاسم	Name	رقم الموظف	رقم الهوية	الوظيفة	Job Title	القسم	رقم التواصل	تحويلة	الايميل	تاريخ المباشرة	الراتب الاساسي	ملاحظات
+39	ندى الكحال	Nada Al-Kahhal	139	1000002666	مديرة خدمة العملاء	Customer Care Manager	خدمة العملاء	0522000138	280	n.kahhal@example.com	10/05/2022	8800	
+40	أروى الدلال	Arwa Al-Dallal	140	1000002732	موظفة خدمة عملاء	Customer Care Agent		0522000139	281	a.dallal@example.com	23/05/2022	8900	
+41	جواهر النحاس	Jawaher Al-Nahhas	141	1000002807	موظفة خدمة عملاء	Customer Care Agent		0522000140	282	j.nahhas@example.com	05/06/2022	9000	
+42	ليان الغزال	Layan Al-Ghazzal	142	1000002872	موظفة خدمة عملاء	Customer Care Agent		0522000141	283	l.ghazzal@example.com	18/06/2022	9100	
+43	مشاري اللحام	Mishari Al-Lahham	143	1000002948	موظف خدمة عملاء	Customer Care Agent		05220001422	284	m.lahham@example.com	01/07/2022	9200	
+44	تركي السماك	Turki Al-Sammak	144	1000003011	موظف خدمة عملاء	Customer Care Agent		0522000143	285	t.sammak@example.com	14/07/2022	9300	
+45	عبد الله الخباز	Abdullah Al-Khabbaz	145	1000003086	مدير فرع جدة	Jeddah Branch Manager	الفروع	0522000144		a.khabbaz@example.com	27/07/2022	9400	
+46	عبدالله الخباز	Abdullah Al-Khabbaz	146	1000003151	مدير فرع الدمام	Dammam Branch Manager		0522000145		abdullah.khabbaz@example.com	09/08/2022	9500	
+47	حصة الرسام	Hessa Al-Rassam	147	1000003227	موظفة استقبال	Receptionist		0522000146		h.rassam@example.com	22/08/2022	9600	
+48	روينا ديزون	Rowena Dizon	148	1000003292	موظفة استقبال	Receptionist		0522000147		r.dizon@example.com	04/09/2022	9700	
+49	عديل الرحمن	Adeel ur Rehman	149	1000003367	محاسب فرع	Branch Accountant		0522000148		a.rehman@example.com	17/09/2022	9800	
+50	سهى الجزار	Suha Al-Jazzar	150	1000003433	محاسبة فرع	Branch Accountant		0522000149		s.jazzar@example.com	30/09/2022	9900	
+قسم الصيانة والتشغيل													
+51	صالح المعمار	Saleh Al-Memar	151	1000003508	مشرف الصيانة	Maintenance Supervisor	الصيانة	0522000150		s.memar@example.com	13/10/2022	10000	
+52	جيسون فاركي	Jaison Varkey	152	1000003573	فني تكييف	HVAC Technician		0522000151			26/10/2022	10100	
+53	محمد سليم	Mohammed Salim	153	1000003649	فني كهرباء	Electrician		0522000152			08/11/2022	10200	
+54	رشيد كوتي	Rashid Kutty	154	1000003714	فني سباكة	Plumber		0522000153			21/11/2022	10300	
+55	حمدي النقاش	Hamdi Al-Naqqash	155	1000003789	دهان	Painter		0522000154			04/12/2022	10400	
+56	مبارك الحارس	Mubarak Al-Haris	156	1000003854	مشرف الأمن	Security Supervisor	الأمن والسلامة	0522000155		m.haris@example.com	17/12/2022	10500	
+57	سالم الغواص	Salem Al-Ghawwas	157	1000003920	حارس أمن	Security Guard		0522000156			30/12/2022	10600	
+58	فواز المزارع	Fawaz Al-Muzari	158	1000003995	حارس أمن	Security Guard		0522000157			12/01/2023	10700	
+59	أ. ريم القاضي	Reem Al-Qadi	159	1000004068	مستشارة قانونية	Legal Counsel	الشؤون القانونية	0522000158	290	r.qadi@example.com	25/01/2023	10800	
+60	مها الكتبي	Maha Al-Kutbi	160	1000004134	سكرتيرة	Secretary		0522000159	291	m.kutbi@example.com	07/02/2023	10900	
+61	زياد الميزان	Ziyad Al-Mizan	161	1000004209	مدير الجودة	Quality Manager	الجودة	0522000160		z.mizan@example.com	20/02/2023	11000	
+62	ألاء السراج	Alaa Al-Siraj	162	1000004274	أخصائية جودة	Quality Specialist		0522000161		a.siraj@example.com	05/03/2023	11100	
+63	مؤيد الفخراني	Mo'ayad Al-Fakhrani	163	1000004340	مفتش جودة	Quality Inspector		0522000162		m.fakhrani@example.com	18/03/2023	11200	
+64	دانة الصباغ	Dana Al-Sabbagh	164	1000004415	متدربة	Trainee		0522000163		d.sabbagh@example.com	31/03/2023	11300	
+العدد	64												
+													
+	إعداد: نورة العطار							اعتماد المدير: ................					

@@ -1,8 +1,10 @@
 // Opens what the office gives away: the folder of each colleague, the greetings for a chat, the pictures for the web, the
 // phone book, and the one ZIP with everything. Every file has to be there, in the right size, and under a name that Windows and macOS accept.
+// Then the other way: what the page sees in the logos that offices bring along (test/files/logos).
 //   node test/browser/folders.mjs
 //   node test/browser/folders.mjs webkit      in the engine of Safari, on a Mac
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { openZip } from '../../src/lib/zip.ts'
 import { chrome } from '../../tools/chrome.mjs'
 import { readPng } from '../../tools/pixels.mjs'
@@ -15,6 +17,15 @@ const ALWAYS = ['التهنئة - طولية.png', 'التهنئة - مربعة.
 const CARD = [1275, 2022, 23622], SIZES = { 'التهنئة - مربعة': [1080, 1080], 'التهنئة - طولية': [1080, 1920], 'بطاقة الموظف - الوجه': CARD, 'بطاقة الموظف - الظهر': CARD, 'الشهادة': [3508, 2480, 11811] }
 const TAGS = ['!doctype', 'html', 'head', 'meta', 'title', 'body', 'table', 'tr', 'td', 'img', 'a', 'span', 'br']
 const bytesOf = file => new Uint8Array(Buffer.from(file, 'base64')), sizeOf = png => [png.w, png.h, png.perMetre]
+
+/** What the page has to see in the logos of test/files: what lies behind the sign, its colours, and its size without the margin. */
+const TEAL = '#0f5c5a', SUN = '#e08a2c', LOGOS = {
+  'two-colours.svg': { ground: 'clear', colours: [TEAL, SUN], size: [1000, 665] }, 'with-name.svg': { ground: 'clear', colours: [TEAL, SUN], size: [982, 251] },
+  'white-box.jpg': { ground: 'box', colours: [TEAL, SUN], size: [400, 266] }, 'white.png': { ground: 'clear', pale: true, colours: [], size: [600, 399] },
+  'on-a-square.png': { ground: 'tile', colours: [TEAL], size: [600, 600] }, 'photo-of-a-sign.jpg': { ground: 'busy', colours: [], size: [900, 600] },
+}
+const TYPES = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg' }
+const apart = (one, other) => Math.max(...[1, 3, 5].map(at => Math.abs(parseInt(one.slice(at, at + 2), 16) - parseInt(other.slice(at, at + 2), 16))))
 
 const NAMES = {
   ar: { page: '1 لزملائك/صفحة الموظفين.html', print: '2 للمطبعة', cards: 'بطاقات الموظفين.pdf', poster: 'لوحة الفريق.pdf', chat: '3 لواتساب', day: 'رمضان', one: '4 لكل موظف', handOver: '5 للتسليم/الشهادات.pdf',
@@ -102,6 +113,14 @@ try {
     assert.ok(openZip(bytesOf(zip)).names.length > 20 && await behind.run('document.hidden'))
     console.log('The same in a tab that nobody has looked at yet.')
   }
+
+  for (const [name, { ground, pale = false, colours, size }] of Object.entries(LOGOS)) {
+    const file = await readFile(new URL(`../files/logos/${name}`, import.meta.url), 'base64'), seen = await office.run(`proof.logoSeen('${file}', '${TYPES[name.split('.').at(-1)]}')`)
+    assert.deepEqual([seen.ground, seen.pale, seen.colours.length], [ground, pale, colours.length], name)
+    assert.ok(seen.size.every((pixels, i) => Math.abs(pixels - size[i]) <= 2), `${name} is ${seen.size} without its margin`)
+    assert.ok(seen.colours.every((colour, i) => apart(colour, colours[i]) <= 3), `${name}: ${seen.colours}`) // a JPG changes every colour a little
+  }
+  console.log(`${Object.keys(LOGOS).length} logos: margin and white box are gone, and the colours are right.`)
 
   assert.equal(await office.run('typeof hacked'), 'undefined')
   assert.deepEqual(office.log, [])
