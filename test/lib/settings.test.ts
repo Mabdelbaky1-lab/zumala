@@ -183,7 +183,9 @@ test('hours can be typed as a number, and each kind of certificate says them in 
   assert.match(after('attended', '2'), /ومدتها ساعتان\..*It lasted 2 hours\./)
   assert.match(after('finished', '٢'), /بعد ساعتين من التدريب\..*after 2 hours of training\./)
   assert.match(after('finished', 'ثلاثة أيام'), /بعد ثلاثة أيام من التدريب/)
-  assert.doesNotMatch(after('attended', ''), /ومدتها|lasted/)
+  assert.match(after('attended', '1.5'), /ومدتها ساعة ونصف\..*It lasted 1\.5 hours\./)
+  assert.match(after('attended', '3.'), /ومدتها 3 ساعات\..*It lasted 3 hours\./, 'while somebody is still typing')
+  for (const nothing of ['', '0', '0.']) assert.doesNotMatch(after('attended', nothing), /ومدتها|lasted/, `“${nothing}”`)
 })
 
 test('a logo that shows the name already: the name is not written beside it, but stays on the back', () => {

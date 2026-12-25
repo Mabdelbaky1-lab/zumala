@@ -144,10 +144,12 @@ export function certificateWords(kind: Certificate, facts: Record<Lang, Facts>):
 
 /**
  * Hours the way they are said. Arabic has a form for one, two, three to ten, and from eleven on; "two" also changes after a
- * preposition such as «بعد».
+ * preposition such as «بعد». A half is said after them: «ساعتان ونصف».
  */
 export function hours(n: number, lang: Lang, after = false): string {
-  if (lang === 'en') return together(n === 1 ? 'one hour' : `${n} hours`)
+  if (lang === 'en') return together(n === 1 ? 'one hour' : n === 0.5 ? 'half an hour' : `${n} hours`)
+  if (n === 0.5) return together('نصف ساعة')
+  if (n % 1 === 0.5) return together(`${n === 1.5 ? 'ساعة' : hours(n - 0.5, lang, after)} ونصف`)
   const last = n % 100
   return together(n === 1 ? 'ساعة واحدة' : n === 2 ? (after ? 'ساعتين' : 'ساعتان') : last >= 3 && last <= 10 ? `${n} ساعات` : `${n} ساعة`)
 }

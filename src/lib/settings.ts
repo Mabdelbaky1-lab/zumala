@@ -93,7 +93,7 @@ function factsOf({ kind, facts, date }: Settings['certificate'], { officeAr, off
       ...facts[lang],
       office,
       course,
-      ...(Number.isInteger(n) && n > 0 && { hours: hours(n, lang, kind === 'finished') }),
+      ...(n >= 0 && { hours: n ? hours(n, lang, kind === 'finished') : undefined }), // words such as "two days" stay as they are
     }
   }
   const [ar, en] = [clean(facts.ar.course ?? ''), clean(facts.en.course ?? '')]
