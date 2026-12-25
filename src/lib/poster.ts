@@ -27,14 +27,12 @@ export function teamSheets(people: Named[]): { paper: 'A3' | 'A2' | 'A1'; looks:
 
 /** A small team gets a shorter sheet, not thicker threads: a row is never taller than 24 mm. */
 export function teamCloth(people: Named[], w = 297, tallest = 420): Look {
-  const top = TOP
-  const foot = FOOT
-  const row = Math.min(24, (tallest - top - foot) / people.length)
-  const h = Math.round(top + foot + row * people.length)
+  const row = Math.min(24, (tallest - TOP - FOOT) / people.length)
+  const h = Math.round(TOP + FOOT + row * people.length)
   const side = 53
   const wide = w - side * 2
   const rows = people.flatMap(({ nameAr, nameEn }, i): Layer[] => {
-    const y = top + i * row, size = Math.min(4.4, row * NAME), beside = { stand: 'middle', align: 'end' } as const
+    const y = TOP + i * row, size = Math.min(4.4, row * NAME), beside = { stand: 'middle', align: 'end' } as const
     return [
       {
         ...art('band', 'band', '', [side, y, wide, row], '', { colors: i % 2 ? BRIGHT : DARK, sides: 1, cap: true }),
@@ -51,7 +49,7 @@ export function teamCloth(people: Named[], w = 297, tallest = 420): Look {
     text('headingEn', '', [14, 18, w / 2 - 14, 28], ['$headingEn'], 'poster', 20, 'brandText'),
     text('wishEn', '', [14, 53, w / 2 - 14, 10], ['$wishEn'], 'text', 5.6, 'soft'),
     // Behind the rows, so no light line shows where two of them meet
-    { id: 'cloth', kind: 'shape', box: box([side + 0.2, top + 0.2, wide - 0.4, row * people.length - 0.4]), fill: 'deep' },
+    { id: 'cloth', kind: 'shape', box: box([side + 0.2, TOP + 0.2, wide - 0.4, row * people.length - 0.4]), fill: 'deep' },
     ...rows, logo('logo', [w / 2 - 24, h - 34, 48, 21], 'center'),
     text('officeAr', '!logo', [w / 2, h - 30, w / 2 - 14, 10], ['$officeAr'], 'name', 6.4, 'ink'),
     text('officeEn', '!logo', [14, h - 30, w / 2 - 14, 10], ['$officeEn'], 'name', 6, 'ink'),

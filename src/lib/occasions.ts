@@ -5,8 +5,10 @@ export type Occasion = 'ramadan' | 'fitr' | 'adha' | 'national' | 'founding'
 /** Days as text, 2027-02-08, the way a date field gives them. A Date would slip to the day before in some time zones. */
 export type Day = string
 
-/** Day and month: the Umm al-Qura calendar for the days that follow the moon, the common calendar for the other two. */
-// days: how long after its first day it still counts as the next one
+/**
+ * on: day and month, in the Umm al-Qura calendar for the days that follow the moon, in the common calendar for the other two.
+ * days: how long after its first day it still counts as the next one.
+ */
 const RULES: Record<Occasion, { moon: boolean; on: string; days: number }> = {
   ramadan: { moon: true, on: '9-1', days: 28 },
   fitr: { moon: true, on: '10-1', days: 3 },
