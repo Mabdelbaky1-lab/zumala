@@ -50,7 +50,7 @@ export type Phone = {
   digits?: [number, number]  // how many it has after the country code, and how many it needs: "8 of 9 digits"
 }
 
-const EXTENSION = /[\s,;(]*(?:ext(?:ension)?\.?|x|#|تحويلة|تحويله|داخلي|داخلية)[\s.:]*(\d{1,6})\)?$/i
+const EXTENSION = /[\s,;(]{0,9}(?:ext(?:ension)?\.?|x|#|تحويلة|تحويله|داخلي|داخلية)[\s.:]*(\d{1,6})\)?$/i
 const DAMAGED = /^\d(?:[.,]\d+)?e\+?\d{1,2}$/i // 9.66E+11: Excel shows a long number like this, and the digits are gone
 const CUT = /^(#{2,}|\d(?:[.,]\d+)?e\+\d{1,3})$/i
 /** What Excel hands over in place of a number that did not fit into its column: 9.66E+11 or ########. */

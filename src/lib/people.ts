@@ -8,7 +8,6 @@ import { clean, fold, hasArabic, hasLatin } from './text.ts'
 export type LeftOut = { row: number; why: 'no-name' | 'total' | 'heading-again' | 'no-person' } // row: as Excel counts, from 1
 export type Taken = { people: Person[]; leftOut: LeftOut[] }
 
-const LONGEST = 300 // letters in one cell. More is not a name, a title or an address.
 const TOTAL = /^(المجموع|الاجمالي|اجمالي|العدد|total|count|sum)( |$)/
 /** How people write "there is none". NA alone may be a name. */
 const NOTHING = /^(لا ?يوجد|لا ينطبق|غير متوفر|بدون|none|nil|null|n a|not (available|applicable))$/
@@ -19,11 +18,11 @@ const stretched = (name: string) => name.replace(/([ء-ي\u064B-\u0652])ـ+(?=[�
 
 export function takePeople(rows: string[][], { firstRow, columns }: Reading): Taken {
   const people: Person[] = [], leftOut: LeftOut[] = []
-  const headings = columns.map(column => fold(column.heading)).join('|')
+  const headings = columns.map(column => fold(column.heading))
   rows.slice(firstRow).forEach((cells, i) => {
     const row = firstRow + i + 1
     if (cells.every(cell => !cell.trim())) return
-    if (headings.replaceAll('|', '') && cells.map(fold).join('|') === headings) return void leftOut.push({ row, why: 'heading-again' })
+    if (headings.some(Boolean) && cells.every((cell, i) => fold(cell) === headings[i])) return void leftOut.push({ row, why: 'heading-again' })
     const person = read(cells)
     if (TOTAL.test(fold(cells.find(cell => cell.trim())!))) leftOut.push({ row, why: 'total' })
     else if (!person.nameAr && !person.nameEn && !person.email && !person.number && !person.mobile) leftOut.push({ row, why: 'no-name' })
@@ -34,8 +33,8 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
 
   /** One text and nothing else in the row, or the same text in all of its cells because they are merged: a heading or a note. */
   function standsAlone(cells: string[], person: Partial<Record<Field, string>>): boolean {
-    const filled = cells.map(clean).filter(Boolean), name = person.nameAr ?? person.nameEn ?? ''
-    if (filled.length > 2 && new Set(filled).size === 1) return true
+    const filled = cells.filter(cell => cell.trim()), name = person.nameAr ?? person.nameEn ?? ''
+    if (filled.length > 2 && filled.every(cell => cell === filled[0])) return true
     const rest = Object.entries(person).filter(([field]) => !field.startsWith('name'))
     return NOTE.test(name) ? !rest.some(([, value]) => /\d|@/.test(value)) : !rest.length && GROUP.test(fold(name)) && columns.some(({ use }) => !use.startsWith('name') && use !== 'skip')
   }
@@ -44,7 +43,7 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
     const person: Partial<Record<Field, string>> = {}, parts: Record<'Ar' | 'En', Partial<Record<NamePart, string>>> = { Ar: {}, En: {} }
     const put = (field: Field, value: string) => { if (value) person[field] ||= value }
     columns.forEach(({ use }, i) => {
-      const cell = (cells[i] ?? '').slice(0, LONGEST)
+      const cell = cells[i] ?? ''
       const cut = (use === 'mobile' || use === 'phone' || use === 'number') && isCut(cell) // ######## was a number in Excel, and the checks have to say so
       if (use === 'skip' || use === 'private' || (!cut && !/[\p{L}\p{N}]/u.test(cell)) || NOTHING.test(fold(cell))) return // "-" is how people write "nothing"
       const names = use.startsWith('name') || NAME_PARTS.includes(use as NamePart)
@@ -66,7 +65,7 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
 
 /** Some lists write both languages into one cell: "هدى الحربي / Huda Al-Harbi". A title like "مدير IT" stays whole. */
 export function byLanguage(cell: string, isName = false): { ar: string; en: string } {
-  const halves = cell.split(/\s*[\n\r/|]\s*|\s+[-–—]\s+|\s*[()]\s*/).map(clean).filter(Boolean)
+  const halves = cell.split(/[\n\r/|()]|\s[-–—]\s/).map(clean).filter(Boolean)
   const ar = halves.filter(hasArabic), en = halves.filter(half => !hasArabic(half) && hasLatin(half))
   if (ar.length && en.length) return { ar: ar.join(' '), en: en.join(' ') }
   const whole = clean(cell)

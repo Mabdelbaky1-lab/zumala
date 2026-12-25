@@ -7,7 +7,7 @@ import { takePeople } from '../../src/lib/people.ts'
 import { detailsOf } from '../../src/lib/person.ts'
 import { readRows } from '../../src/lib/rows.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
-import { writeXlsx } from '../../src/lib/xlsx.ts'
+import { openXlsx, writeXlsx } from '../../src/lib/xlsx.ts'
 import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
 
 const LIST = 'الاسم,الجوال\r\nهدى الحربي,0501234567\r\nأحمد الزهراني,0509876543'
@@ -196,6 +196,29 @@ test('files that were made to freeze the page are stopped', async () => {
   await assert.rejects(read(bomb), { trouble: 'big' })
   const merged = await office(`<worksheet><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>${'<mergeCell ref="A1:GR10000"/>'.repeat(100_000)}</worksheet>`)
   await assert.rejects(read(merged), { trouble: 'broken' })
+  const small = await office(`<worksheet><sheetData><row r="1"><c r="A1" t="str"><v>${'هدى الوراق '.repeat(30)}</v></c></row><row r="10000"><c r="A10000"><v>1</v></c></row></sheetData><mergeCell ref="A1:GR10000"/></worksheet>`)
+  assert.ok(small.length < 1000)
+  await assert.rejects(read(small), { trouble: 'big' }) // one text that stands in two million cells
+})
+
+test('a cell ends after 300 letters, and no list takes much longer than a usual one of its size', async () => {
+  const heads = 'Name,Job title,E-mail,Staff number\n', { table } = await mainSheet(openText(`${heads}${'Huda '.repeat(1_000_000)},${'ط¨'.repeat(200)}`))
+  assert.deepEqual(table.rows[1]!.map(cell => cell.length), [300, 200, 0, 0]) // letters are counted after garbled ones are put right
+
+  const listOf = (unit: string) => (Array(20).fill(`"a${unit.repeat(280 / unit.length)} b"`).join(',') + '\n').repeat(1000)
+  const time = async (act: () => Promise<unknown>) => {
+    const start = performance.now()
+    await act().catch(error => assert.equal(error.trouble, 'no-names'))
+    return performance.now() - start
+  }
+  const forText = (text: string) => time(async () => mainSheet(openText(text)))
+  await forText(listOf('هدى ')) // the first one is always slow
+  const usual = await forText(listOf('هدى '))
+  for (const unit of ['#', '@', '@.', 'a.', 'x/', '٠', ' ', ',', '(', '-']) for (const text of [heads + unit.repeat(4_000_000), listOf(unit)])
+    assert.ok((await forText(text)) < 30 * usual, unit)
+  const sheets = await openXlsx(await office('<worksheet><sheetData><row r="1"><c r="A1" t="str"><v>هدى</v></c></row><row r="10000"><c r="A10000"><v>1</v></c></row></sheetData><mergeCell ref="A1:GR10000"/></worksheet>'))
+  const opened = await time(() => sheets[0]!.read())
+  assert.ok((await time(() => mainSheet({ sheets }))) < 4 * opened, 'two million cells: to understand them takes no longer than to read them')
 })
 
 test('a large file goes into the ZIP in steps, so the page can breathe', async () => {

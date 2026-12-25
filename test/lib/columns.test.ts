@@ -126,4 +126,7 @@ test('rows that are not people are left out and reported', () => {
   const { people: list, leftOut } = people('الاسم,الجوال\nهدى الحربي,0501234567\nالاسم,الجوال\n-,\nأحمد الزهراني,0509876543\nالإجمالي,2')
   assert.equal(list.length, 2)
   assert.deepEqual(leftOut, [{ row: 3, why: 'heading-again' }, { row: 4, why: 'no-name' }, { row: 6, why: 'total' }])
+  const beside = people(',Name,Name AR\n,Priya,Priya\n,Huda,هدى\n,Name,Name AR') // the list begins in the second column, and somebody has the same name in both
+  assert.deepEqual(beside.people.map(({ nameEn }) => nameEn), ['Priya', 'Huda'])
+  assert.deepEqual(beside.leftOut, [{ row: 4, why: 'heading-again' }])
 })

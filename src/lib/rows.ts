@@ -5,6 +5,8 @@ import { ListError } from './list-error.ts'
 /** More than any office list needs. More rows are refused and never cut off. Further columns are left out. */
 export const MOST_ROWS = 10_000
 export const MOST_COLUMNS = 200
+const LONGEST = 300 // letters in one cell. More is not a name, a title or an address.
+const MOST_LETTERS = 20_000_000 // in all cells together: a merged cell can repeat one text a million times
 
 export function readRows(text: string): string[][] {
   const hint = /^sep=(.)\r?\n/i.exec(text) // Excel writes this line to name the separator
@@ -68,13 +70,15 @@ export function tidy(rows: string[][]): string[][] {
   return used.map(row => Array.from({ length: width }, (_, i) => row[i] ?? ''))
 }
 
-/** The same rows with garbled letters put right, and in how many cells that was needed. */
+/** The last step for every list: garbled letters are put right, and nothing is left that could hold up the page. mended: in how many cells that was needed. */
 export function mendRows(rows: string[][]): { rows: string[][]; mended: number } {
-  let mended = 0
-  const right = rows.map(row => row.map(cell => {
-    const better = mend(cell)
+  let mended = 0, letters = 0
+  const right = rows.map(row => row.map(all => {
+    const cell = all.slice(0, 2 * LONGEST), better = mend(cell) // a garbled letter takes two places
+    letters += cell.length
+    if (letters > MOST_LETTERS) throw new ListError('big')
     if (better) mended++
-    return better ?? cell
+    return (better ?? cell).slice(0, LONGEST)
   }))
   return { rows: right, mended }
 }

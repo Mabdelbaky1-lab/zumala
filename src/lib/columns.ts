@@ -68,13 +68,15 @@ export function readHeading(heading: string): Use | undefined {
   return arabic === english ? best.use : arabic ? `${best.use}Ar` : `${best.use}En`
 }
 
+const ENOUGH = 200 // filled cells to see what a column holds
+
 /** Finds the headings and says what every column is. The answer is plain data: a person can change any "use". */
 export function readColumns(rows: string[][]): Reading {
   const { from, to } = findHeadings(rows), width = rows[0]?.length ?? 0
   const people = rows.slice(to).filter(row => row.some(cell => cell.trim()))
   const columns: Column[] = Array.from({ length: width }, (_, i) => {
     const heading = [...new Set(rows.slice(from, to).map(row => row[i]!.trim()).filter(Boolean))].join(' ')
-    const use = readHeading(heading), says = use && !words(heading).every(word => ONLY_NUMBER.includes(word)), examples = people.map(row => row[i]!.trim()).filter(Boolean)
+    const use = readHeading(heading), says = use && !words(heading).every(word => ONLY_NUMBER.includes(word)), examples = people.map(row => row[i]!.trim()).filter(Boolean).slice(0, ENOUGH)
     return { use: use ?? 'skip', heading, because: says ? 'heading' : 'nothing', examples }
   })
   for (const column of columns) correct(column)
@@ -140,7 +142,7 @@ function guess(columns: Column[]): void {
     const set = (use: Use) => { if (use === 'private' || !taken(use)) { column.use = use; column.because = 'content' } }
 
     if (share(isNationalId) > 0.6) set('private')
-    else if (share(cell => /^\S+@\S+\.\S+$/.test(cell)) > 0.6) set('email')
+    else if (share(cell => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cell)) > 0.6) set('email')
     else if (share(cell => /\.(jpe?g|png|webp|heic)$/i.test(cell)) > 0.6) set('photo')
     else if (share(looksLikePhone) > 0.6) set(share(cell => readPhone(cell).kind === 'landline') > 0.5 || taken('mobile') ? 'phone' : 'mobile')
     else if (examples.every((cell, i) => cell === String(i + 1))) continue // 1, 2, 3: only the row number
