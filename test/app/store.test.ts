@@ -119,6 +119,16 @@ test('what went out of the sample says nothing about the first own list', () => 
   assert.deepEqual(store.doc, OWN)
 })
 
+test('who was ticked in the sample, and who signs there, are nobody in the first own list', () => {
+  const store = opened(), { settings } = SAMPLE
+  const sample = { ...settings, colour: '#0f766e', certificate: { ...settings.certificate, people: ['p2', 'p9'], signer: 'p3' } }
+  store.change({ settings: sample })
+  store.change({ people: OWN.people, office: OWN.office, sample: false })
+  assert.deepEqual(store.doc.settings, { ...settings, colour: '#0f766e' }, 'the look stays')
+  store.undo()
+  assert.deepEqual(store.doc.settings, sample)
+})
+
 test('somebody is always chosen as long as there is a list', () => {
   const store = opened(OWN), without = (id: string) => store.change({ people: store.doc.people.filter(person => person.id !== id) }), shown: string[] = []
   store.on('view', () => shown.push(store.view.person))
@@ -327,14 +337,6 @@ test('everything that goes out comes from the store', () => {
   assert.deepEqual([store.coming().day, store.designs().find(({ kind }) => kind === 'greeting')!.day], ['founding', 'founding'], 'a page that stays open for weeks knows what day it is')
 })
 
-test('the paper is as wide as the work on it needs', () => {
-  const width = (view: Partial<View>): string => paperOf({ lang: 'en', ...FIRST_VIEW, ...view })
-  assert.equal(width({}), 'list')
-  assert.equal(width({ together: true }), 'list')
-  for (const view of [{ tab: 'card' }, { slip: 'look' }, { slip: 'part' }, { sheet: 'handout' }, { sheet: 'making' }, { sheet: 'ready' }] as const) assert.equal(width(view), 'narrow', JSON.stringify(view))
-  for (const sheet of ['letters', 'privacy', 'about', 'remove'] as const) assert.equal(width({ sheet }), 'list', `${sheet} lies over the page, and nothing moves below it`)
-  for (const view of [{}, { tab: 'card' }, { slip: 'look' }] as const) assert.equal(width({ ...view, paper: 'bring' }), 'wide', 'a list that comes in needs all the room')
-})
 test('what belongs together on the screen changes together', () => {
   const store = opened()
   const name = { page: 'front', id: 'nameEn' } as const, photo = { page: 'front', id: 'photo' } as const, after = { page: 'certificate', id: 'afterAr' } as const
@@ -382,3 +384,11 @@ test('what belongs together on the screen changes together', () => {
   }
 })
 
+test('the paper is as wide as the work on it needs', () => {
+  const width = (view: Partial<View>): string => paperOf({ lang: 'en', ...FIRST_VIEW, ...view })
+  assert.equal(width({}), 'list')
+  assert.equal(width({ together: true }), 'list')
+  for (const view of [{ tab: 'card' }, { slip: 'look' }, { slip: 'part' }, { sheet: 'handout' }, { sheet: 'making' }, { sheet: 'ready' }] as const) assert.equal(width(view), 'narrow', JSON.stringify(view))
+  for (const sheet of ['letters', 'privacy', 'about', 'remove'] as const) assert.equal(width({ sheet }), 'list', `${sheet} lies over the page, and nothing moves below it`)
+  for (const view of [{}, { tab: 'card' }, { slip: 'look' }] as const) assert.equal(width({ ...view, paper: 'bring' }), 'wide', 'a list that comes in needs all the room')
+})

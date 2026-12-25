@@ -159,7 +159,8 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
     pictures,
 
     change(next, said) {
-      const another = doc.sample && next.sample === false, to = { ...(another ? withGiven(doc) : doc), ...next }, places = placesOf(withGiven(doc), withGiven(to)).join()
+      const another = doc.sample && next.sample === false, to = { ...(another ? forAnother(doc) : doc), ...next }
+      const places = placesOf(withGiven(doc), withGiven(to)).join()
       if (places) remember(places)
       else if (to.given === doc.given) return
       if (another) whose = ++offices
@@ -234,6 +235,11 @@ export async function prepare({ office, settings }: Project, saved: ReadonlyMap<
 }
 
 const withGiven = ({ given: _, ...rest }: Doc, given?: Given): Doc => ({ ...rest, ...(given && { given }) })
+/** What stays for the list of another office: the look, but nobody who is only known by a number. There number 2 is somebody else. */
+function forAnother(doc: Doc): Doc {
+  const { settings, ...rest } = withGiven(doc), { signer: _, ...certificate } = settings.certificate
+  return { ...rest, settings: { ...settings, certificate: { ...certificate, people: [] } } }
+}
 
 /** Where two states differ: ".people.4.mobile". What is the same object is not looked into, so this is quick for a long list. */
 function placesOf(a: unknown, b: unknown, place = ''): string[] {
