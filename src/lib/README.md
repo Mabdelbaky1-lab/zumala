@@ -164,7 +164,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `dress(look, { colour, second?, version?, changes?, day?, dayColours?, usual?, texts?, hand?, plate?, only? }): Design` | One look with choices in it. `designsOf` does it for all; use this for a small preview of another look. |
 | `forPerson(design, person): Design` | The design for somebody who wants smaller letters. `pagesOf` does it by itself. |
 | `fieldsIn(designs): Field[]` | The details that these designs print. |
-| `palette(colour, second?): Palette`, `contrast(a, b): number` | 19 colours that can be read together, and the contrast of two colours (4.5 is enough for small text). |
+| `palette(colour, second?): Palette`, `contrast(a, b): number`, `mix(a, b, share): string` | 19 colours that can be read together, the contrast of two colours (4.5 is enough for small text), and a colour between two others. |
 | `occasionsFrom(day, set?): Coming[]` | All five occasions, the next one first. `set`: dates that the office put in by hand. |
 | `offeredUntil({ day, date }): Day` | The last day on which a greeting is offered to the colleagues. |
 | `today(now?): Day` | The day on the calendar at the wall of the person. |

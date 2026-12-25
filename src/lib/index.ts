@@ -29,7 +29,7 @@ export {
 } from './settings.ts'
 export { cornersOf } from './change.ts'
 export { dress, fieldsIn, forPerson } from './design.ts'
-export { contrast, palette } from './colour.ts'
+export { contrast, mix, palette } from './colour.ts'
 export { occasionsFrom, offeredUntil, today, written } from './occasions.ts'
 export { certificateWords, DAYS, greetingWords, hours } from './words.ts'
 
