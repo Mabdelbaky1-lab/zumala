@@ -159,7 +159,8 @@ export async function chrome() {
           const top = document.elementFromPoint(x, y)
           if (!top) throw new Error('It has no size, or it lies outside the window')
           if (!e.contains(top)) throw new Error('Something else lies there: ' + top.outerHTML.slice(0, 200))
-          return { x, y }
+          // On a phone somebody can push a page that is wider than the window. A hand meets what is seen now.
+          return { x: x - visualViewport.offsetLeft, y: y - visualViewport.offsetTop }
         })()`)
       }
       const mouse = (type, at, more) =>

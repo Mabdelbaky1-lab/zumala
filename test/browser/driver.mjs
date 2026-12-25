@@ -27,6 +27,13 @@ const PAGE = `<!DOCTYPE html><meta charset="utf-8"><title>Driver</title><body>
   addEventListener('drop', async e => { e.preventDefault(); note('drop ' + [...e.dataTransfer.files].map(f => f.name).join()) })
   document.querySelector('#file').onchange = e => note('file ' + [...e.target.files].map(f => f.name + ' ' + f.size).join())
 </script>`
+/** In Arabic a page begins at its right end, and somebody has to push it to see the other one. */
+const WIDE = `<!DOCTYPE html><html dir="rtl"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wide</title>
+<div style="width:900px;display:flex;justify-content:space-between"><button id="first">First</button><button id="last">Last</button></div>
+<script>
+  var seen = []
+  addEventListener('click', e => seen.push(e.target.id))
+</script>`
 const at = id => `document.querySelector('#${id}')`
 const says = async (work, ...forms) => {
   const error = await work.then(() => assert.fail('this had to fail'), error => error)
@@ -36,7 +43,7 @@ const says = async (work, ...forms) => {
 const folder = await mkdtemp(join(tmpdir(), 'zumala-driver-')), files = ['list.csv', 'قائمة.txt'].map(name => join(folder, name))
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }))
 for (const file of files) await writeFile(file, 'Huda')
-const server = createServer((_, answer) => answer.setHeader('content-type', 'text/html').end(PAGE))
+const server = createServer(({ url }, answer) => answer.setHeader('content-type', 'text/html').end(url === '/wide' ? WIDE : PAGE))
 await new Promise(done => server.listen(Number(process.env.PORT ?? 0), '127.0.0.1', done))
 const address = `http://127.0.0.1:${server.address().port}/`, browser = await chrome()
 try {
@@ -104,6 +111,10 @@ try {
   await phone.tap(at('plain'))
   assert.deepEqual(await phone.run('seen'), ['touchstart plain', 'click plain'])
   assert.ok(await phone.run('navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches'))
+  await phone.goto(address + 'wide')
+  for (const id of ['first', 'last']) await phone.tap(at(id))
+  for (const id of ['first', 'last']) await phone.click(at(id))
+  assert.deepEqual(await phone.run('seen'), ['first', 'last', 'first', 'last'], 'also on a page that is wider than the phone')
 
   // Mistakes
   await says(page.click(at('nobody')), /nothing to click/i, /#nobody/)
