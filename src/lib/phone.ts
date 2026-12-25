@@ -63,8 +63,8 @@ export type Phone = {
   // example: +966 00 …, which nobody has. unsure: not checked, and never marked as wrong
   state: 'empty' | 'fine' | 'example' | 'short' | 'long' | 'damaged' | 'unsure'
   by: number          // digits missing (short) or too many (long)
-  show: string        // how to print it: "+966 50 123 4567". Anything that is not surely right stays as typed.
-  dial?: string       // for a link: "+966501234567"
+  show: string        // how to print it: "+966 52 200 0967". Anything that is not surely right stays as typed.
+  dial?: string       // for a link: "+966522000967"
   country?: Country
   kind?: Kind
   digits?: [number, number]  // how many it has after the country code, and how many it needs: "8 of 9 digits"
@@ -139,7 +139,7 @@ function withCode(digits: string): Found | undefined {
   return country && national(country, digits.slice(PLANS[country].code.length))
 }
 
-/** Digits only: 0501234567, 501234567 (Excel took the zero), 966501234567, or a number of a neighbour. */
+/** Digits only: 0522000967, 522000967 (Excel took the zero), 966522000967, or a number of a neighbour. */
 function withoutPlus(digits: string, home: Country): Found | undefined {
   const fits = ({ country, national }: Found) => PLANS[country].rules.some(r => r.begins.test(national) && r.digits === national.length)
   const { code, zero } = PLANS[home], here = national(home, digits)

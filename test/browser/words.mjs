@@ -43,7 +43,7 @@ const wrongIn = (where, texts) => texts.flatMap(({ text, around }) =>
 /** The test of this test: one text against each rule, in the same order. */
 const MISTAKES = [
   'كل عام وأنتم بخير، ودام عزّك يا وطن', 'Staff ID card', 'اسم هدى بالسدو', 'Authentic Sadu, not only inspired by Sadu weaving',
-  'Call +966 50 123 4567', 'huda@example.com.sa',
+  'Call +966 52 200 0967', 'huda@example.com.sa',
 ]
 
 /** All texts in a file of code. Comments are not among them. */

@@ -196,7 +196,7 @@ const FILES = {
   ],
 }
 /** What an office brings on a normal day: the longest list that is allowed, and a photo as large as from a good phone. */
-const USUAL = { list: Buffer.from('Name,Mobile\n' + 'Huda,0501234567\n'.repeat(9_999)), photo: blackPicture(4000) }
+const USUAL = { list: Buffer.from('Name,Mobile\n' + 'Huda,0522000967\n'.repeat(9_999)), photo: blackPicture(4000) }
 const PATIENCE = 20 // Nothing may take longer than so many usual lists or photos
 /**
  * Opens a list, or a picture for a photo or the logo. Gives the reason why it was refused, and how long that took: the quickest

@@ -16,7 +16,7 @@ export function readRows(text: string): string[][] {
 
 /** "Huda Al-Warraq <huda@example.com>", also with the family name first */
 const IN_A_MAIL = /^"?([^<>",]+(?:, [^<>",]+)?)"?\s*<([^<>\s]+@[^<>\s]+)>$/
-/** "هدى الوراق: 0501234567", "Huda Al-Warraq huda@example.com" */
+/** "هدى الوراق: 0522000967", "Huda Al-Warraq huda@example.com" */
 const IN_A_MESSAGE = /^([^,|<>@]*?)[\s:،–-]*(\+?[\d٠-٩]{2}[\d٠-٩ ()-]{6,20}|\w[^\s<>@]*@[^\s<>@]+)$/
 const DIRECTION = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g // stands around numbers that were copied out of a message
 

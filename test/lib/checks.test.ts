@@ -57,7 +57,7 @@ test('each mistake is found once, at the right person and field', () => {
     [p => { p[2]!.nameEn = 'Al-Haddad, Khalid' }, ['p3 name.en.form nameEn ?']],
     [p => { p[3]!.mobile = '+966 00 123 456' }, ['p4 phone.short mobile']],
     [p => { p[3]!.mobile = '+966 00 123 45678' }, ['p4 phone.long mobile']],
-    [p => { p[3]!.mobile = '05O1234567' }, ['p4 phone.letter mobile']],
+    [p => { p[3]!.mobile = '05220O0967' }, ['p4 phone.letter mobile']],
     [p => { p[3]!.phone = '9.66E+11' }, ['p4 phone.damaged phone']],
     [p => { p[3]!.mobile = '########' }, ['p4 phone.damaged mobile']], // the column was too narrow in Excel
     // And nobody hears of "the same number twice"
@@ -71,7 +71,7 @@ test('each mistake is found once, at the right person and field', () => {
     [p => { p[5]!.email = 'lىna@example.com' }, ['p6 email.broken email']], // an Arabic letter in the middle
     [p => { p[5]!.email = 'lina@exmaple.com' }, ['p6 email.domain email']],
     [p => { p[5]!.email = p[0]!.email! }, ['p1 email.twice email ?', 'p6 email.twice email ?']],
-    [p => { p[5]!.mobile = '0501234567'; p[0]!.mobile = '+966 50 123 4567' }, ['p1 mobile.twice mobile ?', 'p6 mobile.twice mobile ?']],
+    [p => { p[5]!.mobile = '0522000967'; p[0]!.mobile = '+966 52 200 0967' }, ['p1 mobile.twice mobile ?', 'p6 mobile.twice mobile ?']],
     [p => { delete p[6]!.photo }, ['p7 photo.missing photo']],
     [p => { delete p[6]!.titleAr }, ['p7 title.missing titleAr']],
     [p => { delete p[6]!.titleAr; delete p[6]!.titleEn }, ['p7 title.missing titleAr', 'p7 title.missing titleEn']],
@@ -153,7 +153,7 @@ test('one mistake in most of the list is never silent: it comes first, and its w
     ['phone.damaged', all(p => { p.number = '1E+07' })],
     ['phone.short', all(p => { p.mobile = p.mobile!.slice(0, -1) })],
     ['phone.long', all(p => { p.mobile += '1' })],
-    ['phone.letter', all(p => { p.mobile = '05O1234567' })],
+    ['phone.letter', all(p => { p.mobile = '05220O0967' })],
     ['name.lost', all(p => { p.nameAr = '???? ???????' })],
     ['name.ar.letters', all(p => { p.nameAr = p.nameEn! })],
     ['name.en.letters', all(p => { p.nameEn = p.nameAr! })],
@@ -238,7 +238,7 @@ test('one number for a whole branch is one question, not eight', () => {
     (_, i): Person => ({
       id: `p${i}`,
       nameEn: `Huda ${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))}`,
-      mobile: i < 8 ? '0501234567' : `05012345${10 + i}`,
+      mobile: i < 8 ? '0522000967' : `05220008${10 + i}`,
     }))
   const [names, shared, ...rest] = checkPeople(people, { shown: ['nameEn', 'mobile'] })
   assert.deepEqual([names!.code, rest], ['name.ar.missing', []])
@@ -246,7 +246,7 @@ test('one number for a whole branch is one question, not eight', () => {
     code: 'mobile.twice',
     field: 'mobile',
     sure: false,
-    value: '0501234567',
+    value: '0522000967',
     others: people.slice(0, 8).map(person => person.id),
   })
   assert.equal(sentence(shared!, people).reason.en, '8 people have the same mobile number. Is that right?')
@@ -284,7 +284,7 @@ test('a certain correction is offered, but never made', () => {
   assert.equal(fix(p => { p[5]!.email = 'lina @example,com' }), 'lina@example.com')
   assert.equal(fix(p => { p[4]!.number = '105' }), '0105')
   assert.equal(fix(p => { p[5]!.email = 'lina@exmaple.com' }), 'lina@example.com')
-  assert.equal(fix(p => { p[3]!.mobile = '05O1234567' }), '0501234567')
+  assert.equal(fix(p => { p[3]!.mobile = '05220O0967' }), '0522000967')
   assert.equal(fix(p => { p[2]!.nameEn = 'AL-HADDAD, KHALID' }), 'Khalid Al-Haddad')
 })
 
@@ -567,7 +567,7 @@ test('what was called right stays right: for most of the list, for two numbers o
   const two = [{ id: 'p1', nameAr: 'هدى', mobile: '+966 00 123 45', phone: '+966 00 123 4' }]
   assert.deepEqual(codes(lines(two)), ['p1 phone.short mobile', 'p1 phone.short phone'])
   assert.deepEqual(lines(left(two)), [])
-  const pair = [{ id: 'p1', nameAr: 'هدى', mobile: '0501234567' }, { id: 'p2', nameAr: 'خالد', mobile: '+966 50 123 4567' }]
+  const pair = [{ id: 'p1', nameAr: 'هدى', mobile: '0522000967' }, { id: 'p2', nameAr: 'خالد', mobile: '+966 52 200 0967' }]
   assert.deepEqual(codes(lines(pair)), ['p1 mobile.twice mobile ?', 'p2 mobile.twice mobile ?'])
   assert.deepEqual(lines(accept(pair, lines(pair)[0]!)), [], 'one answer for both')
 })

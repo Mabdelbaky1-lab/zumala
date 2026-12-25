@@ -18,7 +18,7 @@ export function dirOf(text: string): Dir {
 
 /**
  * Marks for a value that always reads left to right: a phone number, an address.
- * Without them "+966 50 123 4567" turns into "4567 123 50 966+" inside an Arabic line.
+ * Without them "+966 52 200 0967" turns into "0967 200 52 966+" inside an Arabic line.
  * U+2066 to U+2069 would be the modern choice, but Safari ignores them on a canvas.
  */
 export const LTR_ON = '\u202A'

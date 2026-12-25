@@ -51,7 +51,7 @@ type Field = 'nameAr' | 'nameEn' | 'titleAr' | 'titleEn' | 'deptAr' | 'deptEn'
 type Office = {
   officeAr?, officeEn?, addressAr?, addressEn?, web?, officePhone?: string
   logo?: string                                  // the name of a picture
-  home?: Country                                 // how 0501234567 is read
+  home?: Country                                 // how 0522000967 is read
   pictureFolder?: string                         // public https address for the pictures in signatures, if there is one
 }
 
@@ -101,7 +101,7 @@ All of it comes from `src/lib/index.ts`, with its types. What is not there may c
 | Call | Result |
 | --- | --- |
 | `openList(bytes: Uint8Array): Promise<List>` | An .xlsx, CSV or text file. What it is follows from its first bytes, never from its name. `List = { kind: 'excel' \| 'text', encoding?, sheets, other? }`. `other`: the same file read in another way, only in real doubt: show both and ask "Which one can you read?". Throws a `ListError`. |
-| `openText(text: string): List` | The same for pasted text: tabs, commas, semicolons, one column of names, or people out of a message (`Huda 0501234567`) or the "To" line of a mail (`Huda <huda@example.com>; …`). |
+| `openText(text: string): List` | The same for pasted text: tabs, commas, semicolons, one column of names, or people out of a message (`Huda 0522000967`) or the "To" line of a mail (`Huda <huda@example.com>; …`). |
 | `mainSheet({ sheets }): Promise<{ sheet, table, reading }>` | The sheet that was open when the file was saved, if it has at least half as many names as the fullest one; else the sheet with the most names. Its rows and what its columns are. Throws `no-names`. |
 | `table.hiddenRows`, `sheet.read(true)` | Rows that a filter in Excel hides are left out and counted. Tell the person (`hiddenRows(n)`) and offer them (`INCLUDE_HIDDEN`): `sheet.read(true)` takes them in. |
 | `table.mended` | In how many cells letters were put right that another program had garbled: `Ù‡Ø¯Ù‰` and `ظ‡ط¯ظ‰` are both هدى. Tell the person that, too (`mendedIn(n)`). What cannot be put right for certain is never guessed: the name gets the circle `name.lost`. |

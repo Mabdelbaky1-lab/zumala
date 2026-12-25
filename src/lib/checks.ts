@@ -171,7 +171,7 @@ export function checkPeople(people: Person[], { shown, home, sample, hasPicture,
 
 /** "????": the program that saved the file did not know Arabic. "ط®ط§ظ„": it read it with the wrong encoding. */
 const isLost = (name: string): boolean => /\?{2,}|\uFFFD/.test(name) || isGarbled(name)
-// One letter between digits: 05O1234567. Words like "ask reception" are no mistake.
+// One letter between digits: 05220O0967. Words like "ask reception" are no mistake.
 const LETTER = /^(?=(?:\D*\d){6})[\d\s+().-]*\d\s?\p{L}\s?\d[\d\s().-]*$/u
 const isEmail = (text: string): boolean =>
   /^[^\s@,،;<>()]+@[^\s@,،;<>()]+\.[^\s@,،;<>().]{2,}$/.test(text) && !(hasArabic(text) && hasLatin(text))

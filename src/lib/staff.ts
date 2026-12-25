@@ -62,7 +62,7 @@ export function webFrom(people: Person[]): string | undefined {
   return usual && !PRIVATE.test(usual) && group.length > all.length / 2 ? usual : undefined
 }
 
-/** How many phone numbers are written in another way than they were typed: 0501234567 becomes +966 50 123 4567. */
+/** How many phone numbers are written in another way than they were typed: 0522000967 becomes +966 52 200 0967. */
 export const tidyCount = (people: Person[], home?: Country): number =>
   people
     .flatMap(({ mobile, phone }) => [mobile, phone])

@@ -11,7 +11,7 @@ import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { openXlsx, writeXlsx } from '../../src/lib/xlsx.ts'
 import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
 
-const LIST = 'الاسم,الجوال\r\nهدى الحربي,0501234567\r\nأحمد الزهراني,0509876543'
+const LIST = 'الاسم,الجوال\r\nهدى الحربي,0522000967\r\nأحمد الزهراني,0522000943'
 
 /** Writes windows-1256 bytes, which Node can read but not write. */
 const signs1256 = new TextDecoder('windows-1256').decode(Uint8Array.from({ length: 256 }, (_, i) => i))
@@ -117,15 +117,15 @@ test('rows: tabs, commas, semicolons, quotes and line breaks inside a cell', asy
 })
 
 test('people without a table: in a message with a number behind each name, or in the "To" line of a mail', () => {
-  const message = 'أرقام الموظفين:\nهدى الوراق 0501234567\nأحمد الخياط: \u202a+966 55 123 4567\u202c\n1. Na Li - ٠٥٦١٢٣٤٥٦٧\nلينا سعيد، 0571234567'
+  const message = 'أرقام الموظفين:\nهدى الوراق 0522000967\nأحمد الخياط: \u202a+966 52 200 0955\u202c\n1. Na Li - ٠٥٢٢٠٠٠٩٥٦\nلينا سعيد، 0522000957'
   assert.deepEqual(readRows(message), [
-    ['أرقام الموظفين:', ''], ['هدى الوراق', '0501234567'], ['أحمد الخياط', '+966 55 123 4567'], ['1. Na Li', '٠٥٦١٢٣٤٥٦٧'],
-    ['لينا سعيد', '0571234567'],
+    ['أرقام الموظفين:', ''], ['هدى الوراق', '0522000967'], ['أحمد الخياط', '+966 52 200 0955'], ['1. Na Li', '٠٥٢٢٠٠٠٩٥٦'],
+    ['لينا سعيد', '0522000957'],
   ])
   const people = [['Huda Al-Warraq', 'huda@example.com'], ['Al-Khayyat, Ahmad', 'ahmad@example.com'], ['لينا سعيد', 'lina@example.com']]
   assert.deepEqual(readRows(people.map(([name, mail]) => `${name} <${mail}>`).join('; ')), people)
   assert.deepEqual(readRows('Huda Al-Warraq <huda@example.com>, "Al-Khayyat, Ahmad" <ahmad@example.com>,\nلينا سعيد lina@example.com'), people)
-  const table = [['Huda Al-Warraq', 'Manager', '0501234567'], ['Na Li', 'Accountant', '0551234567']]
+  const table = [['Huda Al-Warraq', 'Manager', '0522000967'], ['Na Li', 'Accountant', '0522000955']]
   for (const sign of ['\t', ',', ';', '|']) {
     assert.deepEqual(readRows(table.map(row => row.join(sign)).join('\n')), table, `cells between ${JSON.stringify(sign)} stay cells`)
     assert.deepEqual(readRows(table.map(row => row.slice(1).join(sign)).join('\n')), table.map(row => row.slice(1)))
@@ -134,7 +134,7 @@ test('people without a table: in a message with a number behind each name, or in
 })
 
 test('a leading zero survives, and Excel’s 9.66E+11 is passed on as it is', () => {
-  assert.deepEqual(readRows('0101\t9.66E+11\t0501234567'), [['0101', '9.66E+11', '0501234567']])
+  assert.deepEqual(readRows('0101\t9.66E+11\t0522000967'), [['0101', '9.66E+11', '0522000967']])
 })
 
 // ---- Excel
@@ -154,10 +154,10 @@ const office = (sheet: string, more: Record<string, string> = {}) => workbook({
 const read = async (bytes: Uint8Array, sheet = 0) => (await openList(bytes)).sheets[sheet]!.read()
 
 test('a number that Excel only showed as ######## is kept as a sign of trouble, and never printed', async () => {
-  const { table, reading } = await mainSheet(openText('الرقم الوظيفي\tالاسم\tالجوال\tالهاتف\n########\tهدى الوراق\t########\t9.66E+11\n0102\tماجد السقا\t-\t##\n0103\tعبير النجار\t0501234567\t#\n'))
+  const { table, reading } = await mainSheet(openText('الرقم الوظيفي\tالاسم\tالجوال\tالهاتف\n########\tهدى الوراق\t########\t9.66E+11\n0102\tماجد السقا\t-\t##\n0103\tعبير النجار\t0522000967\t#\n'))
   const { people } = takePeople(table.rows, reading)
   assert.deepEqual(people.map(({ number, mobile, phone }) => [number, mobile, phone]), [
-    ['########', '########', '9.66E+11'], ['0102', undefined, '##'], ['0103', '0501234567', undefined],
+    ['########', '########', '9.66E+11'], ['0102', undefined, '##'], ['0103', '0522000967', undefined],
   ])
   const { number, mobile, phone } = detailsOf(people[0]!)
   assert.deepEqual([number, mobile, phone], ['', '', ''])
@@ -166,17 +166,17 @@ test('a number that Excel only showed as ######## is kept as a sign of trouble, 
 test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hidden rows', async () => {
   const bytes = await office(`<worksheet><sheetData>
     <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><r><t>Mob</t></r><r><t>ile</t></r></is></c><c r="C1" t="str"><f>A1</f><v>No &amp; date</v></c></row>
-    <row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2"><v>9.66501234567E11</v></c><c r="C2" s="1"><v>101</v></c><c r="D2" s="2"><v>45210</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2"><v>9.66522000967E11</v></c><c r="C2" s="1"><v>101</v></c><c r="D2" s="2"><v>45210</v></c></row>
     <row r="3" hidden="1"><c r="A3" t="s"><v>1</v></c></row>
-    <row r="5"><c r="B5" s="3"><v>501234567</v></c><c r="C5" t="e"><v>#N/A</v></c></row></sheetData>
+    <row r="5"><c r="B5" s="3"><v>522000967</v></c><c r="C5" t="e"><v>#N/A</v></c></row></sheetData>
     <mergeCells><mergeCell ref="A2:A5"/></mergeCells></worksheet>`, {
     'xl/sharedStrings.xml': '<sst><si><t>الاسم</t><rPh sb="0" eb="1"><t>aid</t></rPh></si><si><r><t xml:space="preserve">هدى </t></r><r><t>الحربي_x000D_</t></r></si></sst>',
     'xl/styles.xml': '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="0000"/><numFmt numFmtId="165" formatCode="&quot;0&quot;000000000"/></numFmts><cellStyleXfs><xf numFmtId="9"/></cellStyleXfs><cellXfs><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="14"/><xf numFmtId="165"/></cellXfs></styleSheet>',
   })
   const { rows, hiddenRows } = await read(bytes)
   assert.deepEqual(rows, [
-    ['الاسم', 'Mobile', 'No & date', ''], ['هدى الحربي\r', '966501234567', '0101', '2023-10-11'],
-    ['هدى الحربي\r', '', '', ''], ['هدى الحربي\r', '0501234567', '', ''],
+    ['الاسم', 'Mobile', 'No & date', ''], ['هدى الحربي\r', '966522000967', '0101', '2023-10-11'],
+    ['هدى الحربي\r', '', '', ''], ['هدى الحربي\r', '0522000967', '', ''],
   ])
   assert.equal(hiddenRows, 1)
   const list = await openList(bytes), everything = await list.sheets[0]!.read(true) // a filter that somebody forgot to clear
@@ -225,7 +225,7 @@ test('several sheets: the one that is open wins over a longer old one, but not w
 })
 
 test('an exported list comes back exactly, and nothing in it can become a formula', async () => {
-  const rows = [['الاسم', 'Mobile'], ['هدى "أم سعد" <b>', '+966 50 123 4567'], ['=HYPERLINK("http://x")', '0501234567'], ['@SUM(1)', ' - ']]
+  const rows = [['الاسم', 'Mobile'], ['هدى "أم سعد" <b>', '+966 52 200 0967'], ['=HYPERLINK("http://x")', '0522000967'], ['@SUM(1)', ' - ']]
   const bytes = await writeXlsx(rows, { rtl: true })
   assert.deepEqual((await read(bytes)).rows, rows)
   const sheet = new TextDecoder().decode(await openZip(bytes).read('xl/worksheets/sheet1.xml'))

@@ -81,7 +81,7 @@ test('one mistake in most of the list: a heading with the number of people, what
     ],
     ['phone.short', changed(p => { p.mobile = p.mobile!.slice(0, -1) }), ['Numbers too short: 30', COLUMN, AGAIN, RIGHT]],
     ['phone.long', changed(p => { p.mobile += '1' }), ['Numbers too long: 30', COLUMN, AGAIN, RIGHT]],
-    ['phone.letter', changed(p => { p.mobile = '05O1234567' }), ['Numbers with letters in them: 30', COLUMN, AGAIN, RIGHT]],
+    ['phone.letter', changed(p => { p.mobile = '05220O0967' }), ['Numbers with letters in them: 30', COLUMN, AGAIN, RIGHT]],
     [
       'email.broken',
       changed(p => { p.email = p.email!.replace('@', ' at ') }),

@@ -61,7 +61,7 @@ async function sharedTexts(zip: Zip): Promise<string[]> {
 const signs = (text: string): string =>
   text.replace(/_x([\dA-Fa-f]{4})_/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))) // how Excel writes control signs
 
-// ---- numbers: a cell holds 501234567, and its format says that people see 0501234567
+// ---- numbers: a cell holds 522000967, and its format says that people see 0522000967
 
 type Format = (value: number, from1904: boolean) => string // some old files from a Mac count their days from 1904
 const asIs: Format = n => (Number.isInteger(n) ? n.toFixed(0) : String(+n.toPrecision(15)))
@@ -161,7 +161,7 @@ function spread(rows: string[][], area: string): number {
 
 // ---- writing
 
-/** One sheet, every cell a text. So 0501234567 keeps its zero, and =1+1 is four signs and never a formula. */
+/** One sheet, every cell a text. So 0522000967 keeps its zero, and =1+1 is four signs and never a formula. */
 export async function writeXlsx(rows: string[][], { sheet = 'Staff', rtl = false } = {}): Promise<Uint8Array> {
   const cell = (text: string) => `<c t="inlineStr" s="1"><is><t xml:space="preserve">${escapeXml(text)}</t></is></c>`
   const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'

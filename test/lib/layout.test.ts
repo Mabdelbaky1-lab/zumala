@@ -25,9 +25,9 @@ test('one text, one direction: also when its second line begins with an English 
 
 test('what is printed: one way of writing numbers, everything safe from the direction of the line', () => {
   const who = detailsOf(
-    { id: 'p1', nameAr: 'هدى  الحربي', mobile: '0501234567', email: 'huda@example.com' },
+    { id: 'p1', nameAr: 'هدى  الحربي', mobile: '0522000967', email: 'huda@example.com' },
     { officeAr: 'غيمة', home: 'SA' })
-  assert.equal(who.mobile, '\u202A+966\u00A050\u00A0123\u00A04567\u202C')
+  assert.equal(who.mobile, '\u202A+966\u00A052\u00A0200\u00A00967\u202C')
   assert.deepEqual([who.nameAr, who.firstAr, who.restAr, who.officeAr], ['هدى الحربي', 'هدى', 'الحربي', 'غيمة'])
   assert.equal(detailsOf({ id: 'p1', mobile: '050 123' }).mobile, '\u202A050\u00A0123\u202C') // a wrong number stays as typed
 })
@@ -303,7 +303,7 @@ test('a text that no QR code can hold leaves the code out and everything else in
 
 test('QR squares are whole printer dots at 300 and 600 dpi', () => {
   const design = card([{ id: 'q', kind: 'code', holds: 'contact', color: '#000000', box: { x: 30.3, y: 9.1, w: 24, h: 24 } }])
-  const code = part(design, { nameEn: 'Huda', mobile: '+966501234567' }, 'q') as any, dots = (mm: number) => mm / (25.4 / 300)
+  const code = part(design, { nameEn: 'Huda', mobile: '+966522000967' }, 'q') as any, dots = (mm: number) => mm / (25.4 / 300)
   for (const value of [dots(code.step), dots(code.box.x + 3), dots(code.box.y + 3)]) assert.ok(Math.abs(value - Math.round(value)) < 1e-6)
   assert.ok(code.box.w <= 24 && code.box.x >= 30.2)
   const layers = [{ ...design.layers[0]!, box: { x: 7.4, y: 7.4, w: 260, h: 260 } }]

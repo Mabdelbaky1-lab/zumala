@@ -94,7 +94,7 @@ test('the web address follows from the e-mail addresses, but never from private 
 
 test('how many numbers were tidied, in words', () => {
   assert.equal(
-    tidyCount([{ id: 'a', mobile: '0501234567' }, { id: 'b', mobile: '+966 50 123 4567' }, { id: 'c', phone: '00966501234567' }], 'SA'),
+    tidyCount([{ id: 'a', mobile: '0522000967' }, { id: 'b', mobile: '+966 52 200 0967' }, { id: 'c', phone: '00966522000967' }], 'SA'),
     2)
   assert.equal(tidyCount(SAMPLE_PEOPLE, 'SA'), 0)
   assert.equal(tidied(1).en, 'Your list is in. 1 phone number was tidied.')

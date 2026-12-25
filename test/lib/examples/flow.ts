@@ -25,7 +25,7 @@ export async function prepare(list: string | Uint8Array, photos: File[], logo: F
   const { found: whose, unsure } = matchPhotos(photos.map(photo => photo.name), found)
   const people = found.map(person => ({ ...person, ...(whose.has(person.id) && { photo: whose.get(person.id)! }) }))
 
-  // 3. The looks with the choices of the office. home decides how 0501234567 is read: the same digits are a mobile in Riyadh and in Dubai.
+  // 3. The looks with the choices of the office. home decides how 0522000967 is read: the same digits are a mobile in Riyadh and in Dubai.
   const home = homeOf(people.map(person => person.mobile ?? '')), whole = { home, ...office, logo: 'logo' }
   const job: Job = {
     people,

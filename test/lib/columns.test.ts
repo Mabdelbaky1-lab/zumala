@@ -68,7 +68,7 @@ test('headings in both languages, in the spellings that people use', () => {
     ['family', ['اسم العائلة', 'اسم العائله', 'العائلة', 'اللقب', 'Last Name', 'Surname', 'Family Name']],
   ]
   for (const [use, headings] of same) for (const heading of headings) assert.equal(readHeading(heading), use, heading)
-  for (const other of ['', 'هدى الحربي', 'Huda Al-Harbi', 'Riyadh', '0501234567']) assert.equal(readHeading(other), undefined, other)
+  for (const other of ['', 'هدى الحربي', 'Huda Al-Harbi', 'Riyadh', '0522000967']) assert.equal(readHeading(other), undefined, other)
 })
 
 const people = (text: string) => {
@@ -77,11 +77,11 @@ const people = (text: string) => {
 }
 
 test('a typical list: title on top, row numbers, headings in Arabic', () => {
-  const { people: list, uses } = people('قائمة الموظفين 2026\t\t\t\t\n\t\t\t\t\nم\tالرقم الوظيفي\tالاسم\tالمسمى الوظيفي\tالجوال\n1\t0101\tهدى الحربي\tمديرة المبيعات\t0501234567\n2\t0102\tأحمد  الزهراني \tمحاسب\t0509876543\n\t\t\t\t\nالمجموع\t2\t\t\t')
+  const { people: list, uses } = people('قائمة الموظفين 2026\t\t\t\t\n\t\t\t\t\nم\tالرقم الوظيفي\tالاسم\tالمسمى الوظيفي\tالجوال\n1\t0101\tهدى الحربي\tمديرة المبيعات\t0522000967\n2\t0102\tأحمد  الزهراني \tمحاسب\t0522000943\n\t\t\t\t\nالمجموع\t2\t\t\t')
   assert.deepEqual(uses, ['skip', 'number', 'name', 'title', 'mobile'])
   assert.deepEqual(list, [
-    { id: 'p1', nameAr: 'هدى الحربي', titleAr: 'مديرة المبيعات', number: '0101', mobile: '0501234567' },
-    { id: 'p2', nameAr: 'أحمد الزهراني', titleAr: 'محاسب', number: '0102', mobile: '0509876543' },
+    { id: 'p1', nameAr: 'هدى الحربي', titleAr: 'مديرة المبيعات', number: '0101', mobile: '0522000967' },
+    { id: 'p2', nameAr: 'أحمد الزهراني', titleAr: 'محاسب', number: '0102', mobile: '0522000943' },
   ])
 })
 
@@ -89,7 +89,7 @@ test('two rows of headings, one per language or one per part', () => {
   const merged = people('Name\tName\tTitle\tTitle\nArabic\tEnglish\tArabic\tEnglish\nهدى الحربي\tHuda Al-Harbi\tمحاسبة\tAccountant')
   assert.deepEqual(merged.uses, ['nameAr', 'nameEn', 'titleAr', 'titleEn'])
   assert.equal(merged.people.length, 1)
-  const twice = people('الاسم\tالجوال\nName\tMobile\nهدى الحربي\t0501234567')
+  const twice = people('الاسم\tالجوال\nName\tMobile\nهدى الحربي\t0522000967')
   assert.deepEqual([twice.uses, twice.people.length], [['name', 'mobile'], 1])
 })
 
@@ -110,7 +110,7 @@ test('"Name" beside "Surname" holds only the first name, so no family name is lo
   assert.deepEqual(names('الموظف,اسم الأب,اسم العائلة\nهدى سعد الوراق,سعد,الوراق'), ['هدى سعد الوراق'])
   assert.deepEqual(names('First Name,Name\nHuda,Al-Warraq'), ['Huda Al-Warraq'], 'here "Name" is the family name')
   assert.deepEqual(names('Name,First Name,Surname\nHuda,Huda,Al-Warraq'), ['Huda Al-Warraq'])
-  assert.deepEqual(names('Surname,Mobile\nAl-Warraq,0500000001'), ['Al-Warraq'], 'better than nobody')
+  assert.deepEqual(names('Surname,Mobile\nAl-Warraq,0522000981'), ['Al-Warraq'], 'better than nobody')
   // «اللقب» is the family name in one office and "Mr" or "Dr" in the next
   assert.deepEqual(people('اللقب,الاسم\nد.,هدى\nالسيد,خالد').uses, ['skip', 'name'])
 })
@@ -134,7 +134,7 @@ test('both languages in one cell are parted, a mixed job title is not', () => {
 })
 
 test('no headings: the cells say what they are', () => {
-  const { uses, people: list, columns } = people('0101\tهدى الحربي\tHuda Al-Harbi\tمديرة المبيعات\t0501234567\thuda@example.com\n0102\tأحمد الزهراني\tAhmad Al-Zahrani\tمحاسب\t0509876543\tahmad@example.com')
+  const { uses, people: list, columns } = people('0101\tهدى الحربي\tHuda Al-Harbi\tمديرة المبيعات\t0522000967\thuda@example.com\n0102\tأحمد الزهراني\tAhmad Al-Zahrani\tمحاسب\t0522000943\tahmad@example.com')
   assert.deepEqual(uses, ['number', 'nameAr', 'nameEn', 'title', 'mobile', 'email'])
   assert.equal(list.length, 2)
   assert.ok(columns.every(column => column.because === 'content'))
@@ -143,14 +143,14 @@ test('no headings: the cells say what they are', () => {
 
 test('no headings: file names of photos, office phones and departments are known by their looks too', () => {
   const { uses, people: list } = people([
-    'هدى الوراق\thuda.jpg\t0500000001\t0110000001\tالمبيعات', 'خالد الحداد\tkhalid.PNG\t0500000002\t0110000002\tالموارد البشرية',
+    'هدى الوراق\thuda.jpg\t0522000981\t0110000001\tالمبيعات', 'خالد الحداد\tkhalid.PNG\t0522000982\t0110000002\tالموارد البشرية',
   ].join('\n'))
   assert.deepEqual(uses, ['nameAr', 'photo', 'mobile', 'phone', 'dept'])
   assert.deepEqual(list[0], {
-    id: 'p1', nameAr: 'هدى الوراق', deptAr: 'المبيعات', mobile: '0500000001', phone: '0110000001', photo: 'huda.jpg',
+    id: 'p1', nameAr: 'هدى الوراق', deptAr: 'المبيعات', mobile: '0522000981', phone: '0110000001', photo: 'huda.jpg',
   })
   assert.deepEqual(people('هدى الوراق\t0110000001').uses, ['nameAr', 'phone'], 'also when nobody has a mobile')
-  assert.deepEqual(people('هدى الوراق\t0500000001\t0500000002').uses, ['nameAr', 'mobile', 'phone'], 'two mobiles: none is lost')
+  assert.deepEqual(people('هدى الوراق\t0522000981\t0522000982').uses, ['nameAr', 'mobile', 'phone'], 'two mobiles: none is lost')
 })
 
 test('"011 123 4567 ext 4518" in one cell is a phone number and an extension, both as they were typed', () => {
@@ -178,7 +178,7 @@ test('a heading that only says "number": the cells decide what it is, and 1, 2, 
   for (const heading of ['الرقم', 'رقم', 'No.', 'Number', '#']) {
     assert.equal(second(heading, ['1', '2', '3']), 'skip, nothing', heading)
     assert.equal(second(heading, ['0101', '0107', '0130']), 'number, content', heading)
-    assert.equal(second(heading, ['0501234567', '0551234567', '0561234567']), 'mobile, content', heading)
+    assert.equal(second(heading, ['0522000967', '0522000955', '0522000956']), 'mobile, content', heading)
     assert.equal(second(heading, ['1000000008', '2000000006', '1000000008']), 'private, content', heading)
   }
   assert.equal(second('رقم العقد', ['701', '702', '703']), 'skip, heading', 'the number of something else')
@@ -196,12 +196,12 @@ test('private columns are recognised and never taken in, even under a harmless h
 })
 
 test('a title of Mr and Mrs is not a job title, and a second mobile column is not lost in the first', () => {
-  const { uses } = people('Title,Name,Mobile,Mobile 2,Position\nMrs.,Huda Al-Harbi,0501234567,0501234568,Accountant\nMr.,Ahmad Al-Zahrani,0509876543,,Driver')
+  const { uses } = people('Title,Name,Mobile,Mobile 2,Position\nMrs.,Huda Al-Harbi,0522000967,0522000968,Accountant\nMr.,Ahmad Al-Zahrani,0522000943,,Driver')
   assert.deepEqual(uses, ['skip', 'name', 'mobile', 'skip', 'title'])
 })
 
 test('the name of the company or of a department above the list is not the row of headings', () => {
-  const body = 'الاسم,المسمى الوظيفي,الجوال\nهدى الوراق,محاسبة,0500000001\nخالد الحداد,سائق,0500000002'
+  const body = 'الاسم,المسمى الوظيفي,الجوال\nهدى الوراق,محاسبة,0522000981\nخالد الحداد,سائق,0522000982'
   for (const title of [
     'شركة غيمة للمظلات,,', 'إدارة الموارد البشرية,,', 'شركة غيمة للمظلات,,\nقسم المبيعات,,\n,,',
     'القسم: المبيعات,التاريخ: ديسمبر,', 'Company: Ghaima Shades,,', 'شركة غيمة,شركة غيمة,شركة غيمة',
@@ -209,15 +209,15 @@ test('the name of the company or of a department above the list is not the row o
     const { people: list, uses } = people(`${title}\n${body}`)
     assert.deepEqual([list.map(person => person.nameAr), uses], [['هدى الوراق', 'خالد الحداد'], ['name', 'title', 'mobile']], title)
   }
-  const { people: list } = people('هدى الوراق,محاسبة,0500000001\nخالد الحداد,مدير القسم,0500000002\nريم الكيال,مديرة الإدارة,قسم المبيعات')
+  const { people: list } = people('هدى الوراق,محاسبة,0522000981\nخالد الحداد,مدير القسم,0522000982\nريم الكيال,مديرة الإدارة,قسم المبيعات')
   assert.equal(list.length, 3, 'a list without headings: a row full of known words is still a person')
 })
 
 test('headings between the people and notes below them are no people', () => {
   const rows = [
-    'الاسم,Name,المسمى الوظيفي,الجوال', 'قسم المبيعات,,,', 'هدى الوراق,Huda Al-Warraq,مديرة,0500000001',
+    'الاسم,Name,المسمى الوظيفي,الجوال', 'قسم المبيعات,,,', 'هدى الوراق,Huda Al-Warraq,مديرة,0522000981',
     'قسم المستودع,قسم المستودع,قسم المستودع,قسم المستودع', 'Warehouse Department,,,',
-    'خالد الحداد,Khalid Al-Haddad,سائق,0500000002', 'ريم الكيال,,,', '64,,,', 'إعداد: هدى الوراق,,مديرة,اعتماد المدير: .......',
+    'خالد الحداد,Khalid Al-Haddad,سائق,0522000982', 'ريم الكيال,,,', '64,,,', 'إعداد: هدى الوراق,,مديرة,اعتماد المدير: .......',
   ]
   const { people: list, leftOut } = people(rows.join('\n'))
   assert.deepEqual(
@@ -231,11 +231,11 @@ test('headings between the people and notes below them are no people', () => {
 })
 
 test('"there is none" is an empty cell, and a stretched name is written as usual', () => {
-  const { people: list } = people('الاسم,Name,الجوال,البريد الإلكتروني\nمحـــمد الكيّـال,Na Li,لا يوجد,N/A\nهدى الوراق,Huda,-,NA\nخالد الحداد,Khalid,0500000001,لايوجد')
+  const { people: list } = people('الاسم,Name,الجوال,البريد الإلكتروني\nمحـــمد الكيّـال,Na Li,لا يوجد,N/A\nهدى الوراق,Huda,-,NA\nخالد الحداد,Khalid,0522000981,لايوجد')
   assert.deepEqual(list, [
     { id: 'p1', nameAr: 'محمد الكيّال', nameEn: 'Na Li' },
     { id: 'p2', nameAr: 'هدى الوراق', nameEn: 'Huda' },
-    { id: 'p3', nameAr: 'خالد الحداد', nameEn: 'Khalid', mobile: '0500000001' },
+    { id: 'p3', nameAr: 'خالد الحداد', nameEn: 'Khalid', mobile: '0522000981' },
   ])
 })
 
@@ -244,7 +244,7 @@ test('the number or the point in front of a name belongs to the list and not to 
   assert.deepEqual(names('1. Huda Al-Warraq\n2) Ahmad Al-Khayyat\n13 - Na Li'), ['Huda Al-Warraq', 'Ahmad Al-Khayyat', 'Na Li'])
   assert.deepEqual(names('١- هدى الوراق\n٢ - أحمد الخياط'), ['هدى الوراق', 'أحمد الخياط'])
   assert.deepEqual(names('• Huda Al-Warraq\n- هدى الوراق'), ['Huda Al-Warraq', 'هدى الوراق'])
-  assert.deepEqual(names('الاسم\tالجوال\n1- هدى الوراق - Huda Al-Warraq\t0501234567'), ['هدى الوراق + Huda Al-Warraq'])
+  assert.deepEqual(names('الاسم\tالجوال\n1- هدى الوراق - Huda Al-Warraq\t0522000967'), ['هدى الوراق + Huda Al-Warraq'])
   assert.deepEqual(names('Name\n3M Huda\n(Reem) Al-Sarhan'), ['3M Huda', '(Reem) Al-Sarhan'], 'nothing else is taken away')
 })
 
@@ -260,7 +260,7 @@ test('an address out of a mail program: only the address stays', () => {
 })
 
 test('rows that are not people are left out and reported', () => {
-  const { people: list, leftOut } = people('الاسم,الجوال\nهدى الحربي,0501234567\nالاسم,الجوال\n-,\nأحمد الزهراني,0509876543\nالإجمالي,2')
+  const { people: list, leftOut } = people('الاسم,الجوال\nهدى الحربي,0522000967\nالاسم,الجوال\n-,\nأحمد الزهراني,0522000943\nالإجمالي,2')
   assert.equal(list.length, 2)
   assert.deepEqual(leftOut, [{ row: 3, why: 'heading-again' }, { row: 4, why: 'no-name' }, { row: 6, why: 'total' }])
   // The list begins in the second column, and somebody has the same name in both

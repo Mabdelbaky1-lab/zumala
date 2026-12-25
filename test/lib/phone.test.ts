@@ -10,18 +10,18 @@ const check = (typed: string, home?: Country, sample?: boolean) => {
 
 test('one Saudi number in all the ways people write it', () => {
   for (const typed of [
-    '0501234567', '501234567', '050 123 4567', '050-123-4567', '+966501234567', '+966 50 123 4567', '00966501234567',
-    '966501234567', '+966 0501234567', '966 050 123 4567', '(+966) 50 1234567', '\u200E+966 50 123 4567\u200F',
+    '0522000967', '522000967', '052 200 0967', '052-200-0967', '+966522000967', '+966 52 200 0967', '00966522000967',
+    '966522000967', '+966 0522000967', '966 052 200 0967', '(+966) 52 2000967', '\u200E+966 52 200 0967\u200F',
   ])
-    assert.equal(check(typed), '+966 50 123 4567', typed)
-  assert.equal(readPhone('0501234567').dial, '+966501234567')
+    assert.equal(check(typed), '+966 52 200 0967', typed)
+  assert.equal(readPhone('0522000967').dial, '+966522000967')
 })
 
 test('one digit too few or too many is found', () => {
   assert.equal(check('050123456'), 'short 1')
   assert.equal(check('+966 50 123 456'), 'short 1')
   assert.equal(check('96650123456'), 'short 1')
-  assert.equal(check('05012345678'), 'long 1')
+  assert.equal(check('05220009678'), 'long 1')
   assert.equal(check('+966 50 123 45'), 'short 2')
   assert.equal(check('011 234 567'), 'short 1')
 })
@@ -40,7 +40,7 @@ test('landlines, company numbers and extensions are not mistakes', () => {
 
 test('numbers of the neighbours and of the rest of the world', () => {
   const right: [string, string][] = [
-    ['+971 50 123 4567', '+971 50 123 4567'],
+    ['+971 52 200 0967', '+971 52 200 0967'],
     ['+97143123456', '+971 4 312 3456'],
     ['0096550123456', '+965 5012 3456'],
     ['+974 3312 3456', '+974 3312 3456'],
@@ -48,7 +48,7 @@ test('numbers of the neighbours and of the rest of the world', () => {
     ['+968 92123456', '+968 9212 3456'],
     ['+201001234567', '+20 10 0123 4567'],
     ['+20 2 23456789', '+20 2 2345 6789'],
-    ['+962 7 9012 3456', '+962 7 9012 3456'], ['201001234567', '+20 10 0123 4567'], ['971501234567', '+971 50 123 4567'],
+    ['+962 7 9012 3456', '+962 7 9012 3456'], ['201001234567', '+20 10 0123 4567'], ['971522000967', '+971 52 200 0967'],
   ]
   for (const [typed, shown] of right) assert.equal(check(typed), shown, typed)
   for (const typed of ['+44 20 7946 0958', '+1 202 555 0143', '0044 20 7946 0958', '+63 917 123 4567', '+91 98765 43210']) {
@@ -60,7 +60,7 @@ test('numbers of the neighbours and of the rest of the world', () => {
 
 test('each country has its own home numbers', () => {
   const home: [Country, string, string][] = [
-    ['AE', '0501234567', '+971 50 123 4567'],
+    ['AE', '0522000967', '+971 52 200 0967'],
     ['AE', '043123456', '+971 4 312 3456'],
     ['KW', '50123456', '+965 5012 3456'],
     ['KW', '22123456', '+965 2212 3456'],
@@ -80,7 +80,7 @@ test('each country has its own home numbers', () => {
 
 test('when unsure, no circle', () => {
   for (const typed of [
-    '2214', '55123456', '0501234567 / 0112345678', 'ask reception', '0301234567', '16123', '+966 3 123 4567', '700123', '+',
+    '2214', '55123456', '0522000967 / 0112345678', 'ask reception', '0301234567', '16123', '+966 3 123 4567', '700123', '+',
     '—',
   ])
     assert.equal(check(typed), 'unsure', typed)
@@ -103,14 +103,14 @@ test('an example number is right in our own sample and has a name everywhere els
   const typed = '+966 00 123 4518 ext 7', { state, ...own } = readPhone(typed), { state: right, ...ours } = readPhone(typed, 'SA', true)
   assert.deepEqual([state, right], ['example', 'fine'])
   assert.deepEqual(own, ours, 'it is printed and dialled as it was typed, like in the sample')
-  for (const typed of ['0501234567', '0112345678', '920012345', '+44 20 7946 0958']) {
+  for (const typed of ['0522000967', '0112345678', '920012345', '+44 20 7946 0958']) {
     assert.deepEqual(readPhone(typed), readPhone(typed, 'SA', true), typed)
   }
 })
 
 test('digits stay as they were typed', () => {
-  const phone: Phone = readPhone('٠٥٠١٢٣٤٥٦٧')
-  assert.deepEqual([phone.state, phone.show, phone.dial], ['fine', '٠٥٠١٢٣٤٥٦٧', '+966501234567'])
+  const phone: Phone = readPhone('٠٥٢٢٠٠٠٩٦٧')
+  assert.deepEqual([phone.state, phone.show, phone.dial], ['fine', '٠٥٢٢٠٠٠٩٦٧', '+966522000967'])
 })
 
 test('what a phone dials: never the extension, and never two numbers in one', () => {
@@ -119,9 +119,9 @@ test('what a phone dials: never the extension, and never two numbers in one', ()
     ['+966 00 123 4567 تحويلة 1234', '+966001234567'],
     ['+44 20 7946 0958', '+442079460958'],
     ['9200 12345', '920012345'],
-    ['٠٥٠١٢٣٤٥٦٧', '0501234567'],
-    ['+966 ٠٥٠ ١٢٣ ٤٥٦٧', '+966501234567'],
-    ['0501234567 / 0112345678', undefined],
+    ['٠٥٢٢٠٠٠٩٦٧', '0522000967'],
+    ['+966 ٠٥٢ ٢٠٠ ٠٩٦٧', '+966522000967'],
+    ['0522000967 / 0112345678', undefined],
     ['ask reception', undefined],
     ['214', undefined],
     ['', undefined],
@@ -130,7 +130,7 @@ test('what a phone dials: never the extension, and never two numbers in one', ()
 })
 
 test('the home country follows from the list', () => {
-  assert.equal(homeOf(['0501234567', '0112345678', '+971501234567']), 'SA')
+  assert.equal(homeOf(['0522000967', '0112345678', '+971522000967']), 'SA')
   assert.equal(homeOf(['01001234567', '01112345678']), 'EG')
   assert.equal(homeOf(['+97450123456', '55123456']), 'QA')
   assert.equal(homeOf(['0790123456']), 'JO')

@@ -21,7 +21,7 @@ export type Person = {
 } & Partial<Record<Field, string>>
 export type Version = 'both' | 'ar' | 'en'
 
-/** What everyone shares. home decides how a number like 0501234567 is read. pictureFolder: a public https address. */
+/** What everyone shares. home decides how a number like 0522000967 is read. pictureFolder: a public https address. */
 export type Office = Partial<Record<OfficeField, string>> & { home?: Country; pictureFolder?: string }
 export const OFFICE_FIELDS = ['officeAr', 'officeEn', 'addressAr', 'addressEn', 'web', 'officePhone', 'logo'] as const
 export type OfficeField = typeof OFFICE_FIELDS[number]

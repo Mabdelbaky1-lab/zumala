@@ -59,7 +59,7 @@ test('nonsense instead of a list: it is read, or refused with a reason', async (
 })
 
 test('an Excel file with one damaged byte is read or refused with a reason, wherever that byte is', async () => {
-  const good = await writeXlsx([['Name', 'Mobile'], ['Huda Al-Warraq', '0500000001'], ['خالد الحداد', '0500000002']])
+  const good = await writeXlsx([['Name', 'Mobile'], ['Huda Al-Warraq', '0522000981'], ['خالد الحداد', '0522000982']])
   const seen = new Set<string>()
   for (let i = 0; i < good.length; i++) {
     const bytes = good.slice()
