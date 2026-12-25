@@ -42,15 +42,15 @@ export const nameLooks = (): string[] => looks().map(({ title }) => title)
 export function tryNames(index: number) {
   const { design, photo } = looks()[index]!, tooLong: string[] = [], unnoticed: string[] = [], remarks: Record<string, string[]> = {}
   const pageFor = ({ photo: picture = '', ...who }: Person) => { const one = { ...who, ...(photo && { photo: picture }) }; return layout(forPerson(design, one), detailsFor(one, design, OFFICE), here.kit) }
-  const isLong = (page: Page) => page.items.some(item => isName(item) && item.fit === 'too long')
+  const longIn = (page: Page) => page.items.filter(item => item.kind === 'text' && item.fit === 'too long')
   for (const who of names) {
     const page = pageFor(who)
-    if (isLong(page)) tooLong.push(who.nameEn!)
-    for (const item of page.items) if (item.kind === 'text' && !isName(item) && item.fit === 'too long') (remarks[`${item.id} is too long`] ??= []).push(who.nameEn!)
+    if (longIn(page).some(isName)) tooLong.push(who.nameEn!)
+    for (const item of longIn(page)) if (!isName(item)) (remarks[`${item.id} is too long`] ??= []).push(who.nameEn!)
     for (const remark of remarksOn(page)) (remarks[remark] ??= []).push(who.nameEn!)
     if (!remarksOn(enlarged(page)).length) unnoticed.push(who.nameEn!)
   }
-  return { tooLong, remarks, unnoticed, endless: isLong(pageFor(ENDLESS)) }
+  return { tooLong, remarks, unnoticed, endless: longIn(pageFor(ENDLESS)).some(isName) }
 }
 
 const ENDLESS: Person = { id: 'endless', nameAr: Array(10).fill('عبدالرحمن بن عبدالعزيز').join(' بن '), nameEn: Array(10).fill('Abdulrahman bin Abdulaziz').join(' bin ') }
