@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   accept, checkLogo, checkPage, checkPeople, circleOn, countOf, nextToFix, toFix, type Code, type Problem,
 } from '../../src/lib/checks.ts'
-import { forPerson } from '../../src/lib/design.ts'
+import { forPerson, type Layer } from '../../src/lib/design.ts'
 import { fileName } from '../../src/lib/files.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { detailsOf, FIELDS, languageOf, type Field, type Person } from '../../src/lib/person.ts'
@@ -428,6 +428,11 @@ test('parts that lie on top of each other: a mail cannot show them', () => {
     layout(mail(text('name', 0, 0, 100, 20, ['Huda']), text('title', 50, y, 100, 20, ['Accountant'])), {}, paper)
   assert.deepEqual(checkPage(signature(10)), [{ code: 'parts.overlap', field: 'signature', sure: true, parts: ['name', 'title'] }])
   assert.deepEqual(checkPage(signature(20)), [])
+  // Like the sails of a windmill: nothing overlaps, and still no straight line parts them into rows or columns
+  const sails = [[0, 0, 60, 30], [60, 0, 30, 60], [30, 60, 60, 30], [0, 30, 30, 60]].map(([x, y, w, h], i) =>
+    ({ id: `sail${i}`, kind: 'shape', fill: '#1c50a8', stretch: true, box: { x, y, w, h } }) as Layer)
+  assert.deepEqual(checkPage(layout(mail(...sails), {}, paper)).map(({ code }) => code), ['parts.overlap'])
+  assert.deepEqual(checkPage(layout(mail(...sails.slice(0, 3)), {}, paper)), [])
 })
 
 test('a signature that Gmail would refuse', () => {
