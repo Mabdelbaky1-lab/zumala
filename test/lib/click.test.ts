@@ -21,8 +21,9 @@ test('every part of every look has a name in both languages', () => {
     assert.match(partName(id, 'en'), /^[A-Z][A-Za-z -]+$/, id)
   }
   assert.deepEqual(
-    [partName('titleEn', 'ar', true), partName('nameAr', 'en', true), partName('nameAr', 'en')],
-    ['المسمى الوظيفي بالإنجليزية', 'Name in Arabic', 'Name'])
+    [partName('titleEn', 'ar', true), partName('nameAr', 'en', true), partName('nameEn', 'en', true), partName('nameAr', 'en')],
+    ['المسمى الوظيفي بالإنجليزية', 'Name in Arabic', 'Name in English', 'Name'])
+  assert.equal(partName('ornament', 'ar'), 'ornament', 'a part of an own look')
 })
 
 test('a click on any word finds that word, whatever lies behind it', () => {

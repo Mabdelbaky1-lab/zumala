@@ -162,6 +162,7 @@ test('a stack closes the gap of a missing line and stays at the top, in the midd
   assert.deepEqual(y('top'), [10, 20])
   assert.deepEqual(y('middle'), [15, 25])
   assert.deepEqual(y('bottom'), [20, 30])
+  assert.equal(part(card(lines), { nameEn: 'Huda' }, 'b').box.y, 10, 'at the top when the look says nothing')
 })
 
 test('a name that shrank to two lines stays in its box, so it never runs into the job title', () => {
@@ -259,6 +260,9 @@ test('pictures: a photo fills its frame, a logo is never cropped, a missing one 
   assert.deepEqual([logo.box, logo.crop], [{ x: 10, y: 17.5, w: 20, h: 5 }, { x: 0, y: 0, w: 400, h: 100 }])
   const ids = (who: Details) => layout(design, who, paper).items.map(item => item.id)
   assert.deepEqual([ids({ photo: 'me' }), ids({}), ids({ photo: 'gone' })], [['photo'], ['none'], ['none']])
+  const thin = { ...paper, picture: () => ({ w: 2000, h: 9 }) }
+  const inMail = mail({ id: 'logo', kind: 'picture', from: 'logo', whole: 'start', box: { x: 0, y: 0, w: 100, h: 40 } })
+  assert.equal(part(inMail, { logo: 'l' }, 'logo', thin).box.h, 1, 'a logo as thin as a line is still there in a mail')
 })
 
 test('a photo of one person can be moved and enlarged, and its frame stays full', () => {
@@ -302,6 +306,10 @@ test('QR squares are whole printer dots at 300 and 600 dpi', () => {
   const code = part(design, { nameEn: 'Huda', mobile: '+966501234567' }, 'q') as any, dots = (mm: number) => mm / (25.4 / 300)
   for (const value of [dots(code.step), dots(code.box.x + 3), dots(code.box.y + 3)]) assert.ok(Math.abs(value - Math.round(value)) < 1e-6)
   assert.ok(code.box.w <= 24 && code.box.x >= 30.2)
+  const layers = [{ ...design.layers[0]!, box: { x: 7.4, y: 7.4, w: 260, h: 260 } }]
+  const greeting = dress({ ...design, kind: 'greeting', w: 1080, h: 1080, layers }, { colour: COLOUR })
+  const { step, box } = part(greeting, { nameEn: 'Huda' }, 'q') as any
+  assert.ok([step, box.x, box.y, box.w].every(Number.isInteger), 'and whole pixels in a picture for a phone')
 })
 
 // ---- languages, and what is there
@@ -378,6 +386,11 @@ test('what a look prints: names in parts count as names, and what is hidden or i
   assert.deepEqual(
     fieldsIn([card([{ id: 'c', kind: 'code', holds: 'contact', color: '#000000', box: { x: 0, y: 0, w: 9, h: 9 } }])]),
     ['nameAr', 'nameEn', 'titleAr', 'titleEn', 'mobile', 'phone', 'email'])
+  const address = ['https://', { field: 'web' }, '/', { field: 'number' }] as const
+  assert.deepEqual(
+    fieldsIn([card([{ id: 'c', kind: 'code', holds: [...address], color: '#000000', box: { x: 0, y: 0, w: 9, h: 9 } }])]),
+    ['number'],
+    'an address in a code: the web address belongs to the office')
 })
 
 test('"Smaller letters" for one person: the name stays on one line of the card, and everybody else keeps the look', () => {

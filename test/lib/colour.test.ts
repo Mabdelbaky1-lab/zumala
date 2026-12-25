@@ -55,6 +55,8 @@ test('signs and grains of a band stand out from the ground', () => {
     assert.ok(contrast(sign, ground) >= 7, brand)
     assert.ok(contrast(grain, ground) >= 2.5, brand)
   }
+  const [ground, , grain] = threads(palette('#1c50a8', '#14306b')) as [string, string, string]
+  assert.ok(contrast(grain, ground) >= 2.5, 'also when the second colour of the company is as dark as the ground')
 })
 
 test('there and back gives the same colour', () => {
@@ -78,6 +80,10 @@ test('a colour that can be read stays exactly as it was picked, any other moves 
   assert.equal(readable('#1c50a8', ['#ffffff'], 4.5), '#1c50a8')
   assert.ok(contrast(readable('#ffd400', ['#ffffff'], 4.5), '#ffffff') < 5)
   assert.ok(contrast(readable('#5a3a10', ['#331a0b'], 4.5), '#331a0b') >= 4.5)
+  assert.deepEqual(
+    [readable('#1c50a8', ['#ffffff', '#6b6b6b'], 7), readable('#1c50a8', ['#000000', '#949494'], 7)],
+    ['#000000', '#ffffff'],
+    'where no colour fits all grounds, the one that comes closest')
 })
 
 test('a quiet line stays quiet in every colour that somebody picks, on every ground, and it can always be seen', () => {

@@ -103,6 +103,8 @@ test('typed text never becomes code: not in a mail, a link, a script, a contact 
   }
   assert.equal(linkFor('+966 00 555 0142'), 'tel:+966005550142')
   assert.equal(linkFor('9200 12345', true), 'tel:920012345')
+  assert.equal(linkFor('www.example.com'), 'https://www.example.com')
+  assert.equal(linkFor('https://example.com/about'), 'https://example.com/about')
   assert.equal(String(html`<b>${'<i>'}</b>${[html`<u>${1}</u>`]}`), '<b>&lt;i&gt;</b><u>1</u>')
   const contact = contactCard(detailsOf({ id: '1', nameEn: 'Huda; Al\\Warraq, "X"\nEND:VCARD', email: 'h@example.com' }))
   assert.equal(contact.split('\r\n').filter(line => line === 'END:VCARD').length, 1)
@@ -243,6 +245,7 @@ test('PNG: the resolution is written once, in dots per metre', () => {
   assert.ok(png.indexOf('sRGB') > 0 && at < png.indexOf('IDAT'))
   assert.equal(pixelsOf(onePixelPng(2))?.w, 1)
   assert.equal(pixelsOf(onePixelPng(6)), undefined)
+  assert.throws(() => withResolution(new Uint8Array(100), 600), /not a PNG/)
 })
 
 test('PDF: exact boxes in points, a shared back side, and an index that points to the right places', async () => {
@@ -260,4 +263,5 @@ test('PDF: exact boxes in points, a shared back side, and an index that points t
   assert.ok(file.includes('/Title<FEFF0628'))
   const stream = /\/Width 1\/Height 1.*?\/FlateDecode\/Length (\d+)>>\nstream\n/s.exec(file)!, from = stream.index + stream[0].length
   assert.deepEqual([...inflateSync(Buffer.from(file.slice(from, from + Number(stream[1])), 'latin1'))], [1, 2, 3])
+  await assert.rejects(new PdfWriter('x').add({ w: 9, h: 9, bleed: 0, picture: onePixelPng(6) }), /without transparency/)
 })

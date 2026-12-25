@@ -177,6 +177,8 @@ test('Excel files of other programs: notes between the cells, raw text, letters 
     <row><c r="A2" t="s"><v>99</v></c><c r="B2" t="str"><v>x</v></c><c r="ZZZ2" t="str"><v>far away</v></c></row></sheetData>
     <mergeCells><mergeCell ref="B2"/><mergeCell ref="C2:D2"/></mergeCells></worksheet>`))
   assert.deepEqual(rows, [['Huda & <Co>', 'هدى &nbsp;', 'TRUE', 'FALSE', '2026-12-24', '12.5'], ['', 'x', '', '', '', '']])
+  const noNumber = await office('<worksheet><sheetData><row><c><v>12 B</v></c><c><v>7.0</v></c></row></sheetData></worksheet>')
+  assert.deepEqual((await read(noNumber)).rows, [['12 B', '7']], 'what says that it is a number and is none stays what it is')
 })
 
 test('Excel: only its format tells a date from a number', async () => {
@@ -195,11 +197,12 @@ test('several sheets: the one that is open wins over a longer old one, but not w
   const sheet = (names: number) =>
     `<worksheet><sheetData><row>${['الاسم', 'الجوال'].map(cell => `<c t="str"><v>${cell}</v></c>`).join('')}</row>${Array.from({ length: names }, (_, i) => `<row><c t="str"><v>هدى ${'أبتثجحخدذر'[i]}</v></c><c/></row>`).join('')}</sheetData></worksheet>`
   const taken = async (open: number, ...names: number[]) => (await mainSheet(await openList(await workbook({
-    'xl/workbook.xml': `<workbook><bookViews><workbookView activeTab="${open}"/></bookViews><sheets>${names.map((_, i) => `<sheet name="${i}" sheetId="${i + 1}" r:id="r${i}"/>`).join('')}</sheets></workbook>`,
+    'xl/workbook.xml': `<workbook><bookViews><workbookView${open ? ` activeTab="${open}"` : ''}/></bookViews><sheets>${names.map((_, i) => `<sheet name="${i}" sheetId="${i + 1}" r:id="r${i}"/>`).join('')}</sheets></workbook>`,
     'xl/_rels/workbook.xml.rels': `<Relationships>${names.map((_, i) => `<Relationship Id="r${i}" Target="worksheets/${i}.xml"/>`).join('')}</Relationships>`,
     ...Object.fromEntries(names.map((n, i) => [`xl/worksheets/${i}.xml`, sheet(n)])),
   })))).sheet.name
   assert.equal(await taken(1, 0, 6, 9), '1', 'last year is longer, but this year is open')
+  assert.equal(await taken(0, 5, 9), '0', 'Excel says nothing when the first one is open')
   assert.equal(await taken(0, 0, 6, 9), '2', 'the open one only says how to fill in the list')
   assert.equal(await taken(0, 2, 6, 9), '2', 'the open one is a short extra')
 })
@@ -325,4 +328,8 @@ test('the limit of a ZIP counts every file in it once, however often it is read'
   const back = openZip(new Uint8Array(await zip.finish().arrayBuffer()), 1000)
   for (let i = 0; i < 3; i++) assert.equal((await back.read('sheet1.xml'))!.length, 600)
   for (let i = 0; i < 2; i++) await assert.rejects(back.read('sheet2.xml'), { trouble: 'big' })
+  const photos = new ZipWriter()
+  await photos.add({ name: 'photo.png', data: new Uint8Array(600) })
+  const packed = new Uint8Array(await photos.finish().arrayBuffer())
+  await assert.rejects(openZip(packed, 500).read('photo.png'), { trouble: 'big' }) // a photo is not packed again
 })

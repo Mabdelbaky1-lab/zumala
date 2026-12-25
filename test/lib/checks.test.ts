@@ -68,6 +68,7 @@ test('each mistake is found once, at the right person and field', () => {
     [p => { delete p[4]!.number }, ['p5 number.missing number']],
     [p => { p[5]!.email = 'lina@example,com' }, ['p6 email.broken email']],
     [p => { p[5]!.email = 'lina.example.com' }, ['p6 email.broken email']],
+    [p => { p[5]!.email = 'lىna@example.com' }, ['p6 email.broken email']], // an Arabic letter in the middle
     [p => { p[5]!.email = 'lina@exmaple.com' }, ['p6 email.domain email']],
     [p => { p[5]!.email = p[0]!.email! }, ['p1 email.twice email ?', 'p6 email.twice email ?']],
     [p => { p[5]!.mobile = '0501234567'; p[0]!.mobile = '+966 50 123 4567' }, ['p1 mobile.twice mobile ?', 'p6 mobile.twice mobile ?']],

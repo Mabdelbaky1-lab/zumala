@@ -121,6 +121,9 @@ test('a certificate: its facts, its date, who signs it, and who gets one', () =>
     [SAMPLE_PEOPLE[0]!.nameAr, SAMPLE_PEOPLE[0]!.nameEn, SAMPLE_PEOPLE[0]!.titleEn])
   const typed = changeWords(settings, 'certificate', { signerEn: 'Somebody Else' })
   assert.equal(wordsOn(one(typed, 'certificate')).signerEn, 'Somebody Else')
+  const { officeAr: _, ...inEnglish } = office
+  const [certificate] = designsOf(settings, inEnglish, SAMPLE_PEOPLE, DAY).filter(({ kind }) => kind === 'certificate')
+  assert.match(wordsOn(certificate!, huda, inEnglish).beforeAr!, /Ghaima Shades/, 'no sentence without the name of the office')
 })
 
 test('the general manager signs, as long as nobody else is chosen', () => {
@@ -291,7 +294,7 @@ test('the sentence below the colour says what white letters on it look like', ()
 
 test('"Corners: Square, Rounded, Circle": the shape that a look has by itself is no change, and other changes of the photo stay', () => {
   const card = one(START, 'card', 'front'), greeting = one(START, 'greeting')
-  assert.deepEqual([cornersOf(card), cornersOf(greeting)], ['square', 'round'])
+  assert.deepEqual([cornersOf(card), cornersOf(greeting), cornersOf(one(START, 'card', 'back'))], ['square', 'round', undefined])
   const wider = changeParts(START, card, 'photo', { scale: 0.9 })
   const after = (['round', 'circle', 'square'] as const).map(shape => changeCorners(wider, card, shape))
   assert.deepEqual(after.map(settings => changeOf(settings, card, 'photo')), [
