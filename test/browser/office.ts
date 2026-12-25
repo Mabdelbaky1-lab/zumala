@@ -24,7 +24,7 @@ export const person = (id: string): Person => here.people.find(person => person.
 export async function useFonts(rules: string): Promise<void> {
   document.head.append(Object.assign(document.createElement('style'), { textContent: rules }))
   await loadFonts(true)
-  for (const { family, weight } of cutsOf(true)) for (const word of ['هدى', 'Huda', '0123'])
+  for (const { family, weight } of [...cutsOf(true), { family: 'Tahoma', weight: 400 }, { family: 'Tahoma', weight: 700 }]) for (const word of ['هدى', 'Huda', '0123'])
     if (!(await document.fonts.load(fontAt(family, weight), word)).length) throw new Error(`No font file has "${word}" in ${family}, ${weight}`)
 }
 

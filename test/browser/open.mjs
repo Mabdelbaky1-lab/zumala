@@ -10,8 +10,13 @@ async function fontRules() {
   const rules = await readFile(new URL('fonts.css', FONTS), 'utf8'), files = new Map()
   for (const [, name] of rules.matchAll(FILE)) files.set(name, (await readFile(new URL(name, FONTS))).toString('base64'))
   assert.ok(files.size >= 8, `only ${files.size} font files in fonts.css`)
-  return rules.replace(FILE, (_, name) => `url(data:font/woff2;base64,${files.get(name)})`)
+  const whole = rules.replace(FILE, (_, name) => `url(data:font/woff2;base64,${files.get(name)})`)
+  return whole + standIn(whole, 400, 'Tahoma') + standIn(whole, 700, 'Tahoma Bold')
 }
+
+/** A mail is set in Tahoma, which Windows and macOS have. A server with Linux may have no Arabic letters at all: there the ones of the project take its place. */
+const standIn = (rules, weight, local) =>
+  rules.split('\n').filter(rule => rule.includes("'Alyamama'")).map(rule => rule.replace("'Alyamama'", 'Tahoma').replace('400 900', weight).replace('src:', `src:local('${local}'),`)).join('\n')
 
 /** A page with window.proof, see proof.ts. how: for browser.page(). sample: what the check says about the list of the sample office. */
 export async function openProof(browser, how) {
