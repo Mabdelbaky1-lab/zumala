@@ -76,7 +76,8 @@ await onStage(async ({ open }) => {
   await page.click(field)
   await page.type('abc')
   await page.key('ArrowLeft', { shift: true })
-  await page.run(`draw(6, '', { way: 'div' })`)
+  // Chrome says "change" when it loses a field with typed text. Firefox and Safari say nothing, so here nobody hears of it.
+  await page.run(`addEventListener('change', event => event.stopPropagation(), { capture: true, once: true }); draw(6, '', { way: 'div' })`)
   assert.deepEqual(await page.run(look), ['abc', 2, 3, true, 'c6', ''], 'and then text and selection move on into the new field')
   await wait(500)
   assert.deepEqual(await page.run('told.splice(0)'), [[5, 'abc']], 'the store hears of it, although the field in which it was typed is gone')
