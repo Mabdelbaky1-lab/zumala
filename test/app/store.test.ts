@@ -129,6 +129,23 @@ test('somebody is always chosen as long as there is a list', () => {
   assert.deepEqual(shown, ['p3', 'p1', '', 'p4'], 'the next one, the last one when there is no next one, nobody, and the first name of a new list')
 })
 
+test('the list of another office begins with its first person', async () => {
+  const store = opened(), ways: [string, () => unknown][] = [
+    ['the first own list', () => store.change({ people: OWN.people, office: OWN.office, sample: false })],
+    ['back to the sample', () => store.undo()],
+    ['forward again', () => store.redo()],
+    ['a saved file', () => store.open(OWN_FILE, new Map())],
+  ]
+  for (const [what, act] of ways) {
+    store.show({ person: 'p2' })
+    await act()
+    assert.equal(store.view.person, 'p1', `${what}: number 2 of one list is somebody else than number 2 of the other`)
+  }
+  store.show({ person: 'p2' })
+  store.change({ people: withPerson(store, 'p2', { nameEn: 'Tomas' }) })
+  assert.equal(store.view.person, 'p2', 'the same list, and the same person')
+})
+
 test('one changed person means one new layout', () => {
   const store = opened(), before = new Map(store.doc.people.map(({ id }) => [id, pagesOf(store, id)]))
   const fresh = (): string[] => store.doc.people.filter(({ id }) => pagesOf(store, id).some((page, i) => page !== before.get(id)![i])).map(({ id }) => id)
@@ -204,7 +221,7 @@ const fonts: string[] = []
 Object.assign(URL, { createObjectURL: (file: Blob) => file.type, revokeObjectURL: () => {} })
 Object.assign(globalThis, {
   ImageData: class {},
-  Image: class { src = ''; naturalWidth = 480; naturalHeight = 600; decode = async () => { if (this.src === 'broken') throw new Error('no picture') } },
+  Image: class { naturalWidth = 480; naturalHeight = 600; onload = (): void => {}; onerror = (): void => {}; set src(kind: string) { queueMicrotask(() => (kind === 'broken' ? this.onerror() : this.onload())) } },
   document: {
     fonts: { load: async (font: string) => { await pause(); fonts.push(font) } },
     createElement() {

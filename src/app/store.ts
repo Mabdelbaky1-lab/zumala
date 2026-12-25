@@ -49,11 +49,12 @@ export function createStore(start: { doc: Doc; view: View; pictures: Pictures },
     last = { places, at }
   }
 
-  /** another: the list of another office. What was remarked about the old one says nothing about it. */
+  /** another: the list of another office. What was remarked about the old one says nothing about it, and its number 2 is somebody else. */
   function become(next: Doc, another = false): void {
     const { person } = view, place = doc.people.findIndex(({ id }) => id === person)
     doc = next
-    if (!doc.people.some(({ id }) => id === person)) view = { ...view, person: (doc.people[Math.max(place, 0)] ?? doc.people.at(-1))?.id ?? '' } // the neighbour of somebody who left
+    const chosen = another ? doc.people[0] : doc.people.find(({ id }) => id === person) ?? doc.people[Math.max(place, 0)] ?? doc.people.at(-1) // or the neighbour of somebody who left
+    if (chosen?.id !== person) view = { ...view, person: chosen?.id ?? '' }
     if (another) checkAtOnce()
     else void check()
     news('doc')
