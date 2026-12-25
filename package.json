@@ -17,7 +17,7 @@
     "names": "node test/browser/names.mjs",
     "words": "node test/browser/words.mjs",
     "danger": "node test/browser/danger.mjs",
-    "screens": "node tools/run.mjs test/browser/store.mjs test/browser/frame.mjs test/browser/desk.mjs test/browser/more.mjs test/browser/staff.mjs test/browser/folders.mjs test/browser/ends.mjs",
+    "screens": "node tools/run.mjs test/browser/driver.mjs test/browser/store.mjs test/browser/frame.mjs test/browser/desk.mjs test/browser/more.mjs test/browser/staff.mjs test/browser/folders.mjs test/browser/ends.mjs",
     "path": "node test/whole/path.mjs",
     "offline": "node test/whole/offline.mjs",
     "audit": "node test/whole/audit.mjs",
