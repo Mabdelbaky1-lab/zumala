@@ -531,13 +531,13 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 **Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. A photo from a phone loses the note of the place where it was taken. The same check finds 209 places when one rule after the other is taken away.
 
-**Words, `npm run words`.** 7,768 texts in the program, everything that the page shows, 2,392 texts on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
+**Words, `npm run words`.** About 7,800 texts in the program, everything that the page shows, 2,392 texts on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
 
 **The files, `node test/browser/folders.mjs`.** Everything for five difficult people is there, in the right size, under names that Windows and macOS accept, in Chrome and in the engine of Safari. The sizes that are told before the download are right within 12 %. Seven logos lose their white box and their margin, and keep their colours. The programs of macOS open the ZIP, the PDF (cards of 53.98 × 85.60 mm with 3 mm around them), the pictures and the Excel file, and Python reads the ZIP too.
 
 **The page for everyone, `node test/browser/everyone.mjs`.** A name is found in both languages and in other spellings, the copied signature is the one of the office letter by letter, the saved greeting pixel by pixel. After the last day the greeting is gone. The page asks nobody for anything, and the browser stops it when it is made to try. With the functions of an iPhone of 2022 it is the same page, and an older one gets a sentence.
 
-**Without a browser, `npm test`.** About 300 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
+**Without a browser, `npm test`.** More than 300 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
 
 **Speed, `npm run measure`.** The slowest step decides how a page feels, so the longest moment without an answer is measured too:
 
