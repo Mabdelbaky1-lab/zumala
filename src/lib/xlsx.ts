@@ -63,14 +63,18 @@ const signs = (text: string): string =>
 
 // ---- numbers: a cell holds 501234567, and its format says that people see 0501234567
 
-type Format = { show(value: number): string }
-const asIs: Format = { show: n => (Number.isInteger(n) ? n.toFixed(0) : String(+n.toPrecision(15))) }
+type Format = (value: number, from1904: boolean) => string // some old files from a Mac count their days from 1904
+const asIs: Format = n => (Number.isInteger(n) ? n.toFixed(0) : String(+n.toPrecision(15)))
+const asDate: Format = (days, from1904) => {
+  const date = new Date(Date.UTC(1899, 11, 30) + (days + (from1904 ? 1462 : 0)) * 86_400_000)
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
+}
 
 function formatOf(id: number, code: string): Format {
   const zeros = /^(?:"([^"]*)"|\\(.))?([#0]*?)(0+[#0]*)$/.exec(code) // 0000, #0000, "0"000000000, \+000
-  if (zeros) return { show: n => (zeros[1] ?? zeros[2] ?? '') + asIs.show(n).padStart(zeros[4]!.length, '0') }
-  const date = (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || /[ymd]/i.test(code.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, ''))
-  return date ? { show: n => 'date:' + n } : asIs
+  if (zeros) return (n, from1904) => (zeros[1] ?? zeros[2] ?? '') + asIs(n, from1904).padStart(zeros[4]!.length, '0')
+  const isDate = (id >= 14 && id <= 22) || (id >= 45 && id <= 47) || /[ymd]/i.test(code.replace(/"[^"]*"|\\.|\[[^\]]*\]/g, ''))
+  return isDate ? asDate : asIs
 }
 
 async function cellFormats(zip: Zip): Promise<Format[]> {
@@ -85,11 +89,6 @@ async function cellFormats(zip: Zip): Promise<Format[]> {
     }
   }
   return formats
-}
-
-function dateOf(days: number, from1904: boolean): string {
-  const date = new Date(Date.UTC(1899, 11, 30) + (days + (from1904 ? 1462 : 0)) * 86_400_000)
-  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
 }
 
 // ---- one sheet
@@ -134,8 +133,8 @@ function valueOf(value: string, type: string, texts: string[], format: Format, f
   if (type === 'e') return '' // #N/A from a broken formula is nothing that belongs on a card
   if (type === 'b') return value === '1' ? 'TRUE' : 'FALSE'
   if (type === 'd') return value.slice(0, 10)
-  const number = Number(value), shown = Number.isFinite(number) && value.trim() ? format.show(number) : value
-  return shown.startsWith('date:') ? dateOf(number, from1904) : shown
+  const number = Number(value)
+  return Number.isFinite(number) && value.trim() ? format(number, from1904) : value
 }
 
 /** "AB12" is column 27. */

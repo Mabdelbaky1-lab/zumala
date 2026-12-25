@@ -1,3 +1,4 @@
+// Every way in which a list can arrive: old and new encodings, garbled letters, separators, Excel files, and files that harm.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { decode, isGarbled, mend } from '../../src/lib/decode.ts'
@@ -165,6 +166,18 @@ test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hid
   assert.deepEqual([everything.rows.length, everything.rows[2], everything.hiddenRows], [5, ['هدى الحربي\r', '', '', ''], 0])
   assert.deepEqual(list.sheets.map(s => [s.name, s.hidden]), [['الموظفون', false], ['Old', true]])
   assert.deepEqual((await list.sheets[1]!.read()).rows, [['1']])
+})
+
+test('Excel: only its format tells a date from a number', async () => {
+  const shown = async (value: number, format: string, book = '') => (await read(await workbook({
+    'xl/workbook.xml': `<workbook>${book}<sheets><sheet name="A" sheetId="1"/></sheets></workbook>`,
+    'xl/styles.xml': `<styleSheet><numFmts><numFmt numFmtId="164" formatCode="${format}"/></numFmts><cellXfs><xf numFmtId="164"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml': `<worksheet><sheetData><row><c><v>${value}</v></c></row></sheetData></worksheet>`,
+  }))).rows[0]![0]
+  assert.equal(await shown(45210, 'dd/mm/yyyy'), '2023-10-11')
+  assert.equal(await shown(45210, '[$-ar-SA]d mmmm yyyy;@'), '2023-10-11')
+  assert.equal(await shown(45210, '0 &quot;days&quot;'), '45210', 'letters in quotes are only words')
+  assert.equal(await shown(43748, 'dd/mm/yyyy', '<workbookPr date1904="1"/>'), '2023-10-11', 'an old file from a Mac')
 })
 
 test('several sheets: the one that is open wins over a longer old one, but not when it holds no names or only a few', async () => {
