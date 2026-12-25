@@ -1,6 +1,6 @@
 // Builds with Node alone. Our files use only two forms of import and export, so 40 lines replace a bundler.
 //   node tools/build.mjs     writes dist/core.js, dist/everyone.js and dist/proof.html
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { stripTypeScriptTypes } from 'node:module'
 
 const root = new URL('../', import.meta.url)
@@ -35,12 +35,21 @@ export async function everyoneParts() {
   return { script: `(() => {${(await bundle('src/lib/everyone-page.ts')).code}\n})()`, style }
 }
 
+/** The page for the tests of the library, made fresh, with its address. It lies in a folder of its own, because dist/ is what goes public. */
+export async function proofPage() {
+  const folder = new URL('dist-proof/', root), page = new URL('proof.html', folder), fresh = new URL(`proof-${process.pid}.html`, folder) // under a name of its own until it is complete: another test may open the page at the same moment
+  const { code } = await bundle('test/browser/proof.ts')
+  await mkdir(folder, { recursive: true })
+  await writeFile(fresh, `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Proof</title>\n<body style="margin:0">\n<script>window.PARTS = ${JSON.stringify(await everyoneParts()).replaceAll('</', '<\\/')}</script>\n<script>${code}</script>\n`)
+  await rename(fresh, page)
+  return page.href
+}
+
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   await mkdir(new URL('dist/', root), { recursive: true })
   const write = (name, text) => writeFile(new URL('dist/' + name, root), text).then(() => console.log(`dist/${name}  ${Math.round(Buffer.byteLength(text) / 1024)} KB`))
   const core = await bundle('src/lib/index.ts'), parts = `export default ${JSON.stringify(await everyoneParts())}\n`
   await write('core.js', `${core.code}\nexport const { ${core.code.match(/return \{ ([^}]*) \}\n\}\)\(\)$/)[1].replace(/: [^,]+/g, '')} } = ${core.last}\n`)
   await write('everyone.js', parts)
-  const proof = await bundle('test/browser/proof.ts')
-  await write('proof.html', `<!DOCTYPE html>\n<meta charset="utf-8">\n<title>Proof</title>\n<body style="margin:0">\n<script>window.PARTS = ${JSON.stringify(await everyoneParts()).replaceAll('</', '<\\/')}</script>\n<script>${proof.code}</script>\n`)
+  await write('proof.html', await readFile(new URL(await proofPage()), 'utf8')) // until every test asks for proofPage()
 }
