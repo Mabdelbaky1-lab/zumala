@@ -32,7 +32,7 @@ export function openZip(bytes: Uint8Array, mostBytes = MOST_BYTES): Zip {
   const count = view.getUint16(end + 10, true)
   if (count > MOST_FILES) throw new ListError('big')
 
-  const files = new Map<string, { at: number; size: number; method: number }>()
+  const files = new Map<string, { at: number; size: number; method: number; counted: number }>()
   let at = view.getUint32(end + 16, true), budget = mostBytes
   for (let i = 0; i < count; i++) {
     if (at + 46 > bytes.length || view.getUint32(at, true) !== CENTRAL) throw new ListError('broken')
@@ -40,7 +40,7 @@ export function openZip(bytes: Uint8Array, mostBytes = MOST_BYTES): Zip {
     const nameLength = view.getUint16(at + 28, true)
     const name = new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + nameLength))
     files.set(name.replaceAll('\\', '/'), {
-      method: view.getUint16(at + 10, true), size: view.getUint32(at + 20, true), at: view.getUint32(at + 42, true),
+      method: view.getUint16(at + 10, true), size: view.getUint32(at + 20, true), at: view.getUint32(at + 42, true), counted: 0,
     })
     at += 46 + nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true)
   }
@@ -53,8 +53,9 @@ export function openZip(bytes: Uint8Array, mostBytes = MOST_BYTES): Zip {
     if (start + file.size > bytes.length) throw new ListError('broken')
     const packed = bytes.subarray(start, start + file.size)
     if (file.method !== STORED && file.method !== DEFLATED) throw new ListError('broken')
-    const data = file.method === STORED ? packed : await unpack(packed, budget)
-    budget -= data.length
+    const data = file.method === STORED ? packed : await unpack(packed, budget + file.counted)
+    budget -= data.length - file.counted // a sheet that is read again, now with its hidden rows, counts once
+    file.counted = data.length
     if (budget < 0) throw new ListError('big')
     return data
   }

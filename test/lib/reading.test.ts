@@ -250,3 +250,11 @@ test('ZIP: Arabic names, right check sums', async () => {
   assert.equal(new TextDecoder().decode(await back.read(back.names[0]!)), 'نص'.repeat(500))
   assert.deepEqual([...(await back.read(back.names[1]!))!], [1, 2, 3])
 })
+
+test('the limit of a ZIP counts every file in it once, however often it is read', async () => {
+  const zip = new ZipWriter()
+  for (const name of ['sheet1.xml', 'sheet2.xml']) await zip.add({ name, data: ' '.repeat(600) })
+  const back = openZip(new Uint8Array(await zip.finish().arrayBuffer()), 1000)
+  for (let i = 0; i < 3; i++) assert.equal((await back.read('sheet1.xml'))!.length, 600)
+  for (let i = 0; i < 2; i++) await assert.rejects(back.read('sheet2.xml'), { trouble: 'big' })
+})
