@@ -153,9 +153,9 @@ const LONGEST = 1000 // enough for a photo of 40 mm at 600 dpi
  * they were taken. ours: a picture out of a project file, which has been through this already. Throws if it is no picture.
  */
 export async function loadPicture(file: Blob, ours = false): Promise<Loaded> {
-  const image = await imageOf(file), w = image.naturalWidth || LONGEST, h = image.naturalHeight || LONGEST
+  const image = await imageOf(await forCanvas(file)), w = image.naturalWidth || LONGEST, h = image.naturalHeight || LONGEST
   if (ours && Math.max(w, h) <= LONGEST) return { image, w, h, file }
-  const pen = await drawnOnce(image, file), size = { w: pen.canvas.width, h: pen.canvas.height }
+  const pen = drawnOnce(image, file), size = { w: pen.canvas.width, h: pen.canvas.height }
   const saved = await blobOf(pen.canvas, isSolid(pen) ? 'image/jpeg' : 'image/png')
   pen.canvas.width = pen.canvas.height = 0
   return { image: await imageOf(saved), ...size, file: saved }
@@ -163,7 +163,7 @@ export async function loadPicture(file: Blob, ours = false): Promise<Loaded> {
 
 /** A logo loses its white box and its margin and shows its colours. What is saved is the whole picture, so it is read the same way next time. */
 export async function loadLogo(file: Blob, ours = false): Promise<Loaded & { logo: Logo }> {
-  const pen = await drawnOnce(await imageOf(file), file), logo = readLogo(pen.getImageData(0, 0, pen.canvas.width, pen.canvas.height)), image = canvasOf(logo.own)
+  const pen = drawnOnce(await imageOf(await forCanvas(file)), file), logo = readLogo(pen.getImageData(0, 0, pen.canvas.width, pen.canvas.height)), image = canvasOf(logo.own)
   return { image, w: image.width, h: image.height, file: ours ? file : await blobOf(pen.canvas), pale: logo.pale, logo, inks: new Map() }
 }
 
@@ -175,12 +175,19 @@ export async function loadMade(file: Blob): Promise<Loaded> {
 }
 
 /** A drawing made of lines (SVG) has no size of its own and becomes as large as we ever need it. */
-async function drawnOnce(image: HTMLImageElement, file: Blob): Promise<CanvasRenderingContext2D> {
+function drawnOnce(image: HTMLImageElement, file: Blob): CanvasRenderingContext2D {
   const w = image.naturalWidth || LONGEST, h = image.naturalHeight || LONGEST, k = LONGEST / Math.max(w, h)
-  const scale = (await file.slice(0, 1000).text()).includes('<svg') ? k : Math.min(1, k), pen = penFor(w * scale, h * scale)
+  const scale = isDrawing(file) ? k : Math.min(1, k), pen = penFor(w * scale, h * scale)
   pen.drawImage(image, 0, 0, pen.canvas.width, pen.canvas.height)
   URL.revokeObjectURL(image.src)
   return pen
+}
+
+const isDrawing = (file: Blob): boolean => file.type.startsWith('image/svg')
+/** Illustrator puts an element into its drawings that only Illustrator reads. A browser shows such a drawing, but refuses to save anything that was made from it. So that element goes. */
+async function forCanvas(file: Blob): Promise<Blob> {
+  const [start = '', ...parts] = isDrawing(file) ? (await file.text()).split('<foreignObject') : []
+  return parts.length ? new Blob([start, ...parts.map(part => part.replace(/^[^>]*?(\/>|>[\s\S]*?<\/foreignObject>)/, ''))], { type: file.type }) : file
 }
 
 /**

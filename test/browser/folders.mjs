@@ -20,7 +20,7 @@ const bytesOf = file => new Uint8Array(Buffer.from(file, 'base64')), sizeOf = pn
 
 /** What the page has to see in the logos of test/files: what lies behind the sign, its colours, and its size without the margin. */
 const TEAL = '#0f5c5a', SUN = '#e08a2c', LOGOS = {
-  'two-colours.svg': { ground: 'clear', colours: [TEAL, SUN], size: [1000, 665] }, 'with-name.svg': { ground: 'clear', colours: [TEAL, SUN], size: [982, 251] },
+  'two-colours.svg': { ground: 'clear', colours: [TEAL, SUN], size: [1000, 665] }, 'from-illustrator.svg': { ground: 'clear', colours: [TEAL, SUN], size: [1000, 665] }, 'with-name.svg': { ground: 'clear', colours: [TEAL, SUN], size: [982, 251] },
   'white-box.jpg': { ground: 'box', colours: [TEAL, SUN], size: [400, 266] }, 'white.png': { ground: 'clear', pale: true, colours: [], size: [600, 399] },
   'on-a-square.png': { ground: 'tile', colours: [TEAL], size: [600, 600] }, 'photo-of-a-sign.jpg': { ground: 'busy', colours: [], size: [900, 600] },
 }

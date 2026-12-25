@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+	<!ENTITY ns_0 "http://ns.adobe.com/Extensibility/1.0/">
+	<!ENTITY ns_1 "http://ns.adobe.com/AdobeIllustrator/1.0/">
+	<!ENTITY ns_2 "http://ns.adobe.com/Graphs/1.0/">
+	<!ENTITY ns_3 "http://ns.adobe.com/Variables/1.0/">
+	<!ENTITY ns_4 "http://ns.adobe.com/ImageReplacement/1.0/">
+	<!ENTITY ns_5 "http://ns.adobe.com/SaveForWeb/1.0/">
+	<!ENTITY ns_6 "http://ns.adobe.com/GenericCustomNamespace/1.0/">
+	<!ENTITY ns_7 "http://ns.adobe.com/AdobeSVGViewerExtensions/1.0/">
+	<!ENTITY ns_8 "http://ns.adobe.com/XPath/1.0/">
+	<!ENTITY ns_9 "http://ns.adobe.com/Flows/1.0/">
+	<!ENTITY ns_10 "http://ns.adobe.com/Workspace/1.0/">
+	<!ENTITY ns_11 "http://ns.adobe.com/Dictionary/1.0/">
+]>
+<svg version="1.1" xmlns:i="&ns_1;" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="200px" height="152px" viewBox="0 0 200 152" enable-background="new 0 0 200 152" xml:space="preserve">
+<switch>
+	<foreignObject requiredExtensions="&ns_1;" x="0" y="0" width="1" height="1">
+		<i:pgfRef xlink:href="#pgf"></i:pgfRef>
+	</foreignObject>
+	<g i:extraneous="self"><circle cx="130" cy="44" r="26" fill="#e08a2c"/><path d="M0 130C40 60 70 60 104 104C128 72 156 74 200 130Z" fill="#0f5c5a"/><path d="M0 146H200" stroke="#0f5c5a" stroke-width="10"/></g>
+</switch>
+<i:pgf id="pgf"></i:pgf>
+</svg>
