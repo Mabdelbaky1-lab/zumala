@@ -31,7 +31,7 @@ export const FIELD_NAMES: Record<Field | 'logo' | Kind, Both> = {
 }
 
 const PARTS: Record<string, Both> = {
-  ground: both('الخلفية', 'Background'), plate: both('الخلفية', 'Background'), scene: both('المشهد', 'Picture'), cloth: both('النقش', 'Pattern'), lines: both('النقش', 'Pattern'), sign: both('رمز المناسبة', 'Sign of the day'),
+  ground: both('الخلفية', 'Background'), plate: both('الخلفية', 'Background'), scene: both('المشهد', 'Picture'), picture: both('الرسمة', 'Drawing'), cloth: both('النقش', 'Pattern'), lines: both('النقش', 'Pattern'), sign: both('رمز المناسبة', 'Sign of the day'),
   band: both('الاسم بالسدو', 'Woven name'), strip: both('الاسم بالسدو', 'Woven name'), edge: both('الحافة', 'Edge'), axis: both('الخط الفاصل', 'Dividing line'), rule: both('الخط الفاصل', 'Dividing line'), tile: both('مربع الحرف', 'Letter tile'),
   name: both('الاسم', 'Name'), first: both('الاسم الأول', 'First name'), rest: both('بقية الاسم', 'Rest of the name'), initial: both('الحرف الأول', 'First letter'), title: both('المسمى الوظيفي', 'Job title'), dept: both('الإدارة', 'Department'),
   office: both('اسم الجهة', 'Company name'), nameplate: both('اسم الجهة', 'Company name'), mark: both('حرف الجهة', 'Company letter'), address: both('العنوان', 'Address'), officePhone: both('هاتف المكتب', 'Office phone'), web: both('الموقع الإلكتروني', 'Web address'),

@@ -3,16 +3,18 @@ import { contrast, signOn, threads, warmed, type Palette } from './colour.ts'
 import type { Layer } from './design.ts'
 import type { Occasion } from './occasions.ts'
 import type { Box, Mark } from './page.ts'
+import { picture } from './picture.ts'
 import { daySign, lines, scene } from './scene.ts'
 import { bare, hasArabic, splitName } from './text.ts'
 import { letters, weave, wovenSign, type Sign } from './weave.ts'
 
 export function draw(layer: Layer & { kind: 'drawing' }, box: Box, of: string, colours: string[] | undefined, palette: Palette, day: Occasion = 'fitr'): Mark[] {
-  const own = colours ?? threads(palette)
+  const own = colours ?? threads(palette), floor = box.h * (box.h > box.w * 1.3 ? 0.771 : 0.805)
   switch (layer.draw) {
     case 'band': return weave(bare(of), box, own, layer)
     case 'cloth': return cloth(box, bare(of), SIGNS[day], own)
-    case 'scene': return scene(day, box, box.y + box.h * (box.h > box.w * 1.3 ? 0.771 : 0.805), warmed(palette))
+    case 'scene': return scene(day, box, floor, warmed(palette))
+    case 'picture': return picture(day, box, floor, warmed(palette))
     case 'sign': return daySign(day, box, own[1] ? signOn(palette, own[1], own[0]) : own[0]!, own[1] ?? own[0]!)
     case 'lines': return lines(box, of, own[0]!, layer.sides === 1 ? 2.2 : 3.1, 0.24)
     case 'strip': return [] // made of table cells, see below

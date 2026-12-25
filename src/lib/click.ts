@@ -47,7 +47,7 @@ export function offers({ kind, layers }: Pick<Look, 'kind' | 'layers'>, id: stri
     case 'picture': return [...moves, ...(layer.from === 'logo' ? ['colour' as const] : []), 'off']
     case 'code': return [...moves, 'colour', 'off']
     case 'drawing': // a woven band takes its threads from the colour of the office
-      return layer.draw === 'scene' ? [] : layer.draw === 'sign' ? [...moves, 'colour', 'off'] : layer.draw === 'lines' && layer.colors ? ['colour', 'off'] : ['off']
+      return layer.draw === 'scene' || layer.draw === 'picture' ? [] : layer.draw === 'sign' ? [...moves, 'colour', 'off'] : layer.draw === 'lines' && layer.colors ? ['colour', 'off'] : ['off']
     case 'shape': case 'outline': return ['colour', 'off']
   }
 }

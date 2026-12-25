@@ -52,6 +52,7 @@ test('the panel: what comes from the list is changed in the list, what is said o
   assert.match(of('card', 'letter', 'back', 'markAr'), /words/)
   assert.match(of('card', 'letter', 'front', 'initialAr'), /list/)
   assert.deepEqual([of('card', 'axis', 'front', 'band'), of('card', 'axis', 'front', 'lines')], ['off', 'colour off'])
+  assert.deepEqual([of('greeting', 'scene', 'square', 'scene'), of('greeting', 'picture', 'square', 'picture')], ['', ''], 'the picture of the day is the greeting itself')
 })
 
 test('one name, one part: no look keeps two different things under the same name', () => {

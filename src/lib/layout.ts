@@ -7,6 +7,7 @@ import { groupBy } from './groups.ts'
 import { linkFor } from './html.ts'
 import { SAFE, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
 import { versionFor, type Detail, type Details, type Version } from './person.ts'
+import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
 import { lift, roomAt } from './scene.ts'
 import { behind, colourAt } from './seen.ts'
@@ -239,8 +240,9 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
 
 /** Words in the picture of a day go where the picture has room, and are never wider than that. No word leaves the safe area. Gives how far the lower edge of it held the box back. */
 function findRoom(layer: Layer & { kind: 'text' }, box: Box, { kind, day, w, h }: Design): number {
-  if (layer.sky && day) {
-    const tall = h > w * 1.3
+  const tall = h > w * 1.3
+  if (layer.sky === 'picture' && day) box.y += SPOT[day][tall ? 1 : 0] * w
+  if (layer.sky === 'scene' && day) {
     box.y += lift(day, tall) * w
     const most = roomAt(day, tall, (box.y + box.h / 2) / w) * w
     if (box.w > most) { box.x += (box.w - most) / 2; box.w = most }

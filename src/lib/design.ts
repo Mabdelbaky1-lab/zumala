@@ -5,6 +5,7 @@ import { palette, type Colour, type Palette } from './colour.ts'
 import type { Occasion } from './occasions.ts'
 import type { Box, Mark } from './page.ts'
 import { FIELDS, type Detail, type Field, type Person, type Version } from './person.ts'
+import { tone } from './picture.ts'
 import { daylight } from './scene.ts'
 import { cleanLines, type Both } from './text.ts'
 import type { Face } from './type.ts'
@@ -23,7 +24,7 @@ export type Phrases = Partial<Record<Phrase, string>>
 export type Words = (string | { field: Detail | Phrase })[]
 
 /** Drawings that are made from a name, a day or a colour. draw.ts knows them all. */
-export type Drawing = 'band' | 'cloth' | 'scene' | 'sign' | 'strip' | 'lines'
+export type Drawing = 'band' | 'cloth' | 'scene' | 'picture' | 'sign' | 'strip' | 'lines'
 
 export type Layer = {
   id: string         // layers with one id are one part for the person who changes it: the photo is the photo in every language
@@ -37,7 +38,7 @@ export type Layer = {
       stand?: 'top' | 'middle' | 'bottom'    // top: the first line stands on one height in both languages
       min?: number                           // the smallest size that still looks right, as a share of the size
       oneLine?: boolean | number             // made for one line: rather a little smaller than broken. A number: down to this share of the size
-      sky?: boolean                          // stands in the free part of the picture of the day
+      sky?: 'scene' | 'picture'              // stands in the free part of this drawing, which is another one every day
       link?: Detail                          // carries the address of this detail
       spacing?: number }                     // between letters, in em. Arabic letters are joined, so they never get any.
   | { kind: 'shape'; fill: Colour; to?: Colour; radius?: number; stretch?: boolean } // to: fades into this colour. stretch: grows with what stands on it, in a signature
@@ -85,7 +86,8 @@ export function dress(look: Look, { colour, second, version = 'both', changes = 
   const greeting = look.kind === 'greeting', colours = greeting && dayColours ? palette(DAYS[day].colour, DAYS[day].spark) : palette(colour, second)
   const start = greeting ? greetingWords(day) : look.kind === 'card' ? FOUND : look.kind === 'poster' ? CLOTH : usual
   const own = Object.fromEntries(Object.entries(texts).map(([phrase, text]) => [phrase, cleanLines(text ?? '')]))
-  return { ...changed(look, changes), version, hand, plate, ...(only && { only }), texts: { ...start, ...own }, ...(greeting ? { day, colours: daylight(day, colours) } : { colours }) }
+  const sky = look.layers.some(layer => layer.kind === 'drawing' && layer.draw === 'picture') ? tone : daylight
+  return { ...changed(look, changes), version, hand, plate, ...(only && { only }), texts: { ...start, ...own }, ...(greeting ? { day, colours: sky(day, colours) } : { colours }) }
 }
 
 /** The design for one person: the name of somebody who wants it so gets smaller letters on the card instead of a second line. */

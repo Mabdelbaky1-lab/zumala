@@ -99,8 +99,10 @@ test('since the last download: who needs which piece again', () => {
   assert.deepEqual(again({ ...START, certificate: { ...START.certificate, people: ['p2'] } }), ['', '', ''], 'a certificate is for a few')
   assert.deepEqual(again({ ...START, changes: { [front]: {} } }), ['', '', ''], 'a change that was taken back')
   assert.deepEqual(again({ ...START, changes: { [front]: { nameAr: { scale: 1.1 } } } }), ['', 'all', ''])
-  assert.deepEqual(again({ ...START, colour: '#b3203d' }), ['all', 'all', ''], 'with another colour everybody needs a new signature and card, but this greeting is in the colours of the day')
-  assert.deepEqual(again({ ...START, greeting: { ...START.greeting, look: 'cloth' } }), ['', '', 'all'])
+  assert.deepEqual(again({ ...START, colour: '#b3203d' }), ['all', 'all', 'all'], 'with another colour everybody needs everything again')
+  const scene = { ...START, greeting: { ...START.greeting, look: 'scene' } }
+  assert.deepEqual(again(scene), ['', '', 'all'])
+  assert.deepEqual(newSince(job({ ...scene, colour: '#b3203d' }), givenNow(job(scene), PIECES, {}, DAY)).greeting, [], 'but the scene has the colours of the day')
   assert.deepEqual(again(START, people, SAMPLE_OFFICE, '2027-03-01'), ['', '', 'all'], 'the next occasion: a new greeting for everybody, but nobody has to print a card')
   assert.deepEqual(again(START, people, { ...SAMPLE_OFFICE, officePhone: '+966 00 123 4599' }), ['', 'all', ''], 'the office phone stands on the back of the card only')
   assert.deepEqual(again(START, with2({ mobile: '+966 00 123 4599' })), ['p2', '', ''], 'a new mobile number is on the signature only')

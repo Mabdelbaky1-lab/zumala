@@ -14,7 +14,7 @@ const WEAVE = { ar: 'السدو', en: 'Weave' }, AXIS = { ar: 'المحور', en
 export const LOOKS: Record<Exclude<Kind, 'poster'>, Offered[]> = {
   signature: offer(SIGNATURES, { weave: WEAVE, axis: AXIS, letter: LETTER }),
   card: offer(CARDS, { weave: WEAVE, axis: AXIS, letter: LETTER }),
-  greeting: offer(GREETINGS, { scene: { ar: 'المشهد', en: 'Scene' }, cloth: { ar: 'النسيج', en: 'Cloth' }, words: { ar: 'الكلمة', en: 'Words' } }),
+  greeting: offer(GREETINGS, { cloth: { ar: 'النسيج', en: 'Cloth' }, picture: { ar: 'الرسمة', en: 'Drawing' }, scene: { ar: 'المشهد', en: 'Scene' }, words: { ar: 'الكلمات', en: 'Words' } }),
   certificate: offer(CERTIFICATES, { weave: WEAVE, axis: AXIS }),
 }
 

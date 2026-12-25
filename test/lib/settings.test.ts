@@ -22,8 +22,9 @@ const one = (settings: Settings, kind: Kind, part?: Design['part'], from = DAY) 
 const wordsOn = (design: Design, person: Person = huda, of = office) => Object.fromEntries(textsOf(layout(design, detailsOf(person, of), paper)).map(({ id, lines }) => [id, lines.map(line => line.text).join(' ')]))
 
 test('the first second: five finished pages for the sample, in both languages', () => {
-  assert.deepEqual(designs(START).map(({ kind, id, part, version }) => [kind, id, part, version].join(' ')), ['signature weave  both', 'card weave front both', 'card weave back both', 'greeting scene square both', 'greeting scene upright both', 'certificate weave  both'])
-  assert.deepEqual(KINDS.map(kind => LOOKS[kind].length), [3, 3, 3, 2])
+  assert.deepEqual(designs(START).map(({ kind, id, part, version }) => [kind, id, part, version].join(' ')), ['signature weave  both', 'card weave front both', 'card weave back both', 'greeting cloth square both', 'greeting cloth upright both', 'certificate weave  both'])
+  assert.deepEqual(KINDS.map(kind => LOOKS[kind].map(({ name }) => name.en).join()), ['Weave,Axis,Letter', 'Weave,Axis,Letter', 'Cloth,Drawing,Scene,Words', 'Weave,Axis'])
+  assert.deepEqual(LOOKS.greeting.map(({ name }) => name.ar), ['النسيج', 'الرسمة', 'المشهد', 'الكلمات'])
   for (const kind of KINDS) for (const { id } of LOOKS[kind]) assert.equal(one({ ...START, [kind]: { ...START[kind], look: id } }, kind).id, id)
   assert.deepEqual(fieldsIn(designs(START)).sort(), ['email', 'mobile', 'nameAr', 'nameEn', 'number', 'phone', 'photo', 'titleAr', 'titleEn'])
 })
@@ -33,12 +34,12 @@ test('a look that no longer exists becomes the first one, so an old file still o
 })
 
 test('one change holds for everybody, for both shapes of a greeting, and only for this look', () => {
-  const [square, upright, other] = [one(START, 'greeting', 'square'), one(START, 'greeting', 'upright'), one({ ...START, greeting: { ...START.greeting, look: 'cloth' } }, 'greeting')], page = layout(square!, detailsOf(huda, office), paper), panel = panelFor(square!, page, 'greetingAr')!
+  const [square, upright, other] = [one(START, 'greeting', 'square'), one(START, 'greeting', 'upright'), one({ ...START, greeting: { ...START.greeting, look: 'scene' } }, 'greeting')], page = layout(square!, detailsOf(huda, office), paper), panel = panelFor(square!, page, 'greetingAr')!
   const settings = changeParts(START, square!, 'greetingAr', resized(panel, {}, panel.size * 0.8))
   assert.deepEqual([changeOf(settings, square!, 'greetingAr'), changeOf(settings, upright!, 'greetingAr'), changeOf(settings, other!, 'greetingAr')], [{ scale: 0.8 }, { scale: 0.8 }, undefined])
   const size = (made: Design, person: Person) => textsOf(layout(made, detailsOf(person, office), paper)).find(({ id }) => id === 'greetingAr')!.size
   for (const person of SAMPLE_PEOPLE.filter(({ nameAr }) => nameAr)) assert.ok(Math.abs(size(one(settings, 'greeting', 'square'), person) / size(square!, person) - 0.8) < 1e-9, person.nameEn)
-  assert.deepEqual(changeParts(settings, square!, 'greetingAr').changes['greeting.scene'], {}, 'as designed again')
+  assert.deepEqual(changeParts(settings, square!, 'greetingAr').changes['greeting.cloth'], {}, 'as designed again')
   assert.deepEqual(START.changes, {}, 'the start is never touched, so "Undo" only has to keep the old settings')
 })
 

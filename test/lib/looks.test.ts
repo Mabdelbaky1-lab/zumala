@@ -2,17 +2,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { contrast, palette } from '../../src/lib/colour.ts'
+import { contrast, mix, palette, type Palette } from '../../src/lib/colour.ts'
 import { dress, PHRASES, type Look, type Phrases } from '../../src/lib/design.ts'
 import { dpiFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
-import { OCCASIONS, written } from '../../src/lib/occasions.ts'
+import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
 import { stepsOf, type Box, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Office, type Person, type Version } from '../../src/lib/person.ts'
+import { picture } from '../../src/lib/picture.ts'
 import { teamCloth, teamSheets } from '../../src/lib/poster.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
-import { CRADLE, scene } from '../../src/lib/scene.ts'
-import { behind, touching } from '../../src/lib/seen.ts'
+import { CRADLE, evening, scene } from '../../src/lib/scene.ts'
+import { behind, colourAt, letterBoxes, touching } from '../../src/lib/seen.ts'
 import { cut, print } from '../../src/lib/table.ts'
 import { bare, fold, withoutMarks, type Lang } from '../../src/lib/text.ts'
 import { FACES } from '../../src/lib/type.ts'
@@ -115,6 +116,25 @@ test('the second set of words fits as well, and the words of Eid al-Fitr never t
         const px = (X - 540) / R, py = (Y - CRADLE.y(look.part === 'upright') * 1080) / R, u = px * Math.cos(a) + py * Math.sin(a), v = py * Math.cos(a) - px * Math.sin(a)
         assert.ok(u < deep * Math.sqrt(1 - v * v) - 0.02, `${title}: ${text.id} touches the moon`)
       }
+    }
+  }
+})
+
+test('the small line below a greeting: always in one language, and in two only where the picture has room for it', () => {
+  const lines = (id: string) => VERSIONS.map(version => textsOf(layout(dressed(pageOf('greeting', id, 'square'), { version }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper)).filter(({ id }) => id.startsWith('wish')).map(({ id }) => id).join())
+  assert.deepEqual(['cloth', 'picture', 'scene', 'words'].map(lines), [['', 'wishAr', 'wishEn'], ['', 'wishAr', 'wishEn'], ['wishAr', 'wishAr', 'wishEn'], ['', '', '']])
+})
+
+/** What may lie behind the words of a drawing: the light around the lantern, the paper sash, the plain ground with its hill or its sun. Never the lantern, a biscuit, wool, a wall or a pot. */
+const CALM: Record<Occasion, (p: Palette) => string[]> = {
+  ramadan: p => [0.05, 0.15, 0.3, 0.45, 0.6].map(t => evening(p, t)), fitr: p => [p.paper], adha: p => [p.brand, p.brandLine], national: p => [p.brand, p.brandLine], founding: p => [p.tint, mix('#ffe3b0', '#ffffff', 0.35)],
+}
+test('the words of a drawing stand on its calm part', () => {
+  for (const colour of [COLOUR, '#ffc42e']) for (const part of ['square', 'upright'] as const) for (const day of OCCASIONS) for (const texts of [greetingWords(day), greetingWords(day, true)]) for (const { page, design, title } of each(pageOf('greeting', 'picture', part), { day, colour, texts }, FEW.slice(0, 1))) {
+    const calm = CALM[day](design.colours), drawing = page.items.slice(0, 1)
+    for (const text of textsOf(page).filter(({ id }) => /^(greeting|wish)/.test(id))) for (const { x, y, w, h } of letterBoxes(text)) for (let i = 0; i <= 24; i++) for (const Y of [y, y + h / 2, y + h]) {
+      const X = x + (w * i) / 24
+      assert.ok(calm.includes(colourAt(drawing, { x: X, y: Y })), `${title}: ${text.id} stands on something at ${Math.round(X)}, ${Math.round(Y)}`)
     }
   }
 })
@@ -273,7 +293,7 @@ const plain = (marks: readonly Mark[], title: string) => marks.forEach(({ d, fil
 })
 test('drawings are plain outlines with plain colours, and the same every time', () => {
   const p = palette('#ffc42e'), box = { x: 0, y: 0, w: 1080, h: 1920 }, threads = ['#111111', '#eeeeee', '#ff0000', '#00ff00', '#0000ff']
-  for (const day of OCCASIONS) { plain(scene(day, box, 1480, p), day); assert.deepEqual(scene(day, box, 1480, p), scene(day, box, 1480, p)) }
+  for (const draw of [scene, picture]) for (const day of OCCASIONS) { plain(draw(day, box, 1480, p), day); assert.deepEqual(draw(day, box, 1480, p), draw(day, box, 1480, p)) }
   for (const [, { nameAr, nameEn }] of EVERYONE) plain(weave(bare(nameAr || nameEn!), { x: -3, y: -3, w: 91.6, h: 13.5 }, threads, { cap: true }), nameEn!)
   for (const look of PAGES) for (const { page, title } of seen(look, COLOUR)) for (const item of page.items) if (item.kind === 'drawing') plain(item.marks, `${title}: ${item.id}`)
 })

@@ -41,7 +41,7 @@ export const KINDS: readonly Offering[] = ['signature', 'card', 'greeting', 'cer
 
 /** How the page looks in its first second. */
 export const START: Settings = {
-  colour: '#1c50a8', signature: { look: 'weave' }, card: { look: 'weave' }, greeting: { look: 'scene', shape: 'square' },
+  colour: '#1c50a8', signature: { look: 'weave' }, card: { look: 'weave' }, greeting: { look: 'cloth', shape: 'square' },
   certificate: { look: 'weave', kind: 'thanks', facts: { ar: {}, en: {} }, people: [] }, texts: {}, changes: {},
 }
 

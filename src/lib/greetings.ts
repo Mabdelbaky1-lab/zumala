@@ -1,10 +1,10 @@
-// Three greetings, each as a square picture (1080 x 1080) and as an upright one (1080 x 1920). The words, the picture and the colours change with the day.
+// Four greetings, each as a square picture (1080 x 1080) and as an upright one (1080 x 1920). The words and the picture change with the day.
 import type { Colour } from './colour.ts'
 import type { Layer, Look, Part } from './design.ts'
 import { art, band, logo, photo, shape, text } from './parts.ts'
 
-const centre = { align: 'center', stand: 'middle', sky: true, oneLine: true, min: 0.36 } as const // a company writes its own words, and they may be a whole sentence
-const middle = { stand: 'middle', oneLine: true, min: 0.36 } as const
+const middle = { stand: 'middle', oneLine: true, min: 0.36 } as const // an office writes its own words, and they may be a whole sentence
+const onScene = { ...middle, align: 'center', sky: 'scene' } as const, onPicture = { ...onScene, sky: 'picture' } as const
 const large = { stand: 'middle', min: 0.24 } as const // as many lines as it takes
 /** In an upright picture the phone covers about 250 px at the top and as much at the bottom, so the sender stands higher. */
 const FOOT = { square: 870, upright: 1480 }
@@ -33,21 +33,7 @@ const foot = (h: number, colors: Colour[]): Layer[] => (h > 1080 ? band('', [0, 
 const on = (ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', layers: Layer[]): Layer[] => layers.map(l =>
   l.kind === 'text' ? { ...l, color: l.color === 'onDeep' ? ink : soft } : l.kind === 'picture' && l.from === 'logo' ? { ...l, ink: ink === 'ink' ? undefined : ink } : l) as Layer[]
 
-/** 1, Scene: one picture for each day, the words in its sky, the sender on the ground. */
-const scene = (h: number, sky: number, floor: number): Look => ({ id: 'scene', ...page(h), dayColours: true, layers: [
-  art('scene', 'scene', '', [0, 0, 1080, h]),
-  text('greetingAr', 'both', [80, sky - 25, 920, 194], ['$greetingAr'], 'poster', 118, 'onSky', centre),
-  text('greetingEn', 'both', [80, sky + 172, 920, 78], ['$greetingEn'], 'big', 60, 'onSky', centre),
-  text('wishAr', 'both', [120, sky + 256, 840, 44], ['$wishAr'], 'text', 26, 'softSky', centre),
-  text('greetingAr', 'ar', [70, sky - 10, 940, 222], ['$greetingAr'], 'poster', 136, 'onSky', centre),
-  text('wishAr', 'ar', [110, sky + 200, 860, 100], ['$wishAr'], 'text', 30, 'softSky', centre),
-  text('greetingEn', 'en', [70, sky + 10, 940, 170], ['$greetingEn'], 'poster', 124, 'onSky', centre),
-  text('wishEn', 'en', [150, sky + 190, 780, 96], ['$wishEn'], 'text', 32, 'softSky', centre),
-  ...sender(floor),
-  ...foot(h, ['deep', 'edge', 'spark']),
-] })
-
-/** 2, Cloth: the sender's own band is the picture, woven between two rows of the day's sign. The light one: a logo keeps its colours. */
+/** Cloth: the sender's own band is the picture, woven between two rows of the day's sign. The light one: a logo keeps its colours. */
 const cloth = (h: number, wide: number, floor: number, k: number): Look => { const f = (floor - wide) / 400, y = (n: number) => wide + n * f; return { id: 'cloth', ...page(h), layers: [
   shape('ground', '', [0, 0, 1080, h], 'cream'),
   ...band('', [0, 0, 1080, wide], {}, 'cloth'),
@@ -61,7 +47,34 @@ const cloth = (h: number, wide: number, floor: number, k: number): Look => { con
   ...on('ink', 'soft', sender(floor - 2)),
 ] } }
 
-/** 3, Words: nothing but the greeting, as large as it goes, and one small sign of the day. */
+/** Drawing: one warm drawing for each day. The words stand where it leaves them room, so they are placed from there. */
+const drawing = (h: number, floor: number): Look => ({ id: 'picture', ...page(h), layers: [
+  art('picture', 'picture', '', [0, 0, 1080, h]),
+  text('greetingAr', 'both', [70, 0, 940, 172], ['$greetingAr'], 'poster', 118, 'onSky', onPicture),
+  text('greetingEn', 'both', [80, 176, 920, 66], ['$greetingEn'], 'big', 50, 'softSky', onPicture),
+  text('greetingAr', 'ar', [70, 0, 940, 180], ['$greetingAr'], 'poster', 130, 'onSky', onPicture),
+  text('wishAr', 'ar', [90, 188, 900, 54], ['$wishAr'], 'text', 28, 'softSky', onPicture),
+  text('greetingEn', 'en', [70, 6, 940, 166], ['$greetingEn'], 'poster', 112, 'onSky', onPicture),
+  text('wishEn', 'en', [90, 186, 900, 54], ['$wishEn'], 'text', 30, 'softSky', onPicture),
+  ...sender(floor),
+  ...foot(h, ['deep', 'edge', 'spark']),
+] })
+
+/** Scene: one wide picture for each day, the words in its sky, the sender on the ground. */
+const scene = (h: number, sky: number, floor: number): Look => ({ id: 'scene', ...page(h), dayColours: true, layers: [
+  art('scene', 'scene', '', [0, 0, 1080, h]),
+  text('greetingAr', 'both', [80, sky - 25, 920, 194], ['$greetingAr'], 'poster', 118, 'onSky', onScene),
+  text('greetingEn', 'both', [80, sky + 172, 920, 78], ['$greetingEn'], 'big', 60, 'onSky', onScene),
+  text('wishAr', 'both', [120, sky + 256, 840, 44], ['$wishAr'], 'text', 26, 'softSky', onScene),
+  text('greetingAr', 'ar', [70, sky - 10, 940, 222], ['$greetingAr'], 'poster', 136, 'onSky', onScene),
+  text('wishAr', 'ar', [110, sky + 200, 860, 100], ['$wishAr'], 'text', 30, 'softSky', onScene),
+  text('greetingEn', 'en', [70, sky + 10, 940, 170], ['$greetingEn'], 'poster', 124, 'onSky', onScene),
+  text('wishEn', 'en', [150, sky + 190, 780, 96], ['$wishEn'], 'text', 32, 'softSky', onScene),
+  ...sender(floor),
+  ...foot(h, ['deep', 'edge', 'spark']),
+] })
+
+/** Words: nothing but the greeting, as large as it goes, and one small sign of the day. */
 const words = (h: number, top: number, room: number, floor: number): Look => ({ id: 'words', ...page(h), layers: [
   shape('ground', '', [0, 0, 1080, h], 'brand'),
   art('sign', 'sign', '!en', [64, top, 150, 150], '', { colors: ['spark', 'brand'] }), art('sign', 'sign', 'en', [866, top, 150, 150], '', { colors: ['spark', 'brand'] }),
@@ -73,7 +86,8 @@ const words = (h: number, top: number, room: number, floor: number): Look => ({ 
 ] })
 
 export const GREETINGS = {
-  scene: { square: scene(1080, 402, FOOT.square), upright: scene(1920, 800, FOOT.upright) },
   cloth: { square: cloth(1080, 470, FOOT.square, 1), upright: cloth(1920, 940, FOOT.upright, 1.2) },
+  picture: { square: drawing(1080, FOOT.square), upright: drawing(1920, FOOT.upright) },
+  scene: { square: scene(1080, 402, FOOT.square), upright: scene(1920, 800, FOOT.upright) },
   words: { square: words(1080, 72, 640, FOOT.square), upright: words(1920, 260, 1040, FOOT.upright) },
 }

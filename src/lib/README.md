@@ -301,7 +301,7 @@ These parts are in each look and can be switched off. The ones in brackets are s
 | Signature Letter | tile, initial, name, title, office, mobile, phone, email (logo, photo, officePhone, web, address) |
 | Card fronts | photo, name, first, rest, title, logo, office, number; Weave: edge, band; Axis: lines, edge, band, axis; Letter: initial |
 | Card backs | found, please, office, address, officePhone; Weave: cloth, rule; Axis: lines, logo, nameplate, axis; Letter: logo, mark |
-| Greetings | greeting, name, title, office, logo; Scene: wish; Cloth: band, rule, wish; Words: sign; upright: band (photo) |
+| Greetings | greeting, name, title, office, logo; Cloth: band, rule, wish; Drawing: picture, wish; Scene: scene, wish; Words: sign; upright: band (photo) |
 | Certificates | edge, band, logo, office, heading, before, name, after, rule, signer, signerTitle; Axis: lines |
 
 A signature is as high as its rows. All rows, a logo and a very long name together reach 10,026 characters, and then `signature.long` says so. A usual one has about 6,000.
@@ -321,17 +321,19 @@ text('nameAr', 'both', [4.5, 52.6, 44.98, 7.3], ['$nameAr'], 'name', 6, 'onBrand
 | `text` | `words`, `face`, `size`, `color`, `align` start, center, end, `stand` top, middle, bottom, `min`, `oneLine`, `sky`, `link`, `spacing` |
 | `shape` | `fill`, `to` (fades into this colour), `radius`, `stretch` |
 | `picture` | `from` photo or logo, `radius`, `stretch`, `whole` start, center, end (never cropped), `ink` (in one colour) |
-| `drawing` | `draw` band, cloth, scene, sign, strip or lines, `of` (the name it is made from), `colors`, `turn`, `sides`, `cap`, `radius` |
+| `drawing` | `draw` band, cloth, scene, picture, sign, strip or lines, `of` (the name it is made from), `colors`, `turn`, `sides`, `cap`, `radius` |
 | `outline` | a drawing of its own: `view`, `marks` with M, L, C and Z only, `opacity`, `radius` |
 | `code` | a QR code: `holds` 'contact' or words, `color` |
 
 - **`when`** holds words that must all be true: `both`, `ar`, `en` are the languages of the page, `photo`, `logo`, `mobile` and every other detail mean "there is one", `!photo` means "there is none". One list of layers serves every case. Missing details leave no gap.
 - **Sizes** are English sizes. Arabic takes its own from the type table, on the same first baseline. Signatures and greetings are in px, cards and certificates in mm. Backgrounds of cards begin at -3 and end 3 mm outside.
 - **Colours** are names from the palette (`brand`, `ink`, `spark` …) or a hex value.
+- **`sky: 'scene'` or `'picture'`**: these words stand in the free part of the drawing of the day. It is somewhere else every day, so the drawing says where (`lift` and `roomAt` in `scene.ts`, `SPOT` in `picture.ts`).
 - **`align: 'start'`** is the side where the language of this text begins. The field decides about it (`titleAr` begins at the right), the letters in it decide about their own order.
 - **A text that is too long** takes the lines that fit into its box and gets smaller only as much as it must. `min` is the smallest share of the size that still looks right (0.6 when it is left out). Nothing goes below 1.6 mm on paper or 20 px in a greeting: there `fit` becomes `too long`, which is a remark. Nothing is ever cut. `oneLine: true`: down to 66 % rather smaller than broken; a number is another share.
 - **`stack`**: lines that close up when one is missing. `stacks: { who: 'middle' }` says where the stack stays.
-- **In a signature** a long text pushes everything below it down. A signature must fall apart into straight rows and columns: no layer on top of another, except areas of colour behind everything. `parts.overlap` names two that are in the way.
+- **In a signature** a long text pushes everything below it down. A signature must fall apart into straight rows and columns: no layer on top of another, except areas of colour behind everything. `parts.overlap` names two that are in the way. A thin line between two parts goes when nothing is left below it.
+- **The back of a card** names the office and nobody else, so its languages follow the names of the office. It asks for its return only in a language in which there is one.
 - After a new look: put it into `looks.ts`, renew the list of places with `PLACES=write node --test test/looks.test.ts`, look at the difference in `test/places.txt`, and run `npm run check`.
 
 QR codes, letter spacing, fading grounds and own outlines are not used by the looks of the tool. The example look uses them, and they are tested. To remove QR codes: `qr.ts`, the layer `code` in `design.ts`, `layout.ts`, `canvas.ts` and `change.ts`, the item in `page.ts`, the remark `code.small`, and their tests.
@@ -605,7 +607,7 @@ The slowest of three runs. Nothing is slower than before by more than a tenth. W
 | Reading | `list` (front door) `decode` `rows` `xlsx` `xml` `zip` `list-error` `columns` `people` `photos` |
 | Knowing | `text` (Arabic and English) `groups` (sorts a list into groups) `phone` `person` `staff` `checks` `occasions` `say` (every sentence of the tool) `words` (every printed text) |
 | Looks | `design` (the format) `parts` (short names for writing one) `looks` (the list) `signatures` `cards` `greetings` `certificates` `poster` `settings` `change` |
-| Drawing | `type` (fonts and sizes) `colour` `logo` `weave` `scene` `draw` `portrait` `qr` |
+| Drawing | `type` (fonts and sizes) `colour` `logo` `weave` `outline` (the shapes of all drawings) `scene` `picture` `draw` `portrait` `qr` |
 | Layout | `layout` `page` (the contract between layout and painters) `seen` (what touches, what lies behind) `click` |
 | Painting | `canvas` `table` `signature` `html` `png` `pdf` `contact` `calendar` |
 | Giving away | `browser` `handover` `package` `everyone` `everyone-page` `everyone.css` `project` `files` |
