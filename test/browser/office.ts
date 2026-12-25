@@ -64,13 +64,16 @@ export const jobFor = (people: Person[], designs: Design[], office = OFFICE): Jo
 export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] =>
   Object.fromEntries(LOOKS[kind].map(({ id }) => [`${kind}.${id}${kind === 'card' ? '.front' : ''}`, changes]))
 
-/** All looks of one kind, each with both languages, in Arabic and in English. more: other settings for this kind. */
-export function every(kind: Offering, more: object = {}, changes: Settings['changes'] = {}): Design[] {
+/**
+ * All looks of one kind, each with both languages, in Arabic and in English. more: other settings for this kind. people: the
+ * list, because only somebody who stands in it gets a certificate.
+ */
+export function every(kind: Offering, more: object = {}, changes: Settings['changes'] = {}, people = here.people): Design[] {
   return (['both', 'ar', 'en'] as const).flatMap(version => LOOKS[kind].flatMap(({ id }) =>
     designsOf(
       { ...START, changes, [kind]: { ...START[kind], look: id, version, ...more } },
       OFFICE,
-      here.people,
+      people,
       DAY).filter(design => design.kind === kind)))
 }
 /** What a design is called in the answers of a test. */

@@ -21,14 +21,14 @@ import { base64 } from './witness.ts'
 const PARTS = (window as unknown as { PARTS: EveryoneParts }).PARTS
 const officeFor = (web: boolean): Office => { const { pictureFolder: _folder, ...without } = OFFICE; return web ? OFFICE : without }
 
-/** Everything that can be made, with the photo and the logo in the signature, and with both shapes of the greeting. */
-function designs(more: Partial<Settings> = {}): Design[] {
+/** Everything that can be made for these people, with the photo and the logo in the signature, and with both shapes of the greeting. */
+function designs(people: Person[], more: Partial<Settings> = {}): Design[] {
   const shown = { hidden: false }, changes = onEvery('signature', { photo: shown, logo: shown })
   return (['square', 'upright'] as const).flatMap((shape, i) =>
     designsOf(
       { ...START, changes, greeting: { ...START.greeting, shape }, ...more },
       OFFICE,
-      here.people,
+      people,
       DAY).filter(({ kind, part }) => (kind === 'greeting' ? part === shape : !i)))
 }
 
@@ -55,7 +55,8 @@ export async function everyone(
   stranger: Partial<Person>,
   more: { mobiles?: boolean; until?: string; fonts?: boolean; shape?: 'square' | 'upright' } = {},
 ) {
-  const huda = person('p2'), all = jobFor([...here.people, { ...stranger, id: 'stranger' }], designs(), officeFor(web))
+  const huda = person('p2'), list = [...here.people, { ...stranger, id: 'stranger' }]
+  const all = jobFor(list, designs(list), officeFor(web))
   const blob = await everyonePage(all, PARTS, {
     colour: START.colour,
     ask: 'reem@example.com',
@@ -76,7 +77,7 @@ export async function everyone(
 /** Two ordinary people, one without an Arabic name, the one with long details, and one whose details try to be code. */
 export async function folders(web: boolean, stranger: Partial<Person>): Promise<string[]> {
   const list = [person('p2'), { ...person('p2'), id: 'again', number: '0999' }, person('p9'), LONG, { ...stranger, id: 'stranger' }]
-  const all = jobFor(list, designs({ certificate: { ...START.certificate, people: list.map(({ id }) => id) } }), officeFor(web))
+  const all = jobFor(list, designs(list, { certificate: { ...START.certificate, people: list.map(({ id }) => id) } }), officeFor(web))
   return Promise.all([
     await foldersZip(all),
     await cardsZip(all),
@@ -184,6 +185,6 @@ export async function measure(count: number, file: string) {
     },
     certificate: { ...START.certificate, people: people.map(({ id }) => id) },
   }
-  const all = jobFor(people, designs(settings)), begin = performance.now(), { size } = await MAKE[file]!(all, settings)
+  const all = jobFor(people, designs(people, settings)), begin = performance.now(), { size } = await MAKE[file]!(all, settings)
   return { ms: performance.now() - begin, kilobytes: Math.round(size / 1024) }
 }

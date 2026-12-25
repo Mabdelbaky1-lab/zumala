@@ -95,10 +95,10 @@ function pieces(): Case[] {
       add(design, next(), turn % 4 ? OFFICE : noLogo)
     }
   }
-  const people = difficult.map(({ id }) => id)
+  const list = [...here.people, ...difficult], people = difficult.map(({ id }) => id)
   for (const kind of ['thanks', 'attended', 'finished'] as const) {
     const settings = { kind, facts: FACTS, signer: 'p1', date: '2026-12-23', people, hand: kind === 'attended' }
-    for (const design of every('certificate', settings)) add(design, next(), OFFICE, ` ${kind}`)
+    for (const design of every('certificate', settings, {}, list)) add(design, next(), OFFICE, ` ${kind}`)
   }
 
   // What the looks do not have, looks that somebody changed by hand, and the poster of the team.
