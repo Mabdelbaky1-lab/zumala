@@ -1,0 +1,111 @@
+// The stage for the tests of the screens: the real page, on a server of its own, in Chrome, on the day that the design shows.
+//
+//   await onStage(async ({ open }) => {
+//     const page = await open({ lang: 'ar' })
+//     await page.click(page.control(TEXTS.ar.tabs.card))
+//     await page.shot('desk-card-ar')                                      // into dist-shots/. tools/side.mjs puts it beside the picture of the design.
+//     await page.play(({ store }, tab) => store.show({ tab }), 'card')     // a function of the test runs in the page, with the store, the three parts and everything from dom.ts
+//     await page.run(`zumala.files['src/app/kept.ts'].kept()`)             // or any code. What each file of the program offers is there.
+//     assert.deepEqual(await page.fonts('h1, h2'), ['Alyamama'])           // the fonts that these letters are really drawn with. Without a word: all letters.
+//   })
+//
+// Afterwards every page must have said nothing, and must have asked nobody else for anything. When a test fails, there is a picture of every open window.
+import assert from 'node:assert/strict'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { build, write } from '../../tools/build.mjs'
+import { chrome } from '../../tools/chrome.mjs'
+import { serve } from '../../tools/serve.mjs'
+
+const PROJECT = new URL('../../', import.meta.url), SHOTS = new URL('dist-shots/', PROJECT)
+/** The clock begins in the morning of 24 December 2026 and goes on from there. So the next occasion and all dates are those of the design. */
+const CLOCK = `{ const real = Date, shift = new real(2026, 11, 24, 9) - real.now()
+  Date = class extends real { constructor(...given) { super(...(given.length ? given : [real.now() + shift])) } static now() { return real.now() + shift } } }\n`
+
+/** Code that finds the one control with this name, as somebody would who hears the page. within: code for the element to look in. */
+const control = (name, within = `[...document.querySelectorAll('dialog[open]')].at(-1) ?? document`) => `((name, within) => {
+  const nameOf = e => (e.getAttribute('aria-label') ?? e.labels?.[0]?.innerText ?? e.innerText).replace(/\\s+/g, ' ').trim()
+  const all = [...within.querySelectorAll('a[href], button, input, select, textarea, summary, [role=tab], [role^=menuitem], [role=option], [role=button]')].filter(e => e.getClientRects().length)
+  const found = all.filter(e => nameOf(e) === name)
+  if (found.length === 1) return found[0]
+  throw new Error((found.length || 'No') + ' controls are called “' + name + '”. There are: ' + all.map(nameOf).join(' | '))
+})(${JSON.stringify(name)}, ${within})`
+
+/** without: parts that are switched off in open.ts, as in ['certificate']. */
+export async function onStage(play, { without = [] } = {}) {
+  const folder = await mkdtemp(join(tmpdir(), 'zumala-stage-')), site = pathToFileURL(join(folder, 'site/')), pages = []
+  let visitors = 0, server, browser
+  /** Builds the page and puts it on the server. changes: places that read differently this time, [file, old, new]. */
+  async function goPublic(changes = []) {
+    const files = await build({ test: true, root: changes.length ? await copyWith(changes, folder) : PROJECT })
+    await write(files, site)
+    return files
+  }
+
+  /**
+   * A window with the page. Everybody who opens one is somebody new, unless visitor says who it is.
+   * still: nothing moves, so a picture and a click are never in the middle of a movement. dark: the computer is set to dark. Its real settings play no part.
+   */
+  async function open({ lang = 'en', w = 1440, h = 900, scale = 1.5, first = '', visitor = `visitor ${++visitors}`, still = true, dark = false, at = '', ready = 'window.zumala', ...more } = {}) {
+    const page = await browser.page('about:blank', { lang, w, h, scale, first: CLOCK + first, visitor, zone: 'Asia/Riyadh', ...more }), { close } = page
+    pages.push(Object.assign(page, {
+      control, shot: name => shot(page, name),
+      play: (act, ...given) => page.run(`(${act})({ ...zumala, ...zumala.files['src/app/dom.ts'] }, ...${JSON.stringify(given)})`),
+      fonts: (find = 'body *') => fontsOf(page, find),
+      close: () => { behaved(page, server.address); pages.splice(pages.indexOf(page), 1); return close() },
+    }))
+    const settings = { 'prefers-reduced-motion': still ? 'reduce' : 'no-preference', 'prefers-color-scheme': dark ? 'dark' : 'light' }
+    await page.tell('Emulation.setEmulatedMedia', { features: Object.entries(settings).map(([name, value]) => ({ name, value })) })
+    await page.goto(server.address + at)
+    await page.until(ready)
+    return page
+  }
+
+  try {
+    const files = await goPublic(without.map(part => ['src/app/open.ts', `${part}: true`, `${part}: false`]))
+    server = await serve(site, Number(process.env.PORT ?? 0))
+    browser = await chrome()
+    await play({ open, goPublic, files, server, browser })
+    for (const page of pages) behaved(page, server.address)
+  } catch (error) {
+    for (const [i, page] of pages.entries()) console.error(`Window ${i + 1} when the test failed: ${await shot(page, `failed-${i + 1}`)}${page.log.length ? `. The page has said: ${page.log.join(' | ').slice(0, 800)}` : ''}`)
+    throw error
+  } finally {
+    await browser?.close()
+    await server?.close()
+    await rm(folder, { recursive: true, force: true })
+  }
+}
+
+function behaved({ log, asked }, address) {
+  assert.deepEqual(log, [], 'the page has said something')
+  assert.deepEqual(asked.filter(url => !url.startsWith(address) && !/^(about|data|blob):/.test(url)), [], 'the page has asked somebody else for something')
+}
+
+/** One that is not ours says so: “Geeza Pro of this computer”. A file with all weights calls itself after the lightest one. */
+async function fontsOf({ tell }, find) {
+  for (const part of ['DOM', 'CSS']) await tell(`${part}.enable`)
+  const { root } = await tell('DOM.getDocument'), { nodeIds } = await tell('DOM.querySelectorAll', { nodeId: root.nodeId, selector: find }), found = new Set()
+  for (const nodeId of nodeIds) for (const { familyName, isCustomFont } of (await tell('CSS.getPlatformFontsForNode', { nodeId })).fonts) found.add(isCustomFont ? familyName.replace(/ Light$/, '') : `${familyName} of this computer`)
+  return [...found].sort()
+}
+
+async function shot(page, name) {
+  const file = new URL(`${name}.png`, SHOTS)
+  await mkdir(SHOTS, { recursive: true })
+  await writeFile(file, await page.photo())
+  return fileURLToPath(file)
+}
+
+async function copyWith(changes, folder) {
+  const copy = pathToFileURL(join(folder, 'project/'))
+  for (const part of ['src', 'fonts', 'public']) await cp(new URL(part, PROJECT), new URL(part, copy), { recursive: true })
+  for (const [name, old, fresh] of changes) {
+    const file = new URL(name, copy), code = await readFile(file, 'utf8')
+    assert.equal(code.split(old).length, 2, `“${old}” stands in ${name} once`)
+    await writeFile(file, code.replace(old, fresh))
+  }
+  return copy
+}
