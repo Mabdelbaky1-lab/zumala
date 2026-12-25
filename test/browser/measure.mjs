@@ -2,6 +2,7 @@
 //   node test/browser/measure.mjs [people …]              SLOWER=4 node …   with the processor slowed down four times, about like a phone
 import { execFileSync } from 'node:child_process'
 import { chrome } from '../../tools/chrome.mjs'
+import { openProof } from './open.mjs'
 
 const FILES = { none: 'layout and all checks', picture: 'one greeting as a picture', everyone: 'page for everyone', greetings: 'greetings, 2 each (ZIP)', cards: 'cards for the print shop (PDF)', web: 'pictures for the web folder',
   folders: 'folder for each person (ZIP)', project: 'project file, saved and opened', package: 'everything in one ZIP' }
@@ -10,7 +11,7 @@ const counts = process.argv.slice(2).map(Number)
 for (const count of counts.length ? counts : [30, 200]) {
   const browser = await chrome()
   try {
-    const page = await browser.page(new URL('../../dist/proof.html', import.meta.url).href)
+    const { page } = await openProof(browser)
     const memory = () => { try { return Math.max(...browser.renderers().map(pid => Number(execFileSync('ps', ['-o', 'rss=', '-p', pid])) / 1024)) } catch { return 0 } } // only the biggest one is ours
     const { start, sample } = await page.run('(async () => { const start = performance.now(); await proof.start(); return { start, sample: performance.now() - start } })()')
     await page.run(`proof.measure(${count}, 'none')`)

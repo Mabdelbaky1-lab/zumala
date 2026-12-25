@@ -5,11 +5,13 @@ import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { chrome } from '../../tools/chrome.mjs'
 import { readPng } from '../../tools/pixels.mjs'
+import { askedNobody, openProof } from './open.mjs'
 
 const STRANGER = {
   nameAr: '</script><img src=x onerror="hacked=1">', nameEn: `"><svg onload='hacked=1'>{{7*7}}--><!--`, titleEn: '=HYPERLINK("https://example.com")', titleAr: '${alert(1)}',
   number: 'S-4711', email: 'x@example.com"onmouseover="hacked=1', mobile: 'javascript:hacked=1',
 }
+const FILE = new URL('../../dist-proof/everyone.html', import.meta.url)
 const shown = `[...document.querySelectorAll('.people li')].filter(li => !li.hidden)`
 const buttonWith = text => `[...document.querySelectorAll('button')].find(b => b.textContent === '${text}')`
 const type = (into, text) => `(i => { i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')) })(${into})`
@@ -23,17 +25,16 @@ const PHONE_OF_2022 = `
 
 const browser = await chrome()
 try {
-  const office = await browser.page(new URL('../../dist/proof.html', import.meta.url).href)
-  await office.run('proof.start()')
+  const { page: office } = await openProof(browser)
 
   for (const { web, more } of [{ web: true, more: { fonts: true } }, { web: false, more: { fonts: true, mobiles: true } }]) {
-    const made = await office.run(`proof.everyone(${web}, ${JSON.stringify(STRANGER)}, ${JSON.stringify(more)})`), file = new URL('../../dist/everyone.html', import.meta.url), bytes = Buffer.from(made.file, 'base64'), text = bytes.toString()
-    await writeFile(file, bytes)
-    const page = await browser.page(file.href)
+    const made = await office.run(`proof.everyone(${web}, ${JSON.stringify(STRANGER)}, ${JSON.stringify(more)})`), bytes = Buffer.from(made.file, 'base64'), text = bytes.toString()
+    await writeFile(FILE, bytes)
+    const page = await browser.page(FILE.href)
     if (await page.run(`document.documentElement.lang`) !== 'ar') await page.click(buttonWith('العربية')) // it opens in the language of the browser
 
     // Huda taps her name before fonts and pictures are ready, and still gets everything.
-    const quick = await browser.page(file.href, { first: `addEventListener('DOMContentLoaded', () => [...document.querySelectorAll('.people button')].find(b => /Huda Al-Warraq/.test(b.textContent)).click())` })
+    const quick = await browser.page(FILE.href, { first: `addEventListener('DOMContentLoaded', () => [...document.querySelectorAll('.people button')].find(b => /Huda Al-Warraq/.test(b.textContent)).click())` })
     await quick.until(`${framed} && ${drawn}`)
     assert.deepEqual(await quick.run(`[/^(حفظ الشعار|Save logo)$/, /^(المربع الرمادي|The grey field)/].map(words => [...document.querySelectorAll('button, .hint')].some(e => words.test(e.textContent)))`), [!web, web])
 
@@ -105,7 +106,7 @@ try {
 
     // Nothing left the page, and the browser would not have let it.
     assert.deepEqual(page.log, [])
-    assert.deepEqual(page.asked.filter(address => !/^(data|blob):/.test(address)), [file.href])
+    assert.deepEqual(page.asked.filter(address => !/^(data|blob):/.test(address)), [FILE.href])
     const sent = `fetch('https://example.com').then(() => 'sent', () => 'stopped')`, asPicture = `new Promise(done => { const i = new Image(); i.onload = () => done('sent'); i.onerror = () => done('stopped'); i.src = 'https://example.com/a.png' })`
     assert.deepEqual([await page.run(sent), await page.run(asPicture)], ['stopped', 'stopped'])
     assert.ok(page.log.length >= 2 && page.log.every(line => /Content Security Policy/.test(line)), page.log.join('\n'))
@@ -124,9 +125,9 @@ try {
   }
 
   // An older phone shows the same. One that is too old says so in both languages, instead of showing an empty page.
-  const plain = await office.run(`proof.everyone(false, {}, { fonts: true })`), kept = new URL('../../dist/everyone.html', import.meta.url)
-  await writeFile(kept, Buffer.from(plain.file, 'base64'))
-  const older = await browser.page(kept.href, { first: PHONE_OF_2022 })
+  const plain = await office.run(`proof.everyone(false, {}, { fonts: true })`)
+  await writeFile(FILE, Buffer.from(plain.file, 'base64'))
+  const older = await browser.page(FILE.href, { first: PHONE_OF_2022 })
   if (await older.run(`document.documentElement.lang`) !== 'ar') await older.click(buttonWith('العربية'))
   await older.run(type(`document.querySelector('#search')`, 'هدى'))
   await older.click(`${shown}[0].querySelector('button')`)
@@ -135,15 +136,15 @@ try {
   await older.click(buttonWith('حفظ الصورة'))
   assert.ok(samePicture((await saved).data, Buffer.from(plain.greeting, 'base64')))
   assert.deepEqual(older.log, [])
-  const tooOld = await browser.page(kept.href, { first: 'delete Array.prototype.toReversed' })
+  const tooOld = await browser.page(FILE.href, { first: 'delete Array.prototype.toReversed' })
   assert.deepEqual(await tooOld.run(`[...document.querySelectorAll('body *')].filter(e => e.checkVisibility() && e.children.length === 0).map(e => [e.lang, e.dir])`), [['ar', 'rtl'], ['en', 'ltr']])
   assert.match(await tooOld.run('document.body.innerText'), /متصفحك قديم[^]*This browser is too old/)
   console.log('A phone from 2022 shows the same page, and an older one a sentence.')
 
   // After the day, the greeting is gone and the signature is still there.
-  const late = await office.run(`proof.everyone(false, {}, { until: '2020-01-01' })`), file = new URL('../../dist/everyone.html', import.meta.url)
-  await writeFile(file, Buffer.from(late.file, 'base64'))
-  const page = await browser.page(file.href)
+  const late = await office.run(`proof.everyone(false, {}, { until: '2020-01-01' })`)
+  await writeFile(FILE, Buffer.from(late.file, 'base64'))
+  const page = await browser.page(FILE.href)
   await page.click(`${shown}[0].querySelector('button')`)
   await page.until(framed)
   assert.ok(await page.run(`!${drawn} && [...document.querySelectorAll('.hint')].some(p => /^(There is no greeting|لا توجد تهنئة)/.test(p.textContent))`))

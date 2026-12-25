@@ -1,0 +1,90 @@
+// The files that the office gives away, made in a real browser: the page for everyone, the folders, the one ZIP with everything. And how long they take.
+import { loadPicture, pngOf } from '../../src/lib/browser.ts'
+import { checkPeople } from '../../src/lib/checks.ts'
+import { contactCard } from '../../src/lib/contact.ts'
+import type { Design } from '../../src/lib/design.ts'
+import { everyonePage, type EveryoneParts, type Font } from '../../src/lib/everyone.ts'
+import { contactsFile, foldersZip, greetingsZip, pagesOf, printPdf, signaturesOf, webPicturesZip, type Job } from '../../src/lib/handover.ts'
+import { packageZip, sizesOf } from '../../src/lib/package.ts'
+import { detailsOf, FIELDS, type Office, type Person } from '../../src/lib/person.ts'
+import { openProject, saveProject } from '../../src/lib/project.ts'
+import { designsOf, START, type Settings } from '../../src/lib/settings.ts'
+import { LONG } from './cases.ts'
+import { DAY, here, jobFor, OFFICE, onEvery, person } from './office.ts'
+import { base64 } from './witness.ts'
+
+const PARTS = (window as unknown as { PARTS: EveryoneParts }).PARTS
+const officeFor = (web: boolean): Office => { const { pictureFolder: _folder, ...without } = OFFICE; return web ? OFFICE : without }
+
+/** Everything that can be made, with the photo and the logo in the signature, and with both shapes of the greeting. */
+function designs(more: Partial<Settings> = {}): Design[] {
+  const shown = { hidden: false }, changes = onEvery('signature', { photo: shown, logo: shown })
+  return (['square', 'upright'] as const).flatMap((shape, i) =>
+    designsOf({ ...START, changes, greeting: { ...START.greeting, shape }, ...more }, OFFICE, here.people, DAY).filter(({ kind, part }) => (kind === 'greeting' ? part === shape : !i)))
+}
+
+/** The fonts as files, for the page that carries its own. */
+async function fontFiles(): Promise<Font[]> {
+  const faces = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules]).filter(rule => rule instanceof CSSFontFaceRule).map(({ style }) => (name: string) => style.getPropertyValue(name).trim())
+  return Promise.all(faces.filter(of => !of('font-family').includes('Ruqaa')).map(async of => ({
+    family: of('font-family').replace(/['"]/g, ''), weight: of('font-weight'), range: of('unicode-range'), data: await (await fetch(/url\("?([^")]+)/.exec(of('src'))![1]!)).blob(),
+  })))
+}
+
+/** The page for everyone, and what the office itself would hand to the second person of the list. web: there is a public folder for pictures. */
+export async function everyone(web: boolean, stranger: Partial<Person>, more: { mobiles?: boolean; until?: string; fonts?: boolean } = {}) {
+  const huda = person('p2'), all = jobFor([...here.people, { ...stranger, id: 'stranger' }], designs(), officeFor(web))
+  const blob = await everyonePage(all, PARTS, { colour: START.colour, ask: 'reem@example.com', ...more, fonts: more.fonts ? await fontFiles() : [] }), greeting = pagesOf(huda, all).find(({ design }) => design.part === 'square')!
+  const { mobile: _mobile, ...without } = huda, signatures = await signaturesOf(all, web ? 'web' : 'none')
+  return {
+    file: await base64(blob), signature: signatures.of(huda), withoutMobile: signatures.of(more.mobiles ? huda : without), greeting: await base64(await pngOf(greeting.page, here.pictures)),
+    contact: contactCard(detailsOf(huda, OFFICE), 'en'),
+  }
+}
+
+/** Two ordinary people, one without an Arabic name, the one with long details, and one whose details try to be code. */
+export async function folders(web: boolean, stranger: Partial<Person>): Promise<string[]> {
+  const list = [person('p2'), { ...person('p2'), id: 'again', number: '0999' }, person('p9'), LONG, { ...stranger, id: 'stranger' }]
+  const all = jobFor(list, designs({ certificate: { ...START.certificate, people: list.map(({ id }) => id) } }), officeFor(web))
+  return Promise.all([await foldersZip(all), await greetingsZip(all), await webPicturesZip(all), new Blob([contactsFile(all)])].map(base64))
+}
+
+/** The one ZIP for the first people of the list. some: only these get a card and a greeting, by their place in the list. */
+export async function everything(count: number, some: number[] = []) {
+  const list = here.people.slice(0, count), settings: Settings = { ...START, certificate: { ...START.certificate, people: list.slice(0, 2).map(({ id }) => id) } }, steps: object[] = []
+  const all: Job = { ...jobFor(list, designsOf(settings, OFFICE, list, DAY)), progress: step => { steps.push(step) } }, only = some.length ? { only: some.map(i => list[i]!.id) } : {}
+  const contents = { page: { parts: PARTS, colour: START.colour }, cards: only, greetings: { shape: START.greeting.shape, ...only }, certificates: true, project: () => saveProject({ people: list, office: OFFICE, settings: START }, here.pictures) }
+  const sizes = await sizesOf(all, contents), stop = new AbortController()
+  const stopped = await packageZip({ ...all, signal: stop.signal, progress: () => stop.abort() }, contents).then(() => 'finished', error => (error as Error).name)
+  return { zip: await base64(await packageZip(all, contents)), sizes, steps, stopped }
+}
+
+// ---- how long it takes with many people
+
+/** Everyone gets a photo of their own, even if two look alike. So nothing is saved by drawing one photo twice. */
+async function crowd(count: number): Promise<Person[]> {
+  const many = Array.from({ length: count }, (_, i): Person => ({ ...here.people[i % here.people.length]!, id: `m${i}`, number: String(1001 + i), photo: `m${i}` }))
+  for (const [i, { photo }] of many.entries()) if (!here.pictures.has(photo!)) here.pictures.set(photo!, await loadPicture(here.pictures.get(here.people[i % here.people.length]!.photo ?? person('p1').photo!)!.file))
+  return many
+}
+
+const MAKE: Record<string, (all: Job, settings: Settings) => Blob | Promise<Blob>> = {
+  none: all => {
+    checkPeople(all.people, { shown: [...FIELDS], pages: person => pagesOf(person, all).map(({ page }) => page) })
+    return new Blob([])
+  },
+  picture: async all => new Blob([await pngOf(pagesOf(all.people[1]!, all).find(({ design }) => design.part === 'square')!.page, here.pictures) as BlobPart]),
+  everyone: all => everyonePage(all, PARTS, { colour: START.colour, mobiles: true }),
+  greetings: all => greetingsZip(all), cards: all => printPdf(all), web: all => webPicturesZip(all), folders: all => foldersZip(all),
+  project: async ({ people }, settings) => {
+    const file = await saveProject({ people, office: OFFICE, settings }, here.pictures)
+    await openProject(new Uint8Array(await file.arrayBuffer()))
+    return file
+  },
+  package: (all, settings) => packageZip({ ...all, designs: designsOf(START, OFFICE, all.people, DAY) }, { page: { parts: PARTS, colour: START.colour }, cards: {}, greetings: { shape: START.greeting.shape }, project: () => saveProject({ people: all.people, office: OFFICE, settings }, here.pictures) }),
+}
+export async function measure(count: number, file: string) {
+  const people = await crowd(count), settings: Settings = { ...START, changes: { ...onEvery('signature', { photo: { hidden: false }, logo: { hidden: false } }), ...onEvery('greeting', { photo: { hidden: false } }) }, certificate: { ...START.certificate, people: people.map(({ id }) => id) } }
+  const all = jobFor(people, designs(settings)), begin = performance.now(), { size } = await MAKE[file]!(all, settings)
+  return { ms: performance.now() - begin, kilobytes: Math.round(size / 1024) }
+}

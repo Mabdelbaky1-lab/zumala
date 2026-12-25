@@ -7,6 +7,7 @@ import { openZip } from '../../src/lib/zip.ts'
 import { chrome } from '../../tools/chrome.mjs'
 import { readPng } from '../../tools/pixels.mjs'
 import { webkit } from '../../tools/webkit.mjs'
+import { askedNobody, openProof } from './open.mjs'
 
 const STRANGER = { nameAr: '../../<script>hacked=1</script>', nameEn: 'CON', titleEn: '"><img src=x onerror=hacked=1>', email: 'a@b.example\r\nEND:VCARD', number: '=1+1' }
 const ALWAYS = ['التهنئة - طولية.png', 'التهنئة - مربعة.png', 'التوقيع.htm', 'التوقيع.txt', 'الشهادة.png', 'بطاقة الموظف - الظهر.png', 'بطاقة الموظف - الوجه.png', 'جهة الاتصال.vcf']
@@ -16,8 +17,7 @@ const bytesOf = file => new Uint8Array(Buffer.from(file, 'base64'))
 
 const browser = await (process.argv[2] === 'webkit' ? webkit() : chrome())
 try {
-  const office = await browser.page(new URL('../../dist/proof.html', import.meta.url).href)
-  await office.run('proof.start()')
+  const { page: office } = await openProof(browser)
 
   for (const web of [true, false]) {
     const [folders, greetings, pictures, contacts] = (await office.run(`proof.folders(${web}, ${JSON.stringify(STRANGER)})`)).map(bytesOf)
@@ -75,4 +75,5 @@ try {
 
   assert.equal(await office.run('typeof hacked'), 'undefined')
   assert.deepEqual(office.log, [])
+  askedNobody(office)
 } finally { await browser.close() }

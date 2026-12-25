@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { CHROME } from '../../tools/chrome.mjs'
 
+const WORK = new URL('../../dist-proof/', import.meta.url).pathname
 if (process.argv[2] === 'one check') {
   const { chrome } = await import('../../tools/chrome.mjs'), { webkit } = await import('../../tools/webkit.mjs'), file = process.argv[3] // the helper for Safari's engine opens files only
   const browser = await (file ? webkit() : chrome()), page = await browser.page(file ?? 'data:text/html,<p>ready')
@@ -16,10 +17,9 @@ if (process.argv[2] === 'one check') {
   await browser.close()
   console.log('done')
 } else if (process.argv[2] === 'webkit') {
-  const dist = new URL('../../dist/', import.meta.url).pathname
-  await mkdir(dist, { recursive: true })
-  await rm(join(dist, 'webkit'), { force: true })
-  const folder = await mkdtemp(join(dist, '.ends-')), file = join(folder, 'ready.html')
+  await mkdir(WORK, { recursive: true })
+  await rm(join(WORK, 'webkit'), { force: true })
+  const folder = await mkdtemp(join(WORK, 'ends-')), file = join(folder, 'ready.html')
   try {
     await writeFile(file, '<p>ready')
     const one = () => new Promise(ended => spawn(process.execPath, [new URL(import.meta.url).pathname, 'one check', pathToFileURL(file).href], { stdio: ['ignore', 'ignore', 'inherit'] }).on('exit', ended))
@@ -28,9 +28,8 @@ if (process.argv[2] === 'one check') {
   console.log('Three checks in the engine of Safari started beside each other, and all of them worked.')
 } else if (process.platform === 'win32') console.log('Not needed on Windows: programs there do not inherit the pipe.')
 else {
-  const dist = new URL('../../dist/', import.meta.url).pathname
-  await mkdir(dist, { recursive: true })
-  const folder = await mkdtemp(join(dist, '.ends-')), starter = join(folder, 'chrome.sh'), sleeper = join(folder, 'sleeper')
+  await mkdir(WORK, { recursive: true })
+  const folder = await mkdtemp(join(WORK, 'ends-')), starter = join(folder, 'chrome.sh'), sleeper = join(folder, 'sleeper')
   try {
     await writeFile(starter, `#!/bin/sh\nsleep 60 &\necho $! > "${sleeper}"\nexec "${CHROME}" "$@"\n`)
     await chmod(starter, 0o755)

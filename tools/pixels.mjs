@@ -5,11 +5,17 @@ import { inflateSync } from 'node:zlib'
 export function unfilter(raw, w, h, bytes) {
   const row = w * bytes, out = new Uint8Array(row * h)
   for (let y = 0; y < h; y++) {
-    const filter = raw[y * (row + 1)], from = y * (row + 1) + 1, to = y * row
-    for (let i = 0; i < row; i++) {
-      const left = i >= bytes ? out[to + i - bytes] : 0, up = y ? out[to + i - row] : 0, corner = y && i >= bytes ? out[to + i - row - bytes] : 0
-      const guess = left + up - corner, [a, b, c] = [Math.abs(guess - left), Math.abs(guess - up), Math.abs(guess - corner)]
-      out[to + i] = raw[from + i] + [0, left, up, (left + up) >> 1, a <= b && a <= c ? left : b <= c ? up : corner][filter]
+    const from = y * (row + 1) + 1, to = y * row, before = y ? to - row : -1
+    out.set(raw.subarray(from, from + row), to)
+    switch (raw[from - 1]) {
+      case 1: for (let i = bytes; i < row; i++) out[to + i] += out[to + i - bytes]; break
+      case 2: if (y) for (let i = 0; i < row; i++) out[to + i] += out[before + i]; break
+      case 3: for (let i = 0; i < row; i++) out[to + i] += ((i < bytes ? 0 : out[to + i - bytes]) + (y ? out[before + i] : 0)) >> 1; break
+      case 4: for (let i = 0; i < row; i++) {
+        const left = i < bytes ? 0 : out[to + i - bytes], up = y ? out[before + i] : 0, corner = y && i >= bytes ? out[before + i - bytes] : 0
+        const a = Math.abs(up - corner), b = Math.abs(left - corner), c = Math.abs(left + up - 2 * corner)
+        out[to + i] += a <= b && a <= c ? left : b <= c ? up : corner
+      }
     }
   }
   return out
@@ -26,36 +32,57 @@ export function readPng(file) {
   return { w, h, bytes, perMetre, pixels: unfilter(inflateSync(Buffer.concat(packed)), w, h, bytes) }
 }
 
-/** How much each pixel differs from the same picture without text. Without a second picture: from white. */
-export function inkOf(picture, blank) {
-  const { w, h, bytes, pixels } = picture, ink = new Float32Array(w * h)
+/** The ink at each point of a picture: how much it differs from the same picture without text. Without a second picture: from white. */
+export function inkOf({ w, h, bytes, pixels }, blank) {
   if (blank && (blank.w !== w || blank.h !== h)) throw new Error('Two sizes')
-  for (let i = 0; i < ink.length; i++) for (let c = 0; c < 3; c++) ink[i] += Math.abs(pixels[i * bytes + c] - (blank ? blank.pixels[i * blank.bytes + c] : 255))
-  return { w, h, ink }
+  return (x, y) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return 0
+    const n = y * w + x
+    let ink = 0
+    for (let c = 0; c < 3; c++) ink += Math.abs(pixels[n * bytes + c] - (blank ? blank.pixels[n * blank.bytes + c] : 255))
+    return ink
+  }
 }
 
-/** Looks at one line of text in two pictures. alike: 1 is the same pattern. dx, dy: how far one has to be moved. */
-export function compare(a, b, [x0, y0, x1, y1], reach = 6) {
-  const profile = ({ w, h, ink }, across) => {
-    const [from, to, other0, other1] = across ? [x0, x1, y0, y1] : [y0, y1, x0, x1]
-    return Array.from({ length: Math.ceil(to - from) + 2 * reach }, (_, i) => {
-      let sum = 0
-      const n = Math.floor(from) - reach + i
-      for (let m = Math.floor(other0); m < other1; m++) { const [x, y] = across ? [n, m] : [m, n]; if (x >= 0 && y >= 0 && x < w && y < h) sum += ink[y * w + x] }
-      return sum
-    })
-  }
-  const best = across => {
-    const p = profile(a, across), q = profile(b, across)
-    let found = { alike: -1, by: 0 }
-    for (let by = -reach; by <= reach; by++) {
-      const from = Math.max(0, by), to = Math.min(p.length, p.length + by), alike = correlation(p.slice(from, to), q.slice(from - by, to - by))
-      if (alike > found.alike + 1e-9 || (alike > found.alike - 1e-9 && Math.abs(by) < Math.abs(found.by))) found = { alike, by }
-    }
-    return found
-  }
-  const sideways = best(true), down = best(false)
+const REACH = 6 // so many pixels a line is looked for around its place
+
+/** Looks for one line of text in two pictures. area: [left, top, right, bottom]. alike: 1 is the same pattern of ink. dx, dy: how far one has to be moved. */
+export function compare(a, b, area) {
+  const p = sumsOf(a, area), q = sumsOf(b, area), sideways = bestMove(p.columns, q.columns), down = bestMove(p.rows, q.rows)
   return { alike: sideways.alike, dx: sideways.by, dy: down.by }
+}
+
+/** How much of the ink differs, as a share of all ink in b: 0 means the same letters in the same place. */
+export function difference(a, b, [left, top, right, bottom]) {
+  let wrong = 0, all = 0
+  for (let y = Math.floor(top); y < bottom; y++) for (let x = Math.floor(left); x < right; x++) {
+    const ink = b(x, y)
+    wrong += Math.abs(a(x, y) - ink)
+    all += ink
+  }
+  return all ? wrong / all : Infinity
+}
+
+/** The ink of an area, added up for each column and for each row, and a little beyond its ends. */
+function sumsOf(ink, [left, top, right, bottom]) {
+  const sums = length => Array(Math.ceil(length) + 2 * REACH).fill(0), columns = sums(right - left), rows = sums(bottom - top), x0 = Math.floor(left), y0 = Math.floor(top)
+  for (let y = 0; y < rows.length; y++) for (let x = 0; x < columns.length; x++) {
+    const X = x0 - REACH + x, Y = y0 - REACH + y, inColumns = Y >= y0 && Y < bottom, inRows = X >= x0 && X < right
+    if (!inColumns && !inRows) continue
+    const here = ink(X, Y)
+    if (inColumns) columns[x] += here
+    if (inRows) rows[y] += here
+  }
+  return { columns, rows }
+}
+
+function bestMove(p, q) {
+  let best = { alike: -1, by: 0 }
+  for (let by = -REACH; by <= REACH; by++) {
+    const from = Math.max(0, by), to = Math.min(p.length, p.length + by), alike = correlation(p.slice(from, to), q.slice(from - by, to - by))
+    if (alike > best.alike + 1e-9 || (alike > best.alike - 1e-9 && Math.abs(by) < Math.abs(best.by))) best = { alike, by }
+  }
+  return best
 }
 
 function correlation(p, q) {

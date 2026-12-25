@@ -6,7 +6,7 @@ import { createInterface } from 'node:readline'
 const path = name => new URL(name, import.meta.url).pathname
 
 export async function webkit() {
-  const source = path('webkit.swift'), program = path('../dist/webkit'), cache = path('../dist/swift/')
+  const source = path('webkit.swift'), program = path('../dist-proof/webkit'), cache = path('../dist-proof/swift/')
   mkdirSync(cache, { recursive: true })
   if (!existsSync(program) || statSync(program).mtimeMs < statSync(source).mtimeMs) {
     const fresh = `${program}-${process.pid}` // under a name of its own until it is complete: several checks may start beside each other
