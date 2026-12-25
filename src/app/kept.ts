@@ -79,10 +79,10 @@ let channel: BroadcastChannel | undefined
 const others = (): BroadcastChannel => (channel ??= new BroadcastChannel(NAME))
 
 /**
- * Keeps every change from the first own list on, and takes over what another tab has kept in the meantime.
- * at: the time of the list that this tab has begun with.
+ * Keeps every change from the first own list on, and takes over what another tab has kept in the meantime, as long as the page is
+ * open. at: the time of the list that this tab has begun with.
  */
-export function keep(store: Store, at = 0): { stop(): void } {
+export function keep(store: Store, at = 0): void {
   let timer = 0, isOwn = !store.doc.sample, isTaking = false, isTold = false
 
   const changed = (): void => {
@@ -116,19 +116,11 @@ export function keep(store: Store, at = 0): { stop(): void } {
     if (store.doc.people.some(({ id }) => id === person)) store.show({ person, together })
   }
 
-  const off = [store.on('doc', changed), store.on('pictures', changed)]
+  store.on('doc', changed)
+  store.on('pictures', changed)
   document.addEventListener('visibilitychange', look)
   window.addEventListener('focus', look) // two windows beside each other: both are visible all the time
   others().onmessage = () => startAnew(store)
-  return {
-    stop() {
-      clearTimeout(timer)
-      for (const act of off) act()
-      document.removeEventListener('visibilitychange', look)
-      window.removeEventListener('focus', look)
-      others().onmessage = null
-    },
-  }
 }
 
 /** The page as somebody finds it who was never here. No step leads back. */
