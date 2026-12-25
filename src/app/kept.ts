@@ -98,7 +98,7 @@ export function keep(store: Store, at = 0): { stop(): void } {
     timer = 0
     at = Math.max(Date.now(), at + 1)
     try { await write(store.toSave(), at) } catch {
-      if (!isTold) note({ ar: TEXTS.ar.more.noStore, en: TEXTS.en.more.noStore })
+      if (!isTold) note({ ar: TEXTS.ar.notes.noStore, en: TEXTS.en.notes.noStore })
       isTold = true
     }
   }

@@ -45,15 +45,14 @@ async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: 
 /** What belongs to none of the parts: language and direction, the title, the names of the two halves, and how wide the paper is. */
 function dress({ view }: Store): void {
   const { lang, tab, place } = view, t = TEXTS[lang]
-  const { sig, card, greet, cert } = t.tabs
-  const part = { all: '', signature: sig, card, greeting: greet, certificate: OPEN.certificate ? cert : '' }[tab]
+  const isPart = tab !== 'all' && (tab !== 'certificate' || OPEN.certificate)
   if (root.lang !== lang) {
     history.replaceState(null, '', `?lang=${lang}`) // so a colleague can be sent the page in the right language
     try { localStorage.setItem('zumala.lang', lang) } catch { /* a browser that keeps nothing begins in its own language next time */ }
   }
   root.lang = lang
   root.dir = t.dir
-  document.title = part ? t.titleOf(part) : t.title
+  document.title = isPart ? t.titleOf(t.tabs[tab]) : t.title
   document.body.dataset.paper = paperOf(view)
   document.body.dataset.place = place
   skip.textContent = t.skip

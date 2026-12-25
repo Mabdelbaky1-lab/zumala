@@ -11,7 +11,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     }, t.other)
     others.desk().strip(strip)
     fill(paper,
-      h('header', { class: 'f-brand pad' }, sign(), h('strong', {}, t.name), h('span', { lang: t.otherLang }, t.name2), language),
+      h('header', { class: 'f-brand pad' }, sign(), h('strong', {}, t.name), h('span', { lang: t.otherLang }, t.otherName), language),
       h('div', { class: 'f-hello pad' }, h('h1', {}, t.h1), h('p', {}, t.trust)),
       strip,
       h('div', { class: 'f-head pad' }, h('h2', {}, t.listName)),

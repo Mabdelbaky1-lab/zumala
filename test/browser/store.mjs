@@ -158,7 +158,7 @@ await onStage(async ({ open, server }) => {
   assert.equal(await strict.run(message), null)
   await bringList(strict)
   await strict.until(`document.querySelector('.toast')`)
-  assert.equal(await strict.run(message), TEXTS.ar.more.noStore)
+  assert.equal(await strict.run(message), TEXTS.ar.notes.noStore)
   await strict.run(`document.querySelector('.toast').remove()`)
   await strict.play(({ store }) => store.change({ people: store.doc.people.slice(1) }))
   await wait(SAVED)

@@ -25,7 +25,7 @@ const SMALL: Record<string, string> = {
 <script src="first.js"></script>
 <script defer src="{{file.app}}"></script>
 </head>
-<noscript>{{en.more.noScript}} {{ar.more.noScript}}</noscript>
+<noscript>{{en.noScript}} {{ar.noScript}}</noscript>
 `,
   'src/first.js': `document.title = 'x'\n`,
   'src/sw.ts': `const all: string[] = FILES\nself.name = VERSION + all.length\n`,
@@ -33,7 +33,10 @@ const SMALL: Record<string, string> = {
   'src/app/frame/index.ts': `/** A comment that nobody needs in the page. */\nimport { CODE as code } from '../links.ts'\nexport const mountFrame = (name: string) => [name, code, () => import(STAFF_FILE)]\n`,
   'src/app/frame/frame.css': `/* the frame */\n.f-row{color:red;filter:url(#pencil)}\n`,
   'src/app/base.css': `body{margin:0}\n`,
-  'src/app/texts.ts': texts(`{ title: 'Zumala & co', more: { noScript: 'Needs "JavaScript"', n: (n: number) => \`\${n} people\` } }`, `{ title: 'زملاء', more: { noScript: 'تحتاج إلى جافاسكربت', n: (n: number) => \`\${n} موظفين\` } }`),
+  'src/app/texts.ts': texts(
+    `{ title: 'Zumala & co', noScript: 'Needs "JavaScript"', staff: { n: (n: number) => \`\${n} people\` } }`,
+    `{ title: 'زملاء', noScript: 'تحتاج إلى جافاسكربت', staff: { n: (n: number) => \`\${n} موظفين\` } }`,
+  ),
   'src/app/links.ts': `export const CODE = 'https://code.example/zumala'\n`,
   'src/lib/say.ts': `export const SAY = { save: { ar: 'حفظ', en: 'Save' }, many: (n: number) => ({ ar: \`\${n}\`, en: \`\${n}\` }) }\n`,
   'src/lib/words.ts': `export const WORDS = [{ ar: 'شكرًا', en: 'Thank you' }]\n`,
@@ -117,13 +120,18 @@ test('a page that goes public has the lines for shared links, and everything tha
 })
 
 test('a text in one language only stops the build', async () => {
-  const pair = (en: string, ar: string): Changes => ({ 'src/app/texts.ts': texts(`{ title: 'Zumala', more: { noScript: 'a', ${en} } }`, `{ title: 'زملاء', more: { noScript: 'أ', ${ar} } }`) })
+  const pair = (en: string, ar: string): Changes => ({
+    'src/app/texts.ts': texts(
+      `{ title: 'Zumala', noScript: 'a', staff: { ${en} } }`,
+      `{ title: 'زملاء', noScript: 'أ', staff: { ${ar} } }`,
+    ),
+  })
   await built(pair(`save: 'Save', n: (n: number) => 'x'`, `save: 'حفظ', n: () => 'س'`))
-  await stops(pair(`save: 'Save'`, ''), /more\.save/, /Arabic/)
-  await stops(pair('', `save: 'حفظ'`), /more\.save/, /English/)
-  await stops(pair(`save: 'Save'`, `save: ' '`), /more\.save/, /Arabic/)
-  await stops(pair(`save: 'Save'`, `save: () => 'حفظ'`), /more\.save/)
-  await stops(pair(`steps: ['One', 'Two']`, `steps: ['واحد']`), /more\.steps\.1/, /Arabic/)
+  await stops(pair(`save: 'Save'`, ''), /staff\.save/, /Arabic/)
+  await stops(pair('', `save: 'حفظ'`), /staff\.save/, /English/)
+  await stops(pair(`save: 'Save'`, `save: ' '`), /staff\.save/, /Arabic/)
+  await stops(pair(`save: 'Save'`, `save: () => 'حفظ'`), /staff\.save/)
+  await stops(pair(`steps: ['One', 'Two']`, `steps: ['واحد']`), /staff\.steps\.1/, /Arabic/)
   await stops({ 'src/lib/say.ts': `export const SAY = { save: { ar: 'حفظ', en: '' } }` }, /src\/lib\/say\.ts/, /SAY\.save/, /English/)
   await stops({ 'src/lib/words.ts': `export const WORDS = [{ day: { en: 'Eid' } }]` }, /src\/lib\/words\.ts/, /WORDS\.0\.day/, /Arabic/)
 })

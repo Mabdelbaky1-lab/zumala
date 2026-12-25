@@ -13,10 +13,19 @@ import { textsOf } from './every-text.ts'
 type Part = keyof typeof OPEN
 /** The words and the calls that lead to each part, outside its own folder. */
 const LEADS: Record<Part, { words: string[]; calls: (keyof More)[] }> = {
-  certificate: { words: ['tabs.cert', 'cap.cert', 'certP', 'partP.backCert', 'partP.allCert', 'down.certs', 'done.certificates'], calls: ['certificateSlip'] },
+  certificate: {
+    words: [
+      'tabs.certificate', 'captions.certificate', 'slips.certificate', 'part.backCertificate', 'part.allCertificates',
+      'handout.certificates', 'ready.certificates',
+    ],
+    calls: ['certificateSlip'],
+  },
   letters: { words: ['menuItems.letters', 'ribbon.open', 'ribbon.label', 'also.poster'], calls: ['letters'] },
-  signaturePicture: { words: ['sigP.picture', 'sigP.pictures', 'sigP.folderWhy', 'sigP.folder', 'sigP.folderNone', 'sigP.folderSave', 'sigP.folderSeen'], calls: ['signaturePicture'] },
-  calendar: { words: ['greetP.calendar'], calls: ['calendar'] },
+  signaturePicture: {
+    words: ['picture', 'pictures', 'folderWhy', 'folder', 'folderNone', 'folderSave', 'folderSeen'].map(name => `signature.${name}`),
+    calls: ['signaturePicture'],
+  },
+  calendar: { words: ['greeting.calendar'], calls: ['calendar'] },
 }
 const parts = Object.keys(OPEN) as Part[]
 
@@ -60,7 +69,7 @@ test('no sentence speaks of a part that is switched off', async () => {
     const without = await import(`../../src/app/texts.ts?without=${part}`) as { TEXTS: typeof TEXTS }
     OPEN[part] = true
     for (const texts of Object.values(without.TEXTS)) {
-      const said = textsOf(texts).filter(([place, text]) => form.test(text) && !/^(letters|certP|crop)\./.test(place) && !LEADS[part].words.some(word => place.includes(word)))
+      const said = textsOf(texts).filter(([place, text]) => form.test(text) && !/^(sheets\.letters|slips\.(certificate|crop))\./.test(place) && !LEADS[part].words.some(word => place.includes(word)))
       assert.deepEqual(said, [], `with ${part} switched off`)
     }
   }

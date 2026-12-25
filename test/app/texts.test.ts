@@ -19,12 +19,13 @@ test('numbers are said the way both languages say them', () => {
   const said = (say: (n: number) => string): string[] => NUMBERS.map(say)
   assert.deepEqual(said(TEXTS.en.people), ['0 people', '1 person', '2 people', '3 people', '11 people', '100 people'])
   assert.deepEqual(said(TEXTS.ar.people), ['0 موظف', 'موظف واحد', 'موظفان', '3 موظفين', '11 موظفًا', '100 موظف'])
-  assert.deepEqual(said(TEXTS.en.fix), ['0 to fix', '1 to fix', '2 to fix', '3 to fix', '11 to fix', '100 to fix'])
-  assert.deepEqual(said(TEXTS.ar.fix), ['0 ملاحظة', 'ملاحظة واحدة', 'ملاحظتان', '3 ملاحظات', '11 ملاحظة', '100 ملاحظة'])
-  assert.deepEqual(said(TEXTS.en.asks), ['0 questions', '1 question', '2 questions', '3 questions', '11 questions', '100 questions'])
-  assert.deepEqual(said(TEXTS.ar.asks), ['0 سؤال', 'سؤال واحد', 'سؤالان', '3 أسئلة', '11 سؤالًا', '100 سؤال'])
+  assert.deepEqual(said(TEXTS.en.toFix), ['0 to fix', '1 to fix', '2 to fix', '3 to fix', '11 to fix', '100 to fix'])
+  assert.deepEqual(said(TEXTS.ar.toFix), ['0 ملاحظة', 'ملاحظة واحدة', 'ملاحظتان', '3 ملاحظات', '11 ملاحظة', '100 ملاحظة'])
+  assert.deepEqual(said(TEXTS.en.questions), ['0 questions', '1 question', '2 questions', '3 questions', '11 questions', '100 questions'])
+  assert.deepEqual(said(TEXTS.ar.questions), ['0 سؤال', 'سؤال واحد', 'سؤالان', '3 أسئلة', '11 سؤالًا', '100 سؤال'])
   assert.deepEqual([102, 103, 111, 1203].map(TEXTS.ar.people), ['102 موظف', '103 موظفين', '111 موظفًا', '1,203 موظفين'])
-  assert.equal(TEXTS.en.down.print.p(1, 86, 54, true).replaceAll('\u00a0', ' '), '2 pages, front and back of 1 card, 86 × 54 mm, exact size.')
+  const { p } = TEXTS.en.sheets.handout.cards
+  assert.equal(p(1, 86, 54, true).replaceAll('\u00a0', ' '), '2 pages, front and back of 1 card, 86 × 54 mm, exact size.')
 })
 
 /** Whatever stands in one of these places is shown or read out. */
@@ -90,17 +91,19 @@ test('no text has a word, a sign or a digit that this page does not use', () => 
 })
 
 test('each side is written in its own language', () => {
-  const names = /^(other|name2|otherLang|dir|about\.by|certP\.why(Start|Like)\.(ar|en))$/ // the other language, the second name, the name of a person, and the reason on a certificate, which is asked for in both languages
+  // The other language, the second name, the name of a person, and the reason on a certificate, which is asked for in both languages.
+  const names = /^(other|otherName|otherLang|dir|sheets\.about\.by|slips\.certificate\.reason(Start|Like)\.(ar|en))$/
   for (const [place, text] of en) if (!names.test(place)) assert.doesNotMatch(text, /[\u0600-\u06ff]/, `en ${place}`)
   for (const [place, text] of ar) if (!names.test(place) && /\p{L}/u.test(text)) assert.match(text, /[\u0600-\u06ff]/, `ar ${place}`)
 })
 
 /** The signs are our own drawings. Whoever reads "woven" must read in the same place that they are inspired by Sadu weaving. */
 test('"woven" and «بالسدو» never stand alone', () => {
-  const places: [string, (keyof typeof TEXTS.en)[]][] = [['the ribbon', ['ribbon']], ['the window with the letters', ['letters']], ['the choice of the style', ['lookP']]]
-  for (const [lang, word, near] of [['en', /\bwoven?\b|\bweav/i, /inspired by Sadu weaving/], ['ar', /السدو/, /مستوحاة من السدو/]] as const) {
-    const texts = lang === 'en' ? en : ar, seen = new Set([...texts].filter(([, text]) => word.test(text)).map(([place]) => place.split('.')[0]!))
-    assert.deepEqual([...seen].sort(), places.flatMap(([, groups]) => groups).sort(), `${lang}: a new place has to be looked at`)
-    for (const [name, groups] of places) assert.ok([...texts].some(([place, text]) => groups.some(group => place.startsWith(group + '.')) && near.test(text)), `${lang}: ${name} does not say where the signs come from`)
+  const places = { ribbon: 'the ribbon', 'sheets.letters': 'the window with the letters', 'slips.look': 'the choice of the style' }
+  for (const [texts, word, near] of [[en, /\bwoven?\b|\bweav/i, /inspired by Sadu weaving/], [ar, /السدو/, /مستوحاة من السدو/]] as const) {
+    const placesWith = (form: RegExp) => new Set([...texts].filter(([, text]) => form.test(text)).map(([place]) => /^((slips|sheets)\.)?\w+/.exec(place)![0]))
+    assert.deepEqual([...placesWith(word)].sort(), Object.keys(places).sort(), 'a new place has to be looked at')
+    const saysWhere = placesWith(near)
+    for (const [group, name] of Object.entries(places)) assert.ok(saysWhere.has(group), `${name} does not say where the signs come from`)
   }
 })
