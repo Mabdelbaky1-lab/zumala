@@ -29,7 +29,8 @@ export type Handout = {
 type Inside = Picture & { data?: string; inks?: Record<string, { w: number; h: number; data: string }> }
 
 export type EveryoneParts = { script: string; style: string }                       // made by the build
-export type Font = { family: string; weight: string; data: Blob }                   // WOFF2, only what the greetings use. weight: '700', or '400 900' for a file that holds them all
+/** WOFF2, only what the greetings use. weight: '700', or '400 900' for a file that holds them all. range: which letters come from this file, as in unicode-range. */
+export type Font = { family: string; weight: string; range?: string; data: Blob }
 export type EveryoneOptions = {
   colour: string; second?: string     // of the company
   mobiles?: boolean                   // puts the mobile numbers in. Usually they stay out, and everyone types their own.
@@ -71,7 +72,8 @@ export async function everyonePage(job: Job, parts: EveryoneParts, { colour, sec
     ...(address && { ask: people.find(({ email }) => email?.toLowerCase() === address) ?? { id: '', email: address } }), ...(addresses && { addresses: Object.fromEntries(addresses) }),
   }
   const colours = Object.entries(palette(colour, second)).map(([role, value]) => `--${role}:${value}`).join(';')
-  const faces = await Promise.all(fonts.map(async ({ family, weight, data }) => `@font-face{font-family:"${family.replace(/["\\]/g, '')}";font-weight:${weight.replace(/[^\d ]/g, '')};src:url(${await dataAddress(data)})}`))
+  const faces = await Promise.all(fonts.map(async ({ family, weight, range = 'U+0-10FFFF', data }) =>
+    `@font-face{font-family:"${family.replace(/["\\]/g, '')}";font-weight:${weight.replace(/[^\d ]/g, '')};unicode-range:${range.replace(/[^U+\dA-F?, -]/gi, '')};src:url(${await dataAddress(data)})}`))
   return new Blob([await wholePage(data, parts.script, `${faces.join('')}:root{${colours}}${parts.style}`)], { type: 'text/html' })
 }
 
