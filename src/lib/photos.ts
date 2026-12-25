@@ -1,6 +1,6 @@
 // Finds out whose photo a file is, so that a person can drop a whole folder at once.
 import type { Person } from './person.ts'
-import { clean, fold } from './text.ts'
+import { clean, fold, latinDigits } from './text.ts'
 
 export type Matched = {
   found: Map<string, string>   // person id -> file name
@@ -44,9 +44,11 @@ const bare = (file: string): string => clean(file.split(/[\\/]/).at(-1)!.replace
 /** Letters and digits apart, so that RY-0120, "ry 0120" and RY0120 are the same. */
 const partsOf = (text: string): string[] => fold(text).match(/\p{L}+|\p{N}+/gu) ?? []
 const plainNumber = (parts: string[]): string => parts.join(' ').replace(/^0+(?=\d+$)/, '') // 0101 and 101
+/** The counters, days and times that WhatsApp, a screenshot or a second copy writes: IMG-20261224-WA0007, 2026-12-24 at 10.15.32, (2) */
+const STAMPS = /IMG-\d{8}-WA\d+|\d{4}-\d\d-\d\d(\D+\d\d?\.\d\d\.\d\d(_[\da-f]{8})?)?|\(\d\d?\)$/gi
 /** Everything in a file name that may be a staff number, the longest first: RY-0120 says more than 0120. */
 function numbersIn(name: string): string[] {
-  const parts = partsOf(name), found: string[][] = []
+  const parts = partsOf(latinDigits(name).replace(STAMPS, ' ')), found: string[][] = []
   for (let size = 4; size; size--) { // HR-RY-2024-0120 has four
     for (let from = 0; from + size <= parts.length; from++) found.push(parts.slice(from, from + size))
   }

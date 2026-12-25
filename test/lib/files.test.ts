@@ -53,11 +53,26 @@ test('a folder of photos finds its people: by number, name in both languages, e-
     ['huda.w.png', 'p1'],
     ['img_2231.jpg', 'p3'],
     ['Huda.jpg', undefined],
+    ['Huda (0102).jpg', 'p1'],
     ['logo.png', undefined],
     ['.jpg', undefined],
     ['2026.jpg', undefined],
   ]
   for (const [file, id] of cases) assert.equal(owner(file), id, file)
+})
+
+test('what WhatsApp, a screenshot or a second copy writes into a name is no staff number: such a photo is a question', () => {
+  const people = Array.from({ length: 60 }, (_, i): Person => ({ id: `p${i + 1}`, nameEn: `Zahid ${'x'.repeat(i)}`, number: String(i + 1) }))
+  const sent = [
+    'IMG-20261224-WA0007.jpg', 'WhatsApp Image 2026-12-24 at 10.15.32.jpeg', 'WhatsApp Image 2026-12-24 at 10.15.32 (1).jpeg',
+    'WhatsApp Image 2026-12-24 at 10.15.32_5f3b1c2d.jpg', 'صورة واتساب بتاريخ ٢٠٢٦-١٢-٢٤ في ١٠.١٥.٣٢_5f3b1c2d.jpg',
+    'Screenshot 2026-12-24 at 10.15.32.png', 'Office party 2026-12-24.jpg', 'DSC_9999 (12).jpg',
+  ]
+  assert.deepEqual(matchPhotos(sent, people), { found: new Map(), unsure: sent.toSorted((a, b) => a.length - b.length) })
+  assert.deepEqual(
+    [...matchPhotos(['0012 IMG-20261224-WA0007.jpg', '7 (2).jpg'], people).found],
+    [['p7', '7 (2).jpg'], ['p12', '0012 IMG-20261224-WA0007.jpg']],
+    'but one that somebody wrote in front of it is')
 })
 
 test('two photos for one person: one is taken, whatever order the folder has, and the other is a question', () => {
