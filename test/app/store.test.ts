@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import type { Doc, Store, View } from '../../src/app/contract.ts'
 import { createStore, FIRST_VIEW, paperOf, SAMPLE } from '../../src/app/store.ts'
 import {
-  changeParts, givenNow, ListError, newSince, openProject, pause, SAMPLE_OFFICE, saveProject, START, toFix, type Both, type Kit, type Page, type Person, type Pictures, type Project, type Settings,
+  changeParts, givenNow, ListError, newSince, openProject, pause, SAMPLE_OFFICE, saveProject, START, toFix, type Both, type Kit,
+  type Page, type Person, type Pictures, type Project, type Settings,
 } from '../../src/lib/index.ts'
 import { paper } from '../lib/kit.ts'
 
@@ -23,7 +24,8 @@ function opened(doc: Doc = SAMPLE, kit: Kit = paper, tell?: (said: Both) => void
   return createStore({ doc, view: { lang: 'en', ...FIRST_VIEW }, pictures: new Map() }, kit, tell)
 }
 const named = ({ doc }: Store, id: string): Person => doc.people.find(person => person.id === id)!
-const withPerson = ({ doc }: Store, id: string, more: Partial<Person>): Person[] => doc.people.map(person => (person.id === id ? { ...person, ...more } : person))
+const withPerson = ({ doc }: Store, id: string, more: Partial<Person>): Person[] =>
+  doc.people.map(person => (person.id === id ? { ...person, ...more } : person))
 const pagesOf = (store: Store, id: string): Page[] => store.pages(named(store, id)).map(({ page }) => page)
 /** Until the store has worked out what has to be worked out. */
 const settled = async (): Promise<void> => { for (let i = 0; i < 100; i++) await pause() }
@@ -44,7 +46,10 @@ test('a change, a step back and a step forward', () => {
   assert.deepEqual(store.doc, SAMPLE)
   assert.equal(store.undo(), false)
   assert.equal(store.redo(), true)
-  assert.deepEqual(seen, ['+966 00 123 4560, Ghaima Shades', '+966 00 123 4560, Ghaima', '+966 00 123 4560, Ghaima Shades', '+966 00 123 456, Ghaima Shades', '+966 00 123 4560, Ghaima Shades'])
+  assert.deepEqual(seen, [
+    '+966 00 123 4560, Ghaima Shades', '+966 00 123 4560, Ghaima', '+966 00 123 4560, Ghaima Shades', '+966 00 123 456, Ghaima Shades',
+    '+966 00 123 4560, Ghaima Shades',
+  ])
 
   later()
   store.change({ people: withPerson(store, 'p1', { mobile: '' }) })
@@ -56,7 +61,11 @@ test('what is typed without a pause is one step, and there are twenty of them', 
   for (const mobile of ['+966 00 123 4561', '+966 00 123 45', '+966 00 123 4569']) { type(mobile); later(900) }
   store.change({ people: withPerson(store, 'p12', { email: 'k@example.com' }) })
   store.undo()
-  assert.deepEqual([named(store, 'p12').mobile, named(store, 'p12').email], ['+966 00 123 4569', 'khalid@example.com'], 'another field is another step')
+  assert.deepEqual(
+    [named(store, 'p12').mobile, named(store, 'p12').email],
+    ['+966 00 123 4569', 'khalid@example.com'],
+    'another field is another step',
+  )
   type('1')
   store.undo()
   type('2')
@@ -83,7 +92,11 @@ test('a change that changes nothing is no step and no news', () => {
   store.show({ tab: 'card' })
   stop()
   store.show({ tab: 'greeting' })
-  assert.deepEqual([told, store.view.tab, store.undo()], [1, 'greeting', false], 'what is on the screen is no step either, and who has stopped listening hears nothing')
+  assert.deepEqual(
+    [told, store.view.tab, store.undo()],
+    [1, 'greeting', false],
+    'what is on the screen is no step either, and who has stopped listening hears nothing',
+  )
 })
 
 test('a message is told with the change that it belongs to', () => {
@@ -130,13 +143,19 @@ test('who was ticked in the sample, and who signs there, are nobody in the first
 })
 
 test('somebody is always chosen as long as there is a list', () => {
-  const store = opened(OWN), without = (id: string) => store.change({ people: store.doc.people.filter(person => person.id !== id) }), shown: string[] = []
+  const store = opened(OWN)
+  const without = (id: string) => store.change({ people: store.doc.people.filter(person => person.id !== id) })
+  const shown: string[] = []
   store.on('view', () => shown.push(store.view.person))
   without('p2')
   without('p3')
   without('p1')
   store.change({ people: [{ id: 'p4', nameEn: 'Lama' }] })
-  assert.deepEqual(shown, ['p3', 'p1', '', 'p4'], 'the next one, the last one when there is no next one, nobody, and the first name of a new list')
+  assert.deepEqual(
+    shown,
+    ['p3', 'p1', '', 'p4'],
+    'the next one, the last one when there is no next one, nobody, and the first name of a new list',
+  )
 })
 
 test('the list of another office begins with its first person', async () => {
@@ -158,7 +177,8 @@ test('the list of another office begins with its first person', async () => {
 
 test('one changed person means one new layout', () => {
   const store = opened(), before = new Map(store.doc.people.map(({ id }) => [id, pagesOf(store, id)]))
-  const fresh = (): string[] => store.doc.people.filter(({ id }) => pagesOf(store, id).some((page, i) => page !== before.get(id)![i])).map(({ id }) => id)
+  const fresh = (): string[] =>
+    store.doc.people.filter(({ id }) => pagesOf(store, id).some((page, i) => page !== before.get(id)![i])).map(({ id }) => id)
   assert.deepEqual(fresh(), [])
   store.change({ people: withPerson(store, 'p12', { mobile: '+966 00 123 4560' }) })
   assert.deepEqual(fresh(), ['p12'])
@@ -166,7 +186,11 @@ test('one changed person means one new layout', () => {
 
   const old = pagesOf(store, 'p2'), front = store.designs().find(({ part }) => part === 'front')!
   store.change({ settings: changeParts(store.doc.settings, front, 'titleEn', { hidden: true }) })
-  assert.deepEqual(pagesOf(store, 'p2').map((page, i) => page === old[i]), [true, false, true, true, true, true], 'a change of the front leaves the other pages as they are')
+  assert.deepEqual(
+    pagesOf(store, 'p2').map((page, i) => page === old[i]),
+    [true, false, true, true, true, true],
+    'a change of the front leaves the other pages as they are',
+  )
   store.change({ office: { ...store.doc.office, web: 'example.org' } })
   assert.match(JSON.stringify(pagesOf(store, 'p2')[0]), /example\.org/)
 })
@@ -174,7 +198,10 @@ test('one changed person means one new layout', () => {
 test('everybody has a page of the certificate to look at, and only for those who are ticked it is checked', async () => {
   const store = opened(), kinds = store.pages(named(store, 'p2')).map(({ design }) => design.kind)
   assert.deepEqual(kinds, ['signature', 'card', 'card', 'greeting', 'greeting', 'certificate'])
-  const certificate = (people: string[]): Settings => ({ ...START, certificate: { ...START.certificate, people, facts: { ar: { reason: 'سبب '.repeat(100) }, en: { reason: 'reason '.repeat(100) } } } })
+  const certificate = (people: string[]): Settings => ({
+    ...START,
+    certificate: { ...START.certificate, people, facts: { ar: { reason: 'سبب '.repeat(100) }, en: { reason: 'reason '.repeat(100) } } },
+  })
   store.change({ settings: certificate([]) })
   await settled()
   assert.ok(!store.problems().some(({ code }) => code === 'words.long'))
@@ -199,7 +226,8 @@ test('the remarks are there from the start, and after a change the old ones stay
 })
 
 test('nobody who types has to wait for the remarks', async () => {
-  const slow: Kit = { ...paper, rise: (family, weight) => { mock.timers.tick(2); return paper.rise(family, weight) } } // each person takes 16 ms now
+  // Each person takes 16 ms now.
+  const slow: Kit = { ...paper, rise: (family, weight) => { mock.timers.tick(2); return paper.rise(family, weight) } }
   const store = opened(SAMPLE, slow)
   assert.deepEqual([store.problems().length, Date.now() - MORNING < 300], [0, true], 'a long list appears before all of it is checked')
   let at = Date.now(), longest = 0, told = 0
@@ -231,12 +259,32 @@ const fonts: string[] = []
 Object.assign(URL, { createObjectURL: (file: Blob) => file.type, revokeObjectURL: () => {} })
 Object.assign(globalThis, {
   ImageData: class {},
-  Image: class { naturalWidth = 480; naturalHeight = 600; onload = (): void => {}; onerror = (): void => {}; set src(kind: string) { queueMicrotask(() => (kind === 'broken' ? this.onerror() : this.onload())) } },
+  Image: class {
+    naturalWidth = 480
+    naturalHeight = 600
+    onload = (): void => {}
+    onerror = (): void => {}
+    set src(kind: string) { queueMicrotask(() => (kind === 'broken' ? this.onerror() : this.onload())) }
+  },
   document: {
     fonts: { load: async (font: string) => { await pause(); fonts.push(font) } },
     createElement() {
-      const pen = { canvas: {}, drawImage() {}, putImageData() {}, getImageData: (_x: number, _y: number, width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(4 * width * height).fill(90) }) }
-      return Object.assign(pen.canvas, { width: 0, height: 0, getContext: () => pen, toBlob: (done: (file: Blob) => void) => done(new Blob(['drawn'], { type: 'image/png' })) })
+      const pen = {
+        canvas: {},
+        drawImage() {},
+        putImageData() {},
+        getImageData: (_x: number, _y: number, width: number, height: number) => ({
+          width,
+          height,
+          data: new Uint8ClampedArray(4 * width * height).fill(90),
+        }),
+      }
+      return Object.assign(pen.canvas, {
+        width: 0,
+        height: 0,
+        getContext: () => pen,
+        toBlob: (done: (file: Blob) => void) => done(new Blob(['drawn'], { type: 'image/png' })),
+      })
     },
   },
 })
@@ -280,7 +328,9 @@ test('a photo that is replaced a year later has a new name too', async () => {
 })
 
 test('the place of a photo belongs to one person, and it is a step of Undo too', async () => {
-  const store = opened(OWN), photo = await store.putPicture(PHOTO, 'photo'), place = () => { const { middle, zoom } = store.pictures.get(photo)!; return { middle, zoom } }
+  const store = opened(OWN)
+  const photo = await store.putPicture(PHOTO, 'photo')
+  const place = () => { const { middle, zoom } = store.pictures.get(photo)!; return { middle, zoom } }
   store.change({ people: withPerson(store, 'p1', { photo }) })
   later()
   const before = [pagesOf(store, 'p1'), pagesOf(store, 'p2')]
@@ -302,17 +352,26 @@ test('the place of a photo belongs to one person, and it is a step of Undo too',
 test('what is saved and opened again is the same', async () => {
   const store = opened()
   const photo = await store.putPicture(PHOTO, 'photo'), logo = await store.putPicture(PHOTO, 'logo')
-  store.change({ people: withPerson(store, 'p7', { photo, version: 'en', right: { 'mobile.twice': '1' } }), office: { ...SAMPLE_OFFICE, logo }, settings: { ...START, colour: '#0a7a55', texts: { 'greeting.ramadan': { wishEn: 'All the best' } } } })
+  store.change({
+    people: withPerson(store, 'p7', { photo, version: 'en', right: { 'mobile.twice': '1' } }),
+    office: { ...SAMPLE_OFFICE, logo },
+    settings: { ...START, colour: '#0a7a55', texts: { 'greeting.ramadan': { wishEn: 'All the best' } } },
+  })
   store.placePicture(photo, { middle: { x: 0.5, y: 0.25 }, zoom: 1.5 })
   store.change({ given: givenNow({ ...store.doc, designs: store.designs() }, ['card']) })
-  const { project, pictures } = store.toSave(), file = await saveProject(project, pictures), again = await openProject(new Uint8Array(await file.arrayBuffer()))
+  const { project, pictures } = store.toSave()
+  const file = await saveProject(project, pictures)
+  const again = await openProject(new Uint8Array(await file.arrayBuffer()))
 
   const other = opened(OWN)
   other.change({ given: givenNow({ ...other.doc, designs: other.designs() }, ['card']) })
   const { given } = other.doc
   await other.open(again.project, again.pictures)
   assert.deepEqual(other.doc, store.doc)
-  assert.deepEqual([other.pictures.get(photo)!.zoom, other.pictures.get(photo)!.middle, !!other.pictures.get(logo)!.logo], [1.5, { x: 0.5, y: 0.25 }, true])
+  assert.deepEqual(
+    [other.pictures.get(photo)!.zoom, other.pictures.get(photo)!.middle, !!other.pictures.get(logo)!.logo],
+    [1.5, { x: 0.5, y: 0.25 }, true],
+  )
   assert.deepEqual(remarks(other), remarks(store))
   other.undo()
   assert.deepEqual(other.doc, { ...OWN, given }, 'a file that was opened by mistake is one step back, with what went out of this office')
@@ -347,15 +406,24 @@ test('when everything is removed, no step leads back to it', async () => {
 
 test('everything that goes out comes from the store', () => {
   const store = opened(), progress = () => {}, job = store.job({ progress })
-  assert.deepEqual(job, { people: store.doc.people, office: store.doc.office, designs: store.designs(), pictures: store.pictures, kit: paper, language: 'en', progress })
+  assert.deepEqual(job, {
+    people: store.doc.people, office: store.doc.office, designs: store.designs(), pictures: store.pictures, kit: paper, language: 'en',
+    progress,
+  })
   assert.deepEqual([store.coming().day, store.coming().inDays], ['ramadan', 46])
   later(60 * 24 * 60 * 60 * 1000)
-  assert.deepEqual([store.coming().day, store.designs().find(({ kind }) => kind === 'greeting')!.day], ['founding', 'founding'], 'a page that stays open for weeks knows what day it is')
+  assert.deepEqual(
+    [store.coming().day, store.designs().find(({ kind }) => kind === 'greeting')!.day],
+    ['founding', 'founding'],
+    'a page that stays open for weeks knows what day it is',
+  )
 })
 
 test('what belongs together on the screen changes together', () => {
   const store = opened()
-  const name = { page: 'front', id: 'nameEn' } as const, photo = { page: 'front', id: 'photo' } as const, after = { page: 'certificate', id: 'afterAr' } as const
+  const name = { page: 'front', id: 'nameEn' } as const
+  const photo = { page: 'front', id: 'photo' } as const
+  const after = { page: 'certificate', id: 'afterAr' } as const
   /** What is asked for, everything that changes by it, and why. Each line begins where the one before has ended. */
   const steps: [Partial<View>, Partial<View>, string][] = [
     [{ sheet: 'privacy' }, { sheet: 'privacy' }, 'a window lies over the page, and nothing changes below it'],
@@ -377,9 +445,17 @@ test('what belongs together on the screen changes together', () => {
     [{ sheet: 'ready' }, { sheet: 'ready' }, 'and are ready'],
     [{ sheet: undefined }, { sheet: undefined, place: 'results' }, 'then the results are there again'],
     [{ sheet: 'handout' }, { sheet: 'handout', place: 'download' }, 'handing out again'],
-    [{ tab: 'greeting' }, { tab: 'greeting', slip: 'greeting', together: false, sheet: undefined, place: 'results' }, 'another tab begins with one piece'],
+    [
+      { tab: 'greeting' },
+      { tab: 'greeting', slip: 'greeting', together: false, sheet: undefined, place: 'results' },
+      'another tab begins with one piece',
+    ],
     [{ sheet: 'handout' }, { sheet: 'handout', place: 'download' }, 'once more'],
-    [{ tab: 'all', place: 'list', person: 'p12' }, { tab: 'all', slip: undefined, sheet: undefined, place: 'list', person: 'p12' }, '"Fix first": what is named holds, here the list'],
+    [
+      { tab: 'all', place: 'list', person: 'p12' },
+      { tab: 'all', slip: undefined, sheet: undefined, place: 'list', person: 'p12' },
+      '"Fix first": what is named holds, here the list',
+    ],
     [{ slip: 'look' }, { slip: 'look', place: 'results' }, 'logo and colour'],
     [{ slip: undefined }, { slip: undefined }, 'can be closed'],
     [{ tab: 'certificate' }, { tab: 'certificate', slip: 'certificate' }, 'the certificate'],
@@ -396,7 +472,11 @@ test('what belongs together on the screen changes together', () => {
     const before = store.view
     store.show(asked)
     const names = Object.keys(before) as (keyof View)[]
-    assert.deepEqual(Object.fromEntries(names.filter(name => store.view[name] !== before[name]).map(name => [name, store.view[name]])), changed, why)
+    assert.deepEqual(
+      Object.fromEntries(names.filter(name => store.view[name] !== before[name]).map(name => [name, store.view[name]])),
+      changed,
+      why,
+    )
   }
 })
 
@@ -404,7 +484,12 @@ test('the paper is as wide as the work on it needs', () => {
   const width = (view: Partial<View>): string => paperOf({ lang: 'en', ...FIRST_VIEW, ...view })
   assert.equal(width({}), 'list')
   assert.equal(width({ together: true }), 'list')
-  for (const view of [{ tab: 'card' }, { slip: 'look' }, { slip: 'part' }, { sheet: 'handout' }, { sheet: 'making' }, { sheet: 'ready' }] as const) assert.equal(width(view), 'narrow', JSON.stringify(view))
-  for (const sheet of ['letters', 'privacy', 'about', 'remove'] as const) assert.equal(width({ sheet }), 'list', `${sheet} lies over the page, and nothing moves below it`)
-  for (const view of [{}, { tab: 'card' }, { slip: 'look' }] as const) assert.equal(width({ ...view, paper: 'bring' }), 'wide', 'a list that comes in needs all the room')
+  for (const view of [
+    { tab: 'card' }, { slip: 'look' }, { slip: 'part' }, { sheet: 'handout' }, { sheet: 'making' }, { sheet: 'ready' },
+  ] as const)
+    assert.equal(width(view), 'narrow', JSON.stringify(view))
+  for (const sheet of ['letters', 'privacy', 'about', 'remove'] as const)
+    assert.equal(width({ sheet }), 'list', `${sheet} lies over the page, and nothing moves below it`)
+  for (const view of [{}, { tab: 'card' }, { slip: 'look' }] as const)
+    assert.equal(width({ ...view, paper: 'bring' }), 'wide', 'a list that comes in needs all the room')
 })

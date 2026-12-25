@@ -262,7 +262,9 @@ test('a cell ends after 300 letters, and no list takes much longer than a usual 
     for (const text of [heads + unit.repeat(4_000_000), listOf(unit)])
       assert.ok((await forText(text)) < 30 * usual, unit)
   }
-  const sheets = await openXlsx(await office('<worksheet><sheetData><row r="1"><c r="A1" t="str"><v>هدى</v></c></row><row r="10000"><c r="A10000"><v>1</v></c></row></sheetData><mergeCell ref="A1:GR10000"/></worksheet>'))
+  const sheets = await openXlsx(
+    await office('<worksheet><sheetData><row r="1"><c r="A1" t="str"><v>هدى</v></c></row><row r="10000"><c r="A10000"><v>1</v></c></row></sheetData><mergeCell ref="A1:GR10000"/></worksheet>'),
+  )
   const opened = await time(() => sheets[0]!.read())
   assert.ok(
     (await time(() => mainSheet({ sheets }))) < 4 * opened,

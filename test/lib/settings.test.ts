@@ -148,10 +148,14 @@ test('without the name of the course there is no certificate for it, and one lan
   const settings = (kind: Certificate, ar?: string, en?: string): Settings =>
     ({ ...START, certificate: { ...START.certificate, kind, facts: { ar: { course: ar }, en: { course: en } } } })
   assert.deepEqual(
-    [settings('thanks'), settings('attended'), settings('finished', ' ', ''), settings('attended', 'السلامة'), settings('finished', '', 'Safety')]
+    [
+      settings('thanks'), settings('attended'), settings('finished', ' ', ''), settings('attended', 'السلامة'),
+      settings('finished', '', 'Safety'),
+    ]
       .map(missingFact),
     [undefined, 'course', 'course', undefined, undefined])
-  const after = (made: Settings) => Object.entries(wordsOn(one(made, 'certificate'))).flatMap(([id, text]) => (/^after/.test(id) ? [text] : []))
+  const after = (made: Settings) =>
+    Object.entries(wordsOn(one(made, 'certificate'))).flatMap(([id, text]) => (/^after/.test(id) ? [text] : []))
   assert.ok(after(settings('finished', '', 'Excel')).every(text => text.includes('Excel')), 'a course that has only an English name')
   assert.ok(after(settings('attended', 'السلامة')).every(text => text.includes('السلامة')))
   assert.ok(after(settings('attended')).every(text => text.includes('…')), 'a hole that everybody sees')
@@ -241,7 +245,8 @@ test('the five days in their order, their dates in both calendars, and how long 
     ['ramadan', '2027-02-08'], ['founding', '2027-02-22'], ['fitr', '2027-03-09'], ['adha', '2027-05-16'],
     ['national', '2027-09-23'],
   ])
-  const dates = ([undefined, 'short', 'both'] as const).flatMap(how => (['ar', 'en'] as const).map(lang => written('2026-12-23', lang, how)))
+  const dates = ([undefined, 'short', 'both'] as const).flatMap(how =>
+    (['ar', 'en'] as const).map(lang => written('2026-12-23', lang, how)))
   assert.deepEqual(dates.map(date => date.replaceAll('\u00A0', ' ')), [
     '23 ديسمبر 2026', '23 December 2026', '23 ديسمبر', '23 December', '14 رجب 1448هـ الموافق 23 ديسمبر 2026م', '23 December 2026',
   ])

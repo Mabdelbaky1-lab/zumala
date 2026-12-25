@@ -452,7 +452,10 @@ test('and still after somebody picked a bad colour for a line or for the ground'
 test('a whole sentence as a greeting keeps clear of the English below it', () => {
   for (const look of PAGES.filter(({ kind, id }) => kind === 'greeting' && id !== 'words')) {
     for (const day of OCCASIONS) {
-      for (const greetingAr of ['نتمنى لكم شهرًا مباركًا مليئًا بالخير والطمأنينة', 'كل عام وأنتم وعائلاتكم بخير وصحة وسعادة وأمان ورخاء']) {
+      for (const greetingAr of [
+        'نتمنى لكم شهرًا مباركًا مليئًا بالخير والطمأنينة',
+        'كل عام وأنتم وعائلاتكم بخير وصحة وسعادة وأمان ورخاء',
+      ]) {
         const design = dressed(look, {
           day,
           texts: { greetingAr, greetingEn: 'We wish you a blessed month, full of kindness and peace', wishAr: '', wishEn: '' },

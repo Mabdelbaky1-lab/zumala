@@ -16,7 +16,9 @@ import { dressed, PAGES, paper, titleOf, VERSIONS } from './kit.ts'
 
 let seed = 7
 const random = (n: number): number => (seed = (seed * 48271) % 2147483647) % n // the same numbers in every run
-const SIGNS = [...'اأإةهىي ءؤ ـًّ ABCabcéß 0123456789٠١٢٣ +-()/\\.,;:@"\'<>&=|{}$%#?!\n\t\r\u200B\u200E\u200F\u202A\u202E\u2066\uFEFF\u00A0\uFFFD\u0000\u2028😀𝒜漢ﷺﻻ']
+const SIGNS = [
+  ...'اأإةهىي ءؤ ـًّ ABCabcéß 0123456789٠١٢٣ +-()/\\.,;:@"\'<>&=|{}$%#?!\n\t\r\u200B\u200E\u200F\u202A\u202E\u2066\uFEFF\u00A0\uFFFD\u0000\u2028😀𝒜漢ﷺﻻ',
+]
 const nonsense = (most: number): string => Array.from({ length: random(random(2) ? 12 : most) }, () => SIGNS[random(SIGNS.length)]).join('')
 const isFinite = (value: unknown): boolean =>
   (typeof value === 'number' ? Number.isFinite(value) : !value || typeof value !== 'object' || Object.values(value).every(isFinite))

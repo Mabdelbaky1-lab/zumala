@@ -3,13 +3,17 @@
 //   await onStage(async ({ open }) => {
 //     const page = await open({ lang: 'ar' })
 //     await page.click(page.control(TEXTS.ar.tabs.card))
-//     await page.shot('desk-card-ar')                                      // into dist-shots/. tools/side.mjs puts it beside the picture of the design.
-//     await page.play(({ store }, tab) => store.show({ tab }), 'card')     // a function of the test runs in the page, with the store, the three parts and everything from dom.ts
-//     await page.run(`zumala.files['src/app/kept.ts'].kept()`)             // or any code. What each file of the program offers is there.
-//     assert.deepEqual(await page.fonts('h1, h2'), ['Alyamama'])           // the fonts that these letters are really drawn with. Without a word: all letters.
+//     await page.shot('desk-card-ar')
+//     await page.play(({ store }, tab) => store.show({ tab }), 'card')
+//     await page.run(`zumala.files['src/app/kept.ts'].kept()`)
+//     assert.deepEqual(await page.fonts('h1, h2'), ['Alyamama'])
 //   })
 //
-// Afterwards every page must have said nothing, and must have asked nobody else for anything. When a test fails, there is a picture of every open window: dist-shots/failed-<test>-1.png.
+// shot() writes into dist-shots/, and tools/side.mjs puts the picture beside the one of the design. play() runs a function of the
+// test in the page, with the store, the three parts and everything from dom.ts, run() any code: what each file of the program
+// offers is there. fonts() names the fonts that these letters are really drawn with, or all letters when it gets no word.
+// Afterwards every page must have said nothing, and must have asked nobody else for anything. When a test fails, there is a picture of
+// every open window: dist-shots/failed-<test>-1.png.
 import assert from 'node:assert/strict'
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -19,15 +23,23 @@ import { build, write } from '../../tools/build.mjs'
 import { chrome } from '../../tools/chrome.mjs'
 import { serve } from '../../tools/serve.mjs'
 
-const PROJECT = new URL('../../', import.meta.url), SHOTS = new URL('dist-shots/', PROJECT), FAILED = `failed-${basename(process.argv[1], '.mjs')}-`
-/** The clock begins in the morning of 24 December 2026 and goes on from there. So the next occasion and all dates are those of the design. */
+const PROJECT = new URL('../../', import.meta.url)
+const SHOTS = new URL('dist-shots/', PROJECT)
+const FAILED = `failed-${basename(process.argv[1], '.mjs')}-`
+/**
+ * The clock begins in the morning of 24 December 2026 and goes on from there. So the next occasion and all dates are those of the design.
+ */
 const CLOCK = `{ const real = Date, shift = new real(2026, 11, 24, 9) - real.now()
-  Date = class extends real { constructor(...given) { super(...(given.length ? given : [real.now() + shift])) } static now() { return real.now() + shift } } }\n`
+  Date = class extends real {
+    constructor(...given) { super(...(given.length ? given : [real.now() + shift])) }
+    static now() { return real.now() + shift }
+  } }\n`
 
 /** Code that finds the one control with this name, as somebody would who hears the page. within: code for the element to look in. */
 const control = (name, within = `[...document.querySelectorAll('dialog[open]')].at(-1) ?? document`) => `((name, within) => {
   const nameOf = e => (e.getAttribute('aria-label') ?? e.labels?.[0]?.innerText ?? e.innerText).replace(/\\s+/g, ' ').trim()
-  const all = [...within.querySelectorAll('a[href], button, input, select, textarea, summary, [role=tab], [role^=menuitem], [role=option], [role=button]')].filter(e => e.getClientRects().length)
+  const kinds = 'a[href], button, input, select, textarea, summary, [role=tab], [role^=menuitem], [role=option], [role=button]'
+  const all = [...within.querySelectorAll(kinds)].filter(e => e.getClientRects().length)
   const found = all.filter(e => nameOf(e) === name)
   if (found.length === 1) return found[0]
   throw new Error((found.length || 'No') + ' controls are called “' + name + '”. There are: ' + all.map(nameOf).join(' | '))
@@ -46,10 +58,15 @@ export async function onStage(play, { without = [] } = {}) {
 
   /**
    * A window with the page. Everybody who opens one is somebody new, unless visitor says who it is.
-   * still: nothing moves, so a picture and a click are never in the middle of a movement. dark: the computer is set to dark. Its real settings play no part.
+   * still: nothing moves, so a picture and a click are never in the middle of a movement. dark: the computer is set to dark. Its real
+   * settings play no part.
    */
-  async function open({ lang = 'en', w = 1440, h = 900, scale = 1.5, first = '', visitor = `visitor ${++visitors}`, still = true, dark = false, at = '', ready = 'window.zumala', ...more } = {}) {
-    const page = await browser.page('about:blank', { lang, w, h, scale, first: CLOCK + first, visitor, zone: 'Asia/Riyadh', ...more }), { close } = page
+  async function open({
+    lang = 'en', w = 1440, h = 900, scale = 1.5, first = '', visitor = `visitor ${++visitors}`, still = true, dark = false, at = '',
+    ready = 'window.zumala', ...more
+  } = {}) {
+    const page = await browser.page('about:blank', { lang, w, h, scale, first: CLOCK + first, visitor, zone: 'Asia/Riyadh', ...more })
+    const { close } = page
     pages.push(Object.assign(page, {
       control, shot: name => shot(page, name),
       play: (act, ...given) => page.run(`(${act})({ ...zumala, ...zumala.files['src/app/dom.ts'] }, ...${JSON.stringify(given)})`),
@@ -64,14 +81,18 @@ export async function onStage(play, { without = [] } = {}) {
   }
 
   try {
-    for (const old of await readdir(SHOTS).catch(() => [])) if (old.startsWith(FAILED)) await rm(new URL(old, SHOTS)) // so nobody looks at a mistake that is repaired
+    // So nobody looks at a mistake that is repaired.
+    for (const old of await readdir(SHOTS).catch(() => [])) if (old.startsWith(FAILED)) await rm(new URL(old, SHOTS))
     const files = await goPublic(without.map(part => ['src/app/open.ts', `${part}: true`, `${part}: false`]))
     server = await serve(site, Number(process.env.PORT ?? 0))
     browser = await chrome()
     await play({ open, goPublic, files, server, browser })
     for (const page of pages) behaved(page, server.address)
   } catch (error) {
-    for (const [i, page] of pages.entries()) console.error(`Window ${i + 1} when the test failed: ${await shot(page, FAILED + (i + 1))}${page.log.length ? `. The page has said: ${page.log.join(' | ').slice(0, 800)}` : ''}`)
+    for (const [i, page] of pages.entries()) {
+      const said = page.log.length ? `. The page has said: ${page.log.join(' | ').slice(0, 800)}` : ''
+      console.error(`Window ${i + 1} when the test failed: ${await shot(page, FAILED + (i + 1))}${said}`)
+    }
     throw error
   } finally {
     await browser?.close()
@@ -82,14 +103,22 @@ export async function onStage(play, { without = [] } = {}) {
 
 function behaved({ log, asked }, address) {
   assert.deepEqual(log, [], 'the page has said something')
-  assert.deepEqual(asked.filter(url => !url.startsWith(address) && !/^(about|data|blob):/.test(url)), [], 'the page has asked somebody else for something')
+  assert.deepEqual(
+    asked.filter(url => !url.startsWith(address) && !/^(about|data|blob):/.test(url)),
+    [],
+    'the page has asked somebody else for something',
+  )
 }
 
 /** One that is not ours says so: “Geeza Pro of this computer”. A file with all weights calls itself after the lightest one. */
 async function fontsOf({ tell }, find) {
   for (const part of ['DOM', 'CSS']) await tell(`${part}.enable`)
-  const { root } = await tell('DOM.getDocument'), { nodeIds } = await tell('DOM.querySelectorAll', { nodeId: root.nodeId, selector: find }), found = new Set()
-  for (const nodeId of nodeIds) for (const { familyName, isCustomFont } of (await tell('CSS.getPlatformFontsForNode', { nodeId })).fonts) found.add(isCustomFont ? familyName.replace(/ Light$/, '') : `${familyName} of this computer`)
+  const { root } = await tell('DOM.getDocument')
+  const { nodeIds } = await tell('DOM.querySelectorAll', { nodeId: root.nodeId, selector: find })
+  const found = new Set()
+  for (const nodeId of nodeIds)
+    for (const { familyName, isCustomFont } of (await tell('CSS.getPlatformFontsForNode', { nodeId })).fonts)
+      found.add(isCustomFont ? familyName.replace(/ Light$/, '') : `${familyName} of this computer`)
   return [...found].sort()
 }
 

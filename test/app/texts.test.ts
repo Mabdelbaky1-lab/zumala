@@ -1,4 +1,5 @@
-// The words of the screens: both languages say the same things, every number is said the right way, and nothing stands there that this page does not say.
+// The words of the screens: both languages say the same things, every number is said the right way, and nothing stands there that this page
+// does not say.
 import { readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -33,16 +34,21 @@ const SHOWS = /^(after|append|before|fill|h|note|prepend|replaceChildren|replace
 const SPEAKS = /^(aria-(description|label|valuetext)|ariaLabel|alt|innerText|label|placeholder|textContent|title)$/
 const KEYS = /^(Backspace|Delete|End|Enter|Escape|Home|Tab)$/
 
-/** The words for people in a file of code: Arabic anywhere, a word with a capital letter anywhere, and every word in a place that is shown. */
+/**
+ * The words for people in a file of code: Arabic anywhere, a word with a capital letter anywhere, and every word in a place that is shown.
+ */
 function wordsIn(code: string): string[] {
   const found = new Set<string>(), keep = (texts: string[]) => texts.filter(text => /\p{L}{2}/u.test(text)).forEach(text => found.add(text))
-  const isText = (node: ts.Node): node is ts.LiteralLikeNode => ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)
+  const isText = (node: ts.Node): node is ts.LiteralLikeNode =>
+    ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)
   // Both sides of a choice, and the pieces of a template. What another function gives back is looked at where that function stands.
   const strings = (node: ts.Node): string[] => {
     if (isText(node)) return [node.text]
-    if (ts.isTemplateExpression(node)) return [node.head.text, ...node.templateSpans.flatMap(span => [...strings(span.expression), span.literal.text])]
+    if (ts.isTemplateExpression(node))
+      return [node.head.text, ...node.templateSpans.flatMap(span => [...strings(span.expression), span.literal.text])]
     if (ts.isConditionalExpression(node)) return [node.whenTrue, node.whenFalse].flatMap(strings)
-    if (ts.isBinaryExpression(node)) return /^(\+|&&|\|\||\?\?)$/.test(node.operatorToken.getText()) ? [node.left, node.right].flatMap(strings) : []
+    if (ts.isBinaryExpression(node))
+      return /^(\+|&&|\|\||\?\?)$/.test(node.operatorToken.getText()) ? [node.left, node.right].flatMap(strings) : []
     if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(strings)
     return ts.isParenthesizedExpression(node) || ts.isSpreadElement(node) ? strings(node.expression) : []
   }
@@ -53,7 +59,8 @@ function wordsIn(code: string): string[] {
       if (SHOWS.test(name)) keep(node.arguments.slice(name === 'h' ? 1 : 0).flatMap(strings))
     }
     if (ts.isPropertyAssignment(node) && SPEAKS.test(node.name.getText().replaceAll("'", ''))) keep(strings(node.initializer))
-    if (ts.isBinaryExpression(node) && ts.isPropertyAccessExpression(node.left) && SPEAKS.test(node.left.name.text)) keep(strings(node.right))
+    if (ts.isBinaryExpression(node) && ts.isPropertyAccessExpression(node.left) && SPEAKS.test(node.left.name.text))
+      keep(strings(node.right))
     if (isText(node) && !KEYS.test(node.text) && /[\u0600-\u06ff]|^\p{Lu}\p{Ll}+(?![\p{L}\d])/u.test(node.text)) keep([node.text])
     ts.forEachChild(node, look)
   }
@@ -81,19 +88,27 @@ test('no screen has words of its own, because they would stand there in one lang
   ]) assert.deepEqual(wordsIn(code), [], code)
   const folder = new URL('../../src/app/', import.meta.url)
   for (const name of readdirSync(folder, { recursive: true }).filter(name => name.endsWith('.ts') && name !== 'texts.ts')) {
-    assert.deepEqual(wordsIn(readFileSync(new URL(name, folder), 'utf8')), [], `${name}: words for people stand in texts.ts, in both languages`)
+    assert.deepEqual(
+      wordsIn(readFileSync(new URL(name, folder), 'utf8')),
+      [],
+      `${name}: words for people stand in texts.ts, in both languages`,
+    )
   }
 })
 
 test('no text has a word, a sign or a digit that this page does not use', () => {
-  const never = [/\bID card/i, /works? in (Outlook|Gmail|Apple)/i, /بطاقة هوية/, /[\u0660-\u0669]/, /\p{Extended_Pictographic}(?<!©)/u, /undefined|NaN|\[object/, /<\/?[a-z]/]
-  for (const [lang, texts] of both) for (const [place, text] of texts) for (const form of never) assert.doesNotMatch(text, form, `${lang} ${place}`)
+  const never = [
+    /\bID card/i, /works? in (Outlook|Gmail|Apple)/i, /بطاقة هوية/, /[\u0660-\u0669]/, /\p{Extended_Pictographic}(?<!©)/u,
+    /undefined|NaN|\[object/, /<\/?[a-z]/,
+  ]
+  for (const [lang, texts] of both)
+    for (const [place, text] of texts) for (const form of never) assert.doesNotMatch(text, form, `${lang} ${place}`)
 })
 
 test('the page and the library call one thing by one name', () => {
   for (const lang of ['ar', 'en'] as const) {
     const { columns: { kinds }, slips: { card } } = TEXTS[lang], name = (id: string) => partName(id, lang)
-    assert.deepEqual(['title', 'dept', 'number', 'mobile', 'ext'].map(name), [kinds.title, kinds.dept, kinds.number, kinds.mobile, kinds.ext])
+    for (const kind of ['title', 'dept', 'number', 'mobile', 'ext'] as const) assert.equal(name(kind), kinds[kind])
     for (const field of ['deptAr', 'deptEn'] as const) assert.ok(FIELD_NAMES[field][lang].startsWith(kinds.dept), FIELD_NAMES[field][lang])
     assert.ok(card.backItems.includes(name('officePhone')), name('officePhone'))
     assert.equal(name('poster'), FILE_NAMES[lang].poster)
@@ -118,7 +133,8 @@ test('each side is written in its own language', () => {
 test('"woven" and «بالسدو» never stand alone', () => {
   const places = { ribbon: 'the ribbon', 'sheets.letters': 'the window with the letters', 'slips.look': 'the choice of the style' }
   for (const [texts, word, near] of [[en, /\bwoven?\b|\bweav/i, /inspired by Sadu weaving/], [ar, /السدو/, /مستوحاة من السدو/]] as const) {
-    const placesWith = (form: RegExp) => new Set([...texts].filter(([, text]) => form.test(text)).map(([place]) => /^((slips|sheets)\.)?\w+/.exec(place)![0]))
+    const placesWith = (form: RegExp) =>
+      new Set([...texts].filter(([, text]) => form.test(text)).map(([place]) => /^((slips|sheets)\.)?\w+/.exec(place)![0]))
     assert.deepEqual([...placesWith(word)].sort(), Object.keys(places).sort(), 'a new place has to be looked at')
     const saysWhere = placesWith(near)
     for (const [group, name] of Object.entries(places)) assert.ok(saysWhere.has(group), `${name} does not say where the signs come from`)

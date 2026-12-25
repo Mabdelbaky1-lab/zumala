@@ -1,4 +1,5 @@
-// The tools of the browser tests: the driver does what a hand would do, a mistake in a test says clearly what is wrong, and the stage lets no mistake of a page pass.
+// The tools of the browser tests: the driver does what a hand would do, a mistake in a test says clearly what is wrong, and the stage lets
+// no mistake of a page pass.
 //   node test/browser/driver.mjs
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -13,18 +14,24 @@ import { readPng } from '../../tools/pixels.mjs'
 
 const PAGE = `<!DOCTYPE html><meta charset="utf-8"><title>Driver</title><body>
 <button id="plain">Plain</button> <button id="under">Under</button><p id="above" style="position:absolute;margin:0">I lie above it</p>
-<input id="field"> <input id="file" type="file" multiple> <a id="link" href="/second">Second page</a><div style="height:2000px"></div><button id="far">Far down</button>
+<input id="field"> <input id="file" type="file" multiple> <a id="link" href="/second">Second page</a>
+<div style="height:2000px"></div><button id="far">Far down</button>
 <script>
   var seen = [], note = what => seen.push(what), under = document.querySelector('#under').getBoundingClientRect()
-  Object.assign(document.querySelector('#above').style, { left: under.x + 'px', top: under.y + 'px', width: under.width + 'px', height: under.height + 'px' })
+  for (const [name, value] of [['left', under.x], ['top', under.y], ['width', under.width], ['height', under.height]]) {
+    document.querySelector('#above').style[name] = value + 'px'
+  }
   for (const type of ['click', 'touchstart']) addEventListener(type, e => note(type + ' ' + e.target.id))
-  addEventListener('keydown', e => note(['key', e.key, e.ctrlKey && 'ctrl', e.shiftKey && 'shift', e.metaKey && 'meta', e.altKey && 'alt'].filter(Boolean).join(' ')))
+  addEventListener('keydown', e => note(['key', e.key, ...['ctrl', 'shift', 'meta', 'alt'].filter(name => e[name + 'Key'])].join(' ')))
   addEventListener('dragover', e => e.preventDefault())
   addEventListener('drop', async e => { e.preventDefault(); note('drop ' + [...e.dataTransfer.files].map(f => f.name).join()) })
   document.querySelector('#file').onchange = e => note('file ' + [...e.target.files].map(f => f.name + ' ' + f.size).join())
 </script>`
 const at = id => `document.querySelector('#${id}')`
-const says = async (work, ...forms) => { const error = await work.then(() => assert.fail('this had to fail'), error => error); for (const form of forms) assert.match(error.message, form) }
+const says = async (work, ...forms) => {
+  const error = await work.then(() => assert.fail('this had to fail'), error => error)
+  for (const form of forms) assert.match(error.message, form)
+}
 
 const folder = await mkdtemp(join(tmpdir(), 'zumala-driver-')), files = ['list.csv', 'قائمة.txt'].map(name => join(folder, name))
 process.on('exit', () => rmSync(folder, { recursive: true, force: true }))
@@ -33,7 +40,8 @@ const server = createServer((_, answer) => answer.setHeader('content-type', 'tex
 await new Promise(done => server.listen(Number(process.env.PORT ?? 0), '127.0.0.1', done))
 const address = `http://127.0.0.1:${server.address().port}/`, browser = await chrome()
 try {
-  const page = await browser.page(address, { lang: 'ar', zone: 'Asia/Riyadh' }), seen = async () => { const all = await page.run('seen'); await page.run('seen.length = 0'); return all }
+  const page = await browser.page(address, { lang: 'ar', zone: 'Asia/Riyadh' })
+  const seen = async () => { const all = await page.run('seen'); await page.run('seen.length = 0'); return all }
 
   // What a hand does
   await page.click(at('plain'))
@@ -52,8 +60,16 @@ try {
   await page.choose(at('file'), files[0])
   await page.drop(at('plain'), ...files)
   assert.deepEqual(await seen(), ['file list.csv 4', 'drop list.csv,قائمة.txt'])
-  assert.deepEqual(await page.run('[navigator.language, new Date(0).toLocaleDateString(undefined, { month: "long" }), new Date(0).getHours()]'), ['ar', 'يناير', 3], 'language and time zone are the ones that were asked for')
-  assert.equal(await page.run('!!document.createElement("canvas").getContext("webgl")'), false, 'the processor paints, so the same page is the same picture every time')
+  assert.deepEqual(
+    await page.run('[navigator.language, new Date(0).toLocaleDateString(undefined, { month: "long" }), new Date(0).getHours()]'),
+    ['ar', 'يناير', 3],
+    'language and time zone are the ones that were asked for',
+  )
+  assert.equal(
+    await page.run('!!document.createElement("canvas").getContext("webgl")'),
+    false,
+    'the processor paints, so the same page is the same picture every time',
+  )
 
   // A browser that expects no new picture offers a pause of 50 ms, else only the time until the next one.
   const pause = '(async (longest = 0) => { for (let i = 0; i < 8; i++) {'
@@ -72,9 +88,16 @@ try {
   const start = Date.now()
   await page.click(at('plain'))
   assert.deepEqual(await seen(), ['click plain'])
-  assert.ok(Date.now() - start < 3000, 'a page behind another one comes to the front first, else Chrome waits five seconds for every movement of the mouse')
+  assert.ok(
+    Date.now() - start < 3000,
+    'a page behind another one comes to the front first, else Chrome waits five seconds for every movement of the mouse',
+  )
   const behind = await browser.page(address, { behind: true })
-  assert.deepEqual([await behind.run('document.hidden'), await page.run('document.hidden')], [true, false], 'a page can be opened behind the one that somebody is reading')
+  assert.deepEqual(
+    [await behind.run('document.hidden'), await page.run('document.hidden')],
+    [true, false],
+    'a page can be opened behind the one that somebody is reading',
+  )
   await friend.close()
 
   const phone = await browser.page(address, { w: 390, h: 800, mobile: true })
@@ -92,7 +115,8 @@ try {
   await says(page.key('Retrun'), /Retrun/)
   await says(page.file(0.2), /no file/i)
   await says(browser.page(`http://127.0.0.1:1/`), /127\.0\.0\.1:1/, /could not be opened/)
-  await says(browser.page('http://example.com/'), /example\.com/, /could not be opened: net::ERR_NAME_NOT_RESOLVED/) // whatever the network of this computer is like
+  // Whatever the network of this computer is like.
+  await says(browser.page('http://example.com/'), /example\.com/, /could not be opened: net::ERR_NAME_NOT_RESOLVED/)
   await says(browser.page(address, { behind: true, visitor: 'the first page of somebody' }), /nothing lies in front of/i)
   console.log('The driver does what a hand does, and it says what is wrong with a test.')
 
@@ -101,7 +125,11 @@ try {
   await writeFile(design, await page.photo({ ...box, scale: 2 }))
   await writeFile(shot, await page.photo(box))
   const sheet = async (...more) => {
-    const { status, stdout, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL('../../tools/side.mjs', import.meta.url)), ...more], { encoding: 'utf8' })
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('../../tools/side.mjs', import.meta.url)), ...more],
+      { encoding: 'utf8' },
+    )
     assert.equal(status, 0, stderr)
     return readPng(await readFile(stdout.trim()))
   }
@@ -129,9 +157,17 @@ await writeFile(broken, `import { onStage } from ${JSON.stringify(new URL('stage
     },
     leaves: async page => { await page.run('console.warn("the page says this")'); await page.close() },
     nobody: page => page.click(page.control('Nobody')),
-    twice: async page => { await page.run('document.querySelector("#paper").innerHTML = "<button>Two</button><a href=#>Two</a><button hidden>Two</button><button>One</button>"'); await page.click(page.control('Two', 'document.querySelector("#paper")')) },
+    twice: async page => {
+      const paper = 'document.querySelector("#paper")'
+      await page.run(paper + '.innerHTML = "<button>Two</button><a href=#>Two</a><button hidden>Two</button><button>One</button>"')
+      await page.click(page.control('Two', paper))
+    },
   }
-  await onStage(async ({ open }) => { const page = await open(); await open({ lang: 'ar', w: 390, h: 800 }); await mistakes[process.argv[2]](page) })`)
+  await onStage(async ({ open }) => {
+    const page = await open()
+    await open({ lang: 'ar', w: 390, h: 800 })
+    await mistakes[process.argv[2]](page)
+  })`)
 const stage = mistake => spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', broken, mistake], { encoding: 'utf8' })
 for (const [mistake, ...forms] of [
   ['speaks', /the page has said something/, /the page says this/],

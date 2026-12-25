@@ -11,7 +11,8 @@ import { serve } from '../../tools/serve.mjs'
 
 test('run.mjs runs every check, also after one that fails, and a check that does not exist never counts as passed', () => {
   const folder = mkdtempSync(join(tmpdir(), 'zumala-run-')), at = (name: string) => join(folder, name)
-  const run = (...words: string[]) => spawnSync(execPath, [fileURLToPath(new URL('../../tools/run.mjs', import.meta.url)), ...words], { encoding: 'utf8' })
+  const run = (...words: string[]) =>
+    spawnSync(execPath, [fileURLToPath(new URL('../../tools/run.mjs', import.meta.url)), ...words], { encoding: 'utf8' })
   try {
     writeFileSync(pathToFileURL(at('good.mjs')), `console.log('good, with', process.argv.slice(2).join())`)
     writeFileSync(pathToFileURL(at('bad.mjs')), `throw new Error('wrong')`)
@@ -27,7 +28,9 @@ test('run.mjs runs every check, also after one that fails, and a check that does
 })
 
 test('serve.mjs gives the files of one folder below /zumala/, as GitHub Pages does, and nothing else', async () => {
-  const folder = mkdtempSync(join(tmpdir(), 'zumala-serve-')), site = join(folder, 'site'), write = (name: string, text: string) => writeFileSync(pathToFileURL(join(folder, name)), text)
+  const folder = mkdtempSync(join(tmpdir(), 'zumala-serve-'))
+  const site = join(folder, 'site')
+  const write = (name: string, text: string) => writeFileSync(pathToFileURL(join(folder, name)), text)
   mkdirSync(join(site, 'fonts'), { recursive: true })
   write('site/index.html', '<p>first')
   write('site/app.js', 'let a')
@@ -38,8 +41,10 @@ test('serve.mjs gives the files of one folder below /zumala/, as GitHub Pages do
     assert.match(address, /^http:\/\/localhost:\d+\/zumala\/$/)
     assert.equal(await (await at('')).text(), '<p>first')
     assert.equal((await fetch(new URL('/', address))).url, address, 'who asks for the top is led to the page')
-    for (const [name, type] of [['', 'text/html'], ['app.js', 'text/javascript'], ['fonts/OFL.txt', 'text/plain']]) assert.match((await at(name!)).headers.get('content-type')!, new RegExp(`^${type}`))
-    for (const name of ['missing.js', 'fonts', 'fonts/', '../secret.txt', '%2e%2e/secret.txt', '..%2fsecret.txt', '%']) assert.equal((await at(name)).status, 404, name)
+    for (const [name, type] of [['', 'text/html'], ['app.js', 'text/javascript'], ['fonts/OFL.txt', 'text/plain']])
+      assert.match((await at(name!)).headers.get('content-type')!, new RegExp(`^${type}`))
+    for (const name of ['missing.js', 'fonts', 'fonts/', '../secret.txt', '%2e%2e/secret.txt', '..%2fsecret.txt', '%'])
+      assert.equal((await at(name)).status, 404, name)
     assert.equal((await fetch(new URL('/app.js', address))).status, 404, 'an address that forgets the folder of the project')
 
     const { headers } = await at('app.js'), known = { 'if-none-match': headers.get('etag')! }

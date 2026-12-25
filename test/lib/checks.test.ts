@@ -681,7 +681,10 @@ test('every other text of the tool is there in both languages, and Arabic number
   assert.deepEqual([1, 2, 3, 11, 99, 100, 102, 103, 111, 200].map(n => colleagues(n).ar), [
     'موظف واحد', 'موظفان', '3 موظفين', '11 موظفًا', '99 موظفًا', '100 موظف', '102 موظف', '103 موظفين', '111 موظفًا', '200 موظف',
   ])
-  assert.deepEqual([2, 10, 46, 103, 200].map(n => inDays(n).ar), ['بعد يومين', 'بعد 10 أيام', 'بعد 46 يومًا', 'بعد 103 أيام', 'بعد 200 يوم'])
+  assert.deepEqual(
+    [2, 10, 46, 103, 200].map(n => inDays(n).ar),
+    ['بعد يومين', 'بعد 10 أيام', 'بعد 46 يومًا', 'بعد 103 أيام', 'بعد 200 يوم'],
+  )
 })
 
 test('the staff page calls the greeting by its day, and promises only what it holds', () => {
