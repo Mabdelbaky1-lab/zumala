@@ -7,7 +7,7 @@ export function fileName(text: string, rest = ''): string {
   const most = MOST - rest.length, whole = clean(text).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ')
   const end = whole.length > most ? whole.lastIndexOf(' ', most) : whole.length // the last word that fits
   const name = whole.slice(0, end < most / 2 ? most : end).replace(/^[. ]+|[. ]+$/g, '')
-  return (!name ? '_' : /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name) ? '_' + name : name) + rest // names that Windows keeps for itself
+  return (!name ? '_' : /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name) ? '_' + name : name) + rest // names that Windows keeps for itself, whatever stands behind a dot
 }
 
 /** "Huda", "Huda 2", "Huda 3": two people with the same name do not overwrite each other. */

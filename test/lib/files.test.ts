@@ -46,7 +46,7 @@ test('file names that every system accepts', () => {
   assert.equal(fileName('هدى الوراق'), 'هدى الوراق')
   assert.equal(fileName('../../etc/passwd'), 'etc passwd')
   assert.equal(fileName('a<b>:"c"/d\\e|f?g*.'), 'a b c d e f g')
-  assert.deepEqual(['CON', 'com1', '.hidden', '', '...', 'x'.repeat(200), 'gpj\u202Eexe'].map(name => fileName(name)), ['_CON', '_com1', 'hidden', '_', '_', 'x'.repeat(120), 'gpjexe'])
+  assert.deepEqual(['CON', 'com1', 'Con. Adams', 'Conrad', '.hidden', '', '...', 'x'.repeat(200), 'gpj\u202Eexe'].map(name => fileName(name)), ['_CON', '_com1', '_Con. Adams', 'Conrad', 'hidden', '_', '_', 'x'.repeat(120), 'gpjexe'])
   const long = '0129 Abdulrahman bin Abdulaziz Al-Sharabati Al-Mubarak Al-Mithal عبد الرحمن بن عبد العزيز الشرباتي المبارك'
   assert.equal(fileName(long), long)
   assert.equal(fileName(`${long} المثال المبارك`), `${long} المثال`, 'one with more than 120 letters ends with a whole word')

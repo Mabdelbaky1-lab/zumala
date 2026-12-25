@@ -1,0 +1,179 @@
+// A list, a saved file or a logo can come from a stranger. This test gives the real page names that try to be code, and looks at everything that comes
+// out: the page itself, the page for the staff, the signatures, the contacts, the names of the files. It brings files that never end, and pictures that
+// hold a program. Then it builds mistakes into the page, such as a tag that is not made harmless, and the same look has to find each of them.
+//   npm run danger
+import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
+import { deflateSync } from 'node:zlib'
+import { PHRASES } from '../../src/lib/design.ts'
+import { OCCASIONS } from '../../src/lib/occasions.ts'
+import { FIELDS, OFFICE_FIELDS } from '../../src/lib/person.ts'
+import { openProject, saveProject } from '../../src/lib/project.ts'
+import { START } from '../../src/lib/settings.ts'
+import { CERTIFICATE_WORDS } from '../../src/lib/words.ts'
+import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
+import { everyoneParts } from '../../tools/build.mjs'
+import { onStage } from './stage.mjs'
+
+// ---- the list of a stranger: whatever becomes an element <harm>, gets an attribute harm or runs as code can be found afterwards
+
+const WORDS = [
+  '<harm></harm><img src=x onerror=hacked=1>', '"><script>hacked=1</script><harm a="', '</script><script>hacked=1</script><harm>', '</title></style></noscript></textarea><svg onload=hacked=1><harm>',
+  `' harm onmouseover='hacked=1' b='`, '" harm onmouseover="hacked=1" b="', '--><harm><!--', '{{constructor.constructor("hacked=1")()}}${hacked=1}', 'javascript:hacked=1//@example.com',
+  '=HYPERLINK("https://example.com","Huda")', 'Huda\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nFN:Harm', '../../harm/\u202Egnp.exe', 'CON.harm', 'huda@example.com?bcc=harm@example.com',
+]
+const given = (names, from) => Object.fromEntries(names.map((name, i) => [name, WORDS[(i + from) % WORDS.length]]))
+/** A picture that is a program. */
+const PROGRAM = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" onload="hacked=1"><script>hacked=1</script><image href="https://example.com/harm.png" width="9" height="9"/><rect width="300" height="300" fill="#0f5c5a"/></svg>`)
+
+/** Every field holds each of these words once. */
+async function savedByStranger() {
+  const people = WORDS.map((_, i) => ({ id: `p${i + 1}`, ...given(FIELDS, i) })), office = { ...given(OFFICE_FIELDS, 3), pictureFolder: 'https://example.com/"><harm>' }
+  const phrases = PHRASES.flatMap(phrase => [`${phrase}Ar`, `${phrase}En`]), places = ['signature', 'card', ...OCCASIONS.map(day => `greeting.${day}`), ...Object.keys(CERTIFICATE_WORDS).map(kind => `certificate.${kind}`)]
+  const facts = given(['reason', 'course', 'place', 'hours'], 0), shown = { hidden: false }
+  const settings = {
+    ...START, texts: Object.fromEntries(places.map((place, i) => [place, given(phrases, i)])), changes: { 'signature.weave': { photo: shown, logo: shown } },
+    certificate: { ...START.certificate, facts: { ar: facts, en: facts }, signer: 'p2', people: ['p1', 'p2'] },
+  }
+  const pictures = new Map([office.logo, people[0].photo].map(name => [name, { file: new Blob([PROGRAM]) }]))
+  return bytesOf(await saveProject({ people, office, settings }, pictures))
+}
+const bytesOf = async blob => Buffer.from(await blob.arrayBuffer())
+
+// ---- the look: what of these words has become more than a text
+
+/** Runs in a window, and also looks into the frame with the preview of a signature. */
+const HARM = `(function all(root) {
+  const elements = [...root.querySelectorAll('*')], harmful = 'harm, [harm], [onerror], [onload], [onmouseover], [src="x"]', links = ['href', 'src', 'action', 'formaction']
+  return [
+    ...elements.filter(e => e.matches(harmful)).map(e => 'an element: ' + e.outerHTML.slice(0, 60)), ...(root.defaultView && 'hacked' in root.defaultView ? ['code that ran'] : []),
+    ...elements.flatMap(e => links.map(name => e.getAttribute(name))).filter(link => link && !/^(https:|blob:|data:(image|font)\\/|tel:[+\\d]+$|mailto:[^?&]+(\\?subject=[^&]*)?$|[\\w./#?=-]+$)/.test(link)).map(link => 'a link: ' + link.slice(0, 60)),
+    ...elements.flatMap(e => (e.contentDocument ? all(e.contentDocument) : [])),
+  ]
+})(document)`
+const DRAWN = `new Promise(done => requestAnimationFrame(() => setTimeout(done, 50)))`
+
+/** An HTML file, opened as somebody would. In the page for the staff every name is tried. */
+async function harmInFile(bytes, browser) {
+  const file = new URL('../../dist-proof/danger.html', import.meta.url), names = `document.querySelectorAll('.people button')`
+  await writeFile(file, bytes)
+  const page = await browser.page(file.href), found = await page.run(HARM)
+  for (let i = await page.run(`${names}.length`); i--;) {
+    await page.run(`${names}[${i}].click()`)
+    await page.until(`document.querySelector('iframe')?.style.height && document.querySelector('.picture canvas')`)
+    found.push(...await page.run(HARM))
+    await page.run(`document.querySelector('main button').click()`)
+  }
+  found.push(...page.log)
+  await page.close()
+  return found
+}
+
+/** A name that Windows, macOS and a phone take as it stands, that stays in its folder, and that shows how it really ends. */
+const isPlain = name => name.split('/').length < 4 && name.split('/').every(part => !/^[. ]|[. ]$|[\\:*?"<>|\p{Cc}\p{Cf}]|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/iu.test(part))
+const CONTACT = /^(BEGIN:VCARD\r\nVERSION:3\.0\r\nN:.*\r\nFN:.*\r\n(ORG:.*\r\n)?(TITLE:.*\r\n)?(TEL;TYPE=(CELL|WORK):\+?\d+\r\n)*(EMAIL:.*\r\n)?END:VCARD\r\n)+$/
+
+/** Opens the saved file of the stranger. */
+const openIn = (page, file) => page.play(async ({ store, files }, file) => {
+  const { project, pictures } = await files['src/lib/project.ts'].openProject(Uint8Array.from(atob(file), letter => letter.charCodeAt(0)))
+  await store.open(project, pictures)
+}, file.toString('base64'))
+
+/** Everything that the page gives away for this list, looked at file by file. */
+async function harmIn(page, browser, parts) {
+  const file = await page.play(async ({ store, files }, parts, ask) => {
+    const { project, pictures } = store.toSave(), some = { only: ['p1', 'p2'] }, zip = await files['src/lib/package.ts'].packageZip(store.job(), {
+      page: { parts, colour: project.settings.colour, mobiles: true, ask }, cards: some, poster: true, greetings: {}, folders: {}, certificates: true,
+      project: () => files['src/lib/project.ts'].saveProject(project, pictures), contacts: true, list: true,
+    })
+    return (await files['src/lib/browser.ts'].dataAddress(zip)).split(',')[1]
+  }, parts, WORDS.at(-1))
+  const zip = openZip(new Uint8Array(Buffer.from(file, 'base64'))), found = zip.names.filter(name => !isPlain(name)).map(name => `the name of a file: ${JSON.stringify(name)}`)
+  for (const name of zip.names) {
+    const bytes = await zip.read(name), text = new TextDecoder().decode(bytes), add = harm => found.push(`${name}: ${harm}`)
+    if (/\.html?$/.test(name)) (await harmInFile(bytes, browser)).forEach(add)
+    if (/\.vcf$/.test(name) && !(CONTACT.test(text) && text.match(/^BEGIN:VCARD\r$/gm).length === (name.startsWith('4') ? 1 : WORDS.length))) add('more than its contacts')
+    if (/\.xlsx$/.test(name) && /<f\b|<c (?![^>]*t="inlineStr")/.test(new TextDecoder().decode(await openZip(bytes).read('xl/worksheets/sheet1.xml')))) add('a formula')
+    if (/\.zumala$/.test(name)) assert.equal((await openProject(bytes)).project.people.length, WORDS.length)
+  }
+  return { files: zip.names.length, found }
+}
+
+// ---- files that never end, and pictures that hold a program
+
+/** A black picture with so many points on each side. With 30,000 it has 110 KB, and 3.6 GB when a browser unpacks it. */
+function blackPicture(side) {
+  const number = value => { const bytes = Buffer.alloc(4); bytes.writeUInt32BE(value); return bytes }
+  const chunk = (name, data) => { const all = Buffer.concat([Buffer.from(name), data]); return Buffer.concat([number(data.length), all, number(crc32(all))]) }
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', Buffer.concat([number(side), number(side), Buffer.from([1, 0, 0, 0, 0])])), chunk('IDAT', deflateSync(Buffer.alloc((side / 8 + 1) * side))), chunk('IEND', Buffer.alloc(0))])
+}
+async function workbook(sheet) {
+  const zip = new ZipWriter()
+  await zip.add({ name: 'xl/workbook.xml', data: '<workbook xmlns:r="r"><sheets><sheet name="A" sheetId="1" r:id="r"/></sheets></workbook>' })
+  await zip.add({ name: 'xl/worksheets/sheet1.xml', data: sheet })
+  return bytesOf(await zip.finish())
+}
+const cell = (at, text) => `<c r="${at}" t="str"><v>${text}</v></c>`, MANY = text => `"${text}",`.repeat(20) + '\n'
+/** What it is, and what the page has to answer. */
+const FILES = {
+  'a ZIP that grows to 200 MB': [await workbook(`<worksheet>${' '.repeat(200_000_000)}</worksheet>`), 'big'],
+  'one long text in two million cells': [await workbook(`<worksheet><sheetData><row r="1">${cell('A1', 'Huda '.repeat(60))}</row><row r="10000">${cell('A10000', 'Huda')}</row></sheetData><mergeCell ref="A1:GR10000"/></worksheet>`), 'big'],
+  'a CSV with a million rows': [Buffer.from('Name\n' + 'Huda\n'.repeat(1_000_000)), 'big'],
+  'a CSV with one endless cell': [Buffer.from('Name\n' + '#'.repeat(8_000_000)), 'no-names'],
+  'a CSV of addresses that are none': [Buffer.from(MANY('a' + '@.'.repeat(140) + ' b').repeat(1000)), 'no-names'],
+  'a CSV of quotes that never close': [Buffer.from('Name\n' + '"a\n'.repeat(300_000)), 'big'],
+  'a photo with 64 million points': [blackPicture(8000), 'taken', 'photo'], 'a photo with 900 million points': [blackPicture(30_000), 'photo', 'photo'], 'the same as a logo': [blackPicture(30_000), 'logo', 'logo'],
+  'a text that calls itself a photo': [Buffer.from('no picture'), 'photo', 'photo'],
+  'a logo with a program in it': [PROGRAM, 'taken', 'logo', 'image/svg+xml'], 'the same as a photo': [PROGRAM, 'taken', 'photo', 'image/svg+xml'],
+  'a logo with a web page in it': [Buffer.from('<s:svg xmlns:s="http://www.w3.org/2000/svg" width="9" height="9"><s:foreignObject/></s:svg>'), 'logo', 'logo', 'image/svg+xml'],
+}
+const SOON = 5000 // ms. A usual list takes 20.
+/** Opens a list, or a picture for a photo or the logo. Gives the reason why it was refused, and how long that took. */
+const bring = (page, file, as, type) => page.play(async ({ store, files }, file, as, type) => {
+  const { openList, mainSheet } = files['src/lib/list.ts'], bytes = Uint8Array.from(atob(file), letter => letter.charCodeAt(0)), start = performance.now()
+  const answer = await (as === 'list' ? openList(bytes).then(mainSheet) : store.putPicture(new Blob([bytes], { type }), as)).then(() => 'taken', error => error.trouble ?? String(error))
+  return { answer, ms: performance.now() - start }
+}, file.toString('base64'), as, type)
+
+/** Places that keep a stranger's words harmless, each with the mistake that somebody could make there. */
+const MISTAKES = {
+  'a tag that is not made harmless': ['src/lib/html.ts', 'escape(String(value))', 'String(value)'],
+  'data that can end its script': ['src/lib/html.ts', '/[<\\u2028\\u2029]/g', '/[\\u2028\\u2029]/g'],
+  'a link that holds more than an address': ['src/lib/html.ts', `/^[^\\s@<>"'&?]+@[^\\s@<>"'&?]+\\.[a-z]{2,}$/i`, '/^\\S+@\\S+$/'],
+  'a file name that leads out of its folder': ['src/lib/files.ts', `.replace(/[\\\\/:*?"<>|]+/g, ' ')`, ''],
+}
+
+await onStage(async ({ open, goPublic, browser }) => {
+  const parts = await everyoneParts(), file = await savedByStranger()
+
+  for (const lang of ['ar', 'en']) {
+    const page = await open({ lang }), shows = name => page.run(`document.body.textContent.includes(${JSON.stringify(name)})`), hasList = await shows('هدى الوراق')
+    await openIn(page, file)
+    for (const view of [{}, { paper: 'bring' }, ...['signature', 'card', 'greeting', 'certificate'].flatMap(tab => [{ tab }, { tab, slip: tab }]), ...['handout', 'letters', 'privacy', 'about', 'remove'].map(sheet => ({ sheet }))]) {
+      await page.play(({ store }, view) => store.show(view), { tab: 'all', paper: 'list', slip: undefined, sheet: undefined, ...view })
+      await page.run(DRAWN)
+      assert.deepEqual(await page.run(HARM), [], `the page in ${lang}, ${JSON.stringify(view)}`)
+    }
+    if (hasList) assert.ok(await shows(WORDS[0]), 'the words are there, as words')
+    const { files, found } = await harmIn(page, browser, parts)
+    assert.deepEqual(found, [])
+    console.log(`${lang === 'ar' ? 'In Arabic' : 'In English'}: ${WORDS.length} strangers whose names are code, on the page and in ${files} files. They are only words.`)
+  }
+
+  const page = await open()
+  for (const [name, [bytes, expected, as = 'list', type = '']] of Object.entries(FILES)) {
+    const { answer, ms } = await bring(page, bytes, as, type)
+    assert.ok(answer === expected && ms < SOON, `${name}: ${answer} after ${Math.round(ms)} ms`)
+  }
+  assert.deepEqual(await page.run(HARM), [])
+  console.log(`${Object.keys(FILES).length} files that never end or that hold a program: refused, or harmless, and none of them holds up the page.`)
+
+  for (const [name, change] of Object.entries(MISTAKES)) {
+    await goPublic([change])
+    const page = await open()
+    await openIn(page, file)
+    const { found } = await harmIn(page, browser, parts)
+    assert.ok(found.length, `nobody has noticed ${name}`)
+    console.log(`With ${name}: ${found.length} places found, such as “${found[0].slice(0, 120)}”.`)
+  }
+})

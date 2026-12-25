@@ -6,6 +6,7 @@ import { forPerson, type Phrase } from './design.ts'
 import type { Handout } from './everyone.ts'
 import { fileName } from './files.ts'
 import { cutOf } from './handover.ts'
+import { linkFor } from './html.ts'
 import { layout } from './layout.ts'
 import { today } from './occasions.ts'
 import type { ImageItem, Page } from './page.ts'
@@ -39,7 +40,10 @@ const said = (text?: Both): string => text?.[language] ?? ''
 const marked = (text: string): Node[] => text.split(/<b>(.*?)<\/b>/).map((words, i) => (i % 2 ? make('b', {}, words) : new Text(words)))
 const button = (text: string, onclick: () => void, className = ''): HTMLButtonElement => make('button', { type: 'button', onclick, className }, text)
 /** A mail to the person who answers questions, with a ready subject and nothing else. */
-const askLink = (): Node[] => (ask?.email ? [make('a', { href: `mailto:${ask.email}?subject=${encodeURIComponent(say('subject'))}` }, said(writeTo(ask)))] : [])
+const askLink = (): Node[] => {
+  const link = linkFor(ask?.email ?? '')
+  return ask && link?.startsWith('mailto:') ? [make('a', { href: `${link}?subject=${encodeURIComponent(say('subject'))}` }, said(writeTo(ask)))] : []
+}
 
 /** The whole page is made anew for every step. The heading gets the focus, so a screen reader says where one is. */
 function show(content: () => Node[], focus = true): void {
