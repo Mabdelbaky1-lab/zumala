@@ -130,12 +130,11 @@ function write(item: TextItem, pen: Pen, scale: number): void {
   }
 }
 
-/** Only ever used for text without Arabic letters: layout() sees to that. */
+/**
+ * Only ever used for text without Arabic letters: layout() sees to that. A letter stands where the line would end without
+ * it, so the pairs that a font sets closer together stay close, as in a browser.
+ */
 function letterByLetter(text: string, spacing: number, pen: Pen): void {
-  const measuring = pen as unknown as CanvasRenderingContext2D
-  let x = 0
-  for (const letter of text) {
-    pen.fillText(letter, x, 0)
-    x += measuring.measureText(letter).width + spacing * SET_AT
-  }
+  const letters = [...text], widthOf = (words: string) => (pen as unknown as CanvasRenderingContext2D).measureText(words).width
+  letters.forEach((letter, i) => pen.fillText(letter, widthOf(letters.slice(0, i + 1).join('')) - widthOf(letter) + i * spacing * SET_AT, 0))
 }

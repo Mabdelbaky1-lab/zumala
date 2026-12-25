@@ -180,7 +180,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
   const held = mail ? 0 : findRoom(layer, box, design)
 
   const spacing = mail || hasArabic(text) ? 0 : layer.spacing ?? 0 // spacing tears Arabic letters apart
-  const width = (line: string) => (spacing ? [...line].reduce((sum, letter) => sum + kit.width(letter, family, weight) + spacing, -spacing) : kit.width(line, family, weight))
+  const width = (line: string) => kit.width(line, family, weight) + spacing * ([...line].length - 1)
   const inkOf = (line: string) => kit.ink(line, family, weight), byInk = !mail && align === 'center' && stand === 'middle' // the first letter of a name has a long arm: a large word in the middle stands there with its real ink
   const em = (line: string) => (byInk ? width(line) + inkOf(line).left + inkOf(line).right : width(line))
   const room = mail ? box.w * 0.97 : box.w // mail programs measure with their own fonts, so a little stays free

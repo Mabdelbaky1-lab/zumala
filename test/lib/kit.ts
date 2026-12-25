@@ -1,6 +1,6 @@
 // What the tests share: a ruler of paper, a pen that writes down where every point lands, and a walk through every look.
 // Nothing here needs a browser or a font. The same looks go through real browsers in test/browser.
-import type { Pen } from '../../src/lib/canvas.ts'
+import { SET_AT, type Pen } from '../../src/lib/canvas.ts'
 import type { Changes } from '../../src/lib/change.ts'
 import { dress, type Choices, type Design, type Layer, type Look } from '../../src/lib/design.ts'
 import { layout, type Kit } from '../../src/lib/layout.ts'
@@ -79,13 +79,13 @@ export const touch = (a: Box, b: Box, eps = 1e-6): boolean => a.x < b.x + b.w - 
 // ---- a pen that does the sums of a canvas itself
 
 export type Call = { name: string; numbers: number[]; other: unknown[] }
-/** Writes down where every point really lands, whatever was moved or scaled before. */
-export function record(): { pen: Pen<string>; calls: Call[] } {
+/** Writes down where every point really lands, whatever was moved or scaled before. widthOf: in em, as the ruler of a page. */
+export function record(widthOf = (line: string) => [...line].length / 2): { pen: Pen<string>; calls: Call[] } {
   let now = { x: 0, y: 0, kx: 1, ky: 1 }, state: Record<string, unknown> = {}
   const kept: [typeof now, typeof state][] = [], calls: Call[] = []
   const X = (v: number) => now.x + v * now.kx, Y = (v: number) => now.y + v * now.ky, note = (name: string, numbers: number[], ...other: unknown[]) => { calls.push({ name, numbers, other }) }
   const own: Record<string, (...a: any[]) => unknown> = {
-    save: () => { kept.push([now, { ...state }]) }, restore: () => { [now, state] = kept.pop()! }, measureText: line => ({ width: [...line].length * 100 }),
+    save: () => { kept.push([now, { ...state }]) }, restore: () => { [now, state] = kept.pop()! }, measureText: line => ({ width: widthOf(line) * SET_AT }),
     translate: (x, y) => { now = { ...now, x: X(x), y: Y(y) } }, scale: (x, y) => { now = { ...now, kx: now.kx * x, ky: now.ky * y } },
     moveTo: (x, y) => note('moveTo', [X(x), Y(y)]), lineTo: (x, y) => note('lineTo', [X(x), Y(y)]),
     bezierCurveTo: (a, b, c, d, x, y) => note('bezierCurveTo', [X(a), Y(b), X(c), Y(d), X(x), Y(y)]),

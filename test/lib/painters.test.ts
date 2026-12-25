@@ -16,7 +16,7 @@ import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { outlookFile, signatureOf, type Signature } from '../../src/lib/signature.ts'
 import { cut, type Cell } from '../../src/lib/table.ts'
 import { crc32, join } from '../../src/lib/zip.ts'
-import { card, dressed, each, EVERYONE, mail, PAGES, paper, record, text, titleOf } from './kit.ts'
+import { card, dressed, each, EVERYONE, mail, PAGES, paper, record, text, textsOf, titleOf } from './kit.ts'
 
 const signature = (design: Design, who: Details = {}) => signatureOf(layout(design, who, paper), picture => `${picture.src}.png`) as Signature
 
@@ -97,6 +97,15 @@ test('screen and print are the same drawing: every point moves by the same facto
       numbers.forEach((number, k) => assert.ok(Math.abs(number * (600 / 25.4) - twin.numbers[k]!) < 1e-6 * Math.max(1, Math.abs(twin.numbers[k]!)), `${title} ${number}`))
     })
   }
+})
+
+test('wide letters stand where a browser puts them, also those that a font sets closer together', () => {
+  const widthOf = (line: string) => line.length / 2 - (line.includes('TO') ? 0.1 : 0), { pen, calls } = record(widthOf)
+  const page = layout(card([text('t', 5, 5, 60, 12, ['TOP'], { size: 10, spacing: 0.2 })]), {}, { ...paper, width: widthOf }), [line] = textsOf(page)[0]!.lines
+  paint(page, pen, { scale: 1, picture: () => undefined })
+  const size = textsOf(page)[0]!.size, places = calls.filter(({ name }) => name === 'fillText').map(({ numbers, other }) => [other[0], Math.round(100 * (numbers[0]! - page.bleed - line!.x) / size)])
+  assert.deepEqual(places, [['T', 0], ['O', 60], ['P', 130]])
+  assert.equal(Math.round((100 * line!.w) / size), 180) // three letters, one close pair, two gaps
 })
 
 test('a colour that fades, a line and a pale drawing reach the canvas', () => {
