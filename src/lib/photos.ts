@@ -19,7 +19,9 @@ export function matchPhotos(files: string[], people: Person[]): Matched {
     add('number ', plainNumber(person.number ?? ''), person)
     for (const name of [person.nameAr, person.nameEn, person.email?.split('@')[0]]) add('name ', ordered(name ?? ''), person)
   }
-  for (const file of files) {
+  // Of two photos for one person the one that the list names is taken, or else the shorter name: 0102.jpg and not 0102 (1).jpg, whatever order the folder has.
+  const named = (file: string) => Number(owners.has('file ' + fold(bare(file))))
+  for (const file of files.toSorted((a, b) => named(b) - named(a) || a.length - b.length)) {
     const name = bare(file), numbers = name.match(/\d+/g) ?? []
     const tries = ['file ' + fold(name), 'name ' + ordered(name), 'name ' + ordered(name.replace(/[\d()]+/g, ' ')), ...numbers.map(number => 'number ' + plainNumber(number))]
     const [id] = tries.map(key => owners.get(key)).find(ids => ids?.size === 1) ?? []

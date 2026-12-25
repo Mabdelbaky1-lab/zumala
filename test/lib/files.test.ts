@@ -33,9 +33,12 @@ test('a folder of photos finds its people: by number, name in both languages, e-
   for (const [file, id] of cases) assert.equal(owner(file), id, file)
 })
 
-test('two photos for one person: the first stays, the second is a question', () => {
-  const { found, unsure } = matchPhotos(['0102.jpg', 'Huda Al-Warraq.jpg'], PEOPLE)
-  assert.deepEqual([[...found], unsure], [[['p1', '0102.jpg']], ['Huda Al-Warraq.jpg']])
+test('two photos for one person: one is taken, whatever order the folder has, and the other is a question', () => {
+  const pairs = [['0102.jpg', 'Huda Al-Warraq.jpg'], ['0102.jpg', '0102 (1).jpg'], ['IMG_2231.JPG', '0109.jpg']] as const // the list names IMG_2231.JPG
+  for (const [first, second] of pairs) for (const files of [[first, second], [second, first]]) {
+    const { found, unsure } = matchPhotos(files, PEOPLE)
+    assert.deepEqual([[...found.values()], unsure], [[first], [second]])
+  }
 })
 
 test('file names that every system accepts', () => {
