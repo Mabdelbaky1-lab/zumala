@@ -107,7 +107,7 @@ export function readable(colour: string, on: string[], need: number): string {
 function quiet(ground: string, words?: string): string {
   const [l, c, h] = toLCH(ground)
   const ways = (l > 0.42 ? [l - 0.055, l + 0.055] : [Math.max(l + 0.07, 0.21), l - 0.055]).map(L => toHex([L, c, h]))
-  return ways.find(way => !words || contrast(way, words) >= 4.4) ?? ways[0]!
+  return ways.find(way => !words || contrast(way, words) >= 4.5) ?? ways[0]!
 }
 /** Quiet lines in a colour that somebody picked, painted so thinly that they are still seen only at a second look. */
 export function linesOn(ground: string, wish: string): string {
@@ -152,8 +152,7 @@ export function palette(company: string, second?: string): Palette {
   const ink = until([0.22, grey ? 0.01 : 0.03, warm], -0.01, 13, [paper])
   const onBrand = contrast(paper, brand) >= 4.5 ? paper
     : contrast(deep, brand) >= 4.5 ? deep
-    : contrast(ink, brand) >= contrast(paper, brand) ? until([0.2, 0.02, warm], -0.01, 4.5, [brand])
-    : paper
+    : until([0.2, 0.02, warm], -0.01, 4.5, [brand])
   const up = onBrand === paper // words on the company colour are lighter or darker than it
   const softBrand = until([up ? Math.max(0.86, L) : 0.42, Math.min(C, 0.05), up ? H : warm], up ? 0.01 : -0.01, 4.5, [brand])
   const mid = until([0.74, Math.min(C, yellow ? 0.13 : 0.11), H > 72 && H < 115 ? 72 : H], 0.01, 4, [deep])

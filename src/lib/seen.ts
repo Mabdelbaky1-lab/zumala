@@ -49,8 +49,8 @@ export function behind(page: Page, text: TextItem): string[] {
     y: line.base - 0.25 * text.size,
   }))))]
 }
-/** The colour for a text, as near to the wish as it can be read there. 4.4 is what the colours of an office reach on quiet lines. */
-export const legible = (page: Page, text: TextItem, wish = text.color): string => readable(wish, behind(page, text), 4.4)
+/** The colour for a text, as near to the wish as it can be read there. */
+export const legible = (page: Page, text: TextItem, wish = text.color): string => readable(wish, behind(page, text), 4.5)
 
 /** An outline of M, L, C and Z as straight pieces, each curve in twelve. Kept, because every line of words asks for the same outlines. */
 const known = new WeakMap<Mark, { box: Box; ways: number[][] }>()

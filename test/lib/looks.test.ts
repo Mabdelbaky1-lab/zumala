@@ -294,7 +294,7 @@ test('the cloth of the team has one row for each person, for 3 or for 60, and no
     assert.equal(page.items.filter(({ kind }) => kind === 'drawing').length, count)
     assert.ok(page.h <= 420)
     assert.deepEqual(touching(page), [])
-    for (const text of textsOf(page)) for (const ground of behind(page, text)) assert.ok(contrast(text.color, ground) >= 4.4, text.id)
+    for (const text of textsOf(page)) for (const ground of behind(page, text)) assert.ok(contrast(text.color, ground) >= 4.5, text.id)
   }
 })
 
@@ -431,7 +431,7 @@ test('every word of every look can be read on what really lies behind it, for ha
     for (const look of PAGES) {
       for (const { page, title } of seen(look, colour)) for (const text of textsOf(page)) for (const ground of behind(page, text))
         assert.ok(
-          contrast(text.color, ground) >= 4.4,
+          contrast(text.color, ground) >= 4.5,
           `${title}: ${text.id} ${text.color} on ${ground} is ${contrast(text.color, ground).toFixed(2)}`)
     }
   }
@@ -443,7 +443,7 @@ test('and still after somebody picked a bad colour for a line or for the ground'
       for (const look of PAGES.filter(({ layers }) => layers.some(({ id }) => id === part))) {
         for (const { page, title } of seen(look, '#ffc42e', { changes: { [part]: { color } } })) {
           for (const text of textsOf(page)) for (const ground of behind(page, text))
-            assert.ok(contrast(text.color, ground) >= 4.4, `${part} ${color}, ${title}: ${text.id} ${text.color} on ${ground}`)
+            assert.ok(contrast(text.color, ground) >= 4.5, `${part} ${color}, ${title}: ${text.id} ${text.color} on ${ground}`)
         }
       }
   }

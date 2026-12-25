@@ -420,10 +420,10 @@ Rules for Arabic text, kept by the library:
 `palette(colour, second?)` makes 19 colours out of one, in OKLCH, where equal steps look equal. Each pair is then moved until it can be read.
 
 - The colour of the company is never changed. Where it is a surface, it is exactly the typed value. If it cannot carry small text on white, a darker sister does that job (`brandText`).
-- Words on it are white or a very dark tone of the same hue, whichever reads better.
+- Words on it are white. Where white is hard to read, they are a very dark tone of the same hue, and `whiteOn` tells the office so.
 - Yellow becomes brown when it gets darker, not olive.
 - The bright thread (`spark`) is the second colour of the logo if that is a strong one. Otherwise it is gold, or a warm red beside yellow and orange.
-- Tested for about 700 company colours: at least 4.5 to 1 for text on the company colour and for small text on paper (4.4 for the quiet words on the company colour), 7 on the dark tone, 10 for names.
+- Tested for about 1,800 company colours: at least 4.5 to 1 for all text on the company colour and for small text on paper, 7 on the dark tone, 10 for names.
 - A greeting can use the colours of the day instead: `settings.greeting.dayColours`. Scene starts that way.
 
 `loadLogo` looks at the rim of the picture. `clear`: nothing behind the sign. `box`: a white one, which is taken away. `tile`: a coloured one, which stays, because it belongs to the logo. `busy`: a photo or a pattern, which nobody can take away; then `checkLogo` says so. On a coloured ground the sign is drawn in one colour, or on a white plate when somebody wants that.

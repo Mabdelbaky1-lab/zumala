@@ -226,7 +226,7 @@ test('the panel: points on paper, pixels on a screen, places from where the lang
   assert.equal(en.pair, undefined)
   assert.equal(ar.side, page.w - ar.frame.x - ar.frame.w)
   for (const { shown } of ar.colours) {
-    for (const ground of behind(page, find<TextItem>(page, 'nameAr'))) assert.ok(contrast(shown, ground) >= 4.4, shown)
+    for (const ground of behind(page, find<TextItem>(page, 'nameAr'))) assert.ok(contrast(shown, ground) >= 4.5, shown)
   }
   const greeting = dressed(pageOf('greeting', 'scene', 'square'))
   const picture = layout(greeting, who(), paper)

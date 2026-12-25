@@ -4,14 +4,16 @@ import assert from 'node:assert/strict'
 import {
   contrast, linesOn, palette, parse, readable, ROLES, signOn, threads, toHex, toLCH, warmed, type Palette,
 } from '../../src/lib/colour.ts'
+import { whiteOn } from '../../src/lib/say.ts'
 
-/** Every hue, every lightness, every strength: 24 x 9 x 4 colours, and the hard cases by hand. */
+/** Every hue, every lightness, every strength: 24 x 19 x 4 colours, and the hard cases by hand. */
 const ALL = [
   '#ffc42e', '#ffff00', '#fffbe6', '#ffffff', '#000000', '#0a0a0a', '#39ff14', '#00ffff', '#ff6b57', '#e8590c', '#808080',
-  '#c0c0c0', '#1c50a8', '#b3203d', '#006c35',
+  '#c0c0c0', '#1c50a8', '#b3203d', '#006c35', '#ed1c24',
 ]
-for (let hue = 0; hue < 360; hue += 15) {
-  for (let light = 0.15; light < 1; light += 0.1) for (const strength of [0.02, 0.08, 0.15, 0.25]) ALL.push(toHex([light, strength, hue]))
+for (let hue = 0; hue < 360; hue += 15) for (const strength of [0.02, 0.08, 0.15, 0.25]) {
+  for (let light = 0.15; light < 1; light += 0.1) ALL.push(toHex([light, strength, hue]))
+  for (let light = 0.5; light < 0.7; light += 0.02) ALL.push(toHex([light, strength, hue])) // where letters turn from white to dark
 }
 
 const reads = (name: string, least: number, pairs: (p: Palette) => [words: string, ground: string][]) => test(name, () => {
@@ -22,7 +24,7 @@ const reads = (name: string, least: number, pairs: (p: Palette) => [words: strin
   }
 })
 reads('text on the company colour can be read, whatever the colour', 4.5, p => [[p.onBrand, p.brand]])
-reads('small text on the company colour too', 4.4, p => [[p.softBrand, p.brand]])
+reads('small text on the company colour too', 4.5, p => [[p.softBrand, p.brand]])
 reads('text in the company colour can be read on every light surface', 4.5, p => [
   [p.brandText, p.paper], [p.brandText, p.tint], [p.brandText, p.cream],
 ])
@@ -30,6 +32,13 @@ reads('grey text can be read on every light surface', 4.5, p => [[p.soft, p.pape
 reads('the dark surface carries small text', 7, p => [[p.onDeep, p.deep], [p.cream, p.deep]])
 reads('and quiet text', 4.5, p => [[p.softDeep, p.deep]])
 reads('names are nearly black', 10, p => [[p.ink, p.paper], [p.ink, p.tint]])
+
+test('letters on the company colour are dark exactly when the page says so', () => {
+  for (const brand of ALL) {
+    const says = whiteOn(contrast('#ffffff', brand)).en.endsWith('so the letters turn dark.')
+    assert.equal(palette(brand).onBrand !== '#ffffff', says, brand)
+  }
+})
 
 test('the company colour is never changed, and every role has a plain colour', () => {
   for (const brand of ALL) {
