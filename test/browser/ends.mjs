@@ -7,11 +7,10 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CHROME } from '../../tools/chrome.mjs'
 
-const SELF = new URL(import.meta.url).pathname
-const WORK = new URL('../../dist-proof/', import.meta.url).pathname
+const SELF = fileURLToPath(import.meta.url), WORK = fileURLToPath(new URL('../../dist-proof/', import.meta.url))
 if (process.argv[2] === 'one check') {
   // The helper for Safari's engine opens files only
   const file = process.argv[3]

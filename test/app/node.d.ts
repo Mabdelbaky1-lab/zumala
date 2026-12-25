@@ -16,7 +16,10 @@ declare module 'node:test' {
   /** A clock that moves only when a test says so. */
   export const mock: { timers: { enable(options: { apis: ['Date']; now: number }): void; setTime(to: number): void; tick(ms: number): void } }
 }
-declare module 'node:url' { export function pathToFileURL(path: string): URL }
+declare module 'node:url' {
+  export function fileURLToPath(address: URL): string
+  export function pathToFileURL(path: string): URL
+}
 declare module 'node:zlib' { export function gzipSync(data: Uint8Array): Uint8Array }
 interface Buffer { toString(encoding: 'base64'): string }
 declare module '*/tools/serve.mjs' { export function serve(folder: string | URL, port?: number): Promise<{ address: string; asked: string[]; close(): Promise<void> }> }

@@ -1,16 +1,17 @@
+// The tools that read the pictures and types of this project, and the program that puts it together.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { execPath } from 'node:process'
 import { test } from 'node:test'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { serve } from '../../tools/serve.mjs'
 
 test('run.mjs runs every check, also after one that fails, and a check that does not exist never counts as passed', () => {
   const folder = mkdtempSync(join(tmpdir(), 'zumala-run-')), at = (name: string) => join(folder, name)
-  const run = (...words: string[]) => spawnSync(execPath, [new URL('../../tools/run.mjs', import.meta.url).pathname, ...words], { encoding: 'utf8' })
+  const run = (...words: string[]) => spawnSync(execPath, [fileURLToPath(new URL('../../tools/run.mjs', import.meta.url)), ...words], { encoding: 'utf8' })
   try {
     writeFileSync(pathToFileURL(at('good.mjs')), `console.log('good, with', process.argv.slice(2).join())`)
     writeFileSync(pathToFileURL(at('bad.mjs')), `throw new Error('wrong')`)
@@ -52,4 +53,13 @@ test('serve.mjs gives the files of one folder below /zumala/, as GitHub Pages do
     rmSync(folder, { recursive: true, force: true })
   }
   await assert.rejects(at(''), 'and after close() nobody answers')
+})
+
+test('everything works in a folder with a space or with Arabic letters in its name', () => {
+  // An address says %20 and %D8 there, and no folder has such a name. fileURLToPath() turns it into the path that is meant.
+  for (const folder of ['tools/', 'test/'].map(name => new URL('../../' + name, import.meta.url))) {
+    for (const name of readdirSync(folder, { recursive: true }).filter(name => /\.m?[jt]s$/.test(name))) {
+      assert.doesNotMatch(readFileSync(new URL(name, folder), 'utf8'), /import\.meta\.url\)\.pathname/, name)
+    }
+  }
 })

@@ -2,8 +2,9 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
 
-const path = name => new URL(name, import.meta.url).pathname
+const path = name => fileURLToPath(new URL(name, import.meta.url))
 
 export async function webkit() {
   const source = path('webkit.swift'), program = path('../dist-proof/webkit'), cache = path('../dist-proof/swift/')
