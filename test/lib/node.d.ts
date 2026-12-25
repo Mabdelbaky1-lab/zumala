@@ -20,6 +20,7 @@ declare module 'node:fs' {
   export function readFileSync(file: URL): Uint8Array
   export function writeFileSync(file: URL, text: string): void
   export function readdirSync(folder: URL): string[]
+  export function existsSync(path: URL): boolean
 }
 declare module 'node:zlib' { export function inflateSync(data: Uint8Array): Uint8Array }
 interface Buffer extends Uint8Array {
