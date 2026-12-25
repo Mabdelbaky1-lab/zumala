@@ -49,7 +49,7 @@ export function offers({ kind, layers }: Pick<Look, 'kind' | 'layers'>, id: stri
   switch (layer.kind) {
     case 'text': return [...moves, 'colour', saidOnce(layer.words) ? 'words' : 'list', 'off']
     case 'picture': return [...moves, ...(layer.from === 'logo' ? ['colour' as const] : []), 'off']
-    case 'code': return [...moves, 'colour', 'off']
+    case 'code': return [...moves, 'off']
     case 'drawing': // a woven band takes its threads from the colour of the office
       return layer.draw === 'scene' || layer.draw === 'picture' ? []
         : layer.draw === 'sign' ? [...moves, 'colour', 'off']

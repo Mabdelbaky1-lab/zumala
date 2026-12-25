@@ -67,7 +67,8 @@ type Settings = {                                // what the office has chosen. 
   texts:   Record<string, Phrases>               // own words: 'card', 'greeting.ramadan', 'certificate.thanks'
   changes: Record<string, Record<partId, Change>>// by hand: 'signature.weave', 'card.weave.front', 'greeting.scene', 'certificate.axis'
 }
-type Change = { dx?, dy?, scale?: number; color?: Colour; hidden?: boolean; corners?: number; oneLine?: boolean }
+type Change = { dx?, dy?, scale?: number; color?: Colour; hidden?: boolean; corners?: number
+                oneLine?: boolean }              // true: "Smaller letters". Left out or false: "Two lines", as at the start
 
 // The saved file. sample: it was made from our own sample.
 type Project = { people: Person[]; office: Office; settings: Settings; given?: Given; sample?: true }
@@ -388,7 +389,7 @@ text('nameAr', 'both', [4.5, 51, 44.98, 9.6], ['$nameAr'], 'name', 6, 'onBrand',
 - **The back of a card** names the office and nobody else, so its languages follow the names of the office. It asks for its return only in a language in which there is one.
 - **After a new look**: put it into `looks.ts`, renew the list of places with `PLACES=write node --test test/lib/looks.test.ts`, look at the difference in `test/lib/places.txt`, which also has a checksum for every drawing, and run `npm run agree` and `npm run names`.
 
-QR codes, letter spacing, fading grounds and own outlines are not used by the looks of the tool. The example look uses them, and they are tested. To remove QR codes: `qr.ts`, the layer `code` in `design.ts`, `layout.ts`, `canvas.ts` and `change.ts`, the item in `page.ts`, the remark `code.small`, and their tests.
+QR codes, letter spacing, fading grounds and own outlines are not used by the looks of the tool. The example look uses them, and they are tested. To remove QR codes: `qr.ts`, the layer `code` in `design.ts`, `layout.ts`, `canvas.ts`, `change.ts` and `click.ts`, the item in `page.ts` and `seen.ts`, the remark `code.small`, and their tests.
 
 ## 7. Type and fonts
 

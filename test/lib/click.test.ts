@@ -9,6 +9,7 @@ import { detailsOf } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { partName } from '../../src/lib/say.ts'
 import { letterBoxes } from '../../src/lib/seen.ts'
+import { VISITOR } from './examples/look.ts'
 import { daysOf, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, VERSIONS } from './kit.ts'
 
 const who = (more = {}) => detailsOf({ ...SAMPLE_PEOPLE[1]!, photo: 'p', ...more }, { ...SAMPLE_OFFICE, logo: 'l' })
@@ -67,6 +68,10 @@ test('the panel: what comes from the list is changed in the list, what is said o
     'size colour list off',
     'in a signature the parts push each other, and nothing floats')
   assert.equal(of('card', 'weave', 'front', 'nobody'), '')
+  assert.deepEqual(
+    ['code', 'waves'].map(id => offers(VISITOR, id).join(' ')),
+    ['size place off', 'colour off'],
+    'a code to scan stays black on white, or no phone reads it')
   assert.match(of('card', 'letter', 'back', 'markAr'), /words/)
   assert.match(of('card', 'letter', 'front', 'initialAr'), /list/)
   assert.deepEqual([of('card', 'axis', 'front', 'band'), of('card', 'axis', 'front', 'lines')], ['off', 'colour off'])
@@ -163,16 +168,18 @@ test('no dead control: whatever size or place the panel offers changes the page,
 
 test('three colours, three results: each looks on the page the way the panel shows it, for every part of every look', () => {
   let tried = 0
-  for (const look of PAGES) for (const day of daysOf(look)) for (const version of VERSIONS) for (const plate of [false, true]) {
+  const all = [VISITOR, ...PAGES].flatMap(look => daysOf(look).flatMap(day => VERSIONS.map(version => ({ look, day, version }))))
+  for (const { look, day, version } of all) for (const plate of [false, true]) {
     const designOf = (changes = {}) => dressed(look, { version, changes, plate, ...(day && { day }) })
     const pageOf = (changes = {}) => layout(designOf(changes), who(), paper)
-    const all = Object.fromEntries(partsIn(designOf()).flatMap(({ ids }) => ids.map(id => [id, { hidden: false }])))
-    const page = pageOf(all)
+    const nothingHidden = Object.fromEntries(partsIn(designOf()).flatMap(({ ids }) => ids.map(id => [id, { hidden: false }])))
+    const page = pageOf(nothingHidden)
     for (const id of new Set(page.items.map(item => item.id))) {
       if (!offers(look, id).includes('colour') || (plate && id !== 'logo')) continue
       const title = `${titleOf(look)} ${day ?? ''} ${version} ${id}${plate ? ' on its plate' : ''}`
-      const results = panelFor(designOf(all), page, id)!.colours.map(({ role, shown }) => {
-        const part = JSON.stringify(pageOf({ ...all, [id]: { hidden: false, color: role } }).items.filter(item => item.id === id))
+      const results = panelFor(designOf(nothingHidden), page, id)!.colours.map(({ role, shown }) => {
+        const picked = pageOf({ ...nothingHidden, [id]: { hidden: false, color: role } })
+        const part = JSON.stringify(picked.items.filter(item => item.id === id))
         assert.ok(part.includes(shown), `${title}: ${role} is shown as ${shown}`)
         tried++
         return part

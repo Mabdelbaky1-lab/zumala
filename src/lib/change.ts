@@ -7,7 +7,8 @@ import { SAFE, type Box } from './page.ts'
 
 /**
  * dx, dy: in the units of the page. scale: 1 is as designed. corners: of a photo, 0 square, 1 a circle, and rounded between them.
- * oneLine: rather smaller letters than a second line. Words are not in here: they come from the list, the office or its phrases.
+ * oneLine: rather smaller letters than a second line, false: as designed. Words are not in here: they come from the list, the
+ * office or its phrases.
  */
 export type Change = { dx?: number; dy?: number; scale?: number; color?: Colour; hidden?: boolean; corners?: number; oneLine?: boolean }
 export type Changes = Record<string, Change> // the id of a part -> what is different
@@ -24,8 +25,10 @@ export function cornersOf({ layers }: Pick<Look, 'layers'>): Corners | undefined
 
 /** The changes with a new one for these parts. Without a change they are as designed again, and what changes nothing is not kept. */
 export function withChange(changes: Changes, ids: string | string[], change: Change = {}): Changes {
-  const { dx, dy, scale, ...rest } = change
-  const kept: Change = { ...(dx && { dx }), ...(dy && { dy }), ...(scale && scale !== 1 && { scale }), ...rest }
+  const { dx, dy, scale, oneLine, ...rest } = change
+  const kept: Change = {
+    ...(dx && { dx }), ...(dy && { dy }), ...(scale && scale !== 1 && { scale }), ...(oneLine && { oneLine }), ...rest,
+  }
   const others = Object.fromEntries(Object.entries(changes).filter(([id]) => ![ids].flat().includes(id)))
   return Object.keys(kept).length ? { ...others, ...Object.fromEntries([ids].flat().map(id => [id, kept])) } : others
 }
@@ -93,7 +96,7 @@ function apply(given: Layer, { dx = 0, dy = 0, scale = 1, color, hidden = given.
       box: { x: X, y: Y, w: W2, h: H2 },
       size: whole(size * scale),
       ...(color && { color }),
-      ...(oneLine !== undefined && (oneLine ? { oneLine: SHORTEST, min: Math.min(SHORTEST, layer.min ?? 1) } : { oneLine })),
+      ...(oneLine && { oneLine: SHORTEST, min: Math.min(SHORTEST, layer.min ?? 1) }),
     }
   }
 
@@ -102,7 +105,7 @@ function apply(given: Layer, { dx = 0, dy = 0, scale = 1, color, hidden = given.
   const box: Box = { x: across[0], y: down[0], w: across[1], h: down[1] }
   switch (layer.kind) {
     case 'shape': return { ...layer, ...seen, box, ...(color && { fill: color }) }
-    case 'code': return { ...layer, ...seen, box, ...(color && { color }) }
+    case 'code': return { ...layer, ...seen, box } // black on white, or no phone reads it
     case 'picture':
       return {
         ...layer,

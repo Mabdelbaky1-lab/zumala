@@ -6,12 +6,15 @@ import { frameOf, moved, panelFor, photoMoved, resized, type Panel } from '../..
 import { contrast, palette } from '../../src/lib/colour.ts'
 import { layout, type Kit } from '../../src/lib/layout.ts'
 import { OCCASIONS } from '../../src/lib/occasions.ts'
-import { SAFE, type DrawingItem, type ImageItem, type Page, type ShapeItem, type TextItem } from '../../src/lib/page.ts'
+import {
+  SAFE, type CodeItem, type DrawingItem, type ImageItem, type Page, type ShapeItem, type TextItem,
+} from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Office, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { behind, groundOf } from '../../src/lib/seen.ts'
 import { cut } from '../../src/lib/table.ts'
 import { FACES } from '../../src/lib/type.ts'
+import { VISITOR } from './examples/look.ts'
 import { COLOUR, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, usual, VERSIONS } from './kit.ts'
 
 const who = (person: Partial<Person> = {}, office: Office = {}): Details => detailsOf(
@@ -29,7 +32,7 @@ test('without changes the look is the look, and a part that does not exist is no
 })
 
 test('every part of every look can be moved, enlarged and made smaller, and no word leaves the safe area', () => {
-  for (const look of PAGES) {
+  for (const look of [VISITOR, ...PAGES]) {
     for (const id of new Set(look.layers.map(layer => layer.id))) {
       for (const change of [{ scale: 1.6 }, { scale: 0.7 }, { dx: look.w, dy: look.h }, { dx: -look.w, dy: -look.h, scale: 1.3 }]) {
         for (const version of VERSIONS) {
@@ -150,6 +153,14 @@ test('own words, a part that is switched off, and one that is switched on', () =
   assert.deepEqual([has(), has({ web: { hidden: false } })], [false, true])
 })
 
+test('a picked colour takes the place of all colours in a drawing of its own, and a code to scan stays black', () => {
+  const page = layout(dressed(VISITOR, { changes: { waves: { color: '#b3203d' }, code: { color: '#ffe21a' } } }), who(), paper)
+  assert.deepEqual(
+    find<DrawingItem>(page, 'waves').marks.map(({ fill, line }) => [fill, line]),
+    [['#b3203d', undefined], [undefined, '#b3203d']])
+  assert.equal(find<CodeItem>(page, 'code').color, '#000000')
+})
+
 test('corners of a photo, and "Smaller letters" instead of a second line', () => {
   const page = (changes = {}, person = {}) => layout(dressed(front, { changes }), who(person), paper)
   const { box } = find<ImageItem>(page(), 'photo')
@@ -160,6 +171,7 @@ test('corners of a photo, and "Smaller letters" instead of a second line', () =>
   assert.equal(two.lines.length, 2)
   assert.equal(one.lines.length, 1)
   assert.ok(one.size < two.size)
+  assert.deepEqual(find<TextItem>(page({ nameEn: { oneLine: false } }, long), 'nameEn'), two, 'back to "Two lines": as at the start')
 })
 
 test('"Circle" is a circle, on every look: inside the old frame, and clear of the edge that the photo ran over', () => {
@@ -205,7 +217,7 @@ test('"Rounded" shows four round corners on every look: the photo leaves the edg
 test('a change that changes nothing is not kept, one change can hold for two parts, and no change at all means "as designed"', () => {
   const one = withChange({}, ['nameAr', 'nameEn'], { scale: 1.2, dx: 0 })
   assert.deepEqual(one, { nameAr: { scale: 1.2 }, nameEn: { scale: 1.2 } })
-  assert.deepEqual(withChange(one, 'nameAr', { scale: 1, dx: 0, dy: 0 }), { nameEn: { scale: 1.2 } })
+  assert.deepEqual(withChange(one, 'nameAr', { scale: 1, dx: 0, dy: 0, oneLine: false }), { nameEn: { scale: 1.2 } })
   assert.deepEqual(withChange(one, ['nameAr', 'nameEn']), {})
   assert.deepEqual(
     one,
