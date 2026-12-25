@@ -78,7 +78,7 @@ test('the short form never invents a father or a family, and a name that is shor
   ] as const) assert.equal(shortName(full), short)
   for (const name of [
     'هدى الوراق', 'Huda Al-Warraq', 'خالد بن الوليد', 'علي بن أبي طالب', 'محمد عبد الله', 'الشيخ محمد عبدالله', 'السيد أحمد',
-    'آل سعيد', 'هدى', 'Cher', 'Muhammad Shafiq ur Rehman', 'Ana de la Cruz', 'MOHAMMED ABDUL KAREEM', '',
+    'محمد سعد بن عبدالله', 'آل سعيد', 'هدى', 'Cher', 'Muhammad Shafiq ur Rehman', 'Ana de la Cruz', 'MOHAMMED ABDUL KAREEM', '',
   ]) {
     assert.equal(shortName(name), name)
   }

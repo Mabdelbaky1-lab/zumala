@@ -143,6 +143,17 @@ test('a new list over the old one: the same people keep their photo, their langu
   assert.deepEqual([married!.id, married!.photo, married!.short], ['p2', 'mine.jpg', undefined], 'a new name needs no old short form')
 })
 
+test('a staff number that two people of the old list share says nothing about who is who', () => {
+  const before: Person[] = [
+    { id: 'p1', nameEn: 'Huda Al-Warraq', number: '0101', photo: 'photo-1' }, { id: 'p2', nameEn: 'Khalid Al-Haddad', number: '0101' },
+  ]
+  const [reem, khalid] = takeOver(
+    [{ id: 'p1', nameEn: 'Reem Al-Kayyal', number: '0101' }, { id: 'p2', nameEn: 'khalid al-haddad', number: '0101' }],
+    before)
+  assert.ok(!['p1', 'p2'].includes(reem!.id), 'somebody new does not get the photo of Huda')
+  assert.deepEqual([reem!.photo, khalid!.id], [undefined, 'p2'])
+})
+
 test('somebody new gets an id that nobody ever had, because ticks and downloads remember people by it', () => {
   const [waleed, huda, majed] = SAMPLE_PEOPLE as [Person, Person, Person]
   const list = takeOver([{ id: 'p1', nameEn: 'Lama' }, { id: 'p2', nameEn: 'Omar' }, waleed], [waleed, majed]) // Huda has left

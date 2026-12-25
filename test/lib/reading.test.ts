@@ -168,9 +168,12 @@ test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hid
   assert.deepEqual((await list.sheets[1]!.read()).rows, [['1']])
 })
 
-test('Excel files that other programs wrote: notes between the cells, text as it is, letters as numbers, yes and no, whole dates', async () => {
+test('Excel files of other programs: notes between the cells, raw text, letters as numbers, yes and no, whole dates', async () => {
   const { rows } = await read(await office(`<worksheet><!-- made by <c> --><sheetData>
-    <row><c t="inlineStr"><is><t><![CDATA[Huda & <Co>]]></t></is></c><c t="str"><v>&#1607;&#x62F;&#x649; &nbsp;</v></c><c t="b"><v>1</v></c><c t="b"><v>0</v></c><c t="d"><v>2026-12-24T00:00:00</v></c><c><v>12.5</v></c></row>
+    <row>
+      <c t="inlineStr"><is><t><![CDATA[Huda & <Co>]]></t></is></c><c t="str"><v>&#1607;&#x62F;&#x649; &nbsp;</v></c>
+      <c t="b"><v>1</v></c><c t="b"><v>0</v></c><c t="d"><v>2026-12-24T00:00:00</v></c><c><v>12.5</v></c>
+    </row>
     <row><c r="A2" t="s"><v>99</v></c><c r="B2" t="str"><v>x</v></c><c r="ZZZ2" t="str"><v>far away</v></c></row></sheetData>
     <mergeCells><mergeCell ref="B2"/><mergeCell ref="C2:D2"/></mergeCells></worksheet>`))
   assert.deepEqual(rows, [['Huda & <Co>', 'هدى &nbsp;', 'TRUE', 'FALSE', '2026-12-24', '12.5'], ['', 'x', '', '', '', '']])

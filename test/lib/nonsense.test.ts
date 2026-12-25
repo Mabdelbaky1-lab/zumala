@@ -64,7 +64,8 @@ test('an Excel file with one damaged byte is read or refused with a reason, wher
   for (let i = 0; i < good.length; i++) {
     const bytes = good.slice()
     bytes[i]! ^= 1 + random(255)
-    seen.add(await openList(bytes).then(mainSheet).then(() => 'read', error => (error instanceof ListError ? error.trouble : `${i}: ${error}`)))
+    const why = (error: unknown) => (error instanceof ListError ? error.trouble : `byte ${i}: ${error}`)
+    seen.add(await openList(bytes).then(mainSheet).then(() => 'read', why))
   }
   const reasons = ['read', 'broken', 'locked', 'big', 'empty', 'not-a-list', 'no-names']
   assert.deepEqual([...seen].filter(said => !reasons.includes(said)), [])
