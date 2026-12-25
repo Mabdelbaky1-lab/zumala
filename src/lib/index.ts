@@ -9,7 +9,7 @@ export { homeOf, readPhone } from './phone.ts'
 export { byName, changedSince, find, givenNow, lookMarks, newSince, nextNumber, takeOver, tidyCount, webFrom } from './staff.ts'
 export { detailsOf, FIELDS, firstNameOf, languageOf, nameOf, OFFICE_FIELDS } from './person.ts'
 export { ListError } from './list-error.ts'
-export { tidyName } from './text.ts'
+export { shortName, tidyName } from './text.ts'
 export { SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from './sample.ts'
 
 // 2. What a careful colleague would say about it

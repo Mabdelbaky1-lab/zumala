@@ -105,6 +105,7 @@ All of it comes from `src/index.ts`, with its types. What is not there may chang
 | `nextNumber(people): string` | The next free staff number, written like the others: `0131`, `HR-08`, or empty. |
 | `byName(people, lang): Person[]` | In the order of the alphabet, without looking at titles such as «م.» or "Dr.". |
 | `tidyName(name): string` | "AL-WARRAQ, HUDA" becomes "Huda Al-Warraq". It is only offered (`name.en.form`), never done alone. |
+| `shortName(name): string` | First name and family name: «محمد بن عبدالله السرحان» becomes «محمد السرحان», "Eng. Abdul Rahman Mohammed Al Shehri" becomes "Eng. Abdul Rahman Al Shehri". A proposal for `person.short`, never done alone. |
 | `nameOf(person, first = 'ar')`, `firstNameOf(person, first = 'ar')` | "Huda Al-Warraq", "Huda". The other language when one is missing. |
 | `detailsOf(person, office = {}): Details` | What is printed: numbers written in one way, first name, rest of the name, first letters. |
 | `SAMPLE_OFFICE`, `SAMPLE_PEOPLE`, `samplePictures(): Promise<Pictures>` | Ghaima Shades, 30 invented people with six mistakes, 29 drawn portraits and a drawn logo. |

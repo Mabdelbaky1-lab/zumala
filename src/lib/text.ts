@@ -70,8 +70,8 @@ export const fold = (text: string): string =>
 
 // ---- names
 
-/** "د. هند", "Dr. Hind", "م. زياد": the short title before a name. It is written, but it is not part of the name. */
-const HONOUR = /^(أ\. ?د\.|[دمأ]\.|(dr|eng|mrs?|ms|prof)\.? )\s*/i
+/** "د. هند", "Dr. Hind", «المهندس زياد», «م / زياد»: titles before a name. They are written, but they are not part of the name. «السيد» and «الشيخ» are not here, because they can be names. */
+const HONOUR = /^(?:(?:(?:ال)?(?:مهندس|دكتور|أستاذ|استاذ|مستشار|محامي|بروفيسور)ة?(?:\s?\/|\s)|[أا]\. ?د\s?[./]|[دمأا](?:\s?[./]|\s)|(?:dr|engr?|mrs?|miss|ms|prof|arch)(?:\s?[./]|\s))\s*)+/i
 export const bare = (name: string): string => clean(name).replace(HONOUR, '')
 
 /**
@@ -86,16 +86,44 @@ export function tidyName(name: string): string {
 }
 const SMALL = /^(bin|ibn|bint|ur|ul|de|da|dos|del|van|von|der)$/
 
-/** Words that belong to the next one: عبد الرحمن, آل سعد, بن خالد, Al Harbi, bin Khalid. */
-const IN_NAMES = 'عبد|أبو|ابو|أم|ام|آل|ال|بن|ابن|بنت|abd|abdul|abdel|abu|umm|al|el|bin|ibn|bint|van|von|de'
-const TIED = new RegExp(`^(${IN_NAMES})$`, 'i')
+// Words that belong to the next one
+const PAIRED = 'عبد|أبو|ابو|أبي|ابي|بو|أم|ام|abd|abdul|abdel|abu|bu|umm' // one name in two words: عبد الرحمن, أبو بكر
+const STYLED = 'السيدة?|الشيخة?|s[ae]yy?ed|syed|sha?ikh|sheikh'          // a title or a name, so the word after it stays with it
+const CHILD = 'بن|ابن|بنت|bin|ibn|bint'                                 // of a father, not of a family
+const CLAN = 'آل|ال|al|el|van|von|de'                                   // of a family: آل سعد, Al Harbi
+const IN_NAMES = [PAIRED, STYLED, CHILD, CLAN].join('|')
+
+const anyOf = (...words: string[]): RegExp => new RegExp(`^(${words.join('|')})$`, 'i')
+const TIED = anyOf(IN_NAMES), TWO = anyOf(PAIRED, STYLED), SON_OF = anyOf(CHILD, 'ben')
+const OF_FAMILY = anyOf(PAIRED, CLAN, 'der|den|del|dela|della|di|da|do|dos|das|la|las|los|le|du|st\\.?')
+const JOINED = anyOf('ur', 'ul', 'ud', 'us') // "Shafiq ur Rehman": one name in three words
+const LAST = anyOf('jr\\.?', 'sr\\.?', 'ii', 'iii', 'iv')
+
+/** The name that begins at this word: where the next one begins. */
+function endOf(words: string[], start: number, tied: RegExp): number {
+  let end = start + 1
+  while (end < words.length && (tied.test(words[end - 1]!) || JOINED.test(words[end - 1]!) || JOINED.test(words[end]!))) end++
+  return end
+}
 
 /** First name and the rest. "عبد الرحمن" and "Abdul Rahman" are one first name, not two. */
 export function splitName(full: string): { first: string; rest: string } {
-  const name = clean(full), honour = name.match(HONOUR)?.[0] ?? '', words = bare(name).split(' ')
-  let first = 1
-  while (first < words.length && TIED.test(words[first - 1]!)) first++
-  return { first: honour + words.slice(0, first).join(' '), rest: words.slice(first).join(' ') }
+  const name = clean(full), title = name.match(HONOUR)?.[0] ?? '', words = name.slice(title.length).split(' '), first = endOf(words, 0, TIED)
+  return { first: title + words.slice(0, first).join(' '), rest: words.slice(first).join(' ') }
+}
+
+/**
+ * First name and family name: «محمد بن عبدالله السرحان» becomes «محمد السرحان». Only a proposal in a field; nothing is shortened without a click.
+ * Who has no family name in the list keeps the father: «سعد بن عبدالله بن محمد» becomes «سعد بن عبدالله».
+ */
+export function shortName(full: string): string {
+  const name = clean(full), title = name.match(HONOUR)?.[0] ?? '', words = name.slice(title.length).split(' '), first = endOf(words, 0, TWO)
+  let family = words.length - (LAST.test(words.at(-1)!) ? 2 : 1)
+  while (family > first && OF_FAMILY.test(words[family - 1]!)) family--
+  if (family > first && JOINED.test(words[family - 1]!)) family = Math.max(first, family - 2)
+  if (family <= first) return name
+  if (!SON_OF.test(words[family - 1]!)) return title + [...words.slice(0, first), ...words.slice(family)].join(' ')
+  return SON_OF.test(words[first]!) ? title + words.slice(0, endOf(words, first + 1, TWO)).join(' ') : name // only fathers and no family
 }
 
 /** The first letter as a sign of its own: ه stands as هـ, but د, ر and و never join to the left and stay alone. */
