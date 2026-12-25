@@ -657,6 +657,78 @@ test('every remark is a full sentence in both languages', () => {
   assert.equal(Object.keys(TROUBLE).length, 11)
 })
 
+test('a remark says what is wrong here and not something near it', () => {
+  const reason = (code: Code, field: Field, more: Partial<Problem> = {}) =>
+    Object.values(sentence({ code, field, person: 'p1', sure: true, ...more }).reason).join(' / ')
+  assert.deepEqual(
+    (['capitals', 'small', 'comma'] as const).map(why => reason('name.en.form', 'nameEn', { why })),
+    [
+      'الاسم الإنجليزي مكتوب كله بأحرف كبيرة. / The English name is all in capital letters.',
+      'الاسم الإنجليزي مكتوب كله بأحرف صغيرة. / The English name is all in small letters.',
+      'اسم العائلة مكتوب قبل الاسم الأول. / The family name stands before the first name.',
+    ])
+  assert.deepEqual(
+    (['capitals', 'small', 'comma'] as const).map(why => sentence({ code: 'name.en.form', field: 'nameEn', sure: false, why }).label),
+    [
+      { ar: 'كله بأحرف كبيرة', en: 'All in capitals' },
+      { ar: 'كله بأحرف صغيرة', en: 'All in small letters' },
+      { ar: 'العائلة قبل الاسم', en: 'Family name first' },
+    ])
+  assert.deepEqual(
+    (['at', 'space', undefined] as const).map(why => reason('email.broken', 'email', { ...(why && { why }) })),
+    [
+      'لا توجد علامة @ في هذا البريد. / There is no @ in this e-mail address.',
+      'في هذا البريد مسافة زائدة. / There is a space in this e-mail address.',
+      'عنوان البريد هذا غير مكتمل. / This is not a complete e-mail address.',
+    ])
+  assert.deepEqual(
+    (['titleAr', 'titleEn'] as const).map(field => reason('title.missing', field)),
+    [
+      'المسمى العربي ناقص. / The Arabic job title is missing.',
+      'المسمى الإنجليزي ناقص. / The English job title is missing.',
+    ])
+  const help = (code: Code, field: Field, country: Problem['country'], digits: [number, number]) =>
+    sentence({ code, field, country, digits, person: 'p1', sure: true, count: 1 }).help
+  assert.deepEqual(help('phone.short', 'phone', 'SA', [8, 9]), {
+    ar: 'بعد \u200E+966 تأتي 9 أرقام، وهنا 8 فقط.', en: 'A Saudi phone number has 9 digits after +966. This one has 8.',
+  })
+  assert.deepEqual(help('phone.long', 'mobile', 'KW', [9, 8]), {
+    ar: 'بعد \u200E+965 تأتي 8 أرقام، وهنا 9.', en: 'A mobile number has 8 digits after +965. This one has 9.',
+  })
+})
+
+test('a remark about many says what they do not have, or what is wrong with all of them', () => {
+  const people = Array.from({ length: 30 }, (_, i): Person => ({ id: `p${i}`, nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq' }))
+  const about = (n: number, code: Code, field: Field, more: Partial<Problem> = {}) =>
+    sentence({ code, field, sure: false, others: people.slice(0, n).map(({ id }) => id), ...more }, people).reason
+  const names = 'Huda Al-Warraq, Huda Al-Warraq, Huda Al-Warraq', namesAr = 'هدى الوراق وهدى الوراق وهدى الوراق'
+  for (const [code, field, en, ar] of [
+    ['number.missing', 'number', 'staff number', 'رقم وظيفي'],
+    ['phone.missing', 'mobile', 'mobile number', 'رقم جوال'],
+    ['email.missing', 'email', 'e-mail address', 'بريد إلكتروني'],
+    ['photo.missing', 'photo', 'photo', 'صورة'],
+    ['title.missing', 'titleAr', 'job title in Arabic', 'مسمى وظيفي بالعربية'],
+    ['title.missing', 'titleEn', 'job title in English', 'مسمى وظيفي بالإنجليزية'],
+  ] as const) {
+    assert.deepEqual(about(7, code, field), {
+      ar: `7 موظفين بلا ${ar}، منهم ${namesAr}. هل هذا مقصود؟`,
+      en: `7 people have no ${en}, among them ${names}. Is that right?`,
+    })
+  }
+  assert.deepEqual(
+    about(30, 'email.missing', 'email'),
+    { ar: 'لا أحد في القائمة لديه بريد إلكتروني.', en: 'Nobody in the list has an e-mail address.' })
+  assert.deepEqual(about(27, 'name.en.missing', 'nameEn'), {
+    ar: 'معظم الأسماء في قائمتك بالعربية فقط، لذلك كل شيء بالعربية.',
+    en: 'Most names in your list are in Arabic only, so everything is made in Arabic.',
+  })
+  assert.deepEqual((['capitals', 'small', 'comma'] as const).map(why => about(12, 'name.en.form', 'nameEn', { why }).en), [
+    'These English names are all in capital letters.',
+    'These English names are all in small letters.',
+    'In these names the family name stands first.',
+  ])
+})
+
 test('every other text of the tool is there in both languages, and Arabic numbers are said the way people say them', () => {
   const files = (Object.keys(FILE_NAMES.ar) as (keyof typeof FILE_NAMES.ar)[]).map(key => ({
     ar: FILE_NAMES.ar[key],
@@ -721,8 +793,28 @@ test('"Copy a question for Khalid": ready to paste, in both languages, and only 
     short.en,
     'Hello Khalid, which mobile number should be in your e-mail signature? The one we have is one digit short. Thank you.')
   assert.equal(short.ar, 'مرحبًا خالد، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا ينقصه رقم. شكرًا لك.')
-  assert.match(ask('photo.missing', 'photo')!.en, /photo of yourself/)
-  assert.match(ask('phone.damaged', 'phone')!.en, /which phone number should be/)
+  for (const [code, field, en, ar] of [
+    ['photo.missing', 'photo', /send me a photo of yourself/, /صورة شخصية لبطاقتك/],
+    ['photo.small', 'photo', /a larger photo of yourself/, /صورة شخصية أكبر/],
+    ['name.ar.missing', 'nameAr', /your name in Arabic/, /اسمك مكتوبًا بالعربية/],
+    ['name.en.missing', 'nameEn', /your name in English/, /اسمك مكتوبًا بالإنجليزية/],
+    ['title.missing', 'titleAr', /your job title in Arabic/, /مسماك الوظيفي بالعربية/],
+    ['title.missing', 'titleEn', /your job title in English/, /مسماك الوظيفي بالإنجليزية/],
+    ['phone.missing', 'mobile', /which mobile number should be/, /رقم الجوال المطلوب/],
+    ['phone.damaged', 'phone', /which phone number should be .+ looks wrong/, /رقم الهاتف المطلوب .+ فيه خطأ/],
+    ['email.missing', 'email', /which e-mail address should be in your signature\?/, /عنوان البريد المطلوب في توقيعك\./],
+    ['email.broken', 'email', /which e-mail address .+ looks wrong/, /عنوان البريد المطلوب .+ يبدو خاطئًا/],
+    ['email.domain', 'email', /which e-mail address .+ looks wrong/, /عنوان البريد المطلوب .+ يبدو خاطئًا/],
+  ] as const) {
+    const asked = ask(code, field)!
+    assert.match(asked.en, en)
+    assert.match(asked.ar, ar)
+    assert.match(asked.en, /^Hello Khalid, .+[.?] Thank you\.$/)
+    assert.match(asked.ar, /^مرحبًا خالد، نرجو إرسال .+\. شكرًا لك\.$/)
+  }
+  for (const code of ['name.long', 'name.en.form', 'person.twice', 'mobile.twice', 'photo.unknown'] as const) {
+    assert.equal(ask(code, 'nameEn'), undefined, `${code}: the office settles that itself`)
+  }
   for (const code of ['number.twice', 'phone.damaged'] as const) {
     assert.equal(ask(code, 'number'), undefined, 'the office gives out the numbers, so Khalid cannot know')
   }
