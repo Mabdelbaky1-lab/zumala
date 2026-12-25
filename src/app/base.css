@@ -1,0 +1,225 @@
+/* What all parts of the page share: the paper, the desk, the letters, the controls and the marks. Each part has a style sheet of its own besides, and there every name begins with its letter: f- d- m-.
+   Yellow means chosen and red means a mistake. Nothing else on the page has these two colours.
+   Sides are called start and end, so the Arabic page is the mirror image without rules of its own. */
+:root {
+  color-scheme: light;
+  --paper: #fff; --bar: #e3f3e9; --rule: #abd4ba; --hole: #2f6b59; --ink: #12312a; --ink2: #48625a; --edge: #6b9280; --hair: #d3e4da;
+  --desk: #265c4c; --desk2: #1d4b3d; --ondesk: #f1f8f4; --ondesk2: #c4dfd4; --marker: #ffe94a; --red: #c4270f; --focus: var(--ink);
+  --corner: 5px; --lift: 0 1px 2px rgba(4, 22, 16, .35), 0 10px 26px rgba(4, 22, 16, .3);
+  --list: clamp(560px, 44.4vw, 680px); --slip: 324px;
+}
+* { box-sizing: border-box }
+html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body { margin: 0; height: 100%; overflow: hidden; background: var(--desk); color: var(--ink); font: 400 15px/1.45 'Readex Pro', system-ui, 'Segoe UI', Tahoma, sans-serif; -webkit-font-smoothing: antialiased }
+[lang=ar] body { font-size: 15.5px }
+:lang(ar) { line-height: 1.6 }
+h1, h2, h3, p, ul, ol, figure, fieldset, legend { margin: 0; padding: 0; border: 0; text-wrap: pretty }
+ul, ol { list-style: none }
+h1, h2 { font-family: 'Alyamama', 'Readex Pro', sans-serif; font-weight: 700 }
+[tabindex='-1']:focus { outline: none } /* a heading that took the focus for a control that is gone */
+b { font-weight: 600 }
+fieldset { min-width: 0 }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: 0 }
+button { padding: 0; border: 0; background: none; text-align: inherit; cursor: pointer }
+:disabled { cursor: default; opacity: .45 }
+hr { width: 100%; margin: 0; border: 0; border-block-start: 1px solid var(--hair) }
+[hidden] { display: none !important }
+bdi:not([lang]) { font-variant-numeric: tabular-nums; white-space: nowrap }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px }
+.spoken, .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap } /* only for a screen reader */
+.heard { inset-block-start: 0 } /* at the end of the page it would make the page one pixel longer than the window */
+.hint { color: var(--ink2); font-size: 13.5px; line-height: 1.45 }
+.i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+[dir=rtl] .turns { transform: scaleX(-1) }
+.sign { flex: none; width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 5.4; stroke-linecap: round }
+.sign circle { fill: currentColor; stroke: none }
+.skip { position: absolute; z-index: 9; inset-block-start: -60px; inset-inline-start: 30px; padding: 10px 16px; border-end-start-radius: var(--corner); border-end-end-radius: var(--corner); background: #fff; font-weight: 600 }
+.skip:focus { inset-block-start: 0 }
+.old { position: fixed; z-index: 99; top: 0; left: 0; width: 100%; height: 100%; padding: 15vh 24px 24px; overflow: auto; background: #fff; font-size: 18px; text-align: center }
+.old p { max-width: 34em; margin: 0 auto 24px }
+
+/* Paper and desk. The paper is printer paper: holes at both sides, and a line of small cuts to tear them off. */
+#app { display: grid; grid-template-columns: var(--list) minmax(0, 1fr); height: 100vh; height: 100dvh; transition: grid-template-columns .26s cubic-bezier(.2, .7, .2, 1) }
+[data-paper=narrow] { --list: clamp(300px, 23.4vw, 360px) }
+[data-paper=wide] { --list: clamp(860px, 75vw, 1180px) }
+.paper { position: relative; z-index: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; padding-inline: 24px; background: var(--paper); box-shadow: 0 0 0 1px rgba(8, 30, 23, .28), 0 0 30px rgba(4, 22, 16, .4) }
+.paper::before, .paper::after { content: ''; position: absolute; inset-block: 0; width: 24px; background: radial-gradient(circle, var(--hole) 0 3.7px, #cfe3d6 4.1px 4.7px, transparent 5.1px) 50% 6px / 24px 24px }
+.paper::before { inset-inline-start: 0; border-inline-end: 1px dashed #b7dac3 }
+.paper::after { inset-inline-end: 0; border-inline-start: 1px dashed #b7dac3 }
+.pad { padding-inline: 20px }
+[data-paper=narrow] .paper { padding-inline: 20px }
+[data-paper=narrow] .paper::before, [data-paper=narrow] .paper::after { width: 20px }
+[data-paper=narrow] .pad { padding-inline: 12px }
+[data-paper=wide] .pad { padding-inline: 32px }
+.desk { --focus: #fff; position: relative; display: grid; grid-template-rows: 64px auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); min-width: 0; min-height: 0; padding-inline: 28px; color: var(--ondesk) }
+
+/* What is pressed. A link in a line of text is larger for the hand than for the eye. */
+a, .link { color: inherit; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em }
+a:hover, .link:hover { text-decoration-thickness: 2px }
+.link { position: relative }
+.link::after { content: ''; position: absolute; inset: -6px -5px }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1.5px solid var(--edge); border-radius: var(--corner); background: #fff; color: var(--ink); font-weight: 600; white-space: nowrap }
+.button:hover { border-color: var(--ink) }
+.button.main { border-color: var(--ink); background: var(--ink); color: #fff }
+.button.main:hover { background: #0a221c }
+.button.lean { min-height: 34px; padding: 0 12px; font-size: 14px }
+.quiet { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: var(--corner); font-weight: 500 }
+.quiet:hover { background: var(--bar) }
+.desk .quiet:hover { background: var(--desk2) }
+
+/* A small menu that opens beside its button. The part that opens it says where. */
+.pop { --focus: var(--ink); position: absolute; z-index: 6; padding: 6px; border-radius: 6px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgba(8, 30, 23, .2), 0 12px 34px rgba(4, 22, 16, .32) }
+.pop button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 12px; border-radius: 4px; white-space: nowrap }
+.pop button:hover, .pop .on { background: var(--bar) }
+.pop small { margin-inline-start: auto; color: var(--ink2); font-size: 13px }
+.pop hr { margin: 5px 0 }
+
+/* Fields */
+.field { display: grid; gap: 4px; align-content: start; font-size: 14px; font-weight: 500 }
+.field small { color: var(--ink2); font-size: 13px; font-weight: 400 }
+.wrong, .field .wrong { color: var(--red) }
+.input { width: 100%; min-width: 0; height: 42px; padding: 0 12px; border: 1.5px solid var(--edge); border-radius: var(--corner); background: #fff; font-size: 15.5px; font-weight: 400 }
+.input:focus { outline: 3px solid var(--ink); outline-offset: 0; border-color: var(--ink) }
+.input.big { height: 46px; font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums }
+.input[aria-invalid=true] { border-color: var(--red) }
+textarea.input { height: auto; padding: 9px 12px; line-height: 1.5; resize: vertical }
+select.input { padding-inline-end: 34px; appearance: none; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2312312a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8.2 10 12.2 14 8.2'/%3E%3C/svg%3E") no-repeat right 8px center / 20px }
+[dir=rtl] select.input { background-position: left 8px center }
+input[type=checkbox], input[type=radio] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--ink) }
+input[type=range] { width: 100%; height: 24px; margin: 2px 0; accent-color: var(--ink) }
+.ticks { display: grid; gap: 2px }
+.ticks label { display: flex; align-items: center; gap: 10px; min-height: 32px }
+.radio { display: grid; grid-template-columns: 18px 1fr; gap: 2px 10px; align-items: start }
+.radio input { margin-block-start: 3px }
+.radio small { grid-column: 2; color: var(--ink2); font-size: 13.5px; line-height: 1.4 }
+.stepper { display: flex; align-items: center; height: 40px; border: 1.5px solid var(--edge); border-radius: var(--corner) }
+.stepper button { display: grid; flex: none; place-items: center; width: 32px; height: 100%; font-size: 18px }
+.stepper button:hover { background: var(--bar) }
+.stepper input { flex: 1; width: 0; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font-size: 14px; font-variant-numeric: tabular-nums; text-align: center }
+.drop { display: grid; grid-template-columns: 24px 1fr; gap: 1px 12px; align-items: center; width: 100%; padding: 12px 14px; border: 1.5px dashed var(--edge); border-radius: var(--corner) }
+.drop:hover, .drop.over { border-color: var(--ink); background: var(--bar) }
+.drop .i { grid-row: 1 / 3 }
+.drop small { color: var(--ink2); font-size: 13.5px }
+summary { display: flex; align-items: center; gap: 6px; min-height: 32px; margin-inline-start: -4px; font-size: 14.5px; font-weight: 500; list-style: none; cursor: pointer }
+summary::-webkit-details-marker { display: none }
+summary .i { width: 16px; height: 16px; transition: transform .15s }
+[open] > summary .i { transform: rotate(90deg) }
+[dir=rtl] [open] > summary .i { transform: scaleX(-1) rotate(90deg) }
+
+/* Groups of settings: one of several in words, as a small picture, or as a colour. The control itself is there for the keyboard and for screen readers, and lies unseen over its word. */
+.group { display: grid; gap: 8px; min-width: 0 }
+legend, .group > h3 { display: flex; justify-content: space-between; width: 100%; padding-block-end: 8px; font-size: 14.5px; font-weight: 600 }
+.group > h3 { padding: 0 }
+.opts { display: flex; flex-wrap: wrap; gap: 2px; margin-inline-start: -9px }
+.opts label, .tiles label, .colours label { position: relative; cursor: pointer }
+.opts input, .tiles input, .colours input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.opts span { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 34px; padding: 0 9px; border-radius: 3px; font-weight: 500 }
+.opts label:hover :not(:checked) + span { background: var(--bar) }
+.opts :checked + span { font-weight: 600 }
+.opts :focus-visible + span, .tiles :focus-visible ~ .pic, .colours :focus-visible + i { outline: 3px solid var(--focus); outline-offset: 3px }
+.opts :focus-visible + span { outline-offset: -1px }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
+.tiles.three { grid-template-columns: repeat(3, 1fr) }
+.tiles.two { grid-template-columns: repeat(2, 1fr) }
+.tiles label { display: grid; gap: 5px; align-content: start; justify-items: center; font-size: 13.5px; text-align: center }
+.tiles .pic { display: grid; place-items: center; width: 100%; overflow: hidden; border-radius: 4px; background: #e9efe9; box-shadow: 0 0 0 1px #b9cfc3 }
+.tiles :checked ~ .pic { box-shadow: 0 0 0 2.5px var(--ink) }
+.tiles :checked ~ .word { font-weight: 600 }
+.colours { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.colours label, .colours .any { width: 34px; height: 34px }
+.colours i { position: absolute; inset: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #9bb5a8; pointer-events: none }
+.colours :checked + i { box-shadow: 0 0 0 2.5px var(--ink) }
+.colours .any { display: grid; place-items: center; border: 1.5px dashed var(--edge); border-radius: 50% }
+
+/* The marker: two strokes one over the other, with rough ends. On a row of the list the bar shines through, on a control it covers. */
+.marked { position: relative; isolation: isolate; color: var(--ink) }
+.marker { position: absolute; z-index: -1; inset-block: 2px; inset-inline: 6px; pointer-events: none }
+.marker::before, .marker::after, .opts :checked + span::before, .opts :checked + span::after { content: ''; position: absolute; background: var(--marker) }
+.marker::before, .marker::after { background: #ffe21a; opacity: .74 }
+.marker::before { inset: 1px 4px 38% 0 }
+.marker::after { inset: 40% 0 0 3px }
+.marker::before, .opts :checked + span::before { clip-path: polygon(.2% 8%, 50% 0, 99.4% 5%, 100% 90%, 45% 100%, 0 94%) }
+.marker::after, .opts :checked + span::after { clip-path: polygon(0 6%, 55% 0, 99.6% 4%, 100% 88%, 50% 100%, .3% 95%) }
+button > .marker { inset: 3px 0 }
+button > .marker::before, button > .marker::after { background: var(--marker); opacity: 1 }
+.opts :checked + span::before { z-index: -1; inset: 3px 4px 38% 0 }
+.opts :checked + span::after { z-index: -1; inset: 40% 0 2px 3px }
+
+/* The circle of red pencil. How much larger it is than what it goes around depends on what that is. In a row of the list it is hardly higher than the row, which sets --most. */
+.ringed { position: relative }
+.ring { position: absolute; z-index: 3; top: 50%; left: 50%; width: calc(100% + 22px); height: calc(100% + 14px); max-height: var(--most, none); overflow: visible; transform: translate(-50%, -50%) rotate(-2deg); filter: url(#pencil); pointer-events: none }
+.ring path { fill: none; stroke: var(--red); stroke-width: 2.3; stroke-linecap: round; vector-effect: non-scaling-stroke }
+.ring.photo { width: calc(100% + 17px); height: calc(100% + 13px) }
+.ring.name { width: calc(100% + 27px); height: calc(100% + 13px) }
+.ring.phone { width: calc(100% + 32px) }
+.ring.mail { height: calc(100% + 13px) }
+.ring.part { width: calc(100% + 24px); height: calc(100% + 20px) }
+.ring.small { width: calc(100% + 16px) }
+
+/* A message lies on the paper, over the end of the list and never over a piece. */
+.toast { --focus: #fff; position: fixed; z-index: 9; inset-block-end: 16px; inset-inline-start: 40px; display: flex; flex-wrap: wrap; gap: 2px 16px; max-width: calc(var(--list) - 80px); padding: 11px 16px; border-radius: var(--corner); background: var(--ink); color: #fff; font-weight: 500; box-shadow: 0 8px 24px rgba(4, 22, 16, .4) }
+[lang=ar] .both > :lang(en), [lang=en] .both > :lang(ar) { display: none }
+
+/* A sheet covers the page. What lies on it, the box, says how large it is and where. */
+.sheet { position: fixed; inset: 0; display: grid; place-items: center; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 16px; border: 0; overflow: auto; overscroll-behavior: contain; background: rgba(8, 30, 23, .55); color: var(--ink) }
+.sheet::backdrop { background: none }
+.box { display: grid; gap: 10px; width: min(520px, 100%); padding: 24px 28px 26px; border-radius: 6px; background: #fff; box-shadow: 0 12px 40px rgba(4, 22, 16, .45) }
+.box h2 { font-size: 20px; line-height: 1.35 }
+.box p { color: var(--ink2) }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-block-start: 8px }
+
+@media (min-width: 1280px) and (max-width: 1400px) {
+  :root { --slip: 308px }
+  .desk { padding-inline-start: 24px }
+}
+@media (min-width: 1280px) and (max-width: 1365px) {
+  :root { --list: 45.4vw }
+}
+
+/* Every window below 1280 pixels: one thing at a time, within reach of a thumb. At the bottom are the three places: list, results, download. */
+@media (max-width: 1279px) {
+  html, body { height: auto }
+  body { overflow: auto; min-height: 100vh; min-height: 100dvh; padding-block-end: calc(64px + env(safe-area-inset-bottom)); padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); background: var(--paper); font-size: 16px }
+  [lang=ar] body { font-size: 16px }
+  .covered body { overflow: hidden }
+  body:not([data-place=list]) { background: var(--desk) }
+  [data-place=list] .desk, [data-place=results] .paper, [data-place=download] .paper { display: none }
+  #app { display: block; height: auto }
+  .paper, .desk { min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px) }
+  .paper, [data-paper=narrow] .paper { z-index: auto; padding-inline: 14px; box-shadow: none }
+  .paper::before, .paper::after, [data-paper=narrow] .paper::before, [data-paper=narrow] .paper::after { width: 14px; background: radial-gradient(circle, var(--hole) 0 2.7px, #cfe3d6 3px 3.5px, transparent 3.9px) 50% 4px / 14px 18px }
+  .pad, [data-paper] .pad { padding-inline: 14px }
+  .desk { display: block; padding: 0 16px 24px }
+  .link::after { inset: -11px -6px }
+  .quiet { min-width: 44px; min-height: 44px }
+  .button, .button.lean { min-height: 48px }
+  .pop button { min-height: 44px }
+  .input { height: 48px; font-size: 17px }
+  .opts span { min-height: 44px; padding-inline: 12px }
+  .opts { margin-inline-start: -12px }
+  .ticks label, .radio, summary { min-height: 44px }
+  input[type=checkbox], input[type=radio] { width: 22px; height: 22px }
+  input[type=range] { height: 44px }
+  .radio { grid-template-columns: 22px 1fr }
+  .stepper { height: 48px }
+  .stepper button { width: 44px }
+  .stepper input { font-size: 16px }
+  .colours label, .colours .any { width: 44px; height: 44px }
+  .drop { min-height: 60px }
+  .toast { inset-inline: 14px; inset-block-end: calc(78px + env(safe-area-inset-bottom)); gap: 4px 16px; max-width: none }
+  .box { padding: 20px 18px }
+}
+@media (max-width: 699px) {
+  .actions { display: grid }
+  .actions .link { justify-self: center; padding: 8px }
+}
+@media (min-width: 700px) and (max-width: 1279px) {
+  .paper, [data-paper=narrow] .paper { padding-inline: 20px }
+  .paper::before, .paper::after, [data-paper=narrow] .paper::before, [data-paper=narrow] .paper::after { width: 20px }
+  .pad, [data-paper] .pad { padding-inline: 20px }
+  .desk { padding-inline: 24px }
+  .toast { inset-inline: 24px auto; max-width: 460px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important }
+}
