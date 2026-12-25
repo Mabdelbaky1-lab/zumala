@@ -13,8 +13,14 @@ const TOTAL = /^(المجموع|الاجمالي|اجمالي|العدد|total|c
 const NOTHING = /^(لا ?يوجد|لا ينطبق|غير متوفر|بدون|none|nil|null|n a|not (available|applicable))$/
 /** "قسم المبيعات" between the people, and "Prepared by: …" below them. They stand alone in their row. */
 const GROUP = /^(قسم|اداره|فرع|شوون|وحده|قطاع)( |$)|(^| )(department|dept|division|section|branch)$/, NOTE = /[:：…]|\.{3}/
+/** "1. Huda", "٢- أحمد", "• Lina": a list has counted them, and nobody is called so. */
+const COUNTED = /^\s*([\d٠-٩]{1,4}\s*[.)–-]|[•·*–-])\s*(?=\p{L})/u
 /** محـــمد is محمد, stretched to fill a cell. At the end of a word the line belongs to the letter: هـ. */
-const stretched = (name: string) => name.replace(/([ء-ي\u064B-\u0652])ـ+(?=[ء-ي])/g, '$1')
+const STRETCHED = /([ء-ي\u064B-\u0652])ـ+(?=[ء-ي])/g
+const nameIn = (cell: string): string => cell.replace(COUNTED, '').replace(STRETCHED, '$1')
+/** Mail programs copy more than the address: "Huda Al-Warraq <huda@example.com>;" */
+const addressIn = (cell: string): string =>
+  cell.replace(/^[^<]*<([^<>\s]+@[^<>\s]+)>[^<]*$/, '$1').replace(/^\s*mailto:/i, '').replace(/[;,،\s]+$/, '')
 
 export function takePeople(rows: string[][], { firstRow, columns }: Reading): Taken {
   const people: Person[] = [], leftOut: LeftOut[] = []
@@ -53,7 +59,7 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
       if (use === 'skip' || use === 'private' || (!cut && !/[\p{L}\p{N}]/u.test(cell)) || NOTHING.test(fold(cell))) return
       const names = use.startsWith('name') || NAME_PARTS.includes(use as NamePart)
       if (names ? !/\p{L}|\?{2}/u.test(cell) : /^na$/i.test(cell.trim())) return
-      const text = names ? stretched(cell) : cell
+      const text = names ? nameIn(cell) : use === 'email' ? addressIn(cell) : cell
       if (use === 'name' || use === 'title' || use === 'dept') {
         const { ar, en } = byLanguage(text, use === 'name')
         put(`${use}Ar`, ar)

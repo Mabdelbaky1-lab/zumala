@@ -239,6 +239,26 @@ test('"there is none" is an empty cell, and a stretched name is written as usual
   ])
 })
 
+test('the number or the point in front of a name belongs to the list and not to the person', () => {
+  const names = (text: string) => people(text).people.map(({ nameAr, nameEn }) => [nameAr, nameEn].filter(Boolean).join(' + '))
+  assert.deepEqual(names('1. Huda Al-Warraq\n2) Ahmad Al-Khayyat\n13 - Na Li'), ['Huda Al-Warraq', 'Ahmad Al-Khayyat', 'Na Li'])
+  assert.deepEqual(names('١- هدى الوراق\n٢ - أحمد الخياط'), ['هدى الوراق', 'أحمد الخياط'])
+  assert.deepEqual(names('• Huda Al-Warraq\n- هدى الوراق'), ['Huda Al-Warraq', 'هدى الوراق'])
+  assert.deepEqual(names('الاسم\tالجوال\n1- هدى الوراق - Huda Al-Warraq\t0501234567'), ['هدى الوراق + Huda Al-Warraq'])
+  assert.deepEqual(names('Name\n3M Huda\n(Reem) Al-Sarhan'), ['3M Huda', '(Reem) Al-Sarhan'], 'nothing else is taken away')
+})
+
+test('an address out of a mail program: only the address stays', () => {
+  const cells = [
+    'Huda Al-Warraq <huda@example.com>', 'mailto:ahmad@example.com', 'lina@example.com;', '<reem@example.com>', 'ziad@example.com',
+  ]
+  const typed = ['omar@example,com', 'nadia @example.com', 'a@example.com; b@example.com'] // the page asks about these
+  const { people: list } = people(['Name\tE-mail', ...[...cells, ...typed].map(cell => `Huda\t${cell}`)].join('\n'))
+  assert.deepEqual(
+    list.map(({ email }) => email),
+    ['huda@example.com', 'ahmad@example.com', 'lina@example.com', 'reem@example.com', 'ziad@example.com', ...typed])
+})
+
 test('rows that are not people are left out and reported', () => {
   const { people: list, leftOut } = people('الاسم,الجوال\nهدى الحربي,0501234567\nالاسم,الجوال\n-,\nأحمد الزهراني,0509876543\nالإجمالي,2')
   assert.equal(list.length, 2)
