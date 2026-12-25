@@ -116,6 +116,23 @@ test('rows: tabs, commas, semicolons, quotes and line breaks inside a cell', asy
   assert.deepEqual(readRows('"Um Saad" Huda\tx\n"never closed\ty'), [['Um Saad Huda', 'x'], ['"never closed', 'y']])
 })
 
+test('people without a table: in a message with a number behind each name, or in the "To" line of a mail', () => {
+  const message = 'أرقام الموظفين:\nهدى الوراق 0501234567\nأحمد الخياط: \u202a+966 55 123 4567\u202c\n1. Na Li - ٠٥٦١٢٣٤٥٦٧\nلينا سعيد، 0571234567'
+  assert.deepEqual(readRows(message), [
+    ['أرقام الموظفين:', ''], ['هدى الوراق', '0501234567'], ['أحمد الخياط', '+966 55 123 4567'], ['1. Na Li', '٠٥٦١٢٣٤٥٦٧'],
+    ['لينا سعيد', '0571234567'],
+  ])
+  const people = [['Huda Al-Warraq', 'huda@example.com'], ['Al-Khayyat, Ahmad', 'ahmad@example.com'], ['لينا سعيد', 'lina@example.com']]
+  assert.deepEqual(readRows(people.map(([name, mail]) => `${name} <${mail}>`).join('; ')), people)
+  assert.deepEqual(readRows('Huda Al-Warraq <huda@example.com>, "Al-Khayyat, Ahmad" <ahmad@example.com>,\nلينا سعيد lina@example.com'), people)
+  const table = [['Huda Al-Warraq', 'Manager', '0501234567'], ['Na Li', 'Accountant', '0551234567']]
+  for (const sign of ['\t', ',', ';', '|']) {
+    assert.deepEqual(readRows(table.map(row => row.join(sign)).join('\n')), table, `cells between ${JSON.stringify(sign)} stay cells`)
+    assert.deepEqual(readRows(table.map(row => row.slice(1).join(sign)).join('\n')), table.map(row => row.slice(1)))
+  }
+  assert.deepEqual(readRows('Huda Al-Warraq 0102\nNa Li 0103'), [['Huda Al-Warraq 0102'], ['Na Li 0103']], 'only what is certain')
+})
+
 test('a leading zero survives, and Excel’s 9.66E+11 is passed on as it is', () => {
   assert.deepEqual(readRows('0101\t9.66E+11\t0501234567'), [['0101', '9.66E+11', '0501234567']])
 })
@@ -275,8 +292,8 @@ test('a cell ends after 300 letters, and no list takes much longer than a usual 
   const forText = (text: string) => time(async () => mainSheet(openText(text)))
   await forText(listOf('هدى ')) // the first one is always slow
   const usual = await forText(listOf('هدى '))
-  for (const unit of ['#', '@', '@.', 'a.', 'x/', '٠', ' ', ',', '(', '-']) {
-    for (const text of [heads + unit.repeat(4_000_000), listOf(unit)])
+  for (const unit of ['#', '@', '@.', 'a.', 'x/', '٠', ' ', ',', '(', '-', ':']) {
+    for (const text of [heads + unit.repeat(4_000_000), listOf(unit), `a${unit.repeat(100 / unit.length)} b\n`.repeat(9999)])
       assert.ok((await forText(text)) < 30 * usual, unit)
   }
   const sheets = await openXlsx(

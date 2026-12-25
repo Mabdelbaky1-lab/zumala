@@ -1,4 +1,4 @@
-// Text -> rows of cells: pasted from Excel (tabs) or a CSV file (comma or semicolon).
+// Text -> rows of cells: pasted from Excel (tabs), a CSV file (comma or semicolon), a mail or a message.
 import { mend } from './decode.ts'
 import { ListError } from './list-error.ts'
 
@@ -11,7 +11,26 @@ const MOST_LETTERS = 20_000_000 // in all cells together: a merged cell can repe
 export function readRows(text: string): string[][] {
   const hint = /^sep=(.)\r?\n/i.exec(text) // Excel writes this line to name the separator
   const body = hint ? text.slice(hint[0].length) : text
-  return tidy(split(body, hint?.[1] ?? separatorOf(body)))
+  return tidy(withoutTable(body) ?? split(body, hint?.[1] ?? separatorOf(body)))
+}
+
+/** "Huda Al-Warraq <huda@example.com>", also with the family name first */
+const IN_A_MAIL = /^"?([^<>",]+(?:, [^<>",]+)?)"?\s*<([^<>\s]+@[^<>\s]+)>$/
+/** "هدى الوراق: 0501234567", "Huda Al-Warraq huda@example.com" */
+const IN_A_MESSAGE = /^([^,|<>@]*?)[\s:،–-]*(\+?[\d٠-٩]{2}[\d٠-٩ ()-]{6,20}|\w[^\s<>@]*@[^\s<>@]+)$/
+const DIRECTION = /[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g // stands around numbers that were copied out of a message
+
+/** People without a table: one in each line of a message, or one behind the other as a mail names those who get it. */
+function withoutTable(text: string): string[][] | undefined {
+  if (text.includes('\t')) return undefined
+  const entries = text.replace(/>\s*,/g, '>;').split(/[;\r\n]+/).map(entry => entry.replace(DIRECTION, '').trim()).filter(Boolean)
+  const people = entries.map(entry => {
+    if (entry.length > 120) return undefined
+    const [, name = '', contact = ''] = IN_A_MAIL.exec(entry) ?? IN_A_MESSAGE.exec(entry) ?? []
+    return /\p{L}/u.test(name) ? [name.trim(), contact] : undefined
+  })
+  if (people.filter(Boolean).length < 0.8 * entries.length || entries.length > MOST_ROWS) return undefined
+  return entries.map((entry, i) => people[i] ?? [entry, ''])
 }
 
 /** The sign that cuts the most lines into the same number of cells. Signs between quotes do not count. */
@@ -22,7 +41,7 @@ function separatorOf(text: string): string {
     const counts = lines.map(line => line.split(sign).length - 1).filter(n => n > 0)
     return Math.max(0, ...counts.map(n => counts.filter(other => other === n).length)) + counts.length / 1000
   }
-  return agreement(';') > agreement(',') ? ';' : ','
+  return [',', ';', '|'].reduce((best, sign) => agreement(sign) > agreement(best) ? sign : best)
 }
 
 function split(text: string, separator: string): string[][] {
