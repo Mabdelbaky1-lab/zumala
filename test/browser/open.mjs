@@ -1,7 +1,7 @@
 // Opens the proof page for the tests of the library: the sample office, all looks, and the fonts of the project.
 // The font files stand in the style sheet itself, so no test needs a server or the network.
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { proofPage } from '../../tools/build.mjs'
 
 const FONTS = new URL('../../fonts/', import.meta.url), FILE = /url\(([\w-]+\.woff2)\)/g
@@ -30,6 +30,14 @@ export async function openProof(browser, how) {
   const page = await browser.page(await proofPage(), how)
   await page.run(`proof.useFonts(${JSON.stringify(await fontRules())})`)
   return { page, sample: await page.run('proof.start()') }
+}
+
+/** Puts a page that was made for somebody on this computer, as they would, and gives its address for browser.page(). */
+export async function putFile(name, bytes) {
+  const file = new URL(`../../dist-proof/${name}`, import.meta.url)
+  await mkdir(new URL('.', file), { recursive: true })
+  await writeFile(file, bytes)
+  return file.href
 }
 
 /** Fails when a page has asked for anything that does not lie on this computer. */

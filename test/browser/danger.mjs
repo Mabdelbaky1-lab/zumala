@@ -4,7 +4,6 @@
 // is not made harmless, and the same look has to find each of them.
 //   npm run danger
 import assert from 'node:assert/strict'
-import { writeFile } from 'node:fs/promises'
 import { deflateSync } from 'node:zlib'
 import { PHRASES } from '../../src/lib/design.ts'
 import { OCCASIONS } from '../../src/lib/occasions.ts'
@@ -14,6 +13,7 @@ import { START } from '../../src/lib/settings.ts'
 import { CERTIFICATE_WORDS } from '../../src/lib/words.ts'
 import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
 import { everyoneParts } from '../../tools/build.mjs'
+import { putFile } from './open.mjs'
 import { onStage } from './stage.mjs'
 import { everyView } from './views.mjs'
 
@@ -82,9 +82,8 @@ const HARM = `(function all(root) {
 
 /** An HTML file, opened as somebody would. In the page for the staff every name is tried. */
 async function harmInFile(bytes, browser) {
-  const file = new URL('../../dist-proof/danger.html', import.meta.url), names = `document.querySelectorAll('.people button')`
-  await writeFile(file, bytes)
-  const page = await browser.page(file.href), found = await page.run(HARM)
+  const page = await browser.page(await putFile('danger.html', bytes)), found = await page.run(HARM)
+  const names = `document.querySelectorAll('.people button')`
   for (let i = await page.run(`${names}.length`); i--;) {
     await page.run(`${names}[${i}].click()`)
     await page.until(`document.querySelector('iframe')?.style.height && document.querySelector('.picture canvas')`)

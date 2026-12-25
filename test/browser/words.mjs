@@ -3,12 +3,12 @@
 // that somebody could have.
 //   npm run words
 import assert from 'node:assert/strict'
-import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import ts from 'typescript'
 import { mainSheet, openList } from '../../src/lib/list.ts'
 import { fold, withoutMarks } from '../../src/lib/text.ts'
 import { openZip } from '../../src/lib/zip.ts'
-import { openProof } from './open.mjs'
+import { openProof, putFile } from './open.mjs'
 import { onStage } from './stage.mjs'
 import { everyView } from './views.mjs'
 
@@ -123,9 +123,7 @@ async function textsOf(name, bytes, lang, browser) {
   }
   if (kind === 'zumala') return whole(await openZip(bytes).read('project.json'))
   if (!kind.startsWith('htm')) return whole(bytes)
-  const file = new URL('dist-proof/words.html', PROJECT)
-  await writeFile(file, bytes)
-  const page = await browser.page(file.href, { lang }), found = await page.run(HERE)
+  const page = await browser.page(await putFile('words.html', bytes), { lang }), found = await page.run(HERE)
   await page.close()
   return found
 }
