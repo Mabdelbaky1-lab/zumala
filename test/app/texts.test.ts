@@ -101,6 +101,12 @@ test('the page and the library call one thing by one name', () => {
   }
 })
 
+test('the page names the version that package.json names', () => {
+  const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { version: string }
+  const short = version.split('.').slice(0, 2).join('.')
+  assert.deepEqual([TEXTS.en.sheets.about.version, TEXTS.ar.sheets.about.version], [`Version ${short}`, `الإصدار ${short}`])
+})
+
 test('each side is written in its own language', () => {
   // The other language, the second name, the name of a person, and the reason on a certificate, which is asked for in both languages.
   const names = /^(other|otherName|otherLang|dir|sheets\.about\.by|slips\.certificate\.reason(Start|Like)\.(ar|en))$/
