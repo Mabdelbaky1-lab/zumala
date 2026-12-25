@@ -29,12 +29,24 @@ const PEOPLE: Person[] = [
 const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer())
 
 test('a folder of photos finds its people: by number, name in both languages, e-mail, or the name in the list', () => {
-  const owner = (file: string) => [...matchPhotos([file], PEOPLE).found.keys()][0]
+  const people = [
+    ...PEOPLE, { id: 'p5', nameEn: 'Zahid Rahman', number: 'RY-0120' }, { id: 'p6', nameEn: 'Lama Said', number: '120' },
+    { id: 'p7', nameEn: 'Omar Said', number: 'new' },
+    { id: 'p8', nameEn: 'Reem Said', number: 'HR/RY-2024-0120' },
+  ]
+  const owner = (file: string) => [...matchPhotos([file], people).found.keys()][0]
   const cases: [string, string | undefined][] = [
     ['0102.jpg', 'p1'],
     ['102.png', 'p1'],
     ['IMG_0103 (2).jpeg', 'p2'],
     ['photos/staff/0109.JPG', 'p3'],
+    ['ry-0120.jpg', 'p5'],
+    ['RY0120 Zahid.png', 'p5'],
+    ['IMG_RY_0120 (102).jpg', 'p5'],
+    ['0120.jpg', 'p6'],
+    ['Reem HR RY 2024 0120.jpg', 'p8'],
+    ['JD-0121.jpg', undefined],
+    ['new.jpg', undefined], // that is no number
     ['هدى الوراق.jpg', 'p1'],
     ['احمد_الخياط.webp', 'p2'],
     ['Al-Khayyat, Ahmad.jpg', 'p2'],
