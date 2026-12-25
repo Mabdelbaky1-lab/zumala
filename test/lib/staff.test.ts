@@ -5,7 +5,7 @@ import { contactCard } from '../../src/lib/contact.ts'
 import { contactsFile, detailsFor, isWebFolder, pagesOf, type Job } from '../../src/lib/handover.ts'
 import { forPerson } from '../../src/lib/design.ts'
 import { layout } from '../../src/lib/layout.ts'
-import { packageName, piecesIn, type Contents } from '../../src/lib/package.ts'
+import { packageName } from '../../src/lib/package.ts'
 import { detailsOf, firstNameOf, nameOf, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
 import { changedIn, hiddenRows, making, mendedIn, messageForAll, tidied } from '../../src/lib/say.ts'
@@ -117,11 +117,6 @@ test('since the last download: who needs which piece again', () => {
   assert.deepEqual(newSince(march, later), { signature: ['p31'], card: ['p31'], greeting: [] }, 'whoever has no card yet is not forgotten because of a greeting')
   assert.deepEqual([later.card!.day, later.greeting!.day], [DAY, '2027-03-01'])
   assert.deepEqual(newSince(march, {}).card.length, 31, 'what never went out is new for everybody')
-})
-
-test('what a download brings to everybody', () => {
-  const page = {} as NonNullable<Contents['page']>, downloads: Contents[] = [{ page }, { cards: {} }, { greetings: {} }, { page, cards: {}, greetings: {} }, { certificates: true }]
-  assert.deepEqual(downloads.map(piecesIn), [['signature', 'greeting'], ['card'], ['greeting'], ['signature', 'card', 'greeting'], []])
 })
 
 // ---- to the people

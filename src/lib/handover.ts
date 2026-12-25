@@ -8,10 +8,11 @@ import type { ImageItem, Page } from './page.ts'
 import { PdfWriter, type RawPicture } from './pdf.ts'
 import { detailsOf, nameOf, numberOf, type Details, type Office, type Person } from './person.ts'
 import { pixelsOf } from './png.ts'
+import { teamSheets } from './poster.ts'
 import { FILE_NAMES } from './say.ts'
 import { outlookFile, signatureOf, type Signature } from './signature.ts'
 import type { Lang } from './text.ts'
-import { DAYS } from './words.ts'
+import { CLOTH, DAYS } from './words.ts'
 import { join, ZipWriter, type FileOut } from './zip.ts'
 
 export type Job = {
@@ -94,51 +95,61 @@ async function nameFor({ id, src, ink, box, crop, radius }: ImageItem, pictures:
 }
 
 /** The pictures of all signatures, for the public folder of the office. The address can still be unknown. */
-export async function webPicturesZip(job: Job): Promise<Blob> {
-  const zip = new ZipWriter()
-  for (const picture of (await signaturesOf(job, 'web')).pictures) await zip.add(picture)
-  return zip.finish()
-}
+export const webPicturesZip = async (job: Job): Promise<Blob> => zipOf((await signaturesOf(job, 'web')).pictures)
 export const isWebFolder = (address = ''): boolean => /^https:\/\/[^\s"'<>]+$/.test(address)
 
 // ---- files
 
-/** "0102 Huda Al-Warraq هدى الوراق": found by number and by name, in both languages. */
-const calledIn = (person: Person): string => fileName([numberOf(person), person.nameEn, person.nameAr].filter(Boolean).join(' ') || nameOf(person))
+async function zipOf(files: Iterable<FileOut> | AsyncIterable<FileOut>): Promise<Blob> {
+  const zip = new ZipWriter()
+  for await (const file of files) await zip.add(file)
+  return zip.finish()
+}
 
-/** A ZIP with one folder for each colleague: signature, card, greetings and contact. With one person it is "only for Huda". */
-export async function foldersZip(job: Job): Promise<Blob> {
-  const zip = new ZipWriter(), names = FILE_NAMES[job.language], folders = new Set<string>()
-  const where: Where = isWebFolder(job.office.pictureFolder) ? 'web' : 'beside', signatures = await signaturesOf({ ...job, progress: undefined }, where)
+/** "0102 Huda Al-Warraq هدى الوراق": found by number and by name, in both languages. rest: what stands behind it. */
+const calledIn = (person: Person, rest?: string): string => fileName([numberOf(person), person.nameEn, person.nameAr].filter(Boolean).join(' ') || nameOf(person), rest)
+
+/** What one picture shows, beside the others of the same person: "Staff card - front". */
+const titleOf = ({ kind, part }: Design, language: Lang): string => [FILE_NAMES[language][kind], part && FILE_NAMES[language][part]].filter(Boolean).join(' - ')
+
+/** A piece as a picture. A card and a certificate have their exact size, without the edge that a print shop cuts away. */
+const pictureOf = (page: Page, pictures: Pictures): Promise<Uint8Array> => pngOf(page, pictures, page.unit === 'px' ? {} : { dpi: dpiFor(page), bleed: 0 })
+
+/** One folder for each colleague: signature, card, greetings, certificate and contact. */
+export async function* folderFiles(job: Job): AsyncGenerator<FileOut> {
+  const { office, designs, pictures, language } = job, names = FILE_NAMES[language], folders = new Set<string>()
+  const where: Where = isWebFolder(office.pictureFolder) ? 'web' : 'beside', signatures = await signaturesOf({ ...job, progress: undefined }, where)
   for await (const person of oneByOne(job, 'folder')) {
     const folder = unique(calledIn(person), folders), signature = signatures.of(person)
     if (signature) {
-      await zip.add({ name: `${folder}/${names.signature}.htm`, data: outlookFile(signature, nameOf(person, job.language)) })
-      await zip.add({ name: `${folder}/${names.signature}.txt`, data: '\uFEFF' + signature.text })
-      if (where === 'beside') for (const picture of signatures.pictures) if (signature.html.includes(picture.name)) await zip.add({ ...picture, name: `${folder}/${picture.name}` })
+      yield { name: `${folder}/${names.signature}.htm`, data: outlookFile(signature, nameOf(person, language)) }
+      yield { name: `${folder}/${names.signature}.txt`, data: '\uFEFF' + signature.text }
+      if (where === 'beside') for (const { name, data } of signatures.pictures) if (signature.html.includes(name)) yield { name: `${folder}/${name}`, data }
     }
-    for (const { design, page } of pagesOf(person, { ...job, designs: job.designs.filter(({ kind }) => kind !== 'signature') })) {
-      const title = [names[design.kind], design.part && names[design.part]].filter(Boolean).join(' - ')
-      await zip.add({ name: `${folder}/${title}.png`, data: await pngOf(page, job.pictures, page.unit === 'px' ? {} : { dpi: PRINT_DPI[design.kind as keyof typeof PRINT_DPI] }) })
-    }
-    await zip.add({ name: `${folder}/${names.contact}.vcf`, data: contactCard(detailsOf(person, job.office), job.language) })
+    for (const { design, page } of pagesOf(person, { ...job, designs: designs.filter(({ kind }) => kind !== 'signature') })) yield { name: `${folder}/${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
+    yield { name: `${folder}/${names.contact}.vcf`, data: contactCard(detailsOf(person, office), language) }
   }
-  return zip.finish()
 }
+/** The same as a ZIP. With one person in the job it is "Download for this person only". */
+export const foldersZip = (job: Job): Promise<Blob> => zipOf(folderFiles(job))
 
 /** The greetings as pictures, named after the people and the occasion: ready to be sent on in a chat. shape: only this one. */
 export async function* greetingFiles(job: Job, shape?: Part): AsyncGenerator<FileOut> {
-  const designs = job.designs.filter(({ kind, part }) => kind === 'greeting' && (!shape || part === shape)), taken = new Set<string>(), names = FILE_NAMES[job.language]
-  for await (const person of oneByOne(job, 'greeting')) for (const { design, page } of pagesOf(person, { ...job, designs })) {
-    const day = design.day && DAYS[design.day].name[job.language], title = [calledIn(person), day].filter(Boolean).join(', ') + (designs.length > 1 && design.part ? ` - ${names[design.part]}` : '')
-    yield { name: `${unique(title, taken)}.png`, data: await pngOf(page, job.pictures) }
+  const { pictures, language } = job, designs = job.designs.filter(({ kind, part }) => kind === 'greeting' && (!shape || part === shape)), taken = new Set<string>()
+  for await (const person of oneByOne(job, 'greeting')) for (const { design: { day, part }, page } of pagesOf(person, { ...job, designs })) {
+    const rest = `, ${DAYS[day!].name[language]}${designs.length > 1 ? ` - ${FILE_NAMES[language][part!]}` : ''}`
+    yield { name: `${unique(calledIn(person, rest), taken)}.png`, data: await pictureOf(page, pictures) }
   }
 }
-export async function greetingsZip(job: Job, shape?: Part): Promise<Blob> {
-  const zip = new ZipWriter()
-  for await (const file of greetingFiles(job, shape)) await zip.add(file)
-  return zip.finish()
+export const greetingsZip = (job: Job, shape?: Part): Promise<Blob> => zipOf(greetingFiles(job, shape))
+
+/** All cards as pictures: every front, named after the person, and the back once, because it is the same for everybody. */
+async function* cardFiles(job: Job): AsyncGenerator<FileOut> {
+  const { pictures, language } = job, cards = job.designs.filter(({ kind }) => kind === 'card'), designs = cards.filter(({ part }) => part !== 'back'), taken = new Set<string>()
+  for await (const person of oneByOne(job, 'card')) for (const { page } of pagesOf(person, { ...job, designs })) yield { name: `${unique(calledIn(person), taken)}.png`, data: await pictureOf(page, pictures) }
+  for (const { design, page } of pagesOf({ id: '' }, { ...job, designs: cards.filter(({ part }) => part === 'back') })) yield { name: `${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
 }
+export const cardsZip = (job: Job): Promise<Blob> => zipOf(cardFiles(job))
 
 /** All cards in one PDF, front and back in turn. For a print shop with bleed, for a card printer in the office in the exact size. Certificates have one page for each person who gets one. */
 export async function printPdf(job: Job, kind: 'card' | 'certificate' = 'card', withBleed = kind === 'card'): Promise<Blob> {
@@ -152,7 +163,14 @@ export async function printPdf(job: Job, kind: 'card' | 'certificate' = 'card', 
   return pdf.finish()
 }
 
-/** One page as a print file, for example the poster of the whole team. Several pages come one after the other. */
+/** The whole team on one sheet, a band for each colleague. A large team needs several. The colours are those of the company: every piece has them, except a greeting in the colours of the day. */
+export function posterPages({ people, office, designs, kit }: Pick<Job, 'people' | 'office' | 'designs' | 'kit'>): Page[] {
+  const { colours } = designs.find(({ kind }) => kind !== 'greeting')!
+  return teamSheets(people).looks.map(look => layout({ ...look, version: 'both', colours, texts: CLOTH, hand: false, plate: false }, detailsOf({ id: '' }, office), kit))
+}
+export const posterPdf = (job: Job): Promise<Blob> => pagePdf(posterPages(job), job.pictures, FILE_NAMES[job.language].poster)
+
+/** One page as a print file. Several pages come one after the other. */
 export async function pagePdf(pages: Page | Page[], pictures: Pictures, title: string, withBleed = false): Promise<Blob> {
   const pdf = new PdfWriter(title)
   for (const page of [pages].flat()) {

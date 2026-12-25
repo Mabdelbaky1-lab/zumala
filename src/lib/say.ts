@@ -331,13 +331,15 @@ export const nextOccasion = ({ day, inDays: n }: Pick<Coming, 'day' | 'inDays'>)
 
 // ---- what goes out
 
-type FileName = Kind | 'contact' | 'pictures' | Part | 'page' | 'cards' | 'certificates' | 'forColleagues' | 'forPrinter' | 'forChat' | 'forNextTime' | 'toHandOver'
+type FileName = Kind | 'contact' | 'pictures' | Part | 'page' | 'cards' | 'certificates' | 'contacts' | 'list' | 'forColleagues' | 'forPrinter' | 'forChat' | 'forOne' | 'toHandOver' | 'forNextTime'
 /** Names of files and folders. */
 export const FILE_NAMES: Record<Lang, Record<FileName, string>> = {
   ar: { signature: 'التوقيع', card: 'بطاقة الموظف', greeting: 'التهنئة', certificate: 'الشهادة', poster: 'لوحة الفريق', contact: 'جهة الاتصال', pictures: 'الصور', front: 'الوجه', back: 'الظهر', square: 'مربعة', upright: 'طولية',
-    page: 'صفحة الموظفين', cards: 'بطاقات الموظفين', certificates: 'الشهادات', forColleagues: 'لزملائك', forPrinter: 'للمطبعة', forChat: 'لواتساب', toHandOver: 'للتسليم', forNextTime: 'للمرة القادمة' },
+    page: 'صفحة الموظفين', cards: 'بطاقات الموظفين', certificates: 'الشهادات', contacts: 'جهات الاتصال', list: 'قائمة الموظفين',
+    forColleagues: 'لزملائك', forPrinter: 'للمطبعة', forChat: 'لواتساب', forOne: 'لكل موظف', toHandOver: 'للتسليم', forNextTime: 'للمرة القادمة' },
   en: { signature: 'Signature', card: 'Staff card', greeting: 'Greeting', certificate: 'Certificate', poster: 'Team poster', contact: 'Contact', pictures: 'Pictures', front: 'front', back: 'back', square: 'square', upright: 'upright',
-    page: 'Staff page', cards: 'Staff cards', certificates: 'Certificates', forColleagues: 'For your colleagues', forPrinter: 'For the print shop', forChat: 'For WhatsApp', toHandOver: 'To hand over', forNextTime: 'For next time' },
+    page: 'Staff page', cards: 'Staff cards', certificates: 'Certificates', contacts: 'Contacts', list: 'Staff list',
+    forColleagues: 'For your colleagues', forPrinter: 'For the print shop', forChat: 'For WhatsApp', forOne: 'For each person', toHandOver: 'To hand over', forNextTime: 'For next time' },
 }
 
 /** The message for the whole office. The link is the one thing that only the sender knows. In a second download the signature is often the old one: then the message speaks about the greeting alone, and nobody pastes a signature again for nothing. */

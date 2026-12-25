@@ -4,11 +4,12 @@ import { checkPeople } from '../../src/lib/checks.ts'
 import { contactCard } from '../../src/lib/contact.ts'
 import type { Design } from '../../src/lib/design.ts'
 import { everyonePage, type EveryoneParts, type Font } from '../../src/lib/everyone.ts'
-import { contactsFile, foldersZip, greetingsZip, pagesOf, printPdf, signaturesOf, webPicturesZip, type Job } from '../../src/lib/handover.ts'
-import { packageZip, sizesOf } from '../../src/lib/package.ts'
+import { cardsZip, contactsFile, foldersZip, greetingsZip, pagesOf, printPdf, signaturesOf, webPicturesZip, type Job } from '../../src/lib/handover.ts'
+import { packageZip, sizesOf, type Contents, type Entry } from '../../src/lib/package.ts'
 import { detailsOf, FIELDS, type Office, type Person } from '../../src/lib/person.ts'
 import { openProject, saveProject } from '../../src/lib/project.ts'
 import { designsOf, START, type Settings } from '../../src/lib/settings.ts'
+import type { Lang } from '../../src/lib/text.ts'
 import { LONG } from './cases.ts'
 import { DAY, here, jobFor, OFFICE, onEvery, person } from './office.ts'
 import { base64 } from './witness.ts'
@@ -46,17 +47,20 @@ export async function everyone(web: boolean, stranger: Partial<Person>, more: { 
 export async function folders(web: boolean, stranger: Partial<Person>): Promise<string[]> {
   const list = [person('p2'), { ...person('p2'), id: 'again', number: '0999' }, person('p9'), LONG, { ...stranger, id: 'stranger' }]
   const all = jobFor(list, designs({ certificate: { ...START.certificate, people: list.map(({ id }) => id) } }), officeFor(web))
-  return Promise.all([await foldersZip(all), await greetingsZip(all), await webPicturesZip(all), new Blob([contactsFile(all)])].map(base64))
+  return Promise.all([await foldersZip(all), await cardsZip(all), await greetingsZip(all), await webPicturesZip(all), new Blob([contactsFile(all)])].map(base64))
 }
 
-/** The one ZIP for the first people of the list. some: only these get a card and a greeting, by their place in the list. */
-export async function everything(count: number, some: number[] = []) {
-  const list = here.people.slice(0, count), settings: Settings = { ...START, certificate: { ...START.certificate, people: list.slice(0, 2).map(({ id }) => id) } }, steps: object[] = []
-  const all: Job = { ...jobFor(list, designsOf(settings, OFFICE, list, DAY)), progress: step => { steps.push(step) } }, only = some.length ? { only: some.map(i => list[i]!.id) } : {}
-  const contents = { page: { parts: PARTS, colour: START.colour }, cards: only, greetings: { shape: START.greeting.shape, ...only }, certificates: true, project: () => saveProject({ people: list, office: OFFICE, settings: START }, here.pictures) }
+/** The one ZIP with every entry, for the first people of the list. Two of them get a certificate. some: only these get a card, a greeting and a folder, by their place in the list. */
+export async function everything(count: number, language: Lang, some: number[] = []) {
+  const list = here.people.slice(0, count), settings: Settings = { ...START, certificate: { ...START.certificate, people: list.slice(0, 2).map(({ id }) => id) } }, steps: object[] = [], begun: Entry[] = []
+  const all: Job = { ...jobFor(list, designsOf(settings, OFFICE, list, DAY)), language, progress: step => { steps.push(step) } }, only = some.length ? { only: some.map(i => list[i]!.id) } : {}
+  const contents: Contents = {
+    page: { parts: PARTS, colour: START.colour }, cards: only, poster: true, greetings: { shape: START.greeting.shape, ...only }, folders: only, certificates: true,
+    project: () => saveProject({ people: list, office: OFFICE, settings: START }, here.pictures), contacts: true, list: true,
+  }
   const sizes = await sizesOf(all, contents), stop = new AbortController()
   const stopped = await packageZip({ ...all, signal: stop.signal, progress: () => stop.abort() }, contents).then(() => 'finished', error => (error as Error).name)
-  return { zip: await base64(await packageZip(all, contents)), sizes, steps, stopped }
+  return { zip: await base64(await packageZip(all, contents, entry => { begun.push(entry) })), sizes, steps, begun, stopped }
 }
 
 // ---- how long it takes with many people

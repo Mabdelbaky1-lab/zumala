@@ -7,6 +7,8 @@ import type { Person } from './person.ts'
 const DARK: Colour[] = ['deep', 'cream', 'spark', 'edge', 'mid'], BRIGHT: Colour[] = ['brand', 'onBrand', 'onBrand', 'deep', 'deep']
 
 const TOP = 78, FOOT = 46, NAME = 0.32 // how much of its row a name fills
+/** With fewer people there is no team to show, so the poster is not offered. */
+export const POSTER_FROM = 3
 const PAPER = [['A3', 297, 420], ['A2', 420, 594], ['A1', 594, 841]] as const, READABLE = 2 // mm: so high a name has to be for somebody who stands in front of the poster
 type Named = Pick<Person, 'nameAr' | 'nameEn'>
 

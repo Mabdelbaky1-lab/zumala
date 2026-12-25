@@ -11,19 +11,33 @@ import { askedNobody, openProof } from './open.mjs'
 
 const STRANGER = { nameAr: '../../<script>hacked=1</script>', nameEn: 'CON', titleEn: '"><img src=x onerror=hacked=1>', email: 'a@b.example\r\nEND:VCARD', number: '=1+1' }
 const ALWAYS = ['التهنئة - طولية.png', 'التهنئة - مربعة.png', 'التوقيع.htm', 'التوقيع.txt', 'الشهادة.png', 'بطاقة الموظف - الظهر.png', 'بطاقة الموظف - الوجه.png', 'جهة الاتصال.vcf']
-const CARD = [1417, 2164, 23622], SIZES = { 'التهنئة - مربعة': [1080, 1080], 'التهنئة - طولية': [1080, 1920], 'بطاقة الموظف - الوجه': CARD, 'بطاقة الموظف - الظهر': CARD, 'الشهادة': [3579, 2551, 11811] } // width, height, dots per metre
+// Width, height and dots per metre: 53.98 x 85.60 mm at 600 dots per inch, and A4 at 300. Without the 3 mm that a print shop cuts away.
+const CARD = [1275, 2022, 23622], SIZES = { 'التهنئة - مربعة': [1080, 1080], 'التهنئة - طولية': [1080, 1920], 'بطاقة الموظف - الوجه': CARD, 'بطاقة الموظف - الظهر': CARD, 'الشهادة': [3508, 2480, 11811] }
 const TAGS = ['!doctype', 'html', 'head', 'meta', 'title', 'body', 'table', 'tr', 'td', 'img', 'a', 'span', 'br']
-const bytesOf = file => new Uint8Array(Buffer.from(file, 'base64'))
+const bytesOf = file => new Uint8Array(Buffer.from(file, 'base64')), sizeOf = png => [png.w, png.h, png.perMetre]
+
+const NAMES = {
+  ar: { page: '1 لزملائك/صفحة الموظفين.html', print: '2 للمطبعة', cards: 'بطاقات الموظفين.pdf', poster: 'لوحة الفريق.pdf', chat: '3 لواتساب', day: 'رمضان', one: '4 لكل موظف', handOver: '5 للتسليم/الشهادات.pdf',
+    piece: ['التوقيع.htm', 'التوقيع.txt', 'بطاقة الموظف - الوجه.png', 'بطاقة الموظف - الظهر.png', 'التهنئة - مربعة.png', 'التهنئة - طولية.png'], certificate: 'الشهادة.png', contact: 'جهة الاتصال.vcf', next: '6 للمرة القادمة', kept: ['غيمة للمظلات.zumala', 'جهات الاتصال.vcf', 'قائمة الموظفين.xlsx'] },
+  en: { page: '1 For your colleagues/Staff page.html', print: '2 For the print shop', cards: 'Staff cards.pdf', poster: 'Team poster.pdf', chat: '3 For WhatsApp', day: 'Ramadan', one: '4 For each person', handOver: '5 To hand over/Certificates.pdf',
+    piece: ['Signature.htm', 'Signature.txt', 'Staff card - front.png', 'Staff card - back.png', 'Greeting - square.png', 'Greeting - upright.png'], certificate: 'Certificate.png', contact: 'Contact.vcf', next: '6 For next time', kept: ['Ghaima Shades.zumala', 'Contacts.vcf', 'Staff list.xlsx'] },
+}
+/** Every file of the ZIP with every entry, in its order: numbered as an office works through them. ticked: so many of these people get a certificate. */
+function everyFile(language, people, ticked) {
+  const { page, print, cards, poster, chat, day, one, piece, certificate, contact, handOver, next, kept } = NAMES[language]
+  return [page, `${print}/${cards}`, `${print}/${poster}`, ...people.map(name => `${chat}/${name}, ${day}.png`),
+    ...people.flatMap((name, i) => [...piece, ...(i < ticked ? [certificate] : []), contact].map(file => `${one}/${name}/${file}`)), handOver, ...kept.map(file => `${next}/${file}`)]
+}
 
 const browser = await (process.argv[2] === 'webkit' ? webkit() : chrome())
 try {
   const { page: office } = await openProof(browser)
 
   for (const web of [true, false]) {
-    const [folders, greetings, pictures, contacts] = (await office.run(`proof.folders(${web}, ${JSON.stringify(STRANGER)})`)).map(bytesOf)
+    const [folders, cards, greetings, pictures, contacts] = (await office.run(`proof.folders(${web}, ${JSON.stringify(STRANGER)})`)).map(bytesOf)
     const zip = openZip(folders), people = Map.groupBy(zip.names, name => name.split('/')[0]), read = async name => Buffer.from(await zip.read(name))
     assert.deepEqual([...people.keys()], ['0102 Huda Al-Warraq هدى الوراق', '0999 Huda Al-Warraq هدى الوراق', '0109 Shafiq Mondal',
-      '000123456789 Abdulrahman bin Abdulaziz Al-Mithal Mubarak-Harrington عبد الرحمن', '=1+1 CON .. .. script hacked=1 script'], 'by number and by name, in both languages')
+      '000123456789 Abdulrahman bin Abdulaziz Al-Mithal Mubarak-Harrington عبد الرحمن بن عبد العزيز بن محمد المثال مبارك', '=1+1 CON .. .. script hacked=1 script'], 'by number and by name, in both languages')
 
     for (const [folder, files] of people) {
       const inside = files.map(name => name.slice(folder.length + 1)), html = (await read(`${folder}/التوقيع.htm`)).toString()
@@ -34,14 +48,17 @@ try {
       if (web) assert.ok(!own.length && sources.every(source => source.startsWith('https://www.example.com/mail/')))
       else assert.deepEqual(sources.toSorted(), own.toSorted(), 'the pictures of the signature lie beside it, and nothing else does')
       for (const [name, [w, h, perMetre]] of Object.entries(SIZES)) {
-        const png = readPng(await read(`${folder}/${name}.png`))
-        assert.deepEqual([png.w, png.h, png.perMetre], [w, h, perMetre], name)
+        assert.deepEqual(sizeOf(readPng(await read(`${folder}/${name}.png`))), [w, h, perMetre], name)
       }
       const tags = new Set([...html.matchAll(/<\/?([^\s>]*)/g)].map(([, tag]) => tag.toLowerCase()))
       assert.ok([...tags].every(tag => TAGS.includes(tag)) && !/<[^>]* on\w+=/i.test(html), `typed text is never code: ${[...tags]}`)
       assert.match((await read(`${folder}/جهة الاتصال.vcf`)).toString(), /^BEGIN:VCARD\r\nVERSION:3\.0\r\nN:.*\r\nFN:.+\r\n[^]*END:VCARD\r\n$/)
     }
     assert.match((await read('0102 Huda Al-Warraq هدى الوراق/التوقيع.txt')).toString(), /^\uFEFF[^]*هدى الوراق[^]*\+966 00 123 4518/)
+
+    const fronts = openZip(cards)
+    assert.deepEqual(fronts.names, [...[...people.keys()].map(folder => `${folder}.png`), 'بطاقة الموظف - الظهر.png'], 'every front under the name of the person, and the back once')
+    for (const name of fronts.names) assert.deepEqual(sizeOf(readPng(Buffer.from(await fronts.read(name)))), CARD, name)
 
     assert.deepEqual(openZip(greetings).names.slice(0, 5), ['0102 Huda Al-Warraq هدى الوراق, رمضان - مربعة.png', '0102 Huda Al-Warraq هدى الوراق, رمضان - طولية.png',
       '0999 Huda Al-Warraq هدى الوراق, رمضان - مربعة.png', '0999 Huda Al-Warraq هدى الوراق, رمضان - طولية.png', '0109 Shafiq Mondal, رمضان - مربعة.png'])
@@ -56,22 +73,27 @@ try {
   }
 
   // ---- one ZIP with everything
-  const ALL = ['page', 'cards', 'greetings', 'certificates', 'project'], { zip: file, sizes, steps, stopped } = await office.run('proof.everything(8)'), zip = openZip(bytesOf(file))
-  assert.deepEqual([...new Set(zip.names.map(name => name.split('/')[0]))], ['1 لزملائك', '2 للمطبعة', '3 لواتساب', '4 للتسليم', '5 للمرة القادمة'], 'numbered in the order in which an office works through them')
-  assert.equal(zip.names.length, 8 + 4, 'a picture for each person, and four files for everyone')
-  assert.ok(zip.names.includes('1 لزملائك/صفحة الموظفين.html') && zip.names.includes('2 للمطبعة/بطاقات الموظفين.pdf') && zip.names.includes('4 للتسليم/الشهادات.pdf'), zip.names.join())
-  assert.match(zip.names.find(name => name.startsWith('5 ')), /^5 للمرة القادمة\/غيمة للمظلات\.zumala$/)
-  const real = Object.fromEntries(ALL.map(entry => [entry, 0]))
-  for (const name of zip.names) real[ALL[Number(name[0]) - 1]] += (await zip.read(name)).length
-  for (const entry of ALL) assert.ok(Math.abs(sizes[entry] / real[entry] - 1) < 0.15, `${entry}: said ${sizes[entry]}, is ${real[entry]}`)
+  const { zip: file, sizes, steps, begun, stopped } = await office.run("proof.everything(8, 'ar')"), zip = openZip(bytesOf(file))
+  assert.deepEqual(zip.names, everyFile('ar', ['0101 Waleed Al-Saffar وليد الصفار', '0102 Huda Al-Warraq هدى الوراق', '0103 Majed Al-Khayyat ماجد الخياط', '0104 Reem Al-Sarhan ريم السرحان',
+    '0105 Adeel Rafiq عديل رفيق', '0106 Maha Al-Nahhas مها النحاس', '0107 Rowena Dizon روينا ديزون', '0108 Yousef Al-Attar يوسف العطار'], 2))
+  assert.deepEqual(begun, Object.keys(sizes), 'the screen hears which entry comes next')
+  let next = 0
+  const real = Object.fromEntries(begun.map(entry => [entry, 0])), HOLDS = { page: /^1 /, cards: /^2 .*بطاقات/, poster: /^2 .*لوحة/, greetings: /^3 /, folders: /^4 /, certificates: /^5 /, project: /zumala$/, contacts: /^6 .*vcf$/, list: /xlsx$/ }
+  for (const name of zip.names) { while (!HOLDS[begun[next]].test(name)) next++; real[begun[next]] += (await zip.read(name)).length }
+  for (const entry of begun) assert.ok(Math.abs(sizes[entry] / real[entry] - 1) < 0.15, `${entry}: said ${sizes[entry]}, is ${real[entry]}`)
   assert.ok(steps.every(({ share }, i) => share >= (steps[i - 1]?.share ?? 0)) && Math.abs(steps.at(-1).share - 1) < 1e-9, 'the bar only moves forward, and ends at the end')
-  assert.deepEqual([...new Set(steps.map(({ what }) => what))], ['page', 'signature', 'card', 'greeting', 'certificate'].filter(what => steps.some(step => step.what === what)))
+  assert.deepEqual([...new Set(steps.map(({ what }) => what))], ['page', 'signature', 'card', 'greeting', 'folder', 'certificate'].filter(what => steps.some(step => step.what === what)))
   assert.deepEqual(steps.filter(({ what }) => what === 'card').map(({ done, all }) => `${done} of ${all}`), Array.from({ length: 8 }, (_, i) => `${i + 1} of 8`))
   assert.equal(stopped, 'AbortError', 'Stop is heard between two people')
-  const some = openZip(bytesOf((await office.run('proof.everything(8, [2, 5])')).zip))
-  assert.deepEqual(some.names.filter(name => name.startsWith('3 ')).map(name => name.split('/')[1].slice(0, 4)), ['0103', '0106'], 'only the people who are new')
-  assert.equal((Buffer.from(await some.read('2 للمطبعة/بطاقات الموظفين.pdf')).toString('latin1').match(/\/Type\/Page\//g)).length, 4, 'a front and a back for each of them')
-  console.log(`Everything in one ZIP: ${zip.names.length} files in 5 folders, sizes foretold within ${Math.ceil(Math.max(...ALL.map(entry => Math.abs(sizes[entry] / real[entry] - 1))) * 100)} %, progress and stop work.`)
+
+  const pagesIn = async (from, name) => [...Buffer.from(await from.read(name)).toString('latin1').matchAll(/\/Type\/Page\/.*?\/MediaBox\[0 0 ([\d.]+) ([\d.]+)\]/g)].map(([, w, h]) => [w, h].map(points => (points / 72) * 25.4))
+  const [[wide, high], ...more] = await pagesIn(zip, '2 للمطبعة/لوحة الفريق.pdf')
+  assert.ok(!more.length && Math.abs(wide - 297) < 0.1 && high <= 420.1, `the poster is one sheet of A3: ${wide} x ${high} mm`)
+
+  const some = openZip(bytesOf((await office.run("proof.everything(8, 'en', [2, 5])")).zip)), two = ['0103 Majed Al-Khayyat ماجد الخياط', '0106 Maha Al-Nahhas مها النحاس']
+  assert.deepEqual(some.names, everyFile('en', two, 0), 'only the people who are new')
+  assert.equal((await pagesIn(some, '2 For the print shop/Staff cards.pdf')).length, 4, 'a front and a back for each of them')
+  console.log(`Everything in one ZIP: ${zip.names.length} files in 6 folders, sizes foretold within ${Math.ceil(Math.max(...begun.map(entry => Math.abs(sizes[entry] / real[entry] - 1))) * 100)} %, progress and stop work.`)
 
   assert.equal(await office.run('typeof hacked'), 'undefined')
   assert.deepEqual(office.log, [])

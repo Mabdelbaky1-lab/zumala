@@ -31,11 +31,11 @@ export { certificateWords, DAYS, greetingWords, hours } from './words.ts'
 export { layout } from './layout.ts'
 export { browserKit, copy, draw, loadFonts, loadLogo, loadPicture, pause, pngOf, save } from './browser.ts'
 export { frameOf, moved, offers, panelFor, partAt, partsIn, photoMoved, resized } from './click.ts'
-export { teamCloth, teamSheets } from './poster.ts'
+export { POSTER_FROM, teamCloth, teamSheets } from './poster.ts'
 
 // 5. What goes out
 export { packageName, packageZip, piecesIn, sizesOf } from './package.ts'
-export { contactsFile, detailsFor, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip } from './handover.ts'
+export { cardsZip, contactsFile, detailsFor, folderFiles, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, posterPages, posterPdf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip } from './handover.ts'
 export { messageFor } from './signature.ts'
 export { everyonePage } from './everyone.ts'
 export { calendarOf } from './calendar.ts'

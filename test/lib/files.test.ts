@@ -42,10 +42,14 @@ test('file names that every system accepts', () => {
   assert.equal(fileName('هدى الوراق'), 'هدى الوراق')
   assert.equal(fileName('../../etc/passwd'), 'etc passwd')
   assert.equal(fileName('a<b>:"c"/d\\e|f?g*.'), 'a b c d e f g')
-  assert.deepEqual(['CON', 'com1', '.hidden', '', '...', 'x'.repeat(200), 'gpj\u202Eexe'].map(name => fileName(name).slice(0, 90)), ['_CON', '_com1', 'hidden', '_', '_', 'x'.repeat(80), 'gpjexe'])
-  assert.equal(fileName('0129 Abdulrahman bin Abdulaziz Al-Sharabati Al-Mubarak Al-Mithal عبد الرحمن بن عبد العزيز'), '0129 Abdulrahman bin Abdulaziz Al-Sharabati Al-Mubarak Al-Mithal عبد الرحمن بن', 'a long one ends with a whole word')
+  assert.deepEqual(['CON', 'com1', '.hidden', '', '...', 'x'.repeat(200), 'gpj\u202Eexe'].map(name => fileName(name)), ['_CON', '_com1', 'hidden', '_', '_', 'x'.repeat(120), 'gpjexe'])
+  const long = '0129 Abdulrahman bin Abdulaziz Al-Sharabati Al-Mubarak Al-Mithal عبد الرحمن بن عبد العزيز الشرباتي المبارك'
+  assert.equal(fileName(long), long)
+  assert.equal(fileName(`${long} المثال المبارك`), `${long} المثال`, 'one with more than 120 letters ends with a whole word')
+  assert.equal(fileName(long, ', عيد الأضحى - مربعة'), long.replace(' المبارك', ', عيد الأضحى - مربعة'), 'the day and the shape are never cut away')
+  assert.ok(new TextEncoder().encode(fileName('عبدالرحمن '.repeat(20), ', عيد الأضحى - مربعة')).length < 250, 'a file system holds 255 bytes')
   const taken = new Set<string>()
-  assert.deepEqual(['Huda', 'huda', 'Huda'].map(name => unique(name, taken)), ['Huda', 'huda (2)', 'Huda (3)'])
+  assert.deepEqual(['Huda', 'huda', 'Huda'].map(name => unique(name, taken)), ['Huda', 'huda 2', 'Huda 3'])
 })
 
 const HEADINGS = (language: 'ar' | 'en') => Object.fromEntries(FIELDS.map(field => [field, FIELD_NAMES[field][language]])) as Record<Field, string>
