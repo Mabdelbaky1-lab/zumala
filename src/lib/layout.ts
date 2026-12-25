@@ -1,0 +1,313 @@
+// layout(design, details, kit) -> Page. Same input, same numbers. Every decision about place and size is made here, once.
+import { contrast, quiet, readable, type Colour } from './colour.ts'
+import { contactCard } from './contact.ts'
+import { holds, type Design, type Layer, type Phrase, type Words } from './design.ts'
+import { draw, strip } from './draw.ts'
+import { groupBy } from './groups.ts'
+import { linkFor } from './html.ts'
+import { SAFE, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
+import { versionFor, type Detail, type Details, type Version } from './person.ts'
+import { qr } from './qr.ts'
+import { lift, roomAt } from './scene.ts'
+import { behind, colourAt } from './seen.ts'
+import { anchor, dirOf, hangs, hasArabic, wrap } from './text.ts'
+import { FACES } from './type.ts'
+
+/** middle: the face, from 0 to 1. zoom: 1 is as much of the photo as the frame can show. pale: a logo that nobody could see on a light ground. */
+export type Picture = { w: number; h: number; middle?: { x: number; y: number }; zoom?: number; pale?: boolean }
+
+/** Everything the layout asks from the world outside. In the page: a canvas and loaded pictures. In tests: a paper ruler. All in em, so one measure serves every size. */
+export interface Kit {
+  width(text: string, family: string, weight: number): number
+  rise(family: string, weight: number): { up: number; down: number }                                            // above and below the baseline: the font's own numbers
+  ink(text: string, family: string, weight: number): { up: number; down: number; left: number; right: number }  // the same for the ink of these words; left and right: how far it reaches out of the width
+  picture(name: string, ink?: string): Picture | undefined                                                      // ink: the size of the picture in one colour
+}
+
+const BLEED = 3          // mm that are printed around a card and cut away
+const DOT = 25.4 / 300   // mm, one dot of a 300 dpi printer. Two dots of a 600 dpi printer.
+const SMALLEST = 1.6     // mm, 4.5 points: print shops promise nothing smaller
+const READABLE = 20      // px in a greeting: a phone shows it at about a third, and 7 px is the least that eyes forgive
+const ROUNDING = 1e-6
+
+/** was: as designed. now: for this person. moved: how far it went down because of what stands above it. gap: what it keeps free above itself. */
+type Placed = { layer: Layer; was: Box; now: Box; items: Item[]; moved: number; gap: number; photo?: Picture; calm?: (ground: string) => void }
+type Page0 = { design: Design; version: Version; who: Details; all: Partial<Record<Detail | Phrase, string>>; kit: Kit; mail: boolean; bleed: number; paint: (colour: Colour) => string }
+
+/** On a page in one language these appear in the other one before they are missing: the office, its address, and the person who signs. */
+const ALWAYS_NAMED = [['office', 'mark'], ['address'], ['signer', 'signerTitle']] as const
+
+export function layout(design: Design, who: Details, kit: Kit): Page {
+  const { kind, w, h, layers } = design, mail = kind === 'signature', px = mail || kind === 'greeting', bleed = px ? 0 : BLEED, version = versionFor(who, design.version)
+  const all = { ...design.texts, ...who }
+  if (version !== 'both') for (const names of ALWAYS_NAMED) {
+    const [here, there] = version === 'ar' ? ['Ar', 'En'] as const : ['En', 'Ar'] as const
+    if (!all[`${names[0]!}${here}`]) for (const name of names) all[`${name}${here}`] = all[`${name}${there}`]
+  }
+  for (const from of ['photo', 'logo'] as const) // a name without a picture is no photo, and one that is switched off is none either
+    if (all[from] && !(kit.picture(all[from]) && layers.some(layer => layer.kind === 'picture' && layer.from === from && !layer.hidden))) all[from] = ''
+
+  const base: Page0 = { design, version, who, all, kit, mail, bleed, paint: colour => (colour.startsWith('#') ? colour : design.colours[colour as keyof typeof design.colours]) }
+  const placed = layers.filter(layer => holds(layer.when, version, detail => !!all[detail as Detail])).map((layer): Placed => {
+    const was = layer.box, one: Placed = { layer, was, now: { ...was }, items: [], moved: 0, gap: Infinity }
+    if (!layer.hidden) one.items = fillIn(one, base)
+    return one
+  })
+  if (mail) settle(placed, true)
+  else for (const [name, stack] of groupBy(placed.filter(p => p.layer.stack), p => p.layer.stack!)) closeUp(stack, design.stacks?.[name] ?? 'top')
+
+  const items = placed.flatMap(p => p.items)
+  const page: Page = { kind, unit: px ? 'px' : 'mm', w, h: mail ? Math.max(0, ...items.map(({ box }) => end(box))) : h, bleed, items }
+  if (design.byHand) for (const { items, calm } of placed) for (const item of items) { // back to front, so quiet lines are quiet again before the words on them are checked
+    if (item.kind === 'text') {
+      const color = readable(item.color, behind(page, item), 4.4)
+      if (color !== item.color) Object.assign(item, { wish: item.color, color })
+    }
+    calm?.(colourAt(page.items.slice(0, page.items.indexOf(item)), { x: w / 2, y: page.h / 2 }))
+  }
+  return page
+}
+
+const isField = (word: Words[number]): word is { field: Detail | Phrase } => typeof word !== 'string'
+
+/** Fills in the details. A line whose details are all empty goes away, so "Ext." never stands there alone. */
+export function fill(words: Words, all: Partial<Record<Detail | Phrase, string>>): string {
+  const lines: Words[] = [[]]
+  for (const word of words) {
+    if (isField(word)) lines.at(-1)!.push(word)
+    else word.split('\n').forEach((part, i) => { if (i) lines.push([]); lines.at(-1)!.push(part) })
+  }
+  return lines.filter(line => !line.some(isField) || line.some(word => isField(word) && all[word.field]))
+    .map(line => line.map(word => (isField(word) ? all[word.field] ?? '' : word)).join('').replace(/ {2,}/g, ' ').trim()).join('\n').trim()
+}
+
+function fillIn(placed: Placed, base: Page0): Item[] {
+  const { layer, now } = placed, { design, all, mail, paint } = base
+  switch (layer.kind) {
+    case 'shape': return [{ kind: 'shape', id: layer.id, box: now, fill: paint(layer.fill), ...(layer.to && { to: paint(layer.to) }), radius: layer.radius ?? 0 }]
+    case 'picture': return setPicture(placed, base)
+    case 'code': {
+      const text = layer.holds === 'contact' ? contactCard(base.who) : fill(layer.holds, all)
+      return text ? setCode(layer, text, now, base) : []
+    }
+    case 'text': {
+      const text = fill(layer.words, all)
+      return text ? [setText(layer, text, now, base)] : []
+    }
+    case 'outline': {
+      const { view, radius = 0, opacity = 1 } = layer, kx = now.w / view.w, ky = now.h / view.h
+      return [drawing(layer.id, now, radius, opacity, () => layer.marks.map(({ d, fill, line, width = 1, round }): Mark => ({
+        d: moveOutline(d, now.x, now.y, kx, ky), ...(fill && { fill: paint(fill) }), ...(line && { line: paint(line), width: width * Math.min(kx, ky) }), ...(round && { round }) })))]
+    }
+    case 'drawing': {
+      const of = layer.of ? fill(layer.of, all) : ''
+      let colours = layer.colors?.map(paint)
+      if (layer.of && !of) return []
+      if (layer.draw === 'strip') return strip(of, now, colours ?? []).map(cell => ({ kind: 'shape', id: layer.id, radius: 0, ...cell }))
+      if (mail) return [] // a mail has no drawings
+      if (layer.draw === 'lines' && colours) placed.calm = ground => { if (contrast(ground, colours![0]!) > 1.3) colours = [quiet(ground)] }
+      return [drawing(layer.id, now, layer.radius ?? 0, 1, () => draw(layer, now, of, colours, design.colours, design.day))]
+    }
+  }
+}
+
+/** The outlines are made when somebody asks for them, and then kept. */
+function drawing(id: string, box: Box, radius: number, opacity: number, make: () => Mark[]): Item {
+  let made: Mark[] | undefined
+  return { kind: 'drawing', id, box, radius, opacity, get marks() { return (made ??= make()) } }
+}
+const moveOutline = (d: string, x: number, y: number, kx: number, ky: number): string => {
+  let across = false
+  return d.replace(/-?[\d.]+/g, n => String(+((across = !across) ? x + Number(n) * kx : y + Number(n) * ky).toFixed(4)))
+}
+
+// ---- pictures and codes
+
+function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: Page0): Item[] {
+  const layer = placed.layer as Layer & { kind: 'picture' }, { was, now } = placed, src = all[layer.from]
+  if (!src) return []
+  const plate = design.plate && layer.from === 'logo' && !!layer.ink, wish = plate ? undefined : layer.ink && paint(layer.ink)
+  const first = kit.picture(src, wish), ink = first?.pale && !wish ? design.colours.brandText : wish // a white logo, made for dark grounds, takes the colour of the office on light ones
+  const picture = ink === wish ? first : kit.picture(src, ink)
+  if (!picture) return []
+  const [name, other] = layer.from === 'photo' ? [all.nameAr, all.nameEn] : [all.officeAr, all.officeEn], alt = (version === 'en' ? other || name : name || other) ?? ''
+  const image = { kind: 'image' as const, id: layer.id, src, ...(ink && { ink }), radius: layer.radius ?? 0, alt }
+  if (!layer.whole) {
+    placed.photo = picture
+    return [{ ...image, box: now, crop: cover(picture, now) }]
+  }
+  // A logo is never cropped: its frame shrinks to the shape of the picture.
+  const air = plate ? was.h * 0.12 : 0, whole = mail ? Math.round : (n: number) => n
+  const k = Math.min((was.w - 2 * air) / picture.w, (was.h - 2 * air) / picture.h), w = whole(picture.w * k) || 1, h = whole(picture.h * k) || 1
+  const side = layer.whole === 'center' ? 0.5 : (layer.whole === 'start') === (version !== 'en') ? 1 : 0
+  Object.assign(now, { x: whole(was.x + (was.w - w - 2 * air) * side) + air, y: whole(was.y + (was.h - h) / 2), w, h })
+  const item: ImageItem = { ...image, box: now, crop: { x: 0, y: 0, w: picture.w, h: picture.h } }
+  return plate ? [{ kind: 'shape', id: layer.id, box: { x: now.x - air, y: now.y - air, w: w + 2 * air, h: h + 2 * air }, fill: '#ffffff', radius: air }, item] : [item]
+}
+
+/** The part of a photo that fills the frame. Faces are in the upper half, so only a fifth of what is cut goes at the top. */
+export function cover({ w, h, middle, zoom = 1 }: Picture, frame: Box): Box {
+  const k = Math.min(w / frame.w, h / frame.h) / Math.max(1, zoom), seen = { w: frame.w * k, h: frame.h * k }
+  const inside = (wish: number, most: number) => Math.min(Math.max(0, wish), most)
+  return { x: middle ? inside(w * middle.x - seen.w / 2, w - seen.w) : (w - seen.w) / 2, y: middle ? inside(h * middle.y - seen.h / 2, h - seen.h) : (h - seen.h) * 0.2, ...seen }
+}
+
+/** Every square is a whole number of printer dots and starts on one. Painters never have to round. */
+function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { bleed, paint }: Page0): Item[] {
+  const cells = qr(text)
+  if (!cells) return [] // more than any code can hold
+  const across = cells.length + 8, dot = bleed ? DOT : 1 // 4 empty squares on each side
+  const step = Math.max(1, Math.floor(box.w / across / dot + ROUNDING)) * dot, size = across * step
+  const onDot = (n: number) => Math.round((n + bleed) / dot) * dot - bleed
+  Object.assign(box, { x: onDot(box.x + (box.w - size) / 2), y: onDot(box.y + (box.h - size) / 2), w: size, h: size })
+  return [{ kind: 'code', id: layer.id, box, cells, step, color: paint(layer.color) }]
+}
+
+// ---- words
+
+/**
+ * In a signature a long text takes more lines and the box grows; only a word that is wider than the box gets smaller,
+ * because in a mail it would push the whole table apart. Everywhere else the box is fixed, so the text gets smaller. Below
+ * the limit of the look it is reported as too long, but it goes on getting smaller, so it never runs into its neighbours.
+ */
+function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { design, who, kit, mail, bleed, paint }: Page0): TextItem {
+  const { align = 'start', stand = 'top', oneLine = false } = layer, dir = dirOf(filled), text = anchor(filled, dir)
+  const { family, weight, scale, lead: leadOf, centre, climbs = false } = FACES[design.hand && layer.face === 'poster' ? 'hand' : layer.face][dir === 'rtl' ? 'ar' : 'en']
+  const held = mail ? 0 : findRoom(layer, box, design)
+
+  const spacing = mail || hasArabic(text) ? 0 : layer.spacing ?? 0 // spacing tears Arabic letters apart
+  const width = (line: string) => (spacing ? [...line].reduce((sum, letter) => sum + kit.width(letter, family, weight) + spacing, -spacing) : kit.width(line, family, weight))
+  const inkOf = (line: string) => kit.ink(line, family, weight), byInk = !mail && align === 'center' && stand === 'middle' // the first letter of a name has a long arm: a large word in the middle stands there with its real ink
+  const em = (line: string) => (byInk ? width(line) + inkOf(line).left + inkOf(line).right : width(line))
+  const room = mail ? box.w * 0.97 : box.w // mail programs measure with their own fonts, so a little stays free
+  const full = mail ? Math.round(layer.size * scale) : layer.size * scale
+
+  let size = full, lines: string[] = []
+  const breakLines = (now: number) => { size = now; lines = wrap(text, line => em(line) * size, room, !mail) }
+  breakLines(full)
+  if (oneLine && lines.length > 1 && room / em(text) >= full * (oneLine === true ? 0.66 : oneLine)) breakLines(mail ? Math.floor((room / em(text)) * 2) / 2 : room / em(text)) // rather a little smaller than broken
+
+  const lead = mail ? Math.round(full * leadOf) : 0
+  /** Written lines never reach into each other. */
+  const step = () => (climbs ? Math.max(leadOf, ...lines.slice(1).map((line, i) => inkOf(lines[i]!).down + inkOf(line).up + 0.05)) : leadOf)
+  /** Large words are fitted by their real ink. */
+  const reach = () => (!mail && (climbs || stand === 'middle') ? { up: inkOf(lines[0]!).up, down: inkOf(lines.at(-1)!).down } : { up: 1, down: 0 })
+  /** Made for one line and in need of more: the block keeps clear of what stands above and below. */
+  const air = () => (oneLine && stand === 'middle' && lines.length > 1 ? 0.36 : 0)
+  const fits = () => lines.every(line => em(line) * size <= room + ROUNDING) && (mail || ((lines.length - 1) * step() + reach().up + reach().down + air()) * size <= box.h + ROUNDING)
+  const least = mail ? full * 0.6 : Math.min(full, Math.max((layer.min ?? 0.6) * full, bleed ? SMALLEST : READABLE)), end = mail ? full / 6 : Math.min(full, bleed ? SMALLEST : 8)
+  while (!fits() && size > end) breakLines(mail ? size - 0.5 : size > least ? Math.max(least, size - full / 60) : Math.max(end, size * 0.97))
+  if (!mail && hangs(lines)) { // rather a little smaller than a line that ends with «في»
+    const [wasSize, wasLines] = [size, lines]
+    for (let i = 0; i < 10 && hangs(lines); i++) breakLines(size * 0.985)
+    if (hangs(lines) || size < least) [size, lines] = [wasSize, wasLines]
+  }
+
+  const down = lead || step() * size, steps = (lines.length - 1) * down
+  let first: number // the baseline of the first line
+  if (mail) { // mail programs put the letters into the middle of the line and round to whole pixels, so we do the same
+    const { up, down: below } = kit.rise(family, weight), above = Math.round(up * size)
+    box.h = lines.length * lead
+    first = box.y + Math.floor((lead - above - Math.round(below * size)) / 2) + above
+  } else if (stand === 'middle') { // a calm line stands on the middle of its letters, a climbing one on the middle of its ink, and neither leaves its place
+    const { up, down: below } = reach(), middle = box.y + (box.h - steps) / 2 + (climbs ? (up - below) / 2 : centre) * size
+    first = Math.max(box.y + up * size, Math.min(middle, box.y + box.h - steps - below * size))
+  } else first = stand === 'bottom' ? box.y + box.h - steps : Math.min(box.y + layer.size, box.y + box.h - steps) // bottom: the last baseline lies on the edge. top: the first one lies one English size below it, the same line in both languages, unless the last one needs that room.
+
+  if (held > 0) { // a box that the lower edge held back leaves the rest of the way to its letters, as far as they are free of that edge themselves
+    const on = Math.min(held, design.h - SAFE[design.kind] - first - steps - reach().down * size)
+    if (on > 0) { first += on; box.y += on; box.h -= on }
+  }
+
+  // The letters decide about their order, the field about the side: "IT Support" in the Arabic column stands where the Arabic title would.
+  const field = layer.words.find(isField)?.field ?? '', begins = field.endsWith('Ar') ? 'rtl' : field.endsWith('En') ? 'ltr' : dir
+  const side = align === 'center' ? 'center' : (align === 'start') === (begins === 'rtl') ? 'right' : 'left', only = layer.words.length === 1 && isField(layer.words[0]!) ? layer.words[0].field : ''
+  const link = layer.link ? linkFor(who[layer.link] ?? '') : linkFor(text, /^(mobile|phone|officePhone)$/.test(only))
+  return {
+    kind: 'text', id: layer.id, box, font: family, weight, size, full, lead: down, color: paint(layer.color), spacing, align: side, ...(link && { link }),
+    fields: layer.words.filter(isField).map(word => word.field),
+    fit: !fits() || size < least - ROUNDING ? 'too long' : size === full ? 'as designed' : 'smaller',
+    lines: lines.map((line, i) => {
+      const w = width(line) * size, free = box.w - w
+      return { text: line, dir, w, base: first + i * down, x: side === 'left' ? box.x : side === 'right' ? box.x + free : byInk ? box.x + (box.w - em(line) * size) / 2 + inkOf(line).left * size : box.x + free / 2 }
+    }),
+  }
+}
+
+/** Words in the picture of a day go where the picture has room, and are never wider than that. No word leaves the safe area. Gives how far the lower edge of it held the box back. */
+function findRoom(layer: Layer & { kind: 'text' }, box: Box, { kind, day, w, h }: Design): number {
+  if (layer.sky && day) {
+    const tall = h > w * 1.3
+    box.y += lift(day, tall) * w
+    const most = roomAt(day, tall, (box.y + box.h / 2) / w) * w
+    if (box.w > most) { box.x += (box.w - most) / 2; box.w = most }
+  }
+  const safe = SAFE[kind]
+  box.w = Math.min(box.w, w - 2 * safe)
+  box.h = Math.min(box.h, h - 2 * safe)
+  box.x = Math.min(Math.max(box.x, safe), w - safe - box.w)
+  const wish = Math.max(box.y, safe)
+  box.y = Math.min(wish, h - safe - box.h)
+  return wish - box.y
+}
+
+// ---- making room and closing gaps
+
+const end = (box: Box): number => box.y + box.h
+const stretches = ({ layer }: Placed): boolean => (layer.kind === 'shape' || layer.kind === 'picture') && !!layer.stretch
+
+/**
+ * Every layer keeps its designed distance to what stands above it. An empty layer gives its place to the next one, and of
+ * the two gaps around it the larger one stays. What was designed side by side stays side by side, so the two languages
+ * never get out of step. In a signature (grows) long texts push down what is below them; on a card only gaps are closed.
+ */
+function settle(placed: Placed[], grows: boolean): void {
+  const beside = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w
+  const over = (a: Placed, b: Placed) => end(a.was) <= b.was.y + ROUNDING && beside(a.was, b.was)
+  const isOn = (a: Placed, plate: Placed) => a.was.y >= plate.was.y && end(a.was) <= end(plate.was)
+  const order = placed.filter(p => !stretches(p)).sort((a, b) => a.was.y - b.was.y)
+  const plates = placed.filter(p => stretches(p) && p.items.length).sort((a, b) => end(a.was) - end(b.was)), waiting = [...plates]
+
+  const wanted = (p: Placed): number => {
+    const above = [...order, ...plates].filter(q => over(q, p)), next = above.filter(q => !above.some(r => over(q, r) || (stretches(r) && !stretches(q) && isOn(q, r)))) // only the nearest ones
+    let by = next.length ? -Infinity : 0
+    for (const q of next) {
+      const own = p.was.y - end(q.was), empty = !q.items.length
+      const down = empty ? q.was.y + q.moved + Math.max(0, own - q.gap) - p.was.y : grows ? end(q.now) - end(q.was) : q.moved
+      if (down > by) [by, p.gap] = [down, empty ? Math.max(own, q.gap) : own]
+    }
+    return by
+  }
+  /** A name plate grows and shrinks with what stands on it. A photo that stretches shows more, it is never pulled out of shape. */
+  const stretch = (plate: Placed): void => {
+    const on = order.filter(q => isOn(q, plate)), last = on.filter(q => q.items.length && !on.some(r => r.items.length && over(q, r)))
+    const lowest = Math.max(...on.map(q => end(q.was))), lastRow = Math.max(...on.filter(q => end(q.was) === lowest).map(q => q.was.y))
+    /** A column that was designed down to the last row keeps its own distance to the edge. Anything higher up only has to fit on the plate. */
+    const free = (q: Placed) => { const foot = Math.max(end(q.was), ...on.filter(r => over(q, r)).map(r => end(r.was))); return end(plate.was) - (foot > lastRow ? foot : lowest) }
+    if (last.length) plate.now.h = Math.max(...last.map(q => end(q.now) + free(q))) - plate.now.y
+    const [item] = plate.items
+    if (item?.kind === 'image' && plate.photo) item.crop = cover(plate.photo, plate.now)
+  }
+
+  for (const y of [...new Set(order.map(p => p.was.y)), Infinity]) {
+    while (waiting.length && end(waiting[0]!.was) <= y) stretch(waiting.shift()!)
+    const row = order.filter(p => p.was.y === y), by = Math.max(...row.map(wanted))
+    for (const p of row) move(p, by)
+  }
+}
+
+/** On a page of a fixed size a stack gets shorter when a line is missing. The free space goes below, above, or both. */
+function closeUp(stack: Placed[], stays: 'top' | 'middle' | 'bottom'): void {
+  settle(stack, false)
+  const free = Math.max(...stack.map(p => end(p.was))) - Math.max(0, ...stack.filter(p => p.items.length).map(p => end(p.was) + p.moved))
+  if (stays !== 'top') for (const p of stack) move(p, stays === 'middle' ? free / 2 : free)
+}
+
+function move(p: Placed, by: number): void {
+  p.moved += by
+  p.now.y += by
+  for (const item of p.items) {
+    if (item.box !== p.now) item.box.y += by
+    if (item.kind === 'text') for (const line of item.lines) line.base += by
+  }
+}

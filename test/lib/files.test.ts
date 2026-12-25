@@ -1,0 +1,141 @@
+// Files that come in and go out: photos, file names, an Excel list, and the project file with everything in it.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { readColumns } from '../../src/lib/columns.ts'
+import { fileName, unique } from '../../src/lib/files.ts'
+import { mainSheet, openList, openText, type List } from '../../src/lib/list.ts'
+import { ListError } from '../../src/lib/list-error.ts'
+import { rowsOf, takePeople } from '../../src/lib/people.ts'
+import { FIELDS, type Field, type Person } from '../../src/lib/person.ts'
+import { matchPhotos } from '../../src/lib/photos.ts'
+import { isProject, openProject, saveProject, type Project } from '../../src/lib/project.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { FIELD_NAMES } from '../../src/lib/say.ts'
+import { START, type Settings } from '../../src/lib/settings.ts'
+import { writeXlsx } from '../../src/lib/xlsx.ts'
+import { ZipWriter } from '../../src/lib/zip.ts'
+
+const PEOPLE: Person[] = [
+  { id: 'p1', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq', number: '0102', email: 'huda.w@example.com' },
+  { id: 'p2', nameAr: 'أحمد الخياط', nameEn: 'Ahmad Al-Khayyat', number: '0103', email: 'ahmad@example.com' },
+  { id: 'p3', nameEn: 'Shafiq Mondal', number: '0109', photo: 'IMG_2231.JPG' }, // no Arabic name
+  { id: 'p4', nameEn: 'Huda Al-Attar', number: '0110' },
+]
+const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer())
+
+test('a folder of photos finds its people: by number, name in both languages, e-mail, or the name in the list', () => {
+  const owner = (file: string) => [...matchPhotos([file], PEOPLE).found.keys()][0]
+  const cases: [string, string | undefined][] = [
+    ['0102.jpg', 'p1'], ['102.png', 'p1'], ['IMG_0103 (2).jpeg', 'p2'], ['photos/staff/0109.JPG', 'p3'], ['هدى الوراق.jpg', 'p1'], ['احمد_الخياط.webp', 'p2'], ['Al-Khayyat, Ahmad.jpg', 'p2'],
+    ['huda.w.png', 'p1'], ['img_2231.jpg', 'p3'], ['Huda.jpg', undefined], ['logo.png', undefined], ['.jpg', undefined], ['2026.jpg', undefined],
+  ]
+  for (const [file, id] of cases) assert.equal(owner(file), id, file)
+})
+
+test('two photos for one person: the first stays, the second is a question', () => {
+  const { found, unsure } = matchPhotos(['0102.jpg', 'Huda Al-Warraq.jpg'], PEOPLE)
+  assert.deepEqual([[...found], unsure], [[['p1', '0102.jpg']], ['Huda Al-Warraq.jpg']])
+})
+
+test('file names that every system accepts', () => {
+  assert.equal(fileName('هدى الوراق'), 'هدى الوراق')
+  assert.equal(fileName('../../etc/passwd'), 'etc passwd')
+  assert.equal(fileName('a<b>:"c"/d\\e|f?g*.'), 'a b c d e f g')
+  assert.deepEqual(['CON', 'com1', '.hidden', '', '...', 'x'.repeat(200), 'gpj\u202Eexe'].map(name => fileName(name).slice(0, 90)), ['_CON', '_com1', 'hidden', '_', '_', 'x'.repeat(80), 'gpjexe'])
+  assert.equal(fileName('0129 Abdulrahman bin Abdulaziz Al-Sharabati Al-Mubarak Al-Mithal عبد الرحمن بن عبد العزيز'), '0129 Abdulrahman bin Abdulaziz Al-Sharabati Al-Mubarak Al-Mithal عبد الرحمن بن', 'a long one ends with a whole word')
+  const taken = new Set<string>()
+  assert.deepEqual(['Huda', 'huda', 'Huda'].map(name => unique(name, taken)), ['Huda', 'huda (2)', 'Huda (3)'])
+})
+
+const HEADINGS = (language: 'ar' | 'en') => Object.fromEntries(FIELDS.map(field => [field, FIELD_NAMES[field][language]])) as Record<Field, string>
+test('out as an Excel file and in again: the same people, with our own headings in both languages', async () => {
+  const people = SAMPLE_PEOPLE.filter(({ id }) => !['p18', 'p19'].includes(id)).map((person, i): Person => ({ ...person, id: `p${i + 1}`, deptAr: 'المبيعات', deptEn: 'Sales', phone: '+966 00 123 4567', ext: String(200 + i), photo: `${person.number}.jpg` }))
+  for (const language of ['ar', 'en'] as const) {
+    const { rows } = await (await openList(await writeXlsx(rowsOf(people, HEADINGS(language)), { sheet: 'x', rtl: language === 'ar' }))).sheets[0]!.read()
+    assert.deepEqual(takePeople(rows, readColumns(rows)).people, people, language)
+  }
+})
+
+test('of an Excel file with several sheets the one with the most names is opened first, and the others can be chosen', async () => {
+  const sheet = (rows: string[][]) => ({ name: 'x', hidden: false, read: async () => openText(rows.map(row => row.join('\t')).join('\n')).sheets[0]!.read() })
+  const people = PEOPLE.map(({ nameEn, number }) => [nameEn!, number!]), list = { sheets: [sheet([['Notes'], ['Order new cards in May']]), sheet([['Name', 'Staff number'], ...people]), sheet([['Name'], ['Huda Al-Warraq']])] } as unknown as List
+  const { sheet: main, reading } = await mainSheet(list)
+  assert.equal(main, list.sheets[1])
+  assert.deepEqual(reading.columns.map(({ use }) => use), ['name', 'number'])
+})
+
+test('Arabic from an old Windows computer and from an old Unix one: the encoding is found, and in doubt the other one is offered', async () => {
+  const names = async ({ sheets }: List) => { const { rows } = await sheets[0]!.read(); return takePeople(rows, readColumns(rows)).people.map(({ nameAr }) => nameAr) }
+  const write = (encoding: string, text: string) => { const signs = new Map(Array.from({ length: 256 }, (_, byte) => [new TextDecoder(encoding).decode(Uint8Array.of(byte)), byte])); return openList(Uint8Array.from(text, sign => signs.get(sign)!)) }
+  const text = 'الاسم,المسمى الوظيفي\nهدى الوراق,مديرة العمليات\nخالد الحداد,مشرف التركيب\n', right = ['هدى الوراق', 'خالد الحداد']
+  const [windows, unix, short] = [await write('windows-1256', text), await write('iso-8859-6', text), await write('windows-1256', 'طه\n')] as [List, List, List]
+  assert.deepEqual([windows.encoding, windows.other, await names(windows)], ['windows-1256', undefined, right])
+  assert.deepEqual([unix.encoding, unix.other?.encoding, await names(unix)], ['iso-8859-6', 'windows-1256', right])
+  assert.deepEqual([await names(short), await names(short.other!)], [['طه'], ['ظم']], 'both can be read, so somebody has to say which one is right')
+})
+
+// ---- the project file
+
+const SETTINGS: Settings = {
+  ...START, second: '#f2b84b', plate: true, card: { look: 'axis', version: 'ar', exact: true }, greeting: { look: 'cloth', shape: 'upright', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: false, hand: true },
+  certificate: { look: 'axis', kind: 'finished', facts: { ar: { course: 'السلامة', hours: '6 ساعات' }, en: { course: 'Safety' } }, date: '2026-12-23', signer: 'p1', people: ['p2', 'p3'] },
+  texts: { 'greeting.fitr': { greetingAr: 'عيدكم مبارك' }, card: { foundEn: 'Is this your card?' } }, changes: { 'card.axis.front': { nameAr: { scale: 1.2, dx: 3, color: 'brand' }, logo: { hidden: true } }, 'greeting.cloth': { greetingAr: { color: '#112233', oneLine: true } } },
+}
+const PROJECT: Project = {
+  people: [{ ...PEOPLE[0]!, short: { nameAr: 'هدى' }, version: 'ar', smaller: true, right: { 'phone.short': '+966 00 123 456' } }, ...PEOPLE.slice(1)], office: { officeAr: 'غيمة للمظلات', home: 'SA', pictureFolder: 'https://www.example.com/mail' },
+  settings: SETTINGS, given: { signature: { day: '2026-12-01', people: PEOPLE, look: 1234567 }, greeting: { day: '2026-11-30', people: PEOPLE.slice(0, 1), look: 0 } },
+}
+
+test('a project file brings everything back', async () => {
+  const file = new Blob([Uint8Array.of(1, 2, 3)]), saved = await bytesOf(await saveProject(PROJECT, new Map([['شعار', { file, middle: { x: 0.4, y: 0.3 }, zoom: 1.5 }]])))
+  const { project, pictures } = await openProject(saved), logo = pictures.get('شعار')!
+  assert.deepEqual(project, PROJECT)
+  assert.deepEqual([[...pictures.keys()], logo.middle, logo.zoom, await bytesOf(logo.file)], [['شعار'], { x: 0.4, y: 0.3 }, 1.5, Uint8Array.of(1, 2, 3)])
+  assert.ok(isProject(saved))
+  assert.ok(!isProject(await writeXlsx([['x']], { sheet: 'x' })) && !isProject(Uint8Array.of(80, 75)), 'an Excel file is a ZIP too, and still no project')
+  const start: Project = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START }
+  assert.deepEqual((await openProject(await bytesOf(await saveProject(start, new Map())))).project, start, 'the sample too, and nothing appears that was not there')
+})
+
+const open = async (data: unknown) => {
+  const zip = new ZipWriter()
+  await zip.add({ name: 'project.json', data: typeof data === 'string' ? data : JSON.stringify(data) })
+  return openProject(await bytesOf(zip.finish()))
+}
+test('a project file from a stranger: only what we know, only in the right form', async () => {
+  const { project } = await open({
+    format: 1, office: { officeAr: 7, home: '__proto__', web: 'x'.repeat(5000), evil: 1 }, people: [{ id: '<x>', nameEn: ['a'], nameAr: 'هدى', constructor: 1, version: 'evil', smaller: 'yes', short: { evil: 'x' } }, null, 'x', { id: 'p1', nameAr: 'هدى' }],
+    settings: { colour: 'red;} body{', second: 'url(x)', plate: 'yes', signature: { look: 5, version: 'evil' }, card: 'x', greeting: { look: 'cloth', shape: 'round', day: 'evil', dates: { fitr: '2027-99-99', evil: '2027-01-01' } },
+      certificate: { kind: 'evil', facts: { ar: { reason: 1, evil: 'x' } }, people: 'x', date: 'soon' }, texts: { card: { foundEn: 'ok', evil: 'x' }, '<b>': { foundEn: 'x' }, constructor: { foundEn: 'x' } },
+      changes: { 'card.weave.front': { nameAr: { scale: -1, color: 'url(x)', dx: 1e99, dy: 2, hidden: 'yes', corners: 7 }, '<b>': { dy: 1 }, toString: { dy: 1 } } } },
+    given: { signature: { day: 'soon', people: [], look: 1 }, card: { day: '2026-12-01', people: 'x', look: 'evil' }, evil: { day: '2026-12-01' } }, pictures: [{ name: 'x' }],
+  })
+  assert.deepEqual(project, {
+    office: { web: 'x'.repeat(300) }, people: [{ id: 'p1', nameAr: 'هدى' }, { id: 'p2' }, { id: 'p3' }, { id: 'p10004', nameAr: 'هدى' }],
+    settings: { ...START, greeting: { look: 'cloth', shape: 'square' }, certificate: { look: 'weave', kind: 'thanks', facts: { ar: {}, en: {} }, people: [] }, texts: { card: { foundEn: 'ok' } }, changes: { 'card.weave.front': { nameAr: { dy: 2 } } } },
+    given: { card: { day: '2026-12-01', people: [], look: 0 } },
+  })
+  assert.equal(({} as Record<string, unknown>).evil, undefined)
+})
+
+test('a project file that cannot be opened says why', async () => {
+  const why = (promise: Promise<unknown>) => promise.then(() => 'opened', error => (error as ListError).trouble)
+  assert.equal(await why(open('{')), 'broken')
+  assert.equal(await why(open('[]')), 'not-saved-here')
+  assert.equal(await why(open({ format: 99 })), 'newer')
+  assert.equal(await why(openProject(Uint8Array.of(1, 2, 3))), 'not-saved-here')
+})
+
+test('nothing asks for a browser newer than Chrome 110, Firefox 115 and Safari 16', () => {
+  // Names from the tables of MDN. A look-behind in a pattern would stop the whole script, not only its line.
+  const newer = [/\b(Map|Object)\.groupBy\b/, /\(\?<[=!]/, /\(\?[ims-]+:/, /\bwithResolvers\b/, /\bPromise\.try\b/, /\bArray\.fromAsync\b/, /\bIterator\b/, /\bstatic \{/, /\bIntl\.(Segmenter|DurationFormat)\b/, /\bRegExp\.escape\b/,
+    /\.(union|intersection|difference|symmetricDifference|isSubsetOf|isSupersetOf|isDisjointFrom|isWellFormed|toWellFormed|toBase64|toHex)\(/, /\bfromBase64\b/, /\bSymbol\.(async)?[dD]ispose\b/, /\bAbortSignal\.any\b/,
+    /(\.(values|keys|entries)\(\)|\bmatchAll\([^()]*\))\.(map|filter|some|every|find|reduce|flatMap|forEach|take|drop|toArray)\(/]
+  const folder = new URL('../../src/lib/', import.meta.url), found: string[] = []
+  for (const name of readdirSync(folder).filter(name => name.endsWith('.ts'))) {
+    const code = readFileSync(new URL(name, folder), 'utf8').replace(/\/\*\*[^]*?\*\/|\/\/ .*/g, '')
+    for (const pattern of newer) if (pattern.test(code)) found.push(`${name}: ${pattern.exec(code)![0]}`)
+  }
+  assert.deepEqual(found, [])
+})

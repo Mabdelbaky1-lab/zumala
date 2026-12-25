@@ -1,0 +1,104 @@
+// What an office has chosen, as plain data. It is saved in the project file, and designsOf() makes the finished designs from it.
+// Every change makes new settings and leaves the old ones as they are, so "Undo" only has to keep them.
+import { CORNERS, cornersOf, withChange, type Change, type Changes, type Corners } from './change.ts'
+import { dress, type Design, type Kind, type Look, type Phrases } from './design.ts'
+import { lookOf } from './looks.ts'
+import { occasionsFrom, today, written, type Coming, type Day, type Occasion } from './occasions.ts'
+import { languageOf, type Office, type Person, type Version } from './person.ts'
+import { cleanLines, latinDigits, type Lang } from './text.ts'
+import { certificateWords, hours, type Certificate, type Facts } from './words.ts'
+
+/** version: the languages. Left out, they follow from the list. */
+type Chosen = { look: string; version?: Version }
+
+export type Settings = {
+  colour: string                                       // of the company, #rrggbb
+  second?: string                                      // another strong colour of it
+  plate?: boolean                                      // the logo stands on a white plate wherever the ground is coloured
+  nameInLogo?: boolean                                 // the logo shows the name of the company already, so it is not written beside it
+  signature: Chosen
+  card: Chosen & { exact?: boolean }                   // exact: for a card printer in the office, without the edge that a print shop cuts away
+  greeting: Chosen & {
+    shape: 'square' | 'upright'
+    day?: Occasion                                     // left out: the next one
+    dates?: Partial<Record<Occasion, Day>>             // set by hand after the moon was seen
+    dayColours?: boolean                               // left out: as the look starts
+    hand?: boolean                                     // the large Arabic words in the handwritten face
+  }
+  certificate: Chosen & {
+    kind: Certificate
+    facts: Record<Lang, Facts>
+    date?: Day
+    signer?: string                                    // the id of a person in the list
+    people: string[]                                   // the ids of those who get one
+    hand?: boolean
+  }
+  texts: Record<string, Phrases>                       // own words instead of the usual ones. They stay with their occasion.
+  changes: Record<string, Changes>                     // what was changed by hand. It holds for everyone.
+}
+export type Offering = Exclude<Kind, 'poster'>
+export const KINDS: readonly Offering[] = ['signature', 'card', 'greeting', 'certificate']
+
+/** How the page looks in its first second. */
+export const START: Settings = {
+  colour: '#1c50a8', signature: { look: 'weave' }, card: { look: 'weave' }, greeting: { look: 'scene', shape: 'square' },
+  certificate: { look: 'weave', kind: 'thanks', facts: { ar: {}, en: {} }, people: [] }, texts: {}, changes: {},
+}
+
+/** The occasion of the greeting with its date: the chosen one, or the next one from this day on. */
+export function occasionOf({ greeting }: Settings, from: Day = today()): Coming {
+  const coming = occasionsFrom(from, greeting.dates)
+  return coming.find(({ day }) => day === greeting.day) ?? coming.find(({ inDays }) => inDays >= -FRESH) ?? coming[0]!
+}
+
+/** Greetings for Ramadan go out before it and in its first days. After a week an office thinks of the next occasion: in 2027 the Founding Day falls into the middle of Ramadan. */
+const FRESH = 7
+
+/** Everything that is made for an office, ready for layout(). from: the day of today, which decides about the next occasion. */
+export function designsOf(settings: Settings, office: Office, people: Person[], from: Day = today()): Design[] {
+  const { colour, second, plate, nameInLogo, greeting, certificate } = settings, usual = languageOf(people), { day } = occasionOf(settings, from)
+  const nameless = nameInLogo && office.logo ? ['officeAr', 'officeEn'] : []
+  return KINDS.flatMap(kind => lookOf(kind, settings[kind].look).pages.map(look => {
+    const own = settings.changes[changesOf(look)] ?? {}, off = look.part === 'back' ? [] : nameless // the back says where a lost card belongs, so the name stays there
+    return dress(look, {
+      colour, second, plate, version: settings[kind].version ?? usual, changes: { ...own, ...Object.fromEntries(off.map(id => [id, { hidden: true, ...own[id] }])) },
+      texts: { ...(kind === 'certificate' && signedBy(certificate, people)), ...settings.texts[wordsOf(settings, kind, from)] },
+      ...(kind === 'greeting' && { day, dayColours: greeting.dayColours, hand: greeting.hand }),
+      ...(kind === 'certificate' && { usual: certificateWords(certificate.kind, factsOf(certificate, office, from)), hand: certificate.hand, only: certificate.people }),
+    })
+  }))
+}
+
+function factsOf({ kind, facts, date }: Settings['certificate'], office: Office, from: Day): Record<Lang, Facts> {
+  const of = (lang: Lang, name = ''): Facts => {
+    const n = Number(latinDigits(facts[lang].hours ?? '')) // a plain number is said the way this sentence needs it, «ساعتان» or «ساعتين»
+    return { office: name, date: written(date ?? from, lang, false), ...facts[lang], ...(Number.isInteger(n) && n > 0 && { hours: hours(n, lang, kind === 'finished') }) }
+  }
+  return { ar: of('ar', office.officeAr || office.officeEn), en: of('en', office.officeEn || office.officeAr) } // a sentence cannot do without the name
+}
+function signedBy({ signer }: Settings['certificate'], people: Person[]): Phrases {
+  const boss = people.find(({ id }) => id === signer)
+  return { signerAr: boss?.nameAr, signerEn: boss?.nameEn, signerTitleAr: boss?.titleAr, signerTitleEn: boss?.titleEn }
+}
+
+/** Where the changes of a page are kept. Both shapes of a greeting share theirs. */
+const changesOf = ({ kind, id, part }: Pick<Look, 'kind' | 'id' | 'part'>): string => `${kind}.${id}${kind === 'card' ? `.${part}` : ''}`
+/** Where own words are kept: each occasion and each certificate has its own. */
+const wordsOf = (settings: Settings, kind: Offering, from: Day): string => (kind === 'greeting' ? `greeting.${occasionOf(settings, from).day}` : kind === 'certificate' ? `certificate.${settings.certificate.kind}` : kind)
+
+/** What was changed by hand on this part, for the panel. */
+export const changeOf = (settings: Settings, design: Look, id: string): Change | undefined => settings.changes[changesOf(design)]?.[id]
+/** One change that holds for everybody. Without a change these parts are as designed again. */
+export const changeParts = (settings: Settings, design: Look, ids: string | string[], change?: Change): Settings =>
+  ({ ...settings, changes: { ...settings.changes, [changesOf(design)]: withChange(settings.changes[changesOf(design)] ?? {}, ids, change) } })
+
+/** "Corners: Square, Rounded, Circle" for the photo of everybody. The shape that the look has by itself is no change. */
+export function changeCorners(settings: Settings, design: Design, corners: Corners): Settings {
+  const look = lookOf(design.kind as Offering, design.id).pages.find(({ part }) => part === design.part) ?? design, { corners: _, ...rest } = changeOf(settings, design, 'photo') ?? {}
+  return changeParts(settings, design, 'photo', { ...rest, ...(corners !== cornersOf(look) && { corners: CORNERS[corners] }) })
+}
+/** Own words for the greeting of this occasion, for the back of the card or for this kind of certificate. An empty text brings the usual words back. */
+export function changeWords(settings: Settings, kind: Offering, words: Phrases, from: Day = today()): Settings {
+  const place = wordsOf(settings, kind, from), all = Object.entries({ ...settings.texts[place], ...words }).filter(([, text]) => cleanLines(text ?? ''))
+  return { ...settings, texts: { ...settings.texts, [place]: Object.fromEntries(all) } }
+}

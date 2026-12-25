@@ -1,0 +1,158 @@
+// What the project knows about Arabic and English text. No drawing and no measuring here.
+
+export type Dir = 'ltr' | 'rtl'
+export type Lang = 'ar' | 'en'
+export type Both = { ar: string; en: string }
+
+const ARABIC = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/
+const LETTER = /\p{L}/u
+
+export const hasArabic = (text: string): boolean => ARABIC.test(text)
+export const hasLatin = (text: string): boolean => /\p{Script=Latin}/u.test(text)
+
+/** A line takes its direction from its first letter. Digits and signs do not count. */
+export function dirOf(text: string): Dir {
+  for (const sign of text) if (LETTER.test(sign)) return ARABIC.test(sign) ? 'rtl' : 'ltr'
+  return 'ltr'
+}
+
+/**
+ * Marks for a value that always reads left to right: a phone number, an address.
+ * Without them "+966 50 123 4567" turns into "4567 123 50 966+" inside an Arabic line.
+ * U+2066 to U+2069 would be the modern choice, but Safari ignores them on a canvas.
+ */
+export const LTR_ON = '\u202A'
+export const LTR_OFF = '\u202C'
+export const ltr = (value: string): string => value && LTR_ON + value.replaceAll(' ', '\u00A0') + LTR_OFF
+export const withoutMarks = (text: string): string => text.replace(/[\u200E\u200F\u202A\u202C]/g, '')
+
+/**
+ * What stands between two such values, like the bracket in "huda@example.com (example.com)", belongs to the line and not
+ * to the values. Old and new programs decide this differently. A mark of the line on both sides leaves nothing to decide.
+ */
+export function anchor(text: string, dir: Dir): string {
+  if (text.startsWith(LTR_ON) && text.indexOf(LTR_OFF) === text.length - 1) return text // a value on its own
+  const mark = dir === 'rtl' ? '\u200F' : '\u200E'
+  return text.replaceAll(LTR_ON, mark + LTR_ON).replaceAll(LTR_OFF, LTR_OFF + mark)
+}
+
+const INVISIBLE = /[\u0000-\u0008\u000E-\u001F\u007F-\u009F\u00AD\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF\uFFF9-\uFFFB]/g
+const PRESENTATION_FORMS = /[\uFB50-\uFDCF\uFDF0-\uFDFF\uFE70-\uFEFC]+/g // letters copied out of a PDF
+
+/** One line of typed or pasted text: no hidden signs, no double spaces, letters in their normal form. */
+export const clean = (text: string): string =>
+  text
+    .replace(PRESENTATION_FORMS, forms => forms.normalize('NFKC'))
+    .normalize('NFC')
+    .replace(INVISIBLE, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+/** The same for words that a person writes on a page: the line breaks were typed on purpose. */
+export const cleanLines = (text: string): string => text.split(/\r\n|\r|\n/).map(clean).join('\n').trim()
+
+/** The digits ٠١٢٣ and ۰۱۲۳ as 0123, for reading a number. What a person typed is never changed. */
+export const latinDigits = (text: string): string =>
+  text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, digit => String(digit.charCodeAt(0) & 15))
+
+/** Two spellings of one word become the same: أحمد and احمد, مكتبة and مكتبه, "E-Mail" and "e mail". */
+export const fold = (text: string): string =>
+  latinDigits(text)
+    .replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2') // jobTitle
+    .normalize('NFKD')
+    .replace(/[\p{M}\u0640]/gu, '') // vowel signs, hamza, stretched letters
+    .replace(/[ىی]/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ک/g, 'ك')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+
+// ---- names
+
+/** "د. هند", "Dr. Hind", "م. زياد": the short title before a name. It is written, but it is not part of the name. */
+const HONOUR = /^(أ\. ?د\.|[دمأ]\.|(dr|eng|mrs?|ms|prof)\.? )\s*/i
+export const bare = (name: string): string => clean(name).replace(HONOUR, '')
+
+/**
+ * "HUDA AL-WARRAQ", "huda al-warraq" and "Al-Warraq, Huda" become Huda Al-Warraq. Programs for staff lists write names like
+ * this. Every other mixture of large and small letters was typed by somebody on purpose and stays.
+ */
+export function tidyName(name: string): string {
+  const turned = clean(name).replace(/^([^,]+), ?([^,]+)$/, '$2 $1')
+  if (!/\p{L}{3}/u.test(turned) || (turned !== turned.toUpperCase() && turned !== turned.toLowerCase())) return turned
+  return turned.toLowerCase().split(' ').map((word, i) => (i && SMALL.test(word) ? word : word
+    .replace(/(^|-)(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase()).replace(/^([OD]['’])(\p{Ll})/u, (_, before, letter) => before + letter.toUpperCase()))).join(' ')
+}
+const SMALL = /^(bin|ibn|bint|ur|ul|de|da|dos|del|van|von|der)$/
+
+/** Words that belong to the next one: عبد الرحمن, آل سعد, بن خالد, Al Harbi, bin Khalid. */
+const IN_NAMES = 'عبد|أبو|ابو|أم|ام|آل|ال|بن|ابن|بنت|abd|abdul|abdel|abu|umm|al|el|bin|ibn|bint|van|von|de'
+const TIED = new RegExp(`^(${IN_NAMES})$`, 'i')
+
+/** First name and the rest. "عبد الرحمن" and "Abdul Rahman" are one first name, not two. */
+export function splitName(full: string): { first: string; rest: string } {
+  const name = clean(full), honour = name.match(HONOUR)?.[0] ?? '', words = bare(name).split(' ')
+  let first = 1
+  while (first < words.length && TIED.test(words[first - 1]!)) first++
+  return { first: honour + words.slice(0, first).join(' '), rest: words.slice(first).join(' ') }
+}
+
+/** The first letter as a sign of its own: ه stands as هـ, but د, ر and و never join to the left and stay alone. */
+export function initial(full: string): string {
+  const letter = bare(full).match(LETTER)?.[0] ?? ''
+  return !hasArabic(letter) ? letter.toUpperCase() : /[اأإآدذرزوؤةىء]/.test(letter) ? letter : letter + '\u0640'
+}
+
+// ---- lines
+
+type Width = (text: string) => number
+const ROUNDING = 1e-6
+
+/** Short words that lead to the next one. A careful typesetter never ends a line with «في» or "Dr.", and never parts «عبد» from «الرحمن». */
+const LEADS = new RegExp(`^([وف]?(في|من|إلى|على|عن|مع|لا|ما|أن|إن|أو|كل)|يا|${IN_NAMES}|[دمأ]\\.|(dr|eng|mrs?|ms|prof)\\.?)$`, 'i')
+
+/** Does a line other than the last end with such a word? */
+export const hangs = (lines: string[]): boolean => lines.slice(0, -1).some(line => LEADS.test(line.slice(line.lastIndexOf(' ') + 1)))
+
+/** Words that stay together, as far as there is room for them. */
+function* units(paragraph: string, width: Width, room: number): Generator<string> {
+  let held: string[] = []
+  for (const word of paragraph.split(' ')) {
+    held.push(word)
+    if (LEADS.test(word)) continue
+    while (held.length > 1 && width(held.join(' ')) > room + ROUNDING) yield held.shift()!
+    yield held.join(' ')
+    held = []
+  }
+  yield* held
+}
+
+/**
+ * Breaks at spaces only. Arabic has no hyphens, so a word that is too wide stays whole. First as few lines as possible,
+ * then no short leading word at the end of a line, and with `even` lines of about equal length, so that no word stands
+ * alone on the last one. A break that a person typed stays where it is.
+ */
+export function wrap(text: string, width: Width, room: number, even = false): string[] {
+  const lay = (most: number, together: boolean): string[] => text.split('\n').flatMap(paragraph => {
+    const lines: string[] = []
+    let line = ''
+    for (const word of together ? units(paragraph, width, most) : paragraph.split(' ')) {
+      const longer = line ? line + ' ' + word : word
+      if (line && width(longer) > most + ROUNDING) {
+        lines.push(line)
+        line = word
+      } else line = longer
+    }
+    return [...lines, line]
+  })
+  const plain = lay(room, false), near = lay(room, true), together = near.length === plain.length, best = together ? near : plain
+  if (!even || best.length < 2 || text.includes('\n')) return best
+  let low = room / 2, high = room
+  for (let i = 0; i < 12; i++) {
+    const middle = (low + high) / 2
+    if (lay(middle, together).length > best.length) low = middle
+    else high = middle
+  }
+  return lay(high, together)
+}

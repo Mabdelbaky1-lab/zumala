@@ -1,0 +1,31 @@
+// How long the files take, how big they are, how much memory the page needs and how long it does not answer at a stretch, for 30 and for 200 people with photos.
+//   node test/browser/measure.mjs [people …]              SLOWER=4 node …   with the processor slowed down four times, about like a phone
+import { execFileSync } from 'node:child_process'
+import { chrome } from '../../tools/chrome.mjs'
+
+const FILES = { none: 'layout and all checks', picture: 'one greeting as a picture', everyone: 'page for everyone', greetings: 'greetings, 2 each (ZIP)', cards: 'cards for the print shop (PDF)', web: 'pictures for the web folder',
+  folders: 'folder for each person (ZIP)', project: 'project file, saved and opened', package: 'everything in one ZIP' }
+const counts = process.argv.slice(2).map(Number)
+
+for (const count of counts.length ? counts : [30, 200]) {
+  const browser = await chrome()
+  try {
+    const page = await browser.page(new URL('../../dist/proof.html', import.meta.url).href)
+    const memory = () => { try { return Math.max(...browser.renderers().map(pid => Number(execFileSync('ps', ['-o', 'rss=', '-p', pid])) / 1024)) } catch { return 0 } } // only the biggest one is ours
+    const { start, sample } = await page.run('(async () => { const start = performance.now(); await proof.start(); return { start, sample: performance.now() - start } })()')
+    await page.run(`proof.measure(${count}, 'none')`)
+    if (process.env.SLOWER) await page.tell('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOWER) })
+    await page.run('(() => { let last = performance.now(); setInterval(() => { const now = performance.now(); window.silence = Math.max(window.silence ?? 0, now - last); last = now }, 5); return 1 })()') // a clock that ticks all the time
+    console.log(`\n${count} people: the sample is ready after ${(sample / 1000).toFixed(1)} s, ${count} more photos are loaded after ${((await page.run('performance.now()') - start) / 1000).toFixed(1)} s, ${Math.round(memory())} MB of memory`)
+    for (const [file, name] of Object.entries(FILES)) {
+      let most = 0
+      const watch = setInterval(() => { most = Math.max(most, memory()) }, 250)
+      await page.run('new Promise(done => setTimeout(() => { silence = 0; done() }, 100))')
+      const { ms, kilobytes } = await page.run(`proof.measure(${count}, '${file}')`), silence = await page.run('new Promise(done => setTimeout(() => done(silence), 50))')
+      clearInterval(watch)
+      const size = kilobytes > 1024 ? `${(kilobytes / 1024).toFixed(1)} MB` : `${kilobytes} KB`
+      console.log(`  ${name.padEnd(32)} ${(ms / 1000).toFixed(2).padStart(7)} s ${(file === 'none' ? '' : size).padStart(9)}   no answer for ${String(Math.round(silence)).padStart(3)} ms at most   ${most ? `memory up to ${Math.round(Math.max(most, memory()))} MB` : ''}`)
+    }
+    if (page.log.length) console.log(page.log)
+  } finally { await browser.close() }
+}

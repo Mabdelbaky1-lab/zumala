@@ -1,0 +1,41 @@
+* { box-sizing: border-box }
+:root { color-scheme: light; --wrong: #b3261e }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--ink); background: var(--cream); font: 16px/1.65 'Segoe UI', Tahoma, Arial, sans-serif; overflow-wrap: anywhere }
+[hidden] { display: none !important }
+header { display: flex; align-items: center; gap: 14px; padding: 12px max(16px, 50vw - 500px); background: var(--paper); border-bottom: 4px solid var(--brand) }
+header.deep { background: var(--deep); color: var(--onDeep) }
+header img { height: 40px; max-width: 160px; object-fit: contain }
+header button { margin-inline-start: auto }
+header.deep button { color: inherit }
+main { flex: 1; width: 100%; max-width: 1032px; margin: 0 auto; padding: 36px 16px }
+h1 { margin: 8px 0 4px; font-size: 32px; line-height: 1.35 } h1:focus { outline: 0 }
+h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.4 } * + h2 { margin-top: 28px }
+p { margin: 0 0 12px }
+a { color: var(--brandText) }
+small, .hint, .count, footer { color: var(--soft); font-size: 14px }
+footer { padding: 20px 16px; text-align: center }
+button, input { font: inherit; border-radius: 8px; min-height: 44px }
+button { border: 0; padding: 8px 20px; cursor: pointer; background: var(--brand); color: var(--onBrand); font-weight: 600 }
+button.plain, header button { background: none; color: var(--brandText); box-shadow: inset 0 0 0 1px currentColor; font-weight: 400 }
+:focus-visible { outline: 3px solid var(--brandText); outline-offset: 2px }
+label { display: block; margin-top: 20px; font-weight: 600 }
+input { width: 100%; padding: 8px 14px; border: 1px solid var(--soft); background: var(--paper); color: var(--ink) }
+input[type=search] { max-width: 520px; font-size: 18px; min-height: 52px }
+[aria-invalid=true] { border-color: var(--wrong); box-shadow: 0 0 0 1px var(--wrong) }
+.count { margin: 10px 0 0 }
+.people { list-style: none; margin: 16px 0 28px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) }
+.people button { width: 100%; height: 100%; padding: 10px 16px; text-align: start; font-weight: 400; background: var(--paper); color: inherit; box-shadow: inset 0 0 0 1px var(--line) }
+.people button:hover { box-shadow: inset 0 0 0 2px var(--brand) }
+.people b, .people small { display: block; font-weight: 600 } .people small { font-weight: 400 }
+.two { display: grid; align-items: start; gap: 20px; margin: 20px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)) }
+section { min-width: 0; padding: clamp(16px, 3vw, 28px); border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--line) }
+section > label:first-child { margin-top: 0 }
+.problem { margin: 6px 0 0; color: var(--wrong); font-size: 14px }
+.preview { overflow: hidden; margin-bottom: 16px; padding: 16px 0; border-block: 1px solid var(--line) }
+iframe { display: block; border: 0; transform-origin: top left } [dir=rtl] iframe { transform-origin: top right }
+.told { min-height: 1.65em; margin: 8px 0 0; font-size: 14px; color: var(--brandText) }
+details { border-top: 1px solid var(--line) } details:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 20px }
+summary { padding: 10px 0; cursor: pointer; font-weight: 600 } ol { margin: 0 0 12px; padding-inline-start: 22px } details > :last-child { margin-bottom: 16px }
+.picture { display: grid; place-items: center; min-height: 200px } .picture canvas { display: block; max-width: 100%; max-height: 460px; border-radius: 10px }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin-bottom: 18px } .fields label { margin: 0; font-size: 14px } .fields input { margin-top: 4px; font-size: 16px; font-weight: 400 }
+.shapes, .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px } .shapes { justify-content: center } .shapes [aria-pressed=true] { background: var(--tint); font-weight: 600 }

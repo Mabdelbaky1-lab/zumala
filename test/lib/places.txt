@@ -1,0 +1,123 @@
+signature weave, both: nameEn 0 37 16 | nameAr 345 41 19 | titleEn 0 63 12 | titleAr 342 66 14 | officeEn 0 86 12 | officeAr 356 89 14 | mobile 344 127 12 | email 0 127 12
+signature weave, ar: nameAr 261 43 21 | titleAr 261 69 15 | officeAr 282 92 14 | mobile 344 127 12 | email 0 127 12
+signature weave, en: nameEn 74 39 18 | titleEn 74 60 13 | officeEn 74 79 12 | mobile 0 113 12 | email 344 113 12
+signature axis, both: nameEn 272 15 16 | nameAr 73 19 19 | titleEn 272 41 12 | titleAr 70 44 14 | officeEn 272 64 12 | officeAr 84 67 14 | email 72 94 12 | mobile 272 94 12 | web 102 112 12 | officePhone 272 112 12
+signature axis, ar: nameAr 225 21 21 | titleAr 225 47 15 | officeAr 246 70 14 | mobile 234 96 12 | email 234 114 12
+signature axis, en: nameEn 110 17 18 | titleEn 110 38 13 | officeEn 110 57 12 | mobile 110 82 12 | email 110 100 12
+signature letter, both: nameEn 16 29 16 | nameAr 241 33 19 | titleEn 16 55 12 | titleAr 238 58 14 | officeEn 16 78 12 | officeAr 252 81 14 | mobile 344 130 12 | email 0 130 12
+signature letter, ar: nameAr 231 33 21 | titleAr 231 59 15 | officeAr 252 82 14 | mobile 344 130 12 | email 0 130 12
+signature letter, en: nameEn 104 29 18 | titleEn 104 50 13 | officeEn 104 69 12 | mobile 0 116 12 | email 344 116 12
+card weave front, both: nameAr 6.15 54.5 6.27 | nameEn 9.5 61.4 4 | titleAr 18.98 67.05 2.65 | titleEn 16.8 71 2.3 | number 31.7 79.5 2.9
+card weave front, ar: firstAr 24.16 55.9 8.89 | restAr 21.43 64.3 5.36 | titleAr 17.09 69.6 2.92 | number 31.7 79.5 2.9
+card weave front, en: firstEn 16.48 55.9 7.8 | restEn 16.48 64.3 4.7 | titleEn 16.48 69.6 2.7 | number 16.48 79.5 2.9
+card weave back, both: foundAr 16.53 39.4 3.88 | pleaseAr 30.47 43.4 2.38 | officeAr 35.22 47 2.38 | addressAr 23.34 50.6 2.38 | officePhone 31.88 54.2 2.2 | foundEn 4.5 64.8 3.2 | pleaseEn 4.5 68.56 2.07 | officeEn 4.5 71.94 2.07 | addressEn 4.5 75.32 2.07 | officePhone 4.5 78.71 2.07
+card weave back, ar: foundAr 8.63 49.22 4.81 | pleaseAr 25.91 54.18 2.95 | officeAr 31.8 58.64 2.95 | addressAr 17.07 63.1 2.95 | officePhone 27.66 67.57 2.73
+card weave back, en: foundEn 4.5 49.01 4.01 | pleaseEn 4.5 53.73 2.6 | officeEn 4.5 57.98 2.6 | addressEn 4.5 62.23 2.6 | officePhone 4.5 66.48 2.6
+card axis front, both: nameAr 12.97 39.5 5.59 | nameEn 44.7 39.2 4.6 | titleAr 23.13 44.75 2.54 | titleEn 44.7 44.75 2.35 | number 4.5 49.3 2.9
+card axis front, ar: firstAr 36.42 28.8 9.12 | restAr 33 37.2 5.7 | titleAr 29.69 43.1 2.92 | number 4.5 49.3 2.9
+card axis front, en: firstEn 35.5 28.8 8 | restEn 35.5 37.2 5 | titleEn 35.5 43.1 2.7 | number 75.3 49.3 2.9
+card axis back, both: foundAr 7.95 29.4 3.88 | pleaseAr 21.89 33.4 2.38 | officeAr 26.64 37 2.38 | addressAr 14.76 40.6 2.38 | officePhone 23.3 44.2 2.2 | foundEn 44.7 29.4 3.4 | pleaseEn 44.7 33.4 2.2 | officeEn 44.7 37 2.2 | addressEn 44.7 40.6 2.2 | officePhone 44.7 44.2 2.2
+card axis back, ar: foundAr 24.68 29.74 4.26 | pleaseAr 32.35 34.14 2.61 | officeAr 34.96 38.1 2.61 | addressAr 28.43 42.06 2.61 | officePhone 33.12 46.02 2.42
+card axis back, en: foundEn 27.84 29.74 3.74 | pleaseEn 31.3 34.14 2.42 | officeEn 34.93 38.1 2.42 | addressEn 28.28 42.06 2.42 | officePhone 33.12 46.02 2.42
+card letter front, both: nameAr 15.28 58.6 6.84 | nameEn 4.5 65.8 4.6 | titleAr 31.72 71.55 2.54 | titleEn 4.5 71.45 2.25 | number 43.68 80.7 2.9
+card letter front, ar: firstAr 35.12 58.6 9.58 | restAr 31.7 68.4 5.93 | titleAr 29.07 74 2.92 | number 43.68 80.7 2.9
+card letter front, en: firstEn 4.5 58.6 8.4 | restEn 4.5 68.4 5.2 | titleEn 4.5 74 2.7 | number 4.5 80.7 2.9
+card letter back, both: foundAr 16.53 10 3.88 | pleaseAr 30.47 14 2.38 | officeAr 35.22 17.6 2.38 | addressAr 23.34 21.2 2.38 | officePhone 31.88 24.8 2.2 | foundEn 4.5 33.2 3.2 | pleaseEn 4.5 36.96 2.07 | officeEn 4.5 40.34 2.07 | addressEn 4.5 43.72 2.07 | officePhone 4.5 47.11 2.07
+card letter back, ar: foundAr 8.63 11.82 4.81 | pleaseAr 25.91 16.78 2.95 | officeAr 31.8 21.24 2.95 | addressAr 17.07 25.7 2.95 | officePhone 27.66 30.17 2.73
+card letter back, en: foundEn 4.5 11.61 4.01 | pleaseEn 4.5 16.33 2.6 | officeEn 4.5 20.58 2.6 | addressEn 4.5 24.83 2.6 | officePhone 4.5 29.08 2.6
+greeting scene square, ramadan, both: greetingAr 89.53 549.23 105.99 | greetingEn 378.75 660.56 43 | wishAr 217.78 718.54 23.87 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting scene square, ramadan, ar: greetingAr 70 570.48 110.59 | wishAr 110 688.68 31.85 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting scene square, ramadan, en: greetingEn 191.25 566.56 93 | wishEn 196 678.32 32 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting scene square, fitr, both: greetingAr 250.22 388.55 105.37 | greetingEn 421.75 500.72 43 | wishAr 239.57 556.51 22.25 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting scene square, fitr, ar: greetingAr 208.47 424.2 120.56 | wishAr 212.53 526.79 24.26 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting scene square, fitr, en: greetingEn 284.25 406.72 93 | wishEn 202.5 517.24 28.12 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting scene square, adha, both: greetingAr 276.57 515.99 105.37 | greetingEn 335.75 628.16 43 | wishAr 211.81 686.14 23.87 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting scene square, adha, ar: greetingAr 236.38 552.85 121.45 | wishAr 110 656.12 31.27 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting scene square, adha, en: greetingEn 99.45 533.82 92.75 | wishEn 150 645.66 31.2 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting scene square, national, both: greetingAr 80 472.82 102.22 | greetingEn 346.5 589.28 43 | wishAr 150.42 647.4 23.97 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting scene square, national, ar: greetingAr 70 490.84 104.44 | wishAr 110 615.94 26.46 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting scene square, national, en: greetingEn 125.8 493.98 92.04 | wishEn 150 605.26 26.44 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting scene square, founding, both: greetingAr 250.22 520.31 105.37 | greetingEn 411 632.48 43 | wishAr 247.62 690.46 23.87 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting scene square, founding, ar: greetingAr 206.02 557.17 121.45 | wishAr 143.1 660.75 32.4 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting scene square, founding, en: greetingEn 261 538.48 93 | wishEn 204 650.24 32 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting scene upright, ramadan, both: greetingAr 89.53 1081.15 105.99 | greetingEn 378.75 1192.48 43 | wishAr 217.78 1250.46 23.87 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting scene upright, ramadan, ar: greetingAr 70 1102.4 110.59 | wishAr 110 1220.6 31.85 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting scene upright, ramadan, en: greetingEn 191.25 1098.48 93 | wishEn 196 1210.24 32 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting scene upright, fitr, both: greetingAr 250.22 804.91 105.37 | greetingEn 421.75 917.08 43 | wishAr 214.09 975.43 24.14 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting scene upright, fitr, ar: greetingAr 203.33 843.1 122.43 | wishAr 166.14 944.08 27.69 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting scene upright, fitr, en: greetingEn 284.25 823.08 93 | wishEn 160.22 934.73 31.65 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting scene upright, adha, both: greetingAr 276.57 939.91 105.37 | greetingEn 335.75 1052.08 43 | wishAr 211.81 1110.06 23.87 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting scene upright, adha, ar: greetingAr 236.38 976.77 121.45 | wishAr 110 1080.04 31.27 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting scene upright, adha, en: greetingEn 99.45 957.74 92.75 | wishEn 150 1069.58 31.2 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting scene upright, national, both: greetingAr 80 865.42 102.22 | greetingEn 346.5 981.88 43 | wishAr 150.42 1040 23.97 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting scene upright, national, ar: greetingAr 70 883.44 104.44 | wishAr 110 1008.54 26.46 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting scene upright, national, en: greetingEn 125.8 886.58 92.04 | wishEn 150 997.86 26.44 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting scene upright, founding, both: greetingAr 250.22 939.91 105.37 | greetingEn 411 1052.08 43 | wishAr 247.62 1110.06 23.87 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting scene upright, founding, ar: greetingAr 206.02 976.77 121.45 | wishAr 143.1 1080.35 32.4 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting scene upright, founding, en: greetingEn 261 958.08 93 | wishEn 204 1069.84 32 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting cloth square, ramadan, both: greetingAr 64 670.32 112 | greetingEn 64 788.83 45.47 | nameAr 665.7 949 44.46 | titleAr 706.56 994 25.92 | nameEn 64 949 39 | titleEn 64 994 24
+greeting cloth square, ramadan, ar: greetingAr 64 654.32 112 | wishAr 311.3 785.5 26.1 | nameAr 603 960 57 | titleAr 668.76 1015 31.32
+greeting cloth square, ramadan, en: greetingEn 64 665.21 92.8 | wishEn 64 774.04 26.5 | nameEn 192 960 50 | titleEn 192 1015 29
+greeting cloth square, fitr, both: greetingAr 372.28 677.17 117.04 | greetingEn 64 788.83 45.47 | nameAr 665.7 949 44.46 | titleAr 706.56 994 25.92 | nameEn 64 949 39 | titleEn 64 994 24
+greeting cloth square, fitr, ar: greetingAr 287.84 682.05 132.39 | wishAr 311.3 785.5 26.1 | nameAr 603 960 57 | titleAr 668.76 1015 31.32
+greeting cloth square, fitr, en: greetingEn 64 665.21 92.8 | wishEn 64 774.04 26.5 | nameEn 192 960 50 | titleEn 192 1015 29
+greeting cloth square, adha, both: greetingAr 430.8 677.17 117.04 | greetingEn 64 788.83 45.47 | nameAr 665.7 949 44.46 | titleAr 706.56 994 25.92 | nameEn 64 949 39 | titleEn 64 994 24
+greeting cloth square, adha, ar: greetingAr 354.04 682.05 132.39 | wishAr 298.25 785.5 26.1 | nameAr 603 960 57 | titleAr 668.76 1015 31.32
+greeting cloth square, adha, en: greetingEn 64 664.77 92.48 | wishEn 64 774.04 26.5 | nameEn 192 960 50 | titleEn 192 1015 29
+greeting cloth square, national, both: greetingAr 64 661.86 105.78 | greetingEn 64 788.83 45.47 | nameAr 665.7 949 44.46 | titleAr 706.56 994 25.92 | nameEn 64 949 39 | titleEn 64 994 24
+greeting cloth square, national, ar: greetingAr 64 651.5 105.78 | wishAr 165.79 785.58 26.16 | nameAr 603 960 57 | titleAr 668.76 1015 31.32
+greeting cloth square, national, en: greetingEn 64 664.45 92.24 | wishEn 64 774.04 26.5 | nameEn 192 960 50 | titleEn 192 1015 29
+greeting cloth square, founding, both: greetingAr 372.28 677.17 117.04 | greetingEn 64 788.83 45.47 | nameAr 665.7 949 44.46 | titleAr 706.56 994 25.92 | nameEn 64 949 39 | titleEn 64 994 24
+greeting cloth square, founding, ar: greetingAr 287.84 682.05 132.39 | wishAr 376.55 785.5 26.1 | nameAr 603 960 57 | titleAr 668.76 1015 31.32
+greeting cloth square, founding, en: greetingEn 64 665.21 92.8 | wishEn 64 774.04 26.5 | nameEn 192 960 50 | titleEn 192 1015 29
+greeting cloth upright, ramadan, both: greetingAr 64 1178.37 112 | greetingEn 64 1371.27 62 | nameAr 665.7 1559 44.46 | titleAr 706.56 1604 25.92 | nameEn 64 1559 39 | titleEn 64 1604 24
+greeting cloth upright, ramadan, ar: greetingAr 81.11 1176.5 109.99 | wishAr 64 1365.95 35.26 | nameAr 603 1570 57 | titleAr 668.76 1625 31.32
+greeting cloth upright, ramadan, en: greetingEn 64 1202.62 124.61 | wishEn 64 1349.94 35.4 | nameEn 192 1570 50 | titleEn 192 1625 29
+greeting cloth upright, fitr, both: greetingAr 173.31 1213.17 153.22 | greetingEn 64 1371.27 62 | nameAr 665.7 1559 44.46 | titleAr 706.56 1604 25.92 | nameEn 64 1559 39 | titleEn 64 1604 24
+greeting cloth upright, fitr, ar: greetingAr 64 1218.6 173.09 | wishAr 64 1365.95 35.26 | nameAr 603 1570 57 | titleAr 668.76 1625 31.32
+greeting cloth upright, fitr, en: greetingEn 64 1203.53 125.28 | wishEn 64 1349.94 35.4 | nameEn 192 1570 50 | titleEn 192 1625 29
+greeting cloth upright, adha, both: greetingAr 249.92 1213.17 153.22 | greetingEn 64 1371.27 62 | nameAr 665.7 1559 44.46 | titleAr 706.56 1604 25.92 | nameEn 64 1559 39 | titleEn 64 1604 24
+greeting cloth upright, adha, ar: greetingAr 114.72 1228.35 180.26 | wishAr 64 1365.08 34.62 | nameAr 603 1570 57 | titleAr 668.76 1625 31.32
+greeting cloth upright, adha, en: greetingEn 64 1177.96 100.21 | wishEn 64 1349.94 35.4 | nameEn 192 1570 50 | titleEn 192 1625 29
+greeting cloth upright, national, both: greetingAr 64 1176.75 105.78 | greetingEn 64 1371.27 62 | nameAr 665.7 1559 44.46 | titleAr 706.56 1604 25.92 | nameEn 64 1559 39 | titleEn 64 1604 24
+greeting cloth upright, national, ar: greetingAr 81.11 1174.91 103.88 | wishAr 64 1358.31 29.29 | nameAr 603 1570 57 | titleAr 668.76 1625 31.32
+greeting cloth upright, national, en: greetingEn 64 1179.63 105.78 | wishEn 64 1345.69 32.27 | nameEn 192 1570 50 | titleEn 192 1625 29
+greeting cloth upright, founding, both: greetingAr 173.31 1213.17 153.22 | greetingEn 64 1371.27 62 | nameAr 665.7 1559 44.46 | titleAr 706.56 1604 25.92 | nameEn 64 1559 39 | titleEn 64 1604 24
+greeting cloth upright, founding, ar: greetingAr 64 1218.6 173.09 | wishAr 141.23 1366.56 35.7 | nameAr 603 1570 57 | titleAr 668.76 1625 31.32
+greeting cloth upright, founding, en: greetingEn 64 1203.53 125.28 | wishEn 64 1349.94 35.4 | nameEn 192 1570 50 | titleEn 192 1625 29
+greeting words square, ramadan, both: greetingAr 316.63 396.42 128.25 x2 | greetingEn 64 758.93 98.33 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting words square, ramadan, ar: greetingAr 65.62 484.49 173.89 x2 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting words square, ramadan, en: greetingEn 64 496.67 191.67 x2 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting words square, fitr, both: greetingAr 81.5 464.86 171 | greetingEn 64 758.93 98.33 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting words square, fitr, ar: greetingAr 65.62 555.61 173.89 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting words square, fitr, en: greetingEn 64 496.67 191.67 x2 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting words square, adha, both: greetingAr 72 480.4 190 | greetingEn 64 758.93 98.33 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting words square, adha, ar: greetingAr 71.05 559.85 190.19 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting words square, adha, en: greetingEn 64 472.34 170.83 x2 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting words square, national, both: greetingAr 637.25 396.42 128.25 x2 | greetingEn 64 758.93 98.33 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting words square, national, ar: greetingAr 500.34 484.49 173.89 x2 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting words square, national, en: greetingEn 64 474.72 158.33 x2 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting words square, founding, both: greetingAr 81.5 464.86 171 | greetingEn 64 758.93 98.33 | nameAr 665.7 951 44.46 | titleAr 706.56 996 25.92 | nameEn 64 951 39 | titleEn 64 996 24
+greeting words square, founding, ar: greetingAr 65.62 555.61 173.89 | nameAr 603 962 57 | titleAr 668.76 1017 31.32
+greeting words square, founding, en: greetingEn 64 496.67 191.67 x2 | nameEn 192 962 50 | titleEn 192 1017 29
+greeting words upright, ramadan, both: greetingAr 81.5 674.26 171 x2 | greetingEn 64 1246.2 118 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting words upright, ramadan, ar: greetingAr 519.36 709.44 201.06 x3 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting words upright, ramadan, en: greetingEn 64 813.3 250 x2 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting words upright, fitr, both: greetingAr 487.63 700.7 213.75 x2 | greetingEn 64 1246.2 118 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting words upright, fitr, ar: greetingAr 315.58 820.29 282.57 x2 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting words upright, fitr, en: greetingEn 64 813.3 250 x2 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting words upright, adha, both: greetingAr 594.5 700.7 213.75 x2 | greetingEn 64 1206.96 104.23 x2 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting words upright, adha, ar: greetingAr 456.86 820.29 282.57 x2 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting words upright, adha, en: greetingEn 64 735.67 229.17 x3 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting words upright, national, both: greetingAr 509 674.26 171 x2 | greetingEn 64 1242.07 104.23 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting words upright, national, ar: greetingAr 418.83 709.44 201.06 x3 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting words upright, national, en: greetingEn 64 735.67 229.17 x3 | nameEn 192 1572 50 | titleEn 192 1627 29
+greeting words upright, founding, both: greetingAr 701.38 700.7 213.75 x2 | greetingEn 64 1246.2 118 | nameAr 665.7 1561 44.46 | titleAr 706.56 1606 25.92 | nameEn 64 1561 39 | titleEn 64 1606 24
+greeting words upright, founding, ar: greetingAr 614.45 805.51 271.7 x2 | nameAr 603 1572 57 | titleAr 668.76 1627 31.32
+greeting words upright, founding, en: greetingEn 64 815.67 237.5 x2 | nameEn 192 1572 50 | titleEn 192 1627 29
+certificate weave, both: headingAr 167.57 65.49 15.43 x2 | headingEn 20 84 12.4 | beforeAr 180.3 95.2 4.54 x2 | beforeEn 20 95.2 4.2 | nameAr 174.3 120 12.54 | nameEn 20 119.4 10.4 | afterAr 162.16 133.7 4.54 x3 | afterEn 20 133.7 4.2 x2 | signerAr 213.24 181 4.32 | signerTitleAr 214.97 186.8 3.67 | signerEn 20 181 4 | signerTitleEn 20 186.8 3.4
+certificate weave, ar: headingAr 36.36 77 25.08 | beforeAr 85.8 95.6 6.05 | nameAr 140.1 117.5 19.38 | afterAr 102.22 133.2 5.62 x2 | signerAr 213.24 181 4.32 | signerTitleAr 214.97 186.8 3.67
+certificate weave, en: headingEn 60 77 22 | beforeEn 60 95.6 5.6 | nameEn 60 117.5 17 | afterEn 60 133.2 5.2 x2 | signerEn 60 181 4 | signerTitleEn 60 186.8 3.4
+certificate axis, both: headingAr 111.35 52.63 9.29 | headingEn 135.01 63.67 4.91 | beforeAr 101.09 74.66 3.79 | beforeEn 132.03 80.78 3.29 | nameAr 121.23 100.83 10.91 | nameEn 127.43 114.99 6.02 | afterAr 96.49 126.49 4.33 x2 | afterEn 68.7 144.12 3.8 | signerAr 180.62 167 4.32 | signerTitleAr 181.48 172.8 3.67 | signerEn 88.5 167 4 | signerTitleEn 91.75 172.8 3.4
+certificate axis, ar: headingAr 93.78 62.6 13.68 | beforeAr 86.62 80.73 4.95 | nameAr 116.01 103.67 13 | afterAr 86.29 123.25 5.18 x2 | signerAr 136.62 165 4.32 | signerTitleAr 137.48 170.8 3.67
+certificate axis, en: headingEn 111.05 62.52 13.62 | beforeEn 123.92 80.69 4.92 | nameEn 102.3 103.95 13.2 | afterEn 101.7 124.18 4.8 x2 | signerEn 132.5 165 4 | signerTitleEn 135.75 170.8 3.4

@@ -1,0 +1,22 @@
+{
+  "name": "zumala",
+  "version": "0.1.0",
+  "description": "One list of names in. E-mail signatures, staff cards and greeting cards out, right in Arabic and in English.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "types": "node tools/types.mjs",
+    "build": "node --disable-warning=ExperimentalWarning tools/build.mjs",
+    "check": "node test/browser/ends.mjs && node test/browser/agree.mjs && node test/browser/everyone.mjs && node test/browser/folders.mjs",
+    "check:safari": "node test/browser/ends.mjs webkit && node test/browser/agree.mjs webkit && node test/browser/folders.mjs webkit",
+    "measure": "node test/browser/measure.mjs 30 200"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

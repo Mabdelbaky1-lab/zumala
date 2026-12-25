@@ -1,0 +1,189 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { decode, mend } from '../../src/lib/decode.ts'
+import { mainSheet, openList, openText } from '../../src/lib/list.ts'
+import { ListError } from '../../src/lib/list-error.ts'
+import { takePeople } from '../../src/lib/people.ts'
+import { detailsOf } from '../../src/lib/person.ts'
+import { readRows } from '../../src/lib/rows.ts'
+import { writeXlsx } from '../../src/lib/xlsx.ts'
+import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
+
+const LIST = 'الاسم,الجوال\r\nهدى الحربي,0501234567\r\nأحمد الزهراني,0509876543'
+
+/** Writes windows-1256 bytes, which Node can read but not write. */
+const signs1256 = new TextDecoder('windows-1256').decode(Uint8Array.from({ length: 256 }, (_, i) => i))
+const in1256 = (text: string) => Uint8Array.from([...text].map(sign => signs1256.indexOf(sign)))
+const inUtf16 = (text: string, big = false) => {
+  const bytes = new Uint8Array(text.length * 2), view = new DataView(bytes.buffer)
+  for (let i = 0; i < text.length; i++) view.setUint16(i * 2, text.charCodeAt(i), !big)
+  return bytes
+}
+const utf8 = (text: string) => new TextEncoder().encode(text)
+
+test('the encoding follows from the bytes', () => {
+  const cases: [string, Uint8Array][] = [
+    ['utf-8', utf8(LIST)], ['utf-8', utf8('\uFEFF' + LIST)], ['windows-1256', in1256(LIST)],
+    ['utf-16le', inUtf16('\uFEFF' + LIST)], ['utf-16be', inUtf16('\uFEFF' + LIST, true)],
+    ['utf-16le', inUtf16(LIST)], ['utf-16be', inUtf16(LIST, true)],
+  ]
+  for (const [name, bytes] of cases) assert.deepEqual(decode(bytes), { text: LIST, encoding: name })
+})
+
+test('a Spanish letter in an English list is not taken for Arabic', () => {
+  const bytes = Uint8Array.from([...'Name,Title\nJos\u00E9 Mu\u00F1oz,Chef'].map(sign => sign.charCodeAt(0)))
+  assert.deepEqual(decode(bytes), { text: 'Name,Title\nJosé Muñoz,Chef', encoding: 'windows-1252' })
+})
+
+test('names that another program garbled are repaired, real names stay as they are', () => {
+  const as1252 = (bytes: Uint8Array) => new TextDecoder('windows-1252').decode(bytes)
+  for (const name of ['هدى الحربي', 'نورة', 'عبد الرحمن بن محمد', 'مديرة مكتب، الرياض']) {
+    assert.equal(mend(as1252(utf8(name))), name)
+    assert.equal(mend(as1252(in1256(name))), name)
+  }
+  for (const name of ['José Muñoz', 'Zoë', 'هدى', 'Huda', 'Çağrı Öztürk', 'Åsa Öberg', '????']) assert.equal(mend(name), undefined, name)
+  assert.equal(openText(as1252(utf8(LIST))).mended, 4)
+  assert.equal(openText('Name\t' + as1252(utf8('هدى'))).mended, 1)
+})
+
+test('rows: tabs, commas, semicolons, quotes and line breaks inside a cell', async () => {
+  const want = [['Name', 'Title'], ['Huda "Um Saad"', 'Head of\nsales, Riyadh']]
+  assert.deepEqual(readRows('Name\tTitle\r\n"Huda ""Um Saad"""\t"Head of\nsales, Riyadh"\r\n\r\n'), want)
+  assert.deepEqual(readRows('Name,Title\n"Huda ""Um Saad""","Head of\nsales, Riyadh"'), want)
+  assert.deepEqual(readRows('sep=;\r\nName;Title\r\n"Huda ""Um Saad""";"Head of\nsales, Riyadh";;'), want)
+  assert.deepEqual(readRows('a;b,c\nd;e'), [['a', 'b,c'], ['d', 'e']])
+  assert.deepEqual(readRows('Huda\nAhmad'), [['Huda'], ['Ahmad']])
+  assert.deepEqual(readRows('"Um Saad" Huda\tx\n"never closed\ty'), [['Um Saad Huda', 'x'], ['"never closed', 'y']])
+})
+
+test('a leading zero survives, and Excel’s 9.66E+11 is passed on as it is', () => {
+  assert.deepEqual(readRows('0101\t9.66E+11\t0501234567'), [['0101', '9.66E+11', '0501234567']])
+})
+
+// ---- Excel
+
+const workbook = async (parts: Record<string, string>) => {
+  const zip = new ZipWriter()
+  for (const [name, data] of Object.entries(parts)) await zip.add({ name, data })
+  return new Uint8Array(await zip.finish().arrayBuffer())
+}
+const office = (sheet: string, more: Record<string, string> = {}) => workbook({
+  'xl/workbook.xml': '<x:workbook xmlns:x="m" xmlns:r="r"><x:sheets><x:sheet name="الموظفون" sheetId="1" r:id="rId7"/><x:sheet name="Old" sheetId="2" state="hidden" r:id="rId8"/></x:sheets></x:workbook>',
+  'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId7" Target="worksheets/sheet1.xml"/><Relationship Id="rId8" Target="/xl/worksheets/two.xml"/></Relationships>',
+  'xl/worksheets/sheet1.xml': sheet, 'xl/worksheets/two.xml': '<worksheet><sheetData><row><c><v>1</v></c></row></sheetData></worksheet>', ...more,
+})
+const read = async (bytes: Uint8Array, sheet = 0) => (await openList(bytes)).sheets[sheet]!.read()
+
+test('a number that Excel only showed as ######## is kept as a sign of trouble, and never printed', async () => {
+  const { table, reading } = await mainSheet(openText('الرقم الوظيفي\tالاسم\tالجوال\tالهاتف\n########\tهدى الوراق\t########\t9.66E+11\n0102\tماجد السقا\t-\t##\n0103\tعبير النجار\t0501234567\t#\n')), { people } = takePeople(table.rows, reading)
+  assert.deepEqual(people.map(({ number, mobile, phone }) => [number, mobile, phone]), [['########', '########', '9.66E+11'], ['0102', undefined, '##'], ['0103', '0501234567', undefined]])
+  const { number, mobile, phone } = detailsOf(people[0]!)
+  assert.deepEqual([number, mobile, phone], ['', '', ''])
+})
+
+test('Excel: shared and inline texts, numbers, formats, dates, merged cells, hidden rows', async () => {
+  const bytes = await office(`<worksheet><sheetData>
+    <row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><r><t>Mob</t></r><r><t>ile</t></r></is></c><c r="C1" t="str"><f>A1</f><v>No &amp; date</v></c></row>
+    <row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2"><v>9.66501234567E11</v></c><c r="C2" s="1"><v>101</v></c><c r="D2" s="2"><v>45210</v></c></row>
+    <row r="3" hidden="1"><c r="A3" t="s"><v>1</v></c></row>
+    <row r="5"><c r="B5" s="3"><v>501234567</v></c><c r="C5" t="e"><v>#N/A</v></c></row></sheetData>
+    <mergeCells><mergeCell ref="A2:A5"/></mergeCells></worksheet>`, {
+    'xl/sharedStrings.xml': '<sst><si><t>الاسم</t><rPh sb="0" eb="1"><t>aid</t></rPh></si><si><r><t xml:space="preserve">هدى </t></r><r><t>الحربي_x000D_</t></r></si></sst>',
+    'xl/styles.xml': '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="0000"/><numFmt numFmtId="165" formatCode="&quot;0&quot;000000000"/></numFmts><cellStyleXfs><xf numFmtId="9"/></cellStyleXfs><cellXfs><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="14"/><xf numFmtId="165"/></cellXfs></styleSheet>',
+  })
+  const { rows, hiddenRows } = await read(bytes)
+  assert.deepEqual(rows, [
+    ['الاسم', 'Mobile', 'No & date', ''], ['هدى الحربي\r', '966501234567', '0101', '2023-10-11'],
+    ['هدى الحربي\r', '', '', ''], ['هدى الحربي\r', '0501234567', '', ''],
+  ])
+  assert.equal(hiddenRows, 1)
+  const list = await openList(bytes)
+  assert.deepEqual(list.sheets.map(s => [s.name, s.hidden]), [['الموظفون', false], ['Old', true]])
+  assert.deepEqual((await list.sheets[1]!.read()).rows, [['1']])
+})
+
+test('several sheets: the one that is open wins over a longer old one, but not when it holds no names or only a few', async () => {
+  const sheet = (names: number) => `<worksheet><sheetData><row>${['الاسم', 'الجوال'].map(cell => `<c t="str"><v>${cell}</v></c>`).join('')}</row>${Array.from({ length: names }, (_, i) => `<row><c t="str"><v>هدى ${'أبتثجحخدذر'[i]}</v></c><c/></row>`).join('')}</sheetData></worksheet>`
+  const taken = async (open: number, ...names: number[]) => (await mainSheet(await openList(await workbook({
+    'xl/workbook.xml': `<workbook><bookViews><workbookView activeTab="${open}"/></bookViews><sheets>${names.map((_, i) => `<sheet name="${i}" sheetId="${i + 1}" r:id="r${i}"/>`).join('')}</sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `<Relationships>${names.map((_, i) => `<Relationship Id="r${i}" Target="worksheets/${i}.xml"/>`).join('')}</Relationships>`,
+    ...Object.fromEntries(names.map((n, i) => [`xl/worksheets/${i}.xml`, sheet(n)])),
+  })))).sheet.name
+  assert.equal(await taken(1, 0, 6, 9), '1', 'last year is longer, but this year is open')
+  assert.equal(await taken(0, 0, 6, 9), '2', 'the open one only says how to fill in the list')
+  assert.equal(await taken(0, 2, 6, 9), '2', 'the open one is a short extra')
+})
+
+test('an exported list comes back exactly, and nothing in it can become a formula', async () => {
+  const rows = [['الاسم', 'Mobile'], ['هدى "أم سعد" <b>', '+966 50 123 4567'], ['=HYPERLINK("http://x")', '0501234567'], ['@SUM(1)', ' - ']]
+  const bytes = await writeXlsx(rows, { rtl: true })
+  assert.deepEqual((await read(bytes)).rows, rows)
+  const sheet = new TextDecoder().decode(await openZip(bytes).read('xl/worksheets/sheet1.xml'))
+  assert.ok(!/<f>|<v>/.test(sheet))
+  assert.ok([...sheet.matchAll(/<c [^>]*>/g)].every(([cell]) => cell.includes('t="inlineStr"')))
+})
+
+test('files that cannot be read say why', async () => {
+  const trouble = (bytes: Uint8Array) => openList(bytes).then(l => l.sheets[0]!.read()).then(() => 'fine', e => (e instanceof ListError ? e.trouble : 'crash: ' + e))
+  const old = Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
+  const locked = new Uint8Array(600); locked.set(old); locked.set(inUtf16('EncryptedPackage'), 512)
+  const good = await office('<worksheet/>')
+  assert.equal(await trouble(new Uint8Array()), 'empty')
+  assert.equal(await trouble(old), 'old-excel')
+  assert.equal(await trouble(locked), 'locked')
+  assert.equal(await trouble(utf8('<html><table>')), 'old-excel')
+  assert.equal(await trouble(utf8('%PDF-1.7')), 'not-a-list')
+  assert.equal(await trouble(await workbook({ 'word/document.xml': '<w/>' })), 'not-a-list')
+  assert.equal(await trouble(good.slice(0, good.length - 30)), 'broken')
+  assert.equal(await trouble(good.map((byte, i) => (i > 60 && i < 90 ? 0xff : byte))), 'broken')
+  assert.equal(await trouble(await office('<!DOCTYPE x [<!ENTITY a "aaaa">]><worksheet>&a;</worksheet>')), 'broken')
+  assert.equal(await trouble(await office('<worksheet><sheetData><row r="99999999"><c><v>1</v></c></row></sheetData></worksheet>')), 'broken')
+})
+
+test('too many rows are refused and never cut off, but empty rows do no harm', async () => {
+  const lines = (count: number) => Array.from({ length: count }, (_, i) => `هدى ${i},05`).join('\n')
+  assert.equal((await openText(lines(10_000)).sheets[0]!.read()).rows.length, 10_000)
+  assert.throws(() => openText(lines(10_001)), { trouble: 'big' })
+  assert.equal((await openText(lines(3) + '\n,\n"",""'.repeat(9_000)).sheets[0]!.read()).rows.length, 3)
+  const sheet = (last: string) => office(`<worksheet><sheetData><row r="1"><c r="A1"><v>7</v></c></row><row r="20000">${last}</row></sheetData></worksheet>`)
+  assert.deepEqual((await read(await sheet('<c r="A20000" s="1"/>'))).rows, [['7']])
+  await assert.rejects(read(await sheet('<c r="A20000"><v>8</v></c>')), { trouble: 'big' })
+})
+
+test('files that were made to freeze the page are stopped', async () => {
+  const bomb = await office('<worksheet>' + ' '.repeat(100_000_000) + '</worksheet>')
+  assert.ok(bomb.length < 200_000)
+  await assert.rejects(read(bomb), { trouble: 'big' })
+  const merged = await office(`<worksheet><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData>${'<mergeCell ref="A1:GR10000"/>'.repeat(100_000)}</worksheet>`)
+  await assert.rejects(read(merged), { trouble: 'broken' })
+})
+
+test('a large file goes into the ZIP in steps, so the page can breathe', async () => {
+  const large = new Uint8Array(20 << 20).map((_, i) => i >> 12), zip = new ZipWriter()
+  let turns = 0, running = true
+  const turn = () => { turns++; if (running) setTimeout(turn, 0) }
+  setTimeout(turn, 0)
+  await zip.add({ name: 'Staff cards.pdf', data: new Blob([large]) })
+  running = false
+  assert.ok(turns >= 4, `the page could do something else ${turns} times`)
+  assert.equal(crc32(large.subarray(5), crc32(large.subarray(0, 5))), crc32(large), 'two steps give the same number as one')
+  const back = openZip(new Uint8Array(await zip.finish().arrayBuffer()))
+  assert.ok((await back.read('Staff cards.pdf'))!.every((byte, i) => byte === large[i]), 'and it comes out as it went in')
+})
+
+test('what is packed already is not packed again', async () => {
+  const sizeOf = async (name: string) => { const zip = new ZipWriter(); await zip.add({ name, data: new Uint8Array(100_000) }); return zip.finish().size }
+  for (const kind of ['png', 'jpg', 'jpeg', 'pdf', 'xlsx', 'woff2', 'zumala']) assert.ok(await sizeOf(`a.${kind}`) > 100_000, kind)
+  assert.ok(await sizeOf('a.html') < 1000)
+})
+
+test('ZIP: Arabic names, right check sums', async () => {
+  assert.equal(crc32(utf8('123456789')), 0xcbf43926)
+  const zip = new ZipWriter()
+  await zip.add({ name: 'هدى الحربي/التوقيع.htm', data: 'نص'.repeat(500) })
+  await zip.add({ name: 'هدى الحربي/بطاقة.png', data: Uint8Array.of(1, 2, 3) })
+  const back = openZip(new Uint8Array(await zip.finish().arrayBuffer()))
+  assert.deepEqual(back.names, ['هدى الحربي/التوقيع.htm', 'هدى الحربي/بطاقة.png'])
+  assert.equal(new TextDecoder().decode(await back.read(back.names[0]!)), 'نص'.repeat(500))
+  assert.deepEqual([...(await back.read(back.names[1]!))!], [1, 2, 3])
+})
