@@ -58,6 +58,14 @@ const en = {
   add: 'Add a person',
   see: 'See the results',
   captions: { signature: 'E-mail signature', card: 'Staff card', back: 'Back', greeting: (o: string) => `${o} greeting`, certificate: 'Certificate' },
+  // What a screen reader says instead of a piece, which is a picture. n: the name of the person
+  pictureOf: {
+    signature: (n: string) => `E-mail signature of ${n}`,
+    front: (n: string) => `Staff card of ${n}`,
+    back: 'Back of the staff card',
+    greeting: (o: string, n: string) => `${o} greeting of ${n}`,
+    certificate: (n: string) => `Certificate of ${n}`,
+  },
   change: 'Change',
   copySignature: 'Copy signature',
   copiedShort: 'Copied',
@@ -583,6 +591,13 @@ const ar: Texts = {
   add: 'إضافة موظف',
   see: 'عرض النتيجة',
   captions: { signature: 'توقيع البريد', card: 'بطاقة الموظف', back: 'الظهر', greeting: o => `تهنئة ${o}`, certificate: 'الشهادة' },
+  pictureOf: {
+    signature: n => `توقيع ${n}`,
+    front: n => `بطاقة ${n}`,
+    back: 'ظهر البطاقة',
+    greeting: (o, n) => `تهنئة ${o} باسم ${n}`,
+    certificate: n => `شهادة ${n}`,
+  },
   change: 'تعديل',
   copySignature: 'نسخ التوقيع',
   copiedShort: 'تم النسخ',
