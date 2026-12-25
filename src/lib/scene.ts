@@ -2,35 +2,28 @@
 // No flag, no emblem, no person, no official artwork. Each picture has a reason that fits in one sentence.
 import { contrast, mix, type Palette } from './colour.ts'
 import type { Occasion } from './occasions.ts'
+import { disc, half, point, poly, put, type Point as P } from './outline.ts'
 import type { Box, Mark } from './page.ts'
 
-type P = [x: number, y: number]
-const n = (v: number) => +v.toFixed(2)
-const poly = (...ps: P[]) => 'M' + ps.map(p => `${n(p[0])} ${n(p[1])}`).join('L') + 'Z'
-const K = 0.5522847
-/** Half an ellipse from top to bottom; side 1 bends to the right, -1 to the left. */
-const half = (x: number, y: number, rx: number, ry: number, side: number, up = false) => {
-  const d = up ? -1 : 1, s = rx * side
-  return `C${n(x + s * K)} ${n(y - ry * d)} ${n(x + s)} ${n(y - ry * K * d)} ${n(x + s)} ${n(y)}C${n(x + s)} ${n(y + ry * K * d)} ${n(x + s * K)} ${n(y + ry * d)} ${n(x)} ${n(y + ry * d)}`
-}
-export const disc = (x: number, y: number, r: number) => `M${n(x)} ${n(y - r)}${half(x, y, r, r, 1)}${half(x, y, r, r, -1, true)}Z`
 /** The lit part of the moon on a night of the month (1 to 30), as it is seen from Riyadh: the first crescent opens to the left. */
 export function moon(x: number, y: number, r: number, night: number, tilt = 0): string {
   const angle = (Math.min(night, 29.4) / 29.53) * 2 * Math.PI, growing = angle < Math.PI, inner = Math.cos(angle) * r // > 0: crescent, < 0: more than half
-  const d = `M${n(x)} ${n(y - r)}${half(x, y, r, r, growing ? 1 : -1)}${half(x, y, Math.abs(inner), r, (inner > 0 ? 1 : -1) * (growing ? 1 : -1), true)}Z`
+  const d = `M${point(x, y - r)}${half(x, y, r, r, growing ? 1 : -1)}${half(x, y, Math.abs(inner), r, (inner > 0) === growing ? 1 : -1, true)}Z`
   return tilt ? spin(d, x, y, tilt) : d
 }
 const spin = (d: string, x: number, y: number, deg: number) => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a)
-  return d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, u, v) => `${n(x + (u - x) * c - (v - y) * s)} ${n(y + (u - x) * s + (v - y) * c)}`) }
+  return d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, u, v) => point(x + (u - x) * c - (v - y) * s, y + (u - x) * s + (v - y) * c)) }
+/** The curve from b to c of a soft line that comes from a and goes on to e. */
+const bend = (a: P, b: P, c: P, e: P): string => `C${point(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6)} ${point(c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6)} ${point(...c)}`
 /** A soft line through points, closed along the lower edge. */
 function ground(ps: P[], floor: number): string {
-  let d = `M${n(ps[0]![0])} ${n(ps[0]![1])}`
+  let d = `M${point(...ps[0]!)}`
   for (let i = 0; i < ps.length - 1; i++) { const a = ps[i - 1] ?? ps[i]!, b = ps[i]!, c = ps[i + 1]!, e = ps[i + 2] ?? c
-    d += `C${n(b[0] + (c[0] - a[0]) / 6)} ${n(b[1] + (c[1] - a[1]) / 6)} ${n(c[0] - (e[0] - b[0]) / 6)} ${n(c[1] - (e[1] - b[1]) / 6)} ${n(c[0])} ${n(c[1])}` }
-  return d + `L${n(ps.at(-1)![0])} ${n(floor)}L${n(ps[0]![0])} ${n(floor)}Z`
+    d += bend(a, b, c, e) }
+  return `${d}L${point(ps.at(-1)![0], floor)}L${point(ps[0]![0], floor)}Z`
 }
 /** The evening sky of a palette: between the dark ground and the company colour, and always dark enough for white words. */
-const evening = (p: Palette, t: number) => { let k = t, c = mix(p.deep, p.brand, k); while (k > 0 && contrast(c, '#ffffff') < 6) c = mix(p.deep, p.brand, (k -= 0.04)); return c }
+export const evening = (p: Palette, t: number): string => { let k = t, c = mix(p.deep, p.brand, k); while (k > 0 && contrast(c, '#ffffff') < 6) c = mix(p.deep, p.brand, (k -= 0.04)); return c }
 /** The colours of the words in a picture: white in an evening sky, dark in the morning, and on a wall whatever can be read there. */
 export const daylight = (o: Occasion, p: Palette): Palette =>
   o === 'national' ? { ...p, onSky: p.deep, softSky: p.deep } : o === 'founding' ? { ...p, onSky: p.onBrand, softSky: p.onBrand } : p
@@ -47,7 +40,7 @@ export function roomAt(o: Occasion, tall: boolean, y: number): number {
   return 2 * r * Math.sqrt(Math.max(0.1, 1 - (dy / deep) ** 2)) - 0.1
 }
 
-/** The whole picture. floor: where the dark ground for the sender's name begins. Between 0.37 and 0.65 of a square picture nothing disturbs the words. */
+/** The whole picture. floor: how far below its top the dark ground for the sender's name begins. Between 0.37 and 0.65 of a square picture nothing disturbs the words. */
 export function scene(o: Occasion, b: Box, floor: number, p: Palette): Mark[] {
   const W = b.w, H = b.h, tall = H > W * 1.3, u = W / 1080, m: Mark[] = [], add = (fill: string, d: string) => m.push({ d, fill })
   const rect = (y: number, h: number) => poly([0, y], [W, y], [W, y + h], [0, y + h])
@@ -101,9 +94,8 @@ export function scene(o: Occasion, b: Box, floor: number, p: Palette): Mark[] {
     for (let row = 0; row < 2; row++) for (let i = 0; i < (row ? 14 : 15); i++) add((i * 5 + row * 3) % 7 === 2 ? p.spark : night, tri(W * ((i + (row ? 1 : 0.5)) / 15), floor - (row ? 34 : 92) * u, s)) // openings that let in air and light, some with a lamp behind
     add(night, rect(floor, H - floor))
   }
-  return m.map(k => ({ ...k, d: b.x || b.y ? shift(k.d, b) : k.d }))
+  return m.map(k => ({ ...k, d: b.x || b.y ? put(k.d, b.x, b.y) : k.d }))
 }
-const shift = (d: string, b: Box) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, u, v) => `${n(+u + b.x)} ${n(+v + b.y)}`)
 /** One stepped tooth of the crown, eight steps wide. */
 const crown = (x: number, y: number, k: number) => poly([x + k, y], [x + k, y - k * 1.3], [x + k * 2, y - k * 1.3], [x + k * 2, y - k * 2.6], [x + k * 3, y - k * 2.6], [x + k * 3, y - k * 3.9], [x + k * 5, y - k * 3.9], [x + k * 5, y - k * 2.6], [x + k * 6, y - k * 2.6], [x + k * 6, y - k * 1.3], [x + k * 7, y - k * 1.3], [x + k * 7, y])
 
@@ -126,8 +118,8 @@ export function lines(b: Box, seed: string, color: string, gap: number, width: n
   for (let y = b.y - gap * 6; y < b.y + b.h + gap * 6; y += gap) {
     const ps: P[] = Array.from({ length: steps + 1 }, (_, i) => { const t = i / steps; return [b.x + b.w * t, y + f(t * (b.w / 60), (y - b.y) / 60) * gap * 2.6] })
     const back = ps.map(([x, v], i): P => [x, v + width * (0.55 + 0.45 * Math.sin(i * 0.9 + y))]).reverse()
-    const go = (q: P[]) => q.slice(0, -1).map((p, i) => { const A = q[i - 1] ?? p, C = q[i + 1]!, E = q[i + 2] ?? C; return `C${n(p[0] + (C[0] - A[0]) / 6)} ${n(p[1] + (C[1] - A[1]) / 6)} ${n(C[0] - (E[0] - p[0]) / 6)} ${n(C[1] - (E[1] - p[1]) / 6)} ${n(C[0])} ${n(C[1])}` }).join('')
-    out.push(`M${n(ps[0]![0])} ${n(ps[0]![1])}${go(ps)}L${n(back[0]![0])} ${n(back[0]![1])}${go(back)}Z`)
+    const go = (q: P[]) => q.slice(0, -1).map((p, i) => bend(q[i - 1] ?? p, p, q[i + 1]!, q[i + 2] ?? q[i + 1]!)).join('')
+    out.push(`M${point(...ps[0]!)}${go(ps)}L${point(...back[0]!)}${go(back)}Z`)
   }
   return [{ d: out.join(''), fill: color }]
 }
