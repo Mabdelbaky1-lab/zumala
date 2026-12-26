@@ -11,6 +11,8 @@ export type Look = {
   /** wide: every column. slim: photo, name and what is wrong. phone: the slim one, with more room and a pen. */
   size: 'wide' | 'slim' | 'phone'
   chosen: boolean
+  /** The list is one stop of the Tab key: the chosen row, or the first one. */
+  stop: boolean
   /** The green bars take turns. */
   bar: boolean
   /** Where the row stands in the whole list, from 1. */
@@ -32,14 +34,14 @@ const textOf = ({ text, dir }: Cell): Inside => (dir === 'ltr' ? ltr(text) : tex
 const cellOf = (inside: Inside[], given = {}): HTMLElement => h('span', { role: 'gridcell', ...given }, ...inside)
 
 export function rowView(row: Row, person: Person, look: Look): HTMLElement {
-  const { chosen, bar, place, size, lang } = look
+  const { chosen, stop, bar, place, size, lang } = look
   const inside = size === 'wide' ? wide(row, person, look) : slim(row, person, look)
   const tick = row.tick !== undefined &&
     h('input', { type: 'checkbox', class: 'f-tick', tabindex: '-1', 'aria-hidden': 'true', checked: row.tick })
   const element = h('div', {
     class: `f-row${bar ? ' f-bar' : ''}${chosen ? ' f-chosen' : ''}`,
     role: 'row',
-    tabindex: chosen ? 0 : -1,
+    tabindex: stop ? 0 : -1,
     'aria-selected': chosen,
     'aria-rowindex': place,
     'aria-label': row.spoken,

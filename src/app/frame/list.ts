@@ -87,9 +87,9 @@ export function mountList(store: Store, acts: Acts): List {
     const nobody = !people.some(({ id }) => id === chosen), shown = columns.join()
 
     function row(person: Person, i: number): HTMLElement {
-      const { id } = person, own = about.get(id) ?? [], isChosen = id === chosen || (nobody && !i)
+      const { id } = person, own = about.get(id) ?? [], isChosen = id === chosen, isStop = isChosen || (nobody && !i)
       const key = [
-        person, isChosen, i, size, lang, shown, ticked?.includes(id), pictures.get(person.photo ?? ''),
+        person, isChosen, isStop, i, size, lang, shown, ticked?.includes(id), pictures.get(person.photo ?? ''),
         scope.sample, scope.home, JSON.stringify(own),
       ]
       const old = known.get(id)
@@ -100,9 +100,8 @@ export function mountList(store: Store, acts: Acts): List {
       const element = rowView(
         rowOf(person, own, columns, lang, ticked, scope),
         person,
-        { lang, columns, size, chosen: isChosen, bar: i % 2 === 0, place: i + 1, pictures },
+        { lang, columns, size, chosen: isChosen, stop: isStop, bar: i % 2 === 0, place: i + 1, pictures },
       )
-      if (nobody) element.setAttribute('aria-selected', 'false') // the first one is only where the Tab key stops
       kept.set(id, { key, element })
       return element
     }

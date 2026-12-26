@@ -164,6 +164,11 @@ await onStage(async ({ open }) => {
     await page.click(at('find'))
     await page.type('fabric')
     assert.deepEqual([await text(page, '.f-count'), await page.run(`document.querySelectorAll('.f-row').length`)], [t.search.found(1), 1])
+    assert.deepEqual(
+      await page.run(`[document.querySelectorAll('.f-row .marker').length, document.querySelector('.f-row').tabIndex]`),
+      [0, 0],
+      'the results show somebody else, so nobody here is marked, but the Tab key stops at the first one',
+    )
     await page.run(`${at('search')}.select()`)
     await page.tell('Input.insertText', { text: 'امل' })
     await page.run(`${at('search')}.select()`)
