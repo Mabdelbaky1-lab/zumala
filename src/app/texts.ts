@@ -32,6 +32,7 @@ const en = {
   open: 'Open a file',
   trust: 'Nothing you paste or open leaves this browser.',
   how: 'How to check',
+  source: 'Open source on GitHub',
   sample: (n: number) => `sample office, ${enN(n, 'person', 'people')}`,
   people: (n: number) => enN(n, 'person', 'people'),
   toFix: (n: number) => `${nf(n)} to fix`,
@@ -89,6 +90,7 @@ const en = {
     nextFree: 'The next free number',
     only: 'For this person only',
     smaller: 'One line in smaller letters on the card',
+    nameFirst: 'Type a name first. Everything else may wait.',
   },
   search: {
     label: 'Name, job title or number',
@@ -99,6 +101,7 @@ const en = {
   },
   notes: {
     fixed: 'Fixed.',
+    saved: 'Saved.',
     added: (n: string) => `${n} is in the list.`,
     removed: (n: string) => `${n} is no longer in the list.`,
     only: 'Download for this person only',
@@ -126,10 +129,12 @@ const en = {
     enough: 'Columns in any order. Names alone are enough.',
     typeFirst: 'No list yet? Type the first name.',
     back: 'Back to the sample',
+    backOwn: 'Back to your list',
   },
   columns: {
     h: 'Is every column what it says?',
     p: (f: string, n: number, c: number) => `${enN(n, 'person', 'people')} and ${enN(c, 'column', 'columns')} from ${f}. Above each column you see what we took it for.`,
+    pasted: (n: number, c: number) => `${enN(n, 'person', 'people')} and ${enN(c, 'column', 'columns')} in what you pasted. Above each column you see what we took it for.`,
     kinds: {
       skip: 'Leave out',
       nameAr: 'Name, Arabic',
@@ -189,6 +194,7 @@ const en = {
   },
   unreadable: {
     h: 'This file cannot be read',
+    pasted: 'There are no names in what you pasted.',
     do: 'Two ways that work:',
     a: 'Open it in Excel, choose Save as, and pick “Excel workbook (.xlsx)”.',
     b: 'Or copy the cells in Excel and paste them here.',
@@ -557,6 +563,7 @@ const ar: Texts = {
   open: 'فتح ملف',
   trust: 'كل ما تلصقه أو تفتحه يبقى في متصفحك.',
   how: 'كيف أتأكد؟',
+  source: 'مفتوح المصدر على GitHub',
   sample: n => `مكتب للتجربة، ${arN(n, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'موظف')}`,
   people: n => arN(n, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'موظف'),
   toFix: n => arN(n, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة'),
@@ -614,6 +621,7 @@ const ar: Texts = {
     nextFree: 'أول رقم متاح',
     only: 'لهذا الموظف فقط',
     smaller: 'سطر واحد بخط أصغر على البطاقة',
+    nameFirst: 'اكتب الاسم أولًا، والباقي يمكن أن ينتظر.',
   },
   search: {
     label: 'الاسم أو المسمى أو الرقم',
@@ -624,6 +632,7 @@ const ar: Texts = {
   },
   notes: {
     fixed: 'تم التصحيح.',
+    saved: 'تم الحفظ.',
     added: n => `تمت إضافة ${n}.`,
     removed: n => `تم حذف ${n} من القائمة.`,
     only: 'تنزيل ملفات هذا الموظف فقط',
@@ -651,10 +660,12 @@ const ar: Texts = {
     enough: 'الأعمدة بأي ترتيب، والأسماء وحدها تكفي.',
     typeFirst: 'ليست لديك قائمة؟ اكتب أول اسم.',
     back: 'العودة إلى مكتب التجربة',
+    backOwn: 'العودة إلى قائمتك',
   },
   columns: {
     h: 'هل كل عمود في مكانه؟',
     p: (f, n, c) => `${arN(n, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'موظف')} و${arN(c, 'عمود واحد', 'عمودان', 'أعمدة', 'عمودًا', 'عمود')} من الملف ${f}. فوق كل عمود ترى ما فهمناه منه.`,
+    pasted: (n, c) => `${arN(n, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'موظف')} و${arN(c, 'عمود واحد', 'عمودان', 'أعمدة', 'عمودًا', 'عمود')} فيما لصقته. فوق كل عمود ترى ما فهمناه منه.`,
     kinds: {
       skip: 'تجاهل',
       nameAr: 'الاسم بالعربية',
@@ -717,6 +728,7 @@ const ar: Texts = {
   },
   unreadable: {
     h: 'تعذّرت قراءة هذا الملف',
+    pasted: 'لا توجد أسماء فيما لصقته.',
     do: 'أمامك طريقتان:',
     a: 'افتحه في إكسل، واختر «حفظ باسم»، ثم الصيغة \u200e.xlsx',
     b: 'أو انسخ الخلايا من إكسل والصقها هنا.',
