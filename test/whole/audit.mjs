@@ -69,6 +69,14 @@ function look(least) {
     }
   }
 
+  /** What is pushed or stays in place together. Two controls of one such place never lie on each other. */
+  const placeOf = e => { for (let at = e.parentElement; at; at = at.parentElement) if (/sticky|fixed|absolute/.test(getComputedStyle(at).position) || getComputedStyle(at).overflowY !== 'visible') return at }
+  const controls = all.filter(e => e.matches('button:not(.d-grip), a[href], select, .input')).map(e => ({ e, place: placeOf(e), box: e.getBoundingClientRect() }))
+  for (const [i, a] of controls.entries()) for (const b of controls.slice(i + 1)) {
+    const across = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left), down = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top)
+    if (a.place === b.place && across > 1 && down > 1 && !a.e.contains(b.e)) wrong('two controls on each other', b.e, `${Math.round(across)} px over ${a.e.dataset.key}`)
+  }
+
   // ---- Order
   const ids = [...document.querySelectorAll('[id]')].map(({ id }) => id)
   for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) found.push(`an id twice: ${id}`)
@@ -116,6 +124,7 @@ const MISTAKES = {
   'a field without an edge': '<input class="input" aria-label="field" style="border:1px solid #eee;background:#fff;color:#000;height:44px">',
   'text that is cut off': '<p style="width:40px;overflow:hidden;white-space:nowrap;background:#fff;color:#000">a long text without an end</p>',
   'a small press area': '<button style="width:20px;height:20px;background:#fff;color:#000">x</button>',
+  'two controls on each other': '<div><button style="width:90px;height:50px;background:#fff;color:#000">one</button><button style="width:90px;height:50px;margin-left:-30px;background:#fff;color:#000">two</button></div>',
   'an id twice': '<i id="desk"></i>',
   'a heading out of order': '<h4 style="background:#fff;color:#000">four</h4>',
   'a number that is turned around': '<p dir="rtl" lang="ar" style="background:#fff;color:#000">الجوال +966 00 123 4518 اتصل</p>',
