@@ -110,7 +110,7 @@ export function readPhone(typed: string, home: Country = 'SA', sample = false): 
   if (by) return { ...as(by < 0 ? 'short' : 'long', Math.abs(by)), country, digits }
 
   const local = match.kind === 'other' // 9200 and 800 numbers are dialled without a country code
-  const grouped = group(national, match.groups), typedInArabic = /[\u0660-\u0669\u06F0-\u06F9]/.test(show)
+  const grouped = group(national, match.groups)
   return {
     state: example && !sample ? 'example' : 'fine',
     by: 0,
@@ -118,7 +118,7 @@ export function readPhone(typed: string, home: Country = 'SA', sample = false): 
     digits,
     ...(match.kind && { kind: match.kind }),
     dial: local ? national : `+${code}${national}`,
-    show: typedInArabic || example ? show : `${local ? '' : `+${code} `}${grouped} ${tail}`.trim(),
+    show: example ? show : `${local ? '' : `+${code} `}${grouped} ${latinDigits(tail)}`.trim(),
   }
 }
 

@@ -36,7 +36,7 @@ test('a number is shown in one spelling, and what is no number as it was typed',
   const show = (mobile: string, more: Partial<Parameters<typeof rowOf>[5]> = {}): string =>
     cellOf(rowOf({ id: 'p1', nameEn: 'Huda', mobile }, [], ['mobile'], 'en', undefined, more), 'mobile')!.text
   assert.equal(show('052 2000967'), '+966 52 200 0967')
-  assert.equal(show('٠٥٢٢٠٠٠٩٦٧'), '٠٥٢٢٠٠٠٩٦٧', 'whoever writes Arabic digits keeps them')
+  assert.equal(show('٠٥٢٢٠٠٠٩٦٧'), '+966 52 200 0967', 'one spelling for the whole list')
   assert.equal(show('2214'), '2214')
   assert.equal(show('9.66E+11'), '9.66E+11')
   assert.equal(show('0522000967', { home: 'AE' }), '+971 52 200 0967')

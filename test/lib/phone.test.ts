@@ -108,9 +108,13 @@ test('an example number is right in our own sample and has a name everywhere els
   }
 })
 
-test('digits stay as they were typed', () => {
-  const phone: Phone = readPhone('٠٥٢٢٠٠٠٩٦٧')
-  assert.deepEqual([phone.state, phone.show, phone.dial], ['fine', '٠٥٢٢٠٠٠٩٦٧', '+966522000967'])
+test('Arabic and Persian digits are written like all others, so a list has one spelling', () => {
+  for (const typed of ['٠٥٢٢٠٠٠٩٦٧', '٠٥٢ ٢٠٠ ٠٩٦٧', '۰۵۲۲۰۰۰۹۶۷']) {
+    const phone: Phone = readPhone(typed)
+    assert.deepEqual([phone.state, phone.show, phone.dial], ['fine', '+966 52 200 0967', '+966522000967'])
+  }
+  assert.equal(readPhone('٠١١٢٣٤٥٦٧٨ تحويلة ٢١٤').show, '+966 11 234 5678 تحويلة 214')
+  assert.equal(readPhone('٠٥٢٢٠٠٠٩٦').show, '٠٥٢٢٠٠٠٩٦', 'what is not surely right stays as it was typed')
 })
 
 test('what a phone dials: never the extension, and never two numbers in one', () => {
