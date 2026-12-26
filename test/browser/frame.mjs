@@ -362,12 +362,25 @@ await onStage(async ({ open }) => {
     assert.equal((await people(page))[6].photo, undefined)
     await page.click(at('photos-done'))
 
-    // One photo for the box that asks for it
+    // One photo for the box that asks for it: chosen, or dropped anywhere
     await page.play(({ frame }) => frame.nextProblem())
     await page.click(at('fix-save'))
     await page.choose(FIELD, file('rowena.jpg'))
     await page.until(`zumala.store.doc.people[6].photo`)
     assert.equal(await text(page, '.toast'), `${t.notes.fixed} ${t.undo}`)
+    await page.play(({ store }) => store.undo())
+    await page.until(`zumala.store.problems().some(({ person }) => person === 'p7')`)
+    await page.click(at('row-p7'))
+    await page.drop(`document.querySelector('#desk')`, file('rowena.jpg'))
+    await page.until(`zumala.store.doc.people[6].photo`)
+    assert.equal(await page.play(({ store }) => store.view.paper), 'list')
+
+    // Without such a box a photo goes to its person by its name, and a list is a list wherever it falls
+    await page.key('Escape')
+    await page.drop(`document.querySelector('#paper')`, file('photos/0102.jpg'), file('photos/0103.jpg'))
+    await page.until(`document.querySelector('#f-photo-count')?.innerText === ${JSON.stringify(t.photos.matched(2, 2))}`)
+    await page.drop(`document.querySelector('#desk')`, file('messy-64.xlsx'))
+    await page.until(COLUMNS)
     await page.close()
   }
 
