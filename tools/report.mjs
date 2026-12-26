@@ -1,6 +1,7 @@
 // Says what was tested, and only that.
 //   node tools/report.mjs          writes the table "What was tested" into both READMEs, from the results that lie in dist-results/
 //   node tools/report.mjs --run    first runs every check of the project, one after the other, and prints how each has ended
+//   node tools/report.mjs --run agree names    only these
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
@@ -60,9 +61,11 @@ async function kept() {
   return Promise.all(files.map(async name => JSON.parse(await readFile(new URL(name, RESULTS), 'utf8'))))
 }
 
-/** Runs all checks, also after one that fails. */
-function runAll() {
-  const results = CHECKS.map(({ name, here }) => {
+/** Runs all checks or those that are named, also after one that fails. */
+function runAll(names) {
+  const unknown = names.filter(name => !CHECKS.some(check => check.name === name))
+  if (unknown.length) throw new Error(`There is no check called ${unknown.join(' or ')}`)
+  const results = CHECKS.filter(({ name }) => !names.length || names.includes(name)).map(({ name, here }) => {
     if (here && process.env.CI) return [name, 'not tested here']
     console.log(`\nnpm run ${name}`)
     const start = performance.now(), how = { cwd: PROJECT, stdio: 'inherit', shell: process.platform === 'win32' }
@@ -75,7 +78,8 @@ function runAll() {
 }
 
 if (import.meta.main) {
-  if (process.argv.includes('--run') && !runAll()) process.exitCode = 1
+  const [run, ...names] = process.argv.slice(2)
+  if (run === '--run' && !runAll(names)) process.exitCode = 1
   const results = await kept()
   for (const [name, lang] of [['README.md', 'en'], ['README.ar.md', 'ar']]) {
     const file = new URL(name, PROJECT)

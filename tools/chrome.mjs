@@ -17,6 +17,10 @@ const QUIET = [
   '--mute-audio', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars',
   '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1', // no other site is there, so no test can lean on one
 ]
+/** A Linux server has no mouse, and where there is one, the page puts the cursor into the first field. */
+const WITH_A_MOUSE = process.platform !== 'linux' ? [] : [
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
+]
 /** Chrome puts the next frame into a picture, and a page where nothing moves may have none for seconds. With this one it always has. */
 const HEARTBEAT = '(function beat() { requestAnimationFrame(beat) })()'
 const PATIENCE = 180 // seconds
@@ -28,7 +32,7 @@ const wait = ms => new Promise(done => setTimeout(done, ms))
 
 export async function chrome() {
   const profile = await mkdtemp(join(tmpdir(), 'zumala-chrome-'))
-  const words = ['--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, ...QUIET, 'about:blank']
+  const words = ['--headless=new', '--remote-debugging-pipe', `--user-data-dir=${profile}`, ...QUIET, ...WITH_A_MOUSE, 'about:blank']
   const child = spawn(CHROME, words, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] })
   const kill = () => child.kill('SIGKILL'), stop = () => process.exit(1), [, , complaints, orders, answers] = child.stdio
   process.on('exit', kill)

@@ -10,8 +10,17 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
+  check: # all checks, side by side
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: test types build words path offline keys, machine: ubuntu-latest }
+          - { part: danger audit, machine: ubuntu-latest }
+          - { part: screens, machine: ubuntu-latest }
+          # These two look at single letters, dot by dot. Linux draws them in another way, and the limits are those of a Mac
+          - { part: agree names, machine: macos-latest }
+    runs-on: ${{ matrix.machine }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,11 +30,11 @@ jobs:
         with:
           node-version: 26
       - run: npm ci
-      - run: npm run finished
+      - run: npm run finished -- ${{ matrix.part }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pictures-of-the-checks
+          name: pictures-of-${{ strategy.job-index }}
           path: dist-shots/
           if-no-files-found: ignore
 

@@ -298,8 +298,9 @@ await onStage(async ({ open, goPublic, browser }) => {
     await openIn(page, file)
     const { found } = await harmIn(page, browser, parts)
     assert.ok(found.length, `nobody has noticed ${name}`)
-    // With this mistake the frame around the signature has the last word, and the browser says that it has stopped a script there
-    assert.ok(page.log.every(line => line.includes('sandboxed')), page.log.join('\n'))
+    // With this mistake the frame around the signature has the last word, and the browser says that it has stopped a script there. A picture
+    // that a stranger wanted is not on the server, and that is said, too, by a browser that is quick enough
+    assert.ok(page.log.every(line => /sandboxed|404 \(Not Found\)/.test(line)), page.log.join('\n'))
     page.log.length = 0
     console.log(`With ${name}: ${found.length} places found, such as “${found[0].slice(0, 120)}”.`)
   }
