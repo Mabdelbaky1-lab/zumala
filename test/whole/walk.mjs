@@ -179,6 +179,7 @@ export async function walk(plain, lang) {
   const signature = await hand.copied()
   assert.match(signature.html, /<table[^]*هدى الوراق[^]*Huda Al-Warraq|<table[^]*Huda Al-Warraq[^]*هدى الوراق/)
   assert.match(signature.text, /Noor Workshop/)
+  await until(`${textOf('.toast')}.startsWith(${quoted(t.copied)})`) // Safari on the iPhone copies and says that it has not
 
   // The greeting, and three people who get a certificate
   await click(at('tab-greeting'))
@@ -269,6 +270,7 @@ async function visitStaffPage(hand, lang) {
   await press(SAY.copy[lang])
   await until('copied.length === 1')
   assert.match((await hand.copied()).text.replace(/\D/g, ''), /522000911/, 'her own number stands in the signature')
+  await until(called(SAY.copied[lang]))
   await hand.look('staff-copied')
   const { name, data } = await hand.take(() => press(SAY.save[lang]))
   assert.equal(name, `${lang === 'en' ? 'Huda Al-Warraq' : 'هدى الوراق'}.png`)
