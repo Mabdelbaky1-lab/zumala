@@ -153,7 +153,8 @@ export async function walk(plain, lang) {
   // The greeting, and three people who get a certificate
   await click(at('tab-greeting'))
   await click(at('d-greeting-scene'))
-  await until(`${one(at('d-greeting-scene'))}.checked ?? ${one(at('d-greeting-scene'))}.ariaPressed === 'true'`)
+  await until(`${one(at('d-greeting-scene'))}.checked`)
+  const other = await run(`${one(at('day-founding'))}.checked`) ? 'day-fitr' : 'day-founding' // the page begins with the next occasion
   await hand.look('greeting')
   await click(at('tab-certificate'))
   for (const id of ['p1', 'p3', 'p5']) await click(`${at(`row-${id}`)} .f-tick`)
@@ -191,8 +192,8 @@ export async function walk(plain, lang) {
   await later.click(at('form-save'))
   await later.until(`document.querySelectorAll('.f-row').length === ${ALL + 1}`)
   await later.click(at('tab-greeting'))
-  await later.click(at('day-founding'))
-  await later.until(`${one(at('day-founding'))}.checked`)
+  await later.click(at(other))
+  await later.until(`${one(at(other))}.checked`)
   await later.click(at('download'))
   await later.until(one(at('go')))
   assert.ok((await later.text('.d-sheet')).includes(t.sheets.handout.onlyNew))
