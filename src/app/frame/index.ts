@@ -444,7 +444,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
       fill(below, list.place)
     } else fill(below, emptyList())
     const pieces = view.place === 'list' && !trouble && people.length > 0 && strip
-    fill(paper, top, menu.view(), greeting, pieces, above, below, h('footer', { class: 'f-foot pad' }, source()))
+    fill(paper, top, menu.view(), greeting, pieces, above, below, h('footer', { class: 'f-foot pad' }, source('source-below')))
     if (heldKey !== undefined) box?.element.querySelector<HTMLElement>(`[data-key="${heldKey}"]`)?.focus({ preventScroll: true })
     heldKey = undefined
   }

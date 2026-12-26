@@ -37,7 +37,7 @@ await onStage(async ({ open }) => {
   for (const lang of ['en', 'ar']) {
     const t = TEXTS[lang], page = await open({ lang })
     await headSays(page, t.toFix(6))
-    await page.run(`${at('next')}.focus()`)
+    await page.run(`${at('to-fix')}.focus()`)
     await page.key('Enter')
     assert.equal(await text(page, '.f-chosen .f-no'), '0107')
     assert.equal(await page.run(FOCUS), 'fix-save', 'the first one needs a photo, so the button for it has the focus')
@@ -310,7 +310,7 @@ await onStage(async ({ open }) => {
     await page.click(at('column-use'))
     await page.play(({ store }) => store.show({ tab: 'all', place: 'list' }))
     await headSays(page, t.toFix(1))
-    await page.click(at('next'))
+    await page.click(at('to-fix'))
     assert.equal(await page.run(FOCUS), 'line-phone.damaged-again')
     await page.shot('frame-31-en')
     await page.key('Enter')

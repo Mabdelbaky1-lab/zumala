@@ -19,8 +19,8 @@ export function brand(store: Store, title: boolean, openMenu: (button: HTMLEleme
 }
 
 /** Where the code is. A visitor sees it without opening anything, and it is quieter than everything around it. */
-export const source = (): HTMLElement =>
-  h('a', { class: 'f-source', href: CODE, target: '_blank', rel: 'noopener', 'data-key': 'source' }, words().source)
+export const source = (key: string): HTMLElement =>
+  h('a', { class: 'f-source', href: CODE, target: '_blank', rel: 'noopener', 'data-key': key }, words().source)
 
 export type PromiseActs = { paste(): void; open(): void; how(button: HTMLElement): void }
 export function promise(act: PromiseActs): HTMLElement {
@@ -35,7 +35,7 @@ export function promise(act: PromiseActs): HTMLElement {
       h('button', {
         class: 'link', 'aria-haspopup': 'dialog', 'data-key': 'how', onclick: event => act.how(event.currentTarget as HTMLElement),
       }, t.how),
-      source()))
+      source('source')))
 }
 
 export type HeadActs = { next(): void; add(): void; find(): void }
@@ -60,7 +60,7 @@ function toFixButton(problems: readonly Problem[], next: () => void): HTMLElemen
   const text = fix ? t.toFix(fix) : t.questions(ask), [, number, rest] = /^([\d,]+) (.*)$/.exec(text) ?? [, '', text]
   const counted = number && h('span', { class: 'f-many' }, number)
   if (counted && fix) circle(counted, 'small', 'to fix')
-  return h('button', { class: `f-fix${fix ? ' f-wrong' : ''}`, 'data-key': 'next', onclick: next }, counted, h('span', {}, rest))
+  return h('button', { class: `f-fix${fix ? ' f-wrong' : ''}`, 'data-key': 'to-fix', onclick: next }, counted, h('span', {}, rest))
 }
 
 /** What is to say about the whole list. most: so many lines. When one is settled, the next one moves up. */
