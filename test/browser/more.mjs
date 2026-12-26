@@ -7,32 +7,7 @@ import { TEXTS } from '../../src/app/texts.ts'
 import { FILE_NAMES, TROUBLE } from '../../src/lib/index.ts'
 import { onStage } from './stage.mjs'
 
-/**
- * A small desk, so that this test needs no other part: the piece in the middle, and beside it the place for a slip, always the same
- * one and drawn again after every change of the store.
- */
-const desk = ({ store, more, h, fill, paint }) => {
-  const isWide = matchMedia('(min-width: 1280px)').matches, size = isWide ? '324px;overflow:hidden auto' : '100%'
-  const colours = '--focus:var(--ink);background:#fff;color:var(--ink)'
-  const slip = h('aside', { style: `width:${size};flex:none;padding:18px 20px 22px;${colours}` })
-  const piece = h('div', { style: 'flex:1;display:grid;place-items:center' })
-  const draw = () => {
-    const { doc, view, pictures } = store, person = doc.people.find(({ id }) => id === view.person)
-    const shown = store.pages(person).find(({ design }) => design.kind === view.tab)
-    fill(piece, shown && paint(shown.page, pictures, { signature: 380, card: 250, greeting: 400, certificate: 660 }[view.tab], ''))
-    if (view.slip === 'certificate') more.certificateSlip(slip)
-    else if (view.slip === 'crop') more.crop(slip, person)
-    else if (view.slip === 'signature') more.signaturePicture(slip)
-    else fill(slip)
-  }
-  const direction = isWide ? 'row' : 'column' // on a phone the slip stands below the piece
-  piece.style.zoom = Math.min(1, innerWidth / 700)
-  const place = h('main', { class: 'desk', style: `display:flex;flex-direction:${direction};padding:64px 0 0` }, piece, slip)
-  document.querySelector('#desk').replaceWith(place)
-  for (const what of ['doc', 'view', 'pictures']) store.on(what, draw)
-  draw()
-}
-const MAIN = 'document.querySelector("main")'
+const SLIP = `document.querySelector('.d-slip')`
 const at = key => `document.querySelector('[data-key="${key}"]')`
 /** Writes into a field from its beginning, in the place of what stood there. */
 async function write(page, key, text) {
@@ -53,8 +28,7 @@ const settingsOf = (page, name) => page.play(({ store }, name) => store.doc.sett
 
 await onStage(async ({ open }) => {
   for (const lang of ['ar', 'en']) {
-    const T = TEXTS[lang], c = T.slips.certificate, page = await open({ lang }), slip = name => page.control(name, MAIN)
-    await page.play(desk)
+    const T = TEXTS[lang], c = T.slips.certificate, page = await open({ lang }), slip = name => page.control(name, SLIP)
 
     // ---- A certificate: what somebody types stands on it at once
     await page.play(({ store }) => {
@@ -118,7 +92,6 @@ await onStage(async ({ open }) => {
 
     // ---- On a phone
     const phone = await open({ lang, w: 390, h: 844, mobile: true })
-    await phone.play(desk)
     await phone.play(({ store }) => store.show({ tab: 'certificate' }))
     await phone.shot(`30-phone-certificate-${lang}`)
     await phone.click(slip(c.chosen(0)))
@@ -126,8 +99,7 @@ await onStage(async ({ open }) => {
     await phone.close()
 
     // ---- A photo: for one person where it lies, for everybody its frame
-    const card = await open({ lang }), inCard = name => card.control(name, MAIN), crop = T.slips.crop
-    await card.play(desk)
+    const card = await open({ lang }), inCard = name => card.control(name, SLIP), crop = T.slips.crop
     await card.play(({ store }) => { store.show({ tab: 'card' }); store.show({ part: { page: 'front', id: 'photo' } }) })
     await card.shot(`08-photo-of-one-person-${lang}`)
     const place = () => card.play(({ store }) => {
@@ -199,8 +171,7 @@ await onStage(async ({ open }) => {
     await card.close()
 
     // ---- A picture in the signature is only there when everybody can find it
-    const mail = await open({ lang }), inMail = name => mail.control(name, MAIN), s = T.slips.signature
-    await mail.play(desk)
+    const mail = await open({ lang }), inMail = name => mail.control(name, SLIP), s = T.slips.signature
     await mail.play(({ store }) => store.show({ tab: 'signature' }))
     const copied = () => mail.play(async ({ store }) => {
       const { isWebFolder, signaturesOf } = zumala.files['src/lib/index.ts'], { office, people } = store.doc
@@ -304,7 +275,6 @@ await onStage(async ({ open }) => {
 // What is switched off is not there, whoever asks for it
 await onStage(async ({ open }) => {
   const page = await open({ at: '#letters' })
-  await page.play(desk)
   assert.deepEqual(await page.play(({ store, more, h }) => {
     more.letters()
     more.calendar()

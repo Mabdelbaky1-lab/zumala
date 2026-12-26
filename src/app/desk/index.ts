@@ -117,8 +117,8 @@ export const mountDesk: MountDesk = (desk, store, others) => {
       wasOpen = true
       return
     }
-    // A hidden part, or one that this person does not have
-    if (view.part && !chosenPanel(store, person)) return store.show({ part: undefined })
+    // A hidden part, or one that this person does not have. Only for a photo there is something to do then: to add one.
+    if (view.part && view.slip !== 'crop' && !chosenPanel(store, person)) return store.show({ part: undefined })
 
     const screen = screenOf(innerWidth), isLook = view.slip === 'look' && screen !== 'desk'
     const hasRibbon = screen === 'desk' && view.tab === 'all' && innerHeight >= TALL
