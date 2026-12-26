@@ -215,6 +215,7 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
 .f-told p { display: flex; flex-wrap: wrap; gap: 2px 12px }
 .f-told ul { display: grid; gap: 4px; margin-block-end: 4px; font-size: 14px }
 .f-told li { display: grid; grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px }
+.f-told .f-double { display: block; color: var(--ink2) }
 .f-told li > * { overflow-wrap: anywhere }
 .f-told small { color: var(--ink2); font-size: 14px }
 .f-table + .f-steps, .f-told + .f-steps { margin-block-start: 0 }

@@ -1,9 +1,10 @@
 // "Is every column what it says?" The first rows of a list as a table, and above each column what we took it for.
 import {
-  hiddenRows, INCLUDE_HIDDEN, LEFT_OUT, mendedIn, takePeople, type Both, type Column, type Person, type Reading, type Sheet, type Table, type Taken,
-  type Use,
+  hiddenRows, INCLUDE_HIDDEN, LEFT_OUT, mendedIn, takePeople, type Both, type Column, type Lang, type Person, type Reading, type Sheet, type Table,
+  type Taken, type Use,
 } from '../../lib/index.ts'
 import { arrows, escape, h, icon, ltr, words, type Inside } from '../dom.ts'
+import { apart, sharing } from './two-in-one.ts'
 
 /** What somebody can choose above a column. Arabic and English are told apart by the letters. */
 export const KINDS = [
@@ -17,16 +18,19 @@ const ARABIC = /[\u0600-\u06ff]/
 export const kindOf = (use: Use): ColumnKind | 'private' => use.replace(/(Ar|En)$/, '') as ColumnKind | 'private'
 
 /** The language of its cells, or nothing when both are in there. */
-function languageIn({ examples }: Column): 'Ar' | 'En' | undefined {
+function languageIn({ examples }: Column): Lang | undefined {
   const texts = examples.filter(text => /\p{L}/u.test(text)), arabic = texts.filter(text => ARABIC.test(text)).length
-  return !texts.length || (arabic && arabic < texts.length) ? undefined : arabic ? 'Ar' : 'En'
+  return !texts.length || (arabic && arabic < texts.length) ? undefined : arabic ? 'ar' : 'en'
+}
+
+const IN_ONE = { name: { ar: 'nameAr', en: 'nameEn' }, title: { ar: 'titleAr', en: 'titleEn' }, dept: { ar: 'deptAr', en: 'deptEn' } } as const
+/** "Name" becomes "Name, Arabic" when all of its cells are Arabic. */
+function exact(kind: Use, language: Lang | undefined): Use {
+  return language && (kind === 'name' || kind === 'title' || kind === 'dept') ? IN_ONE[kind][language] : kind
 }
 
 /** What stands above a closed column: "Name, Arabic". A column with both languages in it is only "Name". */
-export function labelOf(column: Column): Use {
-  const kind = kindOf(column.use), language = languageIn(column)
-  return (kind === 'name' || kind === 'title' || kind === 'dept') && language ? `${kind}${language}` : column.use
-}
+export const labelOf = (column: Column): Use => exact(kindOf(column.use), languageIn(column))
 
 /** The other column that is this already. Choosing it here takes it away there. */
 export function takenAt({ columns }: Reading, kind: ColumnKind, here: number): number | undefined {
@@ -40,8 +44,7 @@ export function takenAt({ columns }: Reading, kind: ColumnKind, here: number): n
 }
 
 export function chosenAs(reading: Reading, here: number, kind: ColumnKind): Reading {
-  const other = takenAt(reading, kind, here), language = languageIn(reading.columns[here]!)
-  const use = (kind === 'name' || kind === 'title' || kind === 'dept') && language ? `${kind}${language}` as const : kind
+  const other = takenAt(reading, kind, here), use = exact(kind, languageIn(reading.columns[here]!))
   return {
     ...reading,
     columns: reading.columns.map((column, i): Column =>
@@ -58,20 +61,26 @@ export type Coming = {
   reading: Reading
   /** Rows that are hidden in Excel are taken, too. */
   hidden: boolean
+  /** Two people in one cell get a row each. */
+  apart?: boolean
   /** The row with the headings, from 1, also while somebody says that it is none. */
   headingRow: number
   taken: Taken
 }
-export const comingOf = (coming: Omit<Coming, 'taken' | 'headingRow'> & { headingRow?: number }): Coming => ({
-  ...coming,
-  headingRow: coming.headingRow ?? Math.max(1, coming.reading.firstRow),
-  taken: takePeople(coming.table.rows, coming.reading),
-})
+export function comingOf(coming: Omit<Coming, 'taken' | 'headingRow'> & { headingRow?: number }): Coming {
+  const { people, leftOut } = takePeople(coming.table.rows, coming.reading)
+  return {
+    ...coming,
+    headingRow: coming.headingRow ?? Math.max(1, coming.reading.firstRow),
+    taken: { people: coming.apart ? apart(people) : people, leftOut },
+  }
+}
 
 export type ColumnActs = {
   change(reading: Reading): void
   sheet(sheet: Sheet): void
   includeHidden(): void
+  apart(): void
   use(people: Person[]): void
   again(): void
   draw(): void
@@ -110,7 +119,10 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
   const told = (text: Both | string, button?: HTMLElement): HTMLElement => h('p', {}, h('span', {}, typeof text === 'string' ? text : text[lang]), button)
   const link = (key: string, text: string, onclick: () => void, given = {}): HTMLElement =>
     h('button', { class: 'link', 'data-key': `column-${key}`, onclick, ...given }, text)
+  const double = sharing(people)
   const news = [
+    double.length > 0 && told(c.double(double.length), link('apart', c.apart, act.apart)),
+    double.length > 0 && h('ul', {}, ...double.slice(0, 3).map(person => h('li', { class: 'f-double' }, cellText(person.nameAr ?? person.nameEn ?? '')))),
     table.hiddenRows > 0 && told(hiddenRows(table.hiddenRows), link('hidden', INCLUDE_HIDDEN[lang], act.includeHidden)),
     leftOut.length > 0 && told(c.left(leftOut.length), link('left', c.show, () => {
       view.leftOut = !view.leftOut

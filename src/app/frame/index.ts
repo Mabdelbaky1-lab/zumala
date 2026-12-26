@@ -253,7 +253,8 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     if (text.trim()) void bringing.receiveText(text) // Excel puts a picture of the cells beside them, and nobody wants that one
     else void bringing.receive(pasted)
   })
-  const isFile = (event: DragEvent): boolean => !event.defaultPrevented && Boolean(event.dataTransfer?.types.includes('Files'))
+  const isFile = ({ defaultPrevented, dataTransfer }: DragEvent): boolean =>
+    !defaultPrevented && [...dataTransfer?.items ?? []].some(({ kind }) => kind === 'file')
   let leaving = 0
   document.addEventListener('dragover', event => {
     letGo.hidden = !isFile(event)

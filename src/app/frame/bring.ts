@@ -112,6 +112,10 @@ export function mountBring(store: Store, act: BringActs): Bring {
         change(comingOf({ ...rest, table, hidden: true, reading }))
         place.querySelector('h2')!.focus()
       },
+      apart() {
+        change(comingOf({ ...coming, apart: true }))
+        place.querySelector('h2')!.focus()
+      },
       use: takeList,
       again: () => start('paste'),
       draw: act.draw,
