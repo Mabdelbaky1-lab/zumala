@@ -13,8 +13,8 @@ const PROJECT = new URL('../', import.meta.url), RESULTS = new URL('dist-results
  */
 const CHECKS = [
   { name: 'test' }, { name: 'types' }, { name: 'build' }, { name: 'agree' }, { name: 'names' }, { name: 'words' }, { name: 'path' },
-  { name: 'offline' }, { name: 'danger' }, { name: 'audit' }, { name: 'keys' }, { name: 'speed', here: true }, { name: 'browsers', here: true },
-  { name: 'path' }, { name: 'pictures', here: true }, { name: 'screens' },
+  { name: 'offline' }, { name: 'danger' }, { name: 'audit' }, { name: 'keys' }, { name: 'speed', here: true },
+  { name: 'browsers', here: true }, { name: 'pictures', here: true }, { name: 'screens' },
 ]
 const BROWSERS = { chrome: 'Chrome', edge: 'Edge', firefox: 'Firefox', safari: 'Safari' }
 const WORDS = {
