@@ -22,3 +22,56 @@
   .m-narrow { display: inline-flex }
   .m-date > span { font-size: 17px }
 }
+
+/* The picture in the signature stands inside a slip that belongs to the desk, so its rows are closer together. */
+.m-picture { gap: 12px }
+.m-picture > .link { justify-self: start }
+.m-file { justify-self: start }
+[aria-busy=true] { opacity: .5; cursor: progress }
+
+/* The photo of one person, behind the frame of the piece */
+.m-back { display: flex; align-items: center; gap: 6px }
+.m-crop { overflow: hidden; border-radius: var(--corner); cursor: grab; touch-action: none }
+.m-crop:active { cursor: grabbing }
+.m-crop:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+.m-crop canvas { display: block; width: 100%; height: auto }
+.m-zoom { display: flex; justify-content: space-between }
+.m-frame { gap: 12px }
+.m-frame > .link { justify-self: start }
+.m-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+
+/* The window with the letters */
+.m-letters { position: relative; gap: 14px; width: min(900px, 100%); padding: 24px 32px 26px }
+.m-close { position: absolute; inset-block-start: 14px; inset-inline-end: 22px }
+.m-letters > h2 { padding-inline-end: 44px }
+.m-signs { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px }
+.m-signs li {
+  display: grid; justify-items: center; padding: 5px 2px 2px; border-radius: 5px;
+  font: 700 18px/1.5 'Alyamama', 'Readex Pro', sans-serif
+}
+.m-woven { background: var(--marker) }
+.m-try { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: end }
+.m-band { overflow: hidden; height: 64px; border-radius: 3px }
+.m-band canvas { display: block }
+.m-take { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 16px; align-items: center }
+.m-take .button { justify-content: start; justify-self: stretch }
+.m-letters > hr { margin-block: 2px }
+.m-team { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center }
+.m-team canvas { box-shadow: 0 0 0 1px #b9cfc3, 0 3px 8px rgba(4, 22, 16, .18) }
+.m-team h3 { font: 700 17px/1.5 'Alyamama', 'Readex Pro', sans-serif }
+.m-team p { margin-block: 4px 14px }
+
+@media (max-width: 1279px) {
+  .m-crop, .m-numbers { max-width: 460px }
+}
+/* One's own name comes first on a phone: the field and its band, and below them the letters that light up. */
+@media (max-width: 699px) {
+  .m-letters { padding: 20px 18px }
+  .m-close { inset-block-start: 10px; inset-inline-end: 8px }
+  .m-signs { grid-template-columns: repeat(6, 1fr); order: 1 }
+  .m-take, .m-sound, .m-letters > hr, .m-team { order: 2 }
+  .m-try, .m-take { grid-template-columns: minmax(0, 1fr); gap: 10px }
+  .m-take .button + .hint { margin-block-end: 8px }
+  .m-team { gap: 16px }
+  .m-team .button { padding-block: 8px; white-space: normal }
+}

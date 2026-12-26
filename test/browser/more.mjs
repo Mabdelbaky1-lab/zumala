@@ -3,6 +3,7 @@
 //   node test/browser/more.mjs
 import assert from 'node:assert/strict'
 import { TEXTS } from '../../src/app/texts.ts'
+import { FILE_NAMES } from '../../src/lib/index.ts'
 import { onStage } from './stage.mjs'
 
 /**
@@ -118,5 +119,157 @@ await onStage(async ({ open }) => {
     await phone.click(slip(c.chosen(0)))
     assert.equal(await phone.play(({ store }) => store.view.place), 'list')
     await phone.close()
+
+    // ---- A photo: for one person where it lies, for everybody its frame
+    const card = await open({ lang }), inCard = name => card.control(name, 'document.querySelector("main")'), crop = T.slips.crop
+    await card.play(desk)
+    await card.play(({ store }) => { store.show({ tab: 'card' }); store.show({ part: { page: 'front', id: 'photo' } }) })
+    await card.shot(`08-photo-of-one-person-${lang}`)
+    const place = () => card.play(({ store }) => {
+      const photo = store.pictures.get(store.doc.people[1].photo), { crop } = store.pages(store.doc.people[1])[1].page.items.find(({ id }) => id === 'photo')
+      return { crop, w: photo.w, h: photo.h, zoom: photo.zoom ?? 1 }
+    })
+    await card.run(`(e => { e.focus(); e.value = 200; e.dispatchEvent(new Event('input')) })(${at('crop-zoom')})`)
+    const near = await place()
+    assert.equal(near.zoom, 2)
+    await card.run(`${at('crop-place')}.focus()`)
+    await card.key('ArrowRight')
+    assert.ok((await place()).crop.x < near.crop.x, 'the photo goes where the arrow points')
+    assert.equal(await card.run('document.activeElement.dataset.key'), 'crop-place', 'the focus stays')
+    for (const [key, times] of [['ArrowLeft', 200], ['ArrowDown', 200]]) for (let i = 0; i < times; i++) await card.run(
+      `${at('crop-place')}.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', shiftKey: true }))`)
+    const end = await place()
+    assert.ok(end.crop.x >= 0 && end.crop.y >= 0 && end.crop.x + end.crop.w <= end.w + 0.1 && end.crop.y + end.crop.h <= end.h + 0.1, 'no empty edge')
+    assert.ok(Math.abs(end.crop.x + end.crop.w - end.w) < 1 && end.crop.y < 1, 'and it goes as far as the photo goes')
+    const [x, y] = await card.run(`(({ x, y, width }) => [x + width / 2, y + width / 2])(${at('crop-place')}.getBoundingClientRect())`)
+    const mouse = (type, x, y) => card.tell('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 })
+    await mouse('mousePressed', x, y)
+    for (const by of [10, 20, 40]) await mouse('mouseMoved', x + by, y)
+    await mouse('mouseReleased', x + 40, y)
+    const pulled = (await place()).crop.x, onScreen = await card.run(`${at('crop-place')}.clientWidth`)
+    assert.ok(Math.abs((end.crop.x - pulled) / end.crop.w - 40 / (onScreen * 226 / 330)) < 0.01, 'the photo stays under the finger')
+    await mouse('mouseMoved', x + 80, y)
+    assert.equal((await place()).crop.x, pulled, 'and stops when it is let go')
+    assert.deepEqual(await card.play(({ store }) => [...store.pictures].filter(([, { zoom, middle }]) => zoom || middle).length), 1, 'only one person')
+    assert.equal(await card.run(`${at('crop-width')}.value`), lang === 'ar' ? '43.5 مم' : '43.5 mm')
+    await card.click(at('crop-width--1'))
+    assert.match(await card.run(`${at('crop-width')}.value`), /^43 /)
+    await card.click(inCard(crop.shapes.circle))
+    await card.shot(`47-corners-of-a-photo-${lang}`)
+    assert.ok(await card.run(`!!${at('crop-top')} && !!${at('crop-side')}`), 'a photo that stands free can be moved')
+    await write(card, 'crop-top', '٦')
+    assert.match(await card.run(`${at('crop-top')}.value`), /^6 /, 'digits of an Arabic keyboard')
+    await write(card, 'crop-top', '-')
+    assert.match(await card.run(`${at('crop-top')}.value`), /^6 /, 'what is no number is gone')
+    await card.click(inCard(crop.shapes.square))
+    await card.click(at('crop-hide'))
+    assert.deepEqual(await card.play(({ store }) => [store.view.slip, store.pages(store.doc.people[1])[1].page.items.some(({ id }) => id === 'photo')]), ['card', false])
+    await card.play(({ store }) => { store.undo(); store.show({ person: 'p7' }); store.show({ part: { page: 'front', id: 'photo' } }) })
+    await card.run(at('crop-new')) // Rowena has no photo yet
+    assert.equal(await card.run(`${at('crop-new')}.innerText`), crop.add)
+    assert.ok(!(await card.run(`!!${at('crop-place')}`)))
+    await card.close()
+
+    // ---- A picture in the signature is only there when everybody can find it
+    const mail = await open({ lang }), inMail = name => mail.control(name, 'document.querySelector("main")'), s = T.slips.signature
+    await mail.play(desk)
+    await mail.play(({ store }) => store.show({ tab: 'signature' }))
+    const copied = () => mail.play(async ({ store }) => {
+      const { isWebFolder, signaturesOf } = zumala.files['src/lib/index.ts'], { office, people } = store.doc
+      return (await signaturesOf(store.job(), isWebFolder(office.pictureFolder) ? 'web' : 'none')).of(people[1]).html
+    })
+    await mail.click(inMail(s.pictures.logo))
+    assert.doesNotMatch(await copied(), /<img/)
+    for (const no of ['http://example.com/mail/', 'our web site']) {
+      await write(mail, 'signature-folder', no)
+      assert.equal(await mail.run(`${at('signature-folder')}.getAttribute('aria-invalid')`), 'true', no)
+      assert.ok((await mail.run(`document.querySelector('#m-folder').innerText`)).includes(s.folderWrong))
+      assert.doesNotMatch(await copied(), /<img/)
+    }
+    await mail.shot(`signature-refused-${lang}`)
+    await write(mail, 'signature-folder', 'https://example.com/mail/')
+    await mail.shot(`42-signature-with-a-picture-${lang}`)
+    const addresses = [...(await copied()).matchAll(/src="https:\/\/example\.com\/mail\/([^"]+)"/g)].map(([, name]) => name)
+    assert.equal(addresses.length, 1)
+    await mail.click(inMail(s.folderSave))
+    const zip = await mail.file()
+    assert.equal(zip.name, `${FILE_NAMES[lang].pictures}.zip`)
+    for (const name of addresses) assert.ok(Buffer.from(zip.data).includes(name), `${name} is in the file`)
+    await mail.play(({ store }) => store.change({ settings: { ...store.doc.settings, signature: { look: 'axis' } } }))
+    assert.match(await copied(), /<img/, 'another style keeps the choice')
+    await mail.click(inMail(s.pictures.photo))
+    await mail.click(inMail(crop.shapes.circle))
+    await mail.shot(`signature-photo-${lang}`)
+    await mail.click(inMail(s.pictures.none))
+    assert.doesNotMatch(await copied(), /<img/)
+
+    // ---- The five days as a file for the calendar
+    await mail.play(({ more }) => more.calendar())
+    const calendar = await mail.file(), lines = new TextDecoder().decode(calendar.data).replace(/\r\n /g, '').split('\r\n')
+    assert.equal(calendar.name, `${T.slips.greeting.calendarFile}.ics`)
+    const of = name => lines.filter(line => line.startsWith(name)).map(line => line.slice(name.length))
+    assert.deepEqual(of('DTSTART;VALUE=DATE:'), ['20270208', '20270222', '20270309', '20270516', '20270923'])
+    assert.deepEqual(of('SUMMARY:'), ['ramadan', 'founding', 'fitr', 'adha', 'national'].map(day => T.slips.greeting.occasions[day]))
+    assert.deepEqual(of('TRIGGER:'), Array(5).fill('-P7D'))
+    await mail.close()
+  }
+
+  // ---- The letters: any name becomes a band
+  for (const lang of ['ar', 'en']) {
+    const T = TEXTS[lang], l = T.sheets.letters
+    const page = await open({ lang })
+    await page.play(({ more }) => more.letters())
+    await page.shot(`11-the-letters-${lang}`)
+    const woven = () => page.run(`[...document.querySelectorAll('.m-woven')].map(e => e.dataset.letter).join('')`)
+    assert.equal(await woven(), 'ادرقلهوى')
+    await page.type('نورة') // the name of the chosen person is selected, so nobody has to delete it
+    assert.equal(await woven(), 'رنوة')
+    await page.click(page.control(l.save))
+    const band = await page.file(), size = new DataView(band.data.buffer, band.data.byteOffset + 16, 8)
+    assert.deepEqual([band.name, size.getUint32(0), size.getUint32(4)], ['نورة.png', 2400, 300])
+
+    // The link to this band opens it for a friend, over the list that is there, and goes away with the window
+    await page.run(`addEventListener('copy', event => { copied = event.clipboardData.getData('text/plain') })`)
+    await page.click(page.control(l.link))
+    const link = await page.run('copied')
+    assert.match(link, new RegExp(`/\\?lang=${lang}#letters=%D9%86%D9%88%D8%B1%D8%A9$`))
+    await page.shot(`letters-copied-${lang}`)
+    await page.click(page.control(l.poster('A3')))
+    const poster = await page.file(), pdf = new TextDecoder('latin1').decode(poster.data)
+    assert.equal(poster.name, `${FILE_NAMES[lang].poster}.pdf`)
+    assert.deepEqual(pdf.match(/MediaBox ?\[[^\]]*\]/g).map(box => box.match(/[\d.]+/g).slice(2).map(n => Math.round(n / 72 * 25.4))), [[297, 420]])
+    await page.key('Escape')
+    assert.deepEqual(await page.play(({ store }) => [store.view.sheet ?? '', document.querySelectorAll('dialog').length, location.hash]), ['', 0, ''])
+
+    const friend = await open({ lang, at: link.slice(link.indexOf('?')), w: 390, h: 844, mobile: true })
+    await friend.until(`document.querySelector('.m-letters')`)
+    assert.equal(await friend.run(`${at('letters-name')}.value`), 'نورة')
+    await friend.shot(`30-phone-letters-${lang}`)
+    await friend.run(`document.querySelector('.m-team').scrollIntoView()`)
+    await friend.shot(`30-phone-letters-end-${lang}`)
+    assert.ok(await friend.run(`(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)(document.querySelector('dialog'))`), 'nothing sticks out')
+    await friend.click(friend.control(T.sheets.privacy.close))
+    assert.deepEqual(await friend.play(({ store }) => [store.doc.people.length, location.hash, location.search]), [30, '', `?lang=${lang}`])
+    await friend.run(`location.hash = '#letters'`) // also while the page is open
+    await friend.until(`document.querySelector('.m-letters')`)
+    assert.equal(await friend.run(`${at('letters-name')}.value`), 'هدى الوراق')
+    await friend.run(`location.hash = '#letters=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E%E2%80%AE'`)
+    await friend.until(`${at('letters-name')}.value.startsWith('<')`)
+    assert.deepEqual(await friend.run(`[${at('letters-name')}.value, document.querySelectorAll('.m-letters img').length]`), ['<img src=x onerror=alert(1)>', 0])
+    await friend.close()
   }
 })
+
+// What is switched off is not there, whoever asks for it
+await onStage(async ({ open }) => {
+  const page = await open({ at: '#letters' })
+  await page.play(desk)
+  assert.deepEqual(await page.play(({ store, more, h }) => {
+    more.letters()
+    more.calendar()
+    const place = h('div')
+    more.certificateSlip(place)
+    more.signaturePicture(place)
+    return [document.querySelectorAll('dialog').length, store.view.sheet ?? '', place.childNodes.length]
+  }), [0, '', 0])
+}, { without: ['certificate', 'letters', 'signaturePicture', 'calendar'] })
