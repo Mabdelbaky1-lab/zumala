@@ -42,6 +42,8 @@ test('a number is shown in one spelling, and what is no number as it was typed',
   assert.equal(show('0522000967', { home: 'AE' }), '+971 52 200 0967')
 })
 
+const NAMES = { ar: 'nameAr', en: 'nameEn' } as const
+
 test('for every mistake the words of the design, the circle where it is certain, and both for a screen reader', () => {
   for (const mistake of [...MISTAKES, EXAMPLE]) {
     const { people, problems } = spoilt(mistake), person = people.find(({ id }) => id === mistake.person)!
@@ -49,7 +51,9 @@ test('for every mistake the words of the design, the circle where it is certain,
       const { note, cells, spoken } = row(person, lang, problems)
       const circles = cells.filter(({ circle }) => circle).map(({ field }) => field)
       assert.deepEqual([plain(note!.text), note!.sure], [mistake.note[i], !mistake.isQuestion], mistake.code)
-      assert.deepEqual(circles, mistake.isQuestion ? [] : [mistake.field], mistake.code)
+      // A name that is too long is one mistake in both languages. In the design the circle goes around the one that stands first.
+      const at = mistake.code === 'name.long' ? NAMES[lang] : mistake.field
+      assert.deepEqual(circles, mistake.isQuestion ? [] : [at], mistake.code)
       assert.ok(plain(spoken).endsWith(`${lang === 'ar' ? '، ' : ', '}${mistake.note[i]}`), `${mistake.code}: ${spoken}`)
     }
   }

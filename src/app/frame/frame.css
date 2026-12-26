@@ -57,9 +57,11 @@
 .f-to-number { padding-inline-start: 20px }
 .f-columns > .f-to-nameAr:first-child, .f-columns > .f-to-nameEn:first-child { padding-inline-start: 20px }
 .f-rows {
-  position: relative; flex: 1; min-height: 0; padding-block-end: 80px; overflow: auto; overscroll-behavior: contain; overflow-anchor: none;
+  position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none;
   background: repeating-linear-gradient(180deg, var(--bar) 0 48px, #fff 48px 96px) local
 }
+/* So the last row can be read beside a message. */
+.f-rows::after { content: ''; display: block; height: 80px }
 [data-size=slim] .f-rows, .f-below > .f-bars { border-block-start: 1px solid var(--rule) }
 .f-row {
   position: relative; --most: 44px; height: 48px; border-block-end: 1px solid var(--rule); background: #fff; cursor: pointer
@@ -74,6 +76,7 @@
 .f-none { border: 1.5px dashed #87a897; border-radius: 3px; background: #fff }
 .f-photo > span { display: block; width: max-content }
 .f-name { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; line-height: 1.28 }
+.f-name > * { justify-self: start; max-width: 100% }
 .f-name b { font-size: 15px }
 .f-name b, .f-name b > span, .f-name small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .f-name b.ringed { max-width: calc(100% - 16px); overflow: visible }
@@ -84,11 +87,9 @@
 .f-name :lang(ar) { line-height: 1.27 }
 .f-name b:lang(ar) { font-size: 16px }
 .f-round { gap: 5px }
-.f-round b { justify-self: start }
 /* The second language ends where the next column begins. */
-.f-name + .f-name { justify-items: end; padding-inline: 8px 22px; text-align: end }
-.f-name + .f-name > * { max-width: 100% }
-.f-name + .f-name b.ringed { justify-self: end }
+.f-name + .f-name { padding-inline: 8px 22px; text-align: end }
+.f-name + .f-name > * { justify-self: end }
 .f-blank { display: inline-block; justify-self: start; padding-block: 5px; font-size: 13.5px; line-height: 1.3 }
 .f-name + .f-name .f-blank { justify-self: end; margin-inline-end: 10px }
 .f-blank small { color: inherit; font-size: inherit }
@@ -204,7 +205,7 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
 .f-table td.f-off { color: var(--ink2); text-decoration: line-through; text-decoration-thickness: 1px }
 .f-table td.f-hidden { color: var(--ink2); letter-spacing: 1px }
 .f-sure { display: block; padding: 6px 4px 0; font-size: 13px; font-weight: 600 }
-.f-kinds { min-width: 250px; max-height: min(520px, 70vh); overflow: auto }
+.f-kinds { min-width: 250px; overflow: auto }
 .f-kinds button { min-height: 32px }
 .f-kinds .f-mark { width: 18px }
 .f-kinds .f-mark .i { display: block; width: 18px; height: 18px }
@@ -230,7 +231,7 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
   display: grid; flex: 1; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); align-content: start; gap: 16px 14px; min-height: 0;
   padding: 18px 32px; overflow: auto; border-block-start: 1px solid var(--rule)
 }
-.f-photos figure { display: grid; align-content: start; gap: 5px; min-width: 0; font-size: 13px }
+.f-photos figure { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 5px; min-width: 0; font-size: 13px }
 .f-photos .f-photo, .f-photos .f-face { display: block; width: 100%; height: auto }
 .f-photos .f-face { aspect-ratio: 226 / 284; border-radius: 3px }
 .f-photos b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -242,6 +243,8 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
 .f-asked > div { display: grid; gap: 4px }
 .f-asked label { font-size: 14px; font-weight: 600 }
 .f-unread { margin-block-start: 10px }
+
+[data-paper=wide] .toast { inset-block-end: 84px } /* above the buttons */
 
 /* The desk meanwhile */
 .f-side { display: grid; grid-row: 1 / -1; min-height: 0 }
@@ -296,6 +299,7 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
   .f-name + .f-name .f-blank { margin-inline-end: 4px }
 }
 @media (max-width: 1279px) {
+  [data-paper=wide] .toast { inset-block-end: calc(78px + env(safe-area-inset-bottom)) }
   .f-brand { min-height: 56px }
   .f-brand .sign { width: 26px; height: 26px }
   .f-hello { padding-block: 2px 12px }
@@ -313,7 +317,8 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
   .f-search { height: 44px }
   .f-search input { font-size: 16px }
   .f-below { flex: none }
-  .f-rows { padding-block-end: 24px; overflow: visible; border-block-start: 1px solid var(--rule); background: none }
+  .f-rows::after { height: 24px }
+  .f-rows { overflow: visible; border-block-start: 1px solid var(--rule); background: none }
   .f-row { --most: 50px; height: 56px; scroll-margin-block: 8px calc(72px + env(safe-area-inset-bottom)) }
   .f-row[role=row] { padding-inline: 12px 14px }
   .f-row b { font-size: 16px }

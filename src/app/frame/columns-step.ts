@@ -22,6 +22,12 @@ function languageIn({ examples }: Column): 'Ar' | 'En' | undefined {
   return !texts.length || (arabic && arabic < texts.length) ? undefined : arabic ? 'Ar' : 'En'
 }
 
+/** What stands above a closed column: "Name, Arabic". A column with both languages in it is only "Name". */
+export function labelOf(column: Column): Use {
+  const kind = kindOf(column.use), language = languageIn(column)
+  return (kind === 'name' || kind === 'title' || kind === 'dept') && language ? `${kind}${language}` : column.use
+}
+
 /** The other column that is this already. Choosing it here takes it away there. */
 export function takenAt({ columns }: Reading, kind: ColumnKind, here: number): number | undefined {
   if (kind === 'skip') return undefined
@@ -88,17 +94,17 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     if (kind === 'private') return h('th', { scope: 'col' }, h('span', { class: 'f-kind f-locked' }, icon('lock'), c.kinds.private))
     const button = h('button', {
       class: `f-kind${kind === 'skip' ? ' f-off' : ''}`, 'aria-haspopup': 'listbox', 'aria-expanded': view.menu === i, 'data-key': `kind-${i}`,
-      'aria-label': `${column.heading.trim() || i + 1}: ${c.kinds[column.use]}`,
+      'aria-label': `${column.heading.trim() || i + 1}: ${c.kinds[labelOf(column)]}`,
       onclick: () => {
         view.menu = view.menu === i ? undefined : i
         act.draw()
       },
-    }, c.kinds[column.use], icon('down'))
+    }, c.kinds[labelOf(column)], icon('down'))
     return h('th', { scope: 'col' }, button, column.because === 'content' && kind !== 'skip' && h('span', { class: 'f-sure' }, c.sure))
   }
-  const cells = (row: string[], tag: 'td' = 'td'): HTMLElement[] => columns.map(({ use }, i) => {
+  const cells = (row: string[]): HTMLElement[] => columns.map(({ use }, i) => {
     const text = row[i] ?? ''
-    return h(tag, { class: use === 'private' ? 'f-hidden' : use === 'skip' ? 'f-off' : '' }, use === 'private' && text ? '••••••••••' : cellText(text))
+    return h('td', { class: use === 'private' ? 'f-hidden' : use === 'skip' ? 'f-off' : '' }, use === 'private' && text ? '••••••••••' : cellText(text))
   })
 
   const told = (text: Both | string, button?: HTMLElement): HTMLElement => h('p', {}, h('span', {}, typeof text === 'string' ? text : text[lang]), button)
@@ -133,7 +139,7 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     h('div', { class: 'f-table', tabindex: 0, role: 'region', 'aria-label': c.h, 'data-key': 'column-table' }, h('table', {},
       h('thead', {},
         h('tr', {}, ...columns.map(head)),
-        firstRow > 0 && h('tr', { class: 'f-headings' }, ...cells(columns.map(({ heading }) => heading)))),
+        firstRow > 0 && h('tr', { class: 'f-headings' }, ...columns.map(({ heading, use }) => h('td', { class: use === 'skip' ? 'f-off' : '' }, cellText(heading))))),
       h('tbody', {}, ...seen.map(({ cells: row, row: at }, i) =>
         h('tr', { class: `${i % 2 ? '' : 'f-bar'}${out.has(at) ? ' f-out' : ''}` }, ...cells(row)))))),
     news.length > 0 && h('div', { class: 'f-told pad' }, ...news),

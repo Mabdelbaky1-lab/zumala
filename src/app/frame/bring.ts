@@ -164,7 +164,7 @@ export function mountBring(store: Store, act: BringActs): Bring {
         await receiveText(await navigator.clipboard.readText())
       } catch { place.querySelector<HTMLElement>('.f-catch')!.focus() } // the browser does not allow it, but the hand can paste there
     }
-    const keys = h('span', { class: 'f-keys', dir: 'ltr', 'aria-hidden': 'true' }, h('kbd', {}, isMac ? '⌘' : 'Ctrl'), h('kbd', {}, 'V'))
+    const keys = h('span', { class: 'f-keys', dir: 'ltr', 'aria-hidden': 'true' }, h('kbd', {}, isMac ? '⌘' : /Ctrl/.exec(bring.p)?.[0]), h('kbd', {}, 'V'))
     const buttons = h('span', { class: 'f-tap' },
       h('button', { class: 'button main', 'data-key': 'tap', onclick: () => void pasteNow() }, icon('paste'), bring.tap),
       h('button', { class: 'button', 'data-key': 'tap-file', onclick: () => start('file') }, icon('file'), bring.choose))
@@ -250,7 +250,11 @@ export function mountBring(store: Store, act: BringActs): Bring {
     const start = rtl ? all.right - at.right : at.left - all.left, room = all.width - menu.offsetWidth - 8
     menu.style.insetInlineStart = `${Math.max(8, Math.min(start, room))}px`
     menu.style.insetBlockStart = `${at.bottom - all.top + 6}px`
-    menu.querySelector<HTMLElement>('[aria-selected=true]')!.focus({ preventScroll: true })
+    const floor = matchMedia(ROOMY).matches ? innerHeight : document.querySelector('.f-places')!.getBoundingClientRect().top
+    menu.style.maxHeight = `${Math.max(220, floor - at.bottom - 14)}px`
+    const chosen = menu.querySelector<HTMLElement>('[aria-selected=true]')!
+    chosen.focus({ preventScroll: true })
+    menu.scrollTop = chosen.offsetTop - menu.clientHeight / 2
   }
 
   // ---- the desk meanwhile

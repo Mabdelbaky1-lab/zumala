@@ -60,11 +60,10 @@ function toFixButton(problems: readonly Problem[], next: () => void): HTMLElemen
   return h('button', { class: `f-fix${fix ? ' f-wrong' : ''}`, 'data-key': 'next', onclick: next }, counted, h('span', {}, rest))
 }
 
-const MOST = 2 // lines. When one is settled, the next one moves up.
-/** What is to say about the whole list. */
-export function wholeLines(store: Store, act: (does: Act['does'], problem: Problem) => void): HTMLElement[] {
+/** What is to say about the whole list. most: so many lines. When one is settled, the next one moves up. */
+export function wholeLines(store: Store, most: number, act: (does: Act['does'], problem: Problem) => void): HTMLElement[] {
   const { doc: { people }, view: { lang } } = store
-  return linesOf(store.problems(), people).slice(0, MOST).map(({ problem, head, text, act: first, other }) => {
+  return linesOf(store.problems(), people).slice(0, most).map(({ problem, head, text, act: first, other }) => {
     const button = (one: Act): HTMLElement => h('button', {
       class: 'button lean', 'data-key': `line-${problem.code}-${one.does}`, onclick: () => act(one.does, problem),
     }, one.does === 'again' && icon('paste'), one.does === 'photos' && icon('photo'), one.label[lang])

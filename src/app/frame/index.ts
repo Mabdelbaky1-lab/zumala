@@ -371,7 +371,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
 
   function lines(): HTMLElement[] {
     if (isTicking(store) || typed !== undefined) return []
-    return wholeLines(store, (does, problem) => {
+    return wholeLines(store, size() === 'wide' ? 2 : 1, (does, problem) => {
       const { people } = store.doc
       if (does === 'again') bring('paste')
       else if (does === 'photos') bring('photos')
