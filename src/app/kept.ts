@@ -74,8 +74,9 @@ async function write({ project, pictures }: ReturnType<Store['toSave']>, at: num
 }
 const removeList = async (): Promise<void> => ended(indexedDB.deleteDatabase(NAME), 'success')
 
-/** The other open tabs. They hear when everything is removed. */
+/** The other open tabs. They hear when everything is removed, and when a tab that went to the back has written what was new in it. */
 let channel: BroadcastChannel | undefined
+const NEWER = 'newer', REMOVED = 'removed'
 const others = (): BroadcastChannel => (channel ??= new BroadcastChannel(NAME))
 
 /**
@@ -103,7 +104,10 @@ export function keep(store: Store, at = 0): void {
   }
   const look = async (): Promise<void> => {
     if (document.hidden) {
-      if (timer) await save()
+      if (timer) {
+        await save()
+        others().postMessage(NEWER) // the tab in front may have looked before this was written
+      }
       return close() // a tab that sleeps would hold up another one that removes everything
     }
     const newer = await kept(at)
@@ -120,7 +124,7 @@ export function keep(store: Store, at = 0): void {
   store.on('pictures', changed)
   document.addEventListener('visibilitychange', look)
   window.addEventListener('focus', look) // two windows beside each other: both are visible all the time
-  others().onmessage = () => startAnew(store)
+  others().onmessage = ({ data }) => { if (data === NEWER) void look(); else void startAnew(store) }
 }
 
 /** The page as somebody finds it who was never here. No step leads back. */
@@ -132,7 +136,7 @@ async function startAnew(store: Store): Promise<void> {
 /** Removes everything from this browser and from all open tabs: the list, the pictures, the language, the files for the work offline. */
 export async function forgetAll(store: Store): Promise<void> {
   await startAnew(store) // the sample is not kept, so nothing is written again
-  others().postMessage('removed')
+  others().postMessage(REMOVED)
   const files = async (): Promise<void> => {
     for (const name of await caches.keys()) if (name.startsWith(NAME)) await caches.delete(name)
   }

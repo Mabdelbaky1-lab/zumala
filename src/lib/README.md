@@ -164,7 +164,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `dress(look, { colour, second?, version?, changes?, day?, dayColours?, usual?, texts?, hand?, plate?, only? }): Design` | One look with choices in it. `designsOf` does it for all; use this for a small preview of another look. |
 | `forPerson(design, person): Design` | The design for somebody who wants smaller letters. `pagesOf` does it by itself. |
 | `fieldsIn(designs): Field[]` | The details that these designs print. |
-| `palette(colour, second?): Palette`, `contrast(a, b): number` | 19 colours that can be read together, and the contrast of two colours (4.5 is enough for small text). |
+| `palette(colour, second?): Palette`, `contrast(a, b): number`, `mix(a, b, share): string` | 19 colours that can be read together, the contrast of two colours (4.5 is enough for small text), and a colour between two others. |
 | `occasionsFrom(day, set?): Coming[]` | All five occasions, the next one first. `set`: dates that the office put in by hand. |
 | `offeredUntil({ day, date }): Day` | The last day on which a greeting is offered to the colleagues. |
 | `today(now?): Day` | The day on the calendar at the wall of the person. |
@@ -241,7 +241,7 @@ A colour picked by hand that cannot be read where it stands becomes a little dar
 | `everyonePage(job, parts, { colour, second?, mobiles = false, ask?, until?, fonts?, shape? }): Promise<Blob>` | One HTML file for the whole office, about 0.3 MB, and more with the fonts in it. Everyone finds their name, types their own mobile number, copies the signature and saves the greeting, also with a name that is not on the list. Without photos and staff numbers. `parts`: the script and the style of that page, made by `everyoneParts()` in `tools/build.mjs`. `ask`: the e-mail address for questions. `until`: see `offeredUntil`. `shape`: the greeting that is shown first. |
 | `folderFiles(job)`, `foldersZip(job): Promise<Blob>` | A folder for each person: signature (.htm for classic Outlook, and .txt), card, greetings, certificate, contact. File by file, for a page that writes into a folder of the computer, or all in one ZIP. With one person in `job.people` it is "Download for this person only". |
 | `cardsZip(job): Promise<Blob>` | All cards as pictures in their exact size: every front, named after the person, and the back once, because it is the same for everybody. |
-| `greetingsZip(job, shape?): Promise<Blob>` | "Save all 30": the greetings, named after the people and the occasion. |
+| `greetingFiles(job, shape?)`, `greetingsZip(job, shape?): Promise<Blob>` | "Save all 30": the greetings, named after the people and the occasion, one file after the other or as one ZIP. With one person in `job.people` the first file is "Save this picture". |
 | `printPdf(job, kind: 'card' \| 'certificate' = 'card', withBleed = kind === 'card'): Promise<Blob>` | One PDF, front and back in turn. With 3 mm on every side for a print shop, without for a card printer in the office. |
 | `pagePdf(page \| pages, pictures, title, withBleed = false): Promise<Blob>` | "Save this card", "Save as PDF". |
 | `signaturesOf(job, where: 'web' \| 'beside' \| 'none'): Promise<Signatures>` | `.of(person)` gives `{ html, text, length: 'fine' \| 'long' \| 'too long' }`. From 8,000 characters it is long, above 10,000 Gmail refuses it. `where`: the pictures of the signature lie in the public folder, beside the file, or stay out. |

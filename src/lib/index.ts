@@ -29,7 +29,7 @@ export {
 } from './settings.ts'
 export { cornersOf } from './change.ts'
 export { dress, fieldsIn, forPerson } from './design.ts'
-export { contrast, palette } from './colour.ts'
+export { contrast, mix, palette } from './colour.ts'
 export { occasionsFrom, offeredUntil, today, written } from './occasions.ts'
 export { certificateWords, DAYS, greetingWords, hours } from './words.ts'
 
@@ -44,8 +44,8 @@ export { letters } from './weave.ts'
 // 5. What goes out
 export { packageName, packageZip, piecesIn, sizesOf } from './package.ts'
 export {
-  cardsZip, contactsFile, detailsFor, folderFiles, foldersZip, greetingsZip, isWebFolder, pagePdf, pagesOf, posterPages,
-  posterPdf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip,
+  cardsZip, contactsFile, detailsFor, folderFiles, foldersZip, greetingFiles, greetingsZip, isWebFolder, pagePdf, pagesOf,
+  posterPages, posterPdf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip,
 } from './handover.ts'
 export { messageFor } from './signature.ts'
 export { everyonePage } from './everyone.ts'
