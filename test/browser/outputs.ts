@@ -41,7 +41,8 @@ async function fontFiles(): Promise<Font[]> {
     .flatMap(sheet => [...sheet.cssRules])
     .filter(rule => rule instanceof CSSFontFaceRule)
     .map(({ style }) => (name: string) => style.getPropertyValue(name).trim())
-  return Promise.all(faces.filter(of => !of('font-family').includes('Ruqaa')).map(async of => ({
+  // Tahoma stands in the test page only, for machines that do not have it.
+  return Promise.all(faces.filter(of => !/Ruqaa|Tahoma/.test(of('font-family'))).map(async of => ({
     family: of('font-family').replace(/['"]/g, ''),
     weight: of('font-weight'),
     range: of('unicode-range'),

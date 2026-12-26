@@ -916,7 +916,7 @@ export const making = ({ what, done, all }: {
 /** The page that every colleague opens. */
 export const EVERYONE = {
   title: both('توقيع بريدك', 'your e-mail signature'),
-  other: both('English', 'العربية'), // the button that changes the language names the other one in its own letters
+  language: both('العربية', 'English'), // each language in its own letters: the button names the other one
   find: both('ابحث عن اسمك', 'Find your name'),
   search: both('اسمك', 'Your name'),
   tryAgain: both('جرّب كتابة أخرى، أو الحروف الأولى فقط.', 'Try another spelling, or only the first letters.'),

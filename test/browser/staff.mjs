@@ -545,6 +545,7 @@ try {
     await small.run(`document.querySelector('.steps').scrollIntoView({ behavior: 'instant' })`)
     await small.shot(`phone-own-${lang}`)
     await small.size(320, 640, 2)
+    await small.until('document.documentElement.scrollWidth === 320') // the signature follows in the next frame
     await small.shot(`phone-320-${lang}`)
     await small.close()
   }

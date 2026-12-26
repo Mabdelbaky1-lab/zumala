@@ -149,8 +149,8 @@ function show(isNew = false): void {
   root.lang = language
   root.dir = language === 'ar' ? 'rtl' : 'ltr'
   document.title = `${(language === 'ar' ? officeAr || officeEn : officeEn || officeAr)}: ${say('title')}`
-  other.textContent = say('other')
   other.lang = language === 'ar' ? 'en' : 'ar'
+  other.textContent = SAY.language[other.lang as Lang]
   other.before(...[...header.querySelectorAll('b')].sort((a, b) => Number(b.lang === language) - Number(a.lang === language)))
   footer.textContent = say('foot')
 
@@ -177,7 +177,7 @@ function show(isNew = false): void {
 }
 other.onclick = () => { language = language === 'ar' ? 'en' : 'ar'; show() }
 
-// ---- find your name
+// ---- find your name. A name stands in <bdi>, so that it keeps to the side of its column in whatever direction it is written.
 
 function names(): Inside[] {
   const rows = new Map(byName(people, language).map(person => [person, rowOf(person)])), hasField = people.length > 12
@@ -230,7 +230,7 @@ const buttonsIn = (paper: HTMLElement): HTMLButtonElement[] => [...paper.querySe
 
 function rowOf(person: Person): HTMLElement {
   const cells = bothOf(person).map(({ lang, name, title }) =>
-    h('span', { lang }, h('b', { dir: 'auto' }, name), title !== '' && h('small', { dir: 'auto' }, title)))
+    h('span', { lang }, h('b', {}, h('bdi', {}, name)), title !== '' && h('small', {}, h('bdi', {}, title))))
   const press = h('button', { type: 'button', 'data-key': person.id, onclick: () => open(person.id) }, ...cells)
   marker(press)
   return h('li', {}, press)
@@ -240,7 +240,7 @@ function rowOf(person: Person): HTMLElement {
 
 function own(mine: Mine, isNew: boolean): Inside[] {
   const { person, isListed } = mine
-  const steps = isListed && signature ? mySignature(mine) : h('div', { class: 'steps' }, isListed ? wrongLine() : fieldsFor(mine))
+  const steps = !isListed ? fieldsFor(mine) : signature ? mySignature(mine) : h('div', {}, wrongLine())
   const greeting = offered.length ? myGreeting(mine) : undefined
   // The greeting is what people do on a phone. Somebody who writes the name has to do that first.
   arrange = () => {
@@ -258,11 +258,11 @@ const wrongLine = (): Inside => h('p', { class: 'hint' }, say('wrong'), ' ', ask
 function strip(person: Person, isNew: boolean): HTMLElement {
   const [one, two] = bothOf(person), { email } = person
   const cell = (heading: HTMLElement, { lang, title }: Named) =>
-    h('div', { lang }, heading, title !== '' && h('small', { dir: 'auto' }, title))
+    h('div', { lang }, heading, title !== '' && h('small', {}, h('bdi', {}, title)))
   const row = h('div', { class: 'row' },
-    cell(h('h1', { tabindex: -1, dir: 'auto' }, one!.name), one!),
+    cell(h('h1', { tabindex: -1 }, h('bdi', {}, one!.name)), one!),
     h('span', { class: 'mail', dir: 'ltr' }, email),
-    two ? cell(h('strong', { dir: 'auto' }, two.name), two) : h('div'))
+    two ? cell(h('strong', {}, h('bdi', {}, two.name)), two) : h('div'))
   marker(row)
   return h('div', { class: isNew ? 'strip fresh' : 'strip' }, h('div', { class: 'paper', style: torn(Number(person.id), true) }, row))
 }
