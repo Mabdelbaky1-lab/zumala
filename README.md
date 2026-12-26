@@ -18,7 +18,7 @@ Mistakes are circled in red and fixed in place: a number with a digit missing, a
 
 <img src="docs/pictures/arabic-en.png" width="960" alt="A staff card, front and back, with the name in Arabic and in English.">
 
-Letters are joined, names and numbers stand in the right order, and both languages look the same size. You need not take our word for it: one command compares every line on every piece, letter by letter, with what the browser itself would set, and it has to fail when the letters are taken apart on purpose.
+Letters are joined, names and numbers stand in the right order, and both languages look the same size. You need not take our word for it: one command compares every line on every piece with what the browser itself would set, and hundreds of words letter by letter. It has to fail when the letters are taken apart on purpose.
 
 ## A greeting with each person’s name
 
