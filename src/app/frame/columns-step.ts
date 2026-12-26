@@ -1,7 +1,7 @@
 // "Is every column what it says?" The first rows of a list as a table, and above each column what we took it for.
 import {
-  hiddenRows, INCLUDE_HIDDEN, LEFT_OUT, mendedIn, takePeople, type Both, type Column, type Lang, type Person, type Reading, type Sheet, type Table,
-  type Taken, type Use,
+  hiddenRows, INCLUDE_HIDDEN, LEFT_OUT, mendedIn, takePeople, type Both, type Column, type Lang, type Person, type Reading, type Sheet,
+  type Table, type Taken, type Use,
 } from '../../lib/index.ts'
 import { arrows, escape, h, icon, ltr, words, type Inside } from '../dom.ts'
 import { apart, sharing } from './two-in-one.ts'
@@ -13,7 +13,7 @@ export const KINDS = [
 export type ColumnKind = typeof KINDS[number]
 /** These can stand there twice, once in each language. */
 const IN_BOTH: readonly ColumnKind[] = ['name', 'title', 'dept', 'first', 'father', 'grandfather', 'family']
-const ARABIC = /[\u0600-\u06ff]/
+const ARABIC = /(?=\p{L})\p{Script=Arabic}/u // its letters. ٠١٢ is a number, and that is read from the left
 
 export const kindOf = (use: Use): ColumnKind | 'private' => use.replace(/(Ar|En)$/, '') as ColumnKind | 'private'
 
@@ -23,7 +23,9 @@ function languageIn({ examples }: Column): Lang | undefined {
   return !texts.length || (arabic && arabic < texts.length) ? undefined : arabic ? 'ar' : 'en'
 }
 
-const IN_ONE = { name: { ar: 'nameAr', en: 'nameEn' }, title: { ar: 'titleAr', en: 'titleEn' }, dept: { ar: 'deptAr', en: 'deptEn' } } as const
+const IN_ONE = {
+  name: { ar: 'nameAr', en: 'nameEn' }, title: { ar: 'titleAr', en: 'titleEn' }, dept: { ar: 'deptAr', en: 'deptEn' },
+} as const
 /** "Name" becomes "Name, Arabic" when all of its cells are Arabic. */
 function exact(kind: Use, language: Lang | undefined): Use {
   return language && (kind === 'name' || kind === 'title' || kind === 'dept') ? IN_ONE[kind][language] : kind
@@ -102,7 +104,8 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     const kind = kindOf(column.use)
     if (kind === 'private') return h('th', { scope: 'col' }, h('span', { class: 'f-kind f-locked' }, icon('lock'), c.kinds.private))
     const button = h('button', {
-      class: `f-kind${kind === 'skip' ? ' f-off' : ''}`, 'aria-haspopup': 'listbox', 'aria-expanded': view.menu === i, 'data-key': `kind-${i}`,
+      class: `f-kind${kind === 'skip' ? ' f-off' : ''}`, 'data-key': `kind-${i}`,
+      'aria-haspopup': 'listbox', 'aria-expanded': view.menu === i,
       'aria-label': `${column.heading.trim() || i + 1}: ${c.kinds[labelOf(column)]}`,
       onclick: () => {
         view.menu = view.menu === i ? undefined : i
@@ -113,16 +116,19 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
   }
   const cells = (row: string[]): HTMLElement[] => columns.map(({ use }, i) => {
     const text = row[i] ?? ''
-    return h('td', { class: use === 'private' ? 'f-hidden' : use === 'skip' ? 'f-off' : '' }, use === 'private' && text ? '••••••••••' : cellText(text))
+    if (use === 'private') return h('td', { class: 'f-hidden' }, text && '••••••••••') // the page does not even hold it
+    return h('td', { class: use === 'skip' ? 'f-off' : '' }, cellText(text))
   })
 
-  const told = (text: Both | string, button?: HTMLElement): HTMLElement => h('p', {}, h('span', {}, typeof text === 'string' ? text : text[lang]), button)
+  const told = (text: Both | string, button?: HTMLElement): HTMLElement =>
+    h('p', {}, h('span', {}, typeof text === 'string' ? text : text[lang]), button)
   const link = (key: string, text: string, onclick: () => void, given = {}): HTMLElement =>
     h('button', { class: 'link', 'data-key': `column-${key}`, onclick, ...given }, text)
   const double = sharing(people)
   const news = [
     double.length > 0 && told(c.double(double.length), link('apart', c.apart, act.apart)),
-    double.length > 0 && h('ul', {}, ...double.slice(0, 3).map(person => h('li', { class: 'f-double' }, cellText(person.nameAr ?? person.nameEn ?? '')))),
+    double.length > 0 && h('ul', {}, ...double.slice(0, 3).map(({ nameAr, nameEn = '' }) =>
+      h('li', { class: 'f-double' }, cellText(nameAr ?? nameEn)))),
     table.hiddenRows > 0 && told(hiddenRows(table.hiddenRows), link('hidden', INCLUDE_HIDDEN[lang], act.includeHidden)),
     leftOut.length > 0 && told(c.left(leftOut.length), link('left', c.show, () => {
       view.leftOut = !view.leftOut
@@ -130,7 +136,10 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     }, { 'aria-expanded': Boolean(view.leftOut) })),
     leftOut.length > 0 && view.leftOut && h('ul', {}, ...leftOut.map(({ row, why }) => {
       const texts = [...new Set((table.rows[row - 1] ?? []).filter((text, i) => text.trim() && columns[i]?.use !== 'private'))]
-      return h('li', {}, h('b', {}, ltr(String(row))), h('span', {}, ...texts.slice(0, 4).flatMap(text => [cellText(text), ' '])), h('small', {}, LEFT_OUT[why][lang]))
+      return h('li', {},
+        h('b', {}, ltr(String(row))),
+        h('span', {}, ...texts.slice(0, 4).flatMap(text => [cellText(text), ' '])),
+        h('small', {}, LEFT_OUT[why][lang]))
     })),
     table.mended > 0 && told(mendedIn(table.mended)),
   ].filter(one => one !== false)
@@ -139,7 +148,10 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     type: 'checkbox', checked: firstRow >= headingRow, 'data-key': 'column-heading',
     onchange: event => {
       const { checked } = event.target as HTMLInputElement, names = checked ? table.rows[headingRow - 1] : undefined
-      act.change({ firstRow: checked ? headingRow : headingRow - 1, columns: columns.map((column, i) => ({ ...column, heading: names?.[i] ?? '' })) })
+      act.change({
+        firstRow: checked ? headingRow : headingRow - 1,
+        columns: columns.map((column, i) => ({ ...column, heading: names?.[i] ?? '' })),
+      })
     },
   })
   const count = columns.length
@@ -147,14 +159,17 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     h('div', { class: 'f-intro pad' },
       h('h2', { tabindex: -1 }, c.h),
       h('p', {}, file ? c.p(`\u2068${file}\u2069`, people.length, count) : c.pasted(people.length, count)),
-      openSheets.length > 1 && file && h('label', { class: 'f-sheet' }, h('span', {}, `${c.sheets(`\u2068${file}\u2069`)} ${c.sheet}`), h('select', {
-        class: 'input', 'data-key': 'column-sheet', value: String(sheets.indexOf(coming.sheet)),
-        onchange: event => act.sheet(sheets[Number((event.target as HTMLSelectElement).value)]!),
-      }, ...openSheets.map(sheet => h('option', { value: sheets.indexOf(sheet) }, sheet.name))))),
+      openSheets.length > 1 && file && h('label', { class: 'f-sheet' },
+        h('span', {}, `${c.sheets(`\u2068${file}\u2069`)} ${c.sheet}`),
+        h('select', {
+          class: 'input', 'data-key': 'column-sheet', value: String(sheets.indexOf(coming.sheet)),
+          onchange: event => act.sheet(sheets[Number((event.target as HTMLSelectElement).value)]!),
+        }, ...openSheets.map(sheet => h('option', { value: sheets.indexOf(sheet) }, sheet.name))))),
     h('div', { class: 'f-table', tabindex: 0, role: 'region', 'aria-label': c.h, 'data-key': 'column-table' }, h('table', {},
       h('thead', {},
         h('tr', {}, ...columns.map(head)),
-        firstRow > 0 && h('tr', { class: 'f-headings' }, ...columns.map(({ heading, use }) => h('td', { class: use === 'skip' ? 'f-off' : '' }, cellText(heading))))),
+        firstRow > 0 && h('tr', { class: 'f-headings' }, ...columns.map(({ heading, use }) =>
+          h('td', { class: use === 'skip' ? 'f-off' : '' }, cellText(heading))))),
       h('tbody', {}, ...seen.map(({ cells: row, row: at }, i) =>
         h('tr', { class: `${i % 2 ? '' : 'f-bar'}${out.has(at) ? ' f-out' : ''}` }, ...cells(row)))))),
     news.length > 0 && h('div', { class: 'f-told pad' }, ...news),
@@ -170,7 +185,8 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
 export function kindMenu(reading: Reading, here: number, act: { choose(kind: ColumnKind): void; close(): void }): HTMLElement {
   const { columns: c } = words(), now = kindOf(reading.columns[here]!.use)
   const options = KINDS.map(kind => h('button', {
-    role: 'option', tabindex: kind === now ? 0 : -1, 'aria-selected': kind === now, class: kind === now ? 'on' : '', 'data-key': `as-${kind}`,
+    role: 'option', 'data-key': `as-${kind}`, class: kind === now ? 'on' : '',
+    tabindex: kind === now ? 0 : -1, 'aria-selected': kind === now,
     onclick: () => act.choose(kind),
   }, h('span', { class: 'f-mark' }, kind === now && icon('tick')), h('span', {}, c.kinds[kind]),
   takenAt(reading, kind, here) !== undefined && kind !== now && h('small', {}, c.elsewhere)))

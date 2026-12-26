@@ -1,7 +1,7 @@
 // The paper above the list: the name of the page, its promise with the two buttons, and the head of the list.
 import { countOf, linesOf, type Act, type Problem } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
-import { circle, h, icon, sign, words } from '../dom.ts'
+import { circle, h, icon, sign, words, type IconName } from '../dom.ts'
 import { CODE } from '../links.ts'
 
 /** title: the name is the heading of the page as long as the promise does not stand there. */
@@ -19,7 +19,8 @@ export function brand(store: Store, title: boolean, openMenu: (button: HTMLEleme
 }
 
 /** Where the code is. A visitor sees it without opening anything, and it is quieter than everything around it. */
-export const source = (): HTMLElement => h('a', { class: 'f-source', href: CODE, target: '_blank', rel: 'noopener', 'data-key': 'source' }, words().source)
+export const source = (): HTMLElement =>
+  h('a', { class: 'f-source', href: CODE, target: '_blank', rel: 'noopener', 'data-key': 'source' }, words().source)
 
 export type PromiseActs = { paste(): void; open(): void; how(button: HTMLElement): void }
 export function promise(act: PromiseActs): HTMLElement {
@@ -42,12 +43,14 @@ export type HeadActs = { next(): void; add(): void; find(): void }
 export function headOf(store: Store, small: boolean, canAdd: boolean, act: HeadActs): HTMLElement {
   const t = words(), { doc: { people, office, sample }, view: { lang } } = store
   const name = (lang === 'ar' ? office.officeAr || office.officeEn : office.officeEn || office.officeAr) || t.listName
+  const button = (key: 'add' | 'find', image: IconName, act: () => void): HTMLElement =>
+    h('button', { class: 'quiet', 'aria-label': t[key], title: t[key], 'data-key': key, onclick: act }, icon(image))
   return h('div', { class: 'f-head pad' },
     h('h2', {}, h('span', {}, name)),
     !small && people.length > 0 && h('span', { class: 'f-count' }, sample ? t.sample(people.length) : t.people(people.length)),
     people.length > 0 && toFixButton(store.problems(), act.next),
-    canAdd && people.length > 0 && h('button', { class: 'quiet', 'aria-label': t.add, title: t.add, 'data-key': 'add', onclick: act.add }, icon('plus')),
-    people.length > 0 && h('button', { class: 'quiet', 'aria-label': t.find, title: t.find, 'data-key': 'find', onclick: act.find }, icon('find')))
+    canAdd && people.length > 0 && button('add', 'plus', act.add),
+    people.length > 0 && button('find', 'find', act.find))
 }
 
 function toFixButton(problems: readonly Problem[], next: () => void): HTMLElement {

@@ -5,13 +5,15 @@ import { h, icon, words } from '../dom.ts'
 /** file: nothing when the list was pasted. */
 export type Trouble = { why: ListTrouble; file?: string }
 /** Any other mistake than ours means that the file is damaged. */
-export const troubleOf = (error: unknown, file?: string): Trouble => ({ why: error instanceof ListError ? error.trouble : 'broken', ...(file && { file }) })
+export const troubleOf = (error: unknown, file?: string): Trouble =>
+  ({ why: error instanceof ListError ? error.trouble : 'broken', ...(file && { file }) })
 
 /** For these it helps to open the file in Excel, or to copy the cells there. The others say themselves what helps. */
 const TWO_WAYS: readonly ListTrouble[] = ['old-excel', 'broken', 'not-a-list']
 
 export function troubleBox({ why, file }: Trouble, act: { paste(): void; choose(): void; close(): void }): HTMLElement {
-  const t = words(), { unreadable: u } = t, lang = t.dir === 'rtl' ? 'ar' : 'en', { label, reason } = TROUBLE[why](`\u2068${file ?? ''}\u2069`)
+  const t = words(), { unreadable: u } = t, lang = t.dir === 'rtl' ? 'ar' : 'en'
+  const { label, reason } = TROUBLE[why](`\u2068${file ?? ''}\u2069`)
   return h('div', { class: 'f-note f-trouble', role: 'alert' },
     h('button', { class: 'quiet f-x', 'aria-label': t.sheets.privacy.close, 'data-key': 'trouble-close', onclick: act.close }, icon('x')),
     h('h1', { tabindex: -1 }, file ? u.h : u.pasted),

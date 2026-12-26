@@ -69,7 +69,8 @@ function wide(row: Row, person: Person, { lang, columns, pictures }: Look): HTML
     const given = { class: `f-name${cell.circle && !cell.empty ? ' f-round' : ''}` }
     if (cell.empty) return cellOf([blank(cell)], given)
     const below = wrongTitle?.empty ? blank(wrongTitle) : title && h('small', { lang: own, dir: dirOf(field) }, title)
-    return cellOf([ringed(h('b', { lang: own, dir: dirOf(field) }, h('span', {}, cell.text)), cell.circle, field, id), said(field) ?? below], given)
+    const first = h('b', { lang: own, dir: dirOf(field) }, h('span', {}, cell.text))
+    return cellOf([ringed(first, cell.circle, field, id), said(field) ?? below], given)
   }
   const mobile = (): HTMLElement => {
     const cell = find('mobile'), more = extra.find(({ field }) => !field.startsWith('title'))
@@ -105,8 +106,9 @@ function slim({ cells, note, tick, id }: Row, person: Person, { lang, columns, s
     if (first) return ringed(h('span', {}, h('bdi', { dir: first.dir }, phone ? first.text : briefly(first))), true, first.field, id)
     if (!phone || tick !== undefined) return undefined
     // A row of a phone has no other way to the form than this button: there is no second click and no F2.
-    if (chosen) return h('button', { class: 'quiet f-pen', 'data-does': 'edit', 'aria-label': words().edit, 'data-key': 'pen' }, icon('edit'))
-    return person[other] && !isWrong(field) && h('span', { class: 'f-other', lang: other === 'nameAr' ? 'ar' : 'en', dir: dirOf(other) }, person[other])
+    if (chosen) return h('button', { class: 'quiet f-pen', 'data-key': 'pen', 'aria-label': words().edit }, icon('edit'))
+    const second = { class: 'f-other', lang: other === 'nameAr' ? 'ar' : 'en', dir: dirOf(other) }
+    return person[other] && !isWrong(field) && h('span', second, person[other])
   }
   const shown = end()
   return [

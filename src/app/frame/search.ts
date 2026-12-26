@@ -18,7 +18,9 @@ export function searchHead(typed: string, found: number, act: SearchActs): HTMLE
   return h('div', { class: 'f-head pad' },
     h('label', { class: 'f-search' }, icon('find'), field),
     h('span', { class: 'f-count' }, found > 0 && t.search.found(found)),
-    h('button', { class: 'quiet', 'aria-label': t.search.close, title: t.search.close, 'data-key': 'search-close', onclick: act.close }, icon('x')))
+    h('button', {
+      class: 'quiet', 'aria-label': t.search.close, title: t.search.close, 'data-key': 'search-close', onclick: act.close,
+    }, icon('x')))
 }
 
 export const nobodyFound = (typed: string, act: SearchActs): HTMLElement =>

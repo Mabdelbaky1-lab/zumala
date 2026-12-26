@@ -11,7 +11,11 @@ async function coming(rows: string[][] | string): Promise<Coming> {
   return comingOf({ sheets: list.sheets, hidden: false, ...await mainSheet(list) })
 }
 const HEAD = ['No', 'الاسم', 'Name', 'Mobile', 'Notes']
-const two = [HEAD, ['0101', 'هدى الوراق', 'Huda Al-Warraq', '0522000101', 'x'], ['0102', 'ماجد الخياط', 'Majed Al-Khayyat', '0522000102', 'y']]
+const two = [
+  HEAD,
+  ['0101', 'هدى الوراق', 'Huda Al-Warraq', '0522000101', 'x'],
+  ['0102', 'ماجد الخياط', 'Majed Al-Khayyat', '0522000102', 'y'],
+]
 
 test('above a column stands its kind, with the language that its cells are in', async () => {
   const { reading } = await coming(two)

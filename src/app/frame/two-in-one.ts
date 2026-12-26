@@ -7,7 +7,8 @@ const partsOf = (text = ''): string[] => text.split(BETWEEN).filter(part => part
 
 /** The names of everybody in this cell. "هدى الوراق / Huda Al-Warraq" is one person in two languages, and "A/Rahman" is one name. */
 function namesIn(cell = ''): string[] {
-  const parts = partsOf(cell), whole = parts.every(part => /\p{L}+\s+\p{L}+/u.test(part)), oneScript = new Set(parts.map(part => ARABIC.test(part))).size === 1
+  const parts = partsOf(cell), whole = parts.every(part => /\p{L}+\s+\p{L}+/u.test(part))
+  const oneScript = new Set(parts.map(part => ARABIC.test(part))).size === 1
   return parts.length > 1 && whole && oneScript ? parts : [cell]
 }
 const howMany = ({ nameAr, nameEn }: Person): number => Math.max(namesIn(nameAr).length, namesIn(nameEn).length)

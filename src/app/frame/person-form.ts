@@ -66,7 +66,8 @@ export function personForm(draft: Omit<Person, 'id'>, store: Store, act: FormAct
     h('label', { class: 'field' }, name === 'email' ? t.person.email : FIELD_NAMES[name][lang], input,
       name === 'number' && !known && draft.number !== undefined && h('small', {}, t.person.nextFree))
 
-  const picture = h('div', { class: 'field', role: 'group', 'aria-label': FIELD_NAMES.photo[lang] }, FIELD_NAMES.photo[lang], h('div', { class: 'f-picture' },
+  const photo = FIELD_NAMES.photo[lang]
+  const picture = h('div', { class: 'field', role: 'group', 'aria-label': photo }, photo, h('div', { class: 'f-picture' },
     face({ id: '', ...draft }, pictures),
     h('button', { class: 'button lean', type: 'button', 'data-key': 'form-photo', onclick: act.choosePhoto },
       draft.photo ? t.person.replacePhoto : t.person.choosePhoto),

@@ -28,7 +28,7 @@ export function chooser(): { field: HTMLElement; choose(accept: string, many: bo
 
 /** Everything that was dropped. The entries have to be asked for at once, because the browser forgets them after the event. */
 export async function filesIn({ items, files }: DataTransfer): Promise<File[]> {
-  const loose = [...files], entries = [...items].map(item => item.webkitGetAsEntry?.()).filter(entry => entry !== null && entry !== undefined)
+  const loose = [...files], entries = [...items].flatMap(item => item.webkitGetAsEntry?.() ?? [])
   if (!entries.some(({ isDirectory }) => isDirectory)) return loose
   return (await Promise.all(entries.map(filesOf))).flat()
 }

@@ -32,7 +32,8 @@ export type Acts = {
 const ALL = 500    // rows. A longer list only has those in sight.
 const AROUND = 20  // rows more on both sides, so that nobody sees an empty place while scrolling
 
-export function mountList(store: Store, acts: Acts): { place: HTMLElement; draw(listed: Listed): void; row(id: string): HTMLElement | undefined } {
+type List = { place: HTMLElement; draw(listed: Listed): void; row(id: string): HTMLElement | undefined }
+export function mountList(store: Store, acts: Acts): List {
   let kept = new Map<string, { key: unknown[]; element: HTMLElement }>(), now: Listed | undefined, first = 0
   const height = (): number => (matchMedia(ROOMY).matches ? 48 : 56)
 
@@ -43,7 +44,7 @@ export function mountList(store: Store, acts: Acts): { place: HTMLElement; draw(
     onclick: event => {
       const id = idOf(event), target = event.target as Element
       if (!id) return
-      if (target.closest('[data-does=edit]')) acts.edit(id)
+      if (target.closest('.f-pen')) acts.edit(id)
       else if (target.closest('.f-tick')) acts.tick(id)
       else acts.choose(id)
     },
@@ -88,7 +89,8 @@ export function mountList(store: Store, acts: Acts): { place: HTMLElement; draw(
     function row(person: Person, i: number): HTMLElement {
       const { id } = person, own = about.get(id) ?? [], isChosen = id === chosen || (nobody && !i)
       const key = [
-        person, isChosen, i, size, lang, shown, ticked?.includes(id), pictures.get(person.photo ?? ''), scope.sample, scope.home, JSON.stringify(own),
+        person, isChosen, i, size, lang, shown, ticked?.includes(id), pictures.get(person.photo ?? ''),
+        scope.sample, scope.home, JSON.stringify(own),
       ]
       const old = known.get(id)
       if (old?.key.every((one, k) => one === key[k])) {

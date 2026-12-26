@@ -39,7 +39,12 @@ export async function takePhotos(files: File[], view: PhotosView, store: Store, 
   view.came += pictures.size
   view.found += found.size
   if (!found.size) return
-  store.change({ people: store.doc.people.map(person => (found.has(person.id) ? { ...person, photo: pictures.get(found.get(person.id)!)! } : person)) })
+  store.change({
+    people: store.doc.people.map(person => {
+      const photo = pictures.get(found.get(person.id) ?? '')
+      return photo ? { ...person, photo } : person
+    }),
+  })
 }
 
 /** What this browser cannot open, HEIC in most cases, by name as long as these are few. */
@@ -65,7 +70,8 @@ export function photosStep(view: PhotosView, store: Store, small: Map<string, [n
     // Only when it is needed, because 30 of these lists with 500 people each would be slow.
     const offer = (select: HTMLSelectElement): void => {
       if (select.options.length > 1) return
-      const option = (person: Person): HTMLElement => h('option', { value: person.id }, [nameOf(person, lang), person.number].filter(Boolean).join(', '))
+      const option = (person: Person): HTMLElement =>
+        h('option', { value: person.id }, [nameOf(person, lang), person.number].filter(Boolean).join(', '))
       const without = people.filter(person => !hasPhoto(person)), others = people.filter(hasPhoto).filter(({ id }) => !files.has(id))
       select.append(...without.map(option), ...(without.length && others.length ? [h('hr')] : []), ...others.map(option))
     }
@@ -105,14 +111,19 @@ export function photosStep(view: PhotosView, store: Store, small: Map<string, [n
       h('h2', { tabindex: -1 }, p.h),
       h('p', {}, phone ? p.phone : p.p),
       h('div', { class: 'f-go' },
-        h('button', { class: `button${some || asked.length ? '' : ' main'}`, disabled: Boolean(reading), 'data-key': 'photos-choose', onclick: act.choose }, icon('photo'), p.choose),
+        h('button', {
+          class: `button${some || asked.length ? '' : ' main'}`, 'data-key': 'photos-choose',
+          disabled: Boolean(reading), onclick: act.choose,
+        }, icon('photo'), p.choose),
         h('b', { role: 'status', id: 'f-photo-count' }, reading ? t.of(reading.done, reading.all) : came > 0 && p.matched(found, came))),
       ...unreadable(unread, lang)),
     h('div', { class: 'f-photos' }, ...(some || asked.length
       ? [...asked.map(whose), ...[...people].sort((a, b) => order(a) - order(b)).map(shown)]
       : [])),
     h('div', { class: 'f-steps pad' },
-      h('button', { class: `button${some ? ' main' : ''}`, disabled: Boolean(reading), 'data-key': 'photos-done', onclick: act.done }, some ? p.done : p.later),
+      h('button', {
+        class: `button${some ? ' main' : ''}`, disabled: Boolean(reading), 'data-key': 'photos-done', onclick: act.done,
+      }, some ? p.done : p.later),
       h('span', { class: 'hint' }, p.laterNote)),
   ]
 }

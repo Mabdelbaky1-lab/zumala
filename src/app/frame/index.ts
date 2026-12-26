@@ -2,11 +2,12 @@
 // below a row or a form, is known only here. Everything else comes from the store.
 import {
   accept, checkPeople, FIELDS, fieldsIn, find, nameOf, newId, nextToFix, samplePictures, shortenAll,
-  tidyAll, TROUBLE, type Field, type Person, type Problem,
+  tidyAll, TROUBLE, type Both, type Field, type Person, type Problem,
 } from '../../lib/index.ts'
 import type { MountFrame, View } from '../contract.ts'
 import { both, escape, fill, h, isTyping, note, ROOMY, words, type Inside } from '../dom.ts'
 import { paperOf, SAMPLE } from '../store.ts'
+import { TEXTS } from '../texts.ts'
 import { withFix } from './box.ts'
 import { mountBring } from './bring.ts'
 import { chooser, filesIn, PHOTOS } from './files-in.ts'
@@ -26,7 +27,10 @@ type Open =
   | { does: 'fix'; problem: Problem; last: boolean; draft: Draft } // last: no other mistake follows
   | { does: 'edit'; person: string; draft: Omit<Person, 'id'>; before: string }
   | { does: 'add'; draft: Omit<Person, 'id'> }
-const whoseIs = (open: Open): string | undefined => (open.does === 'fix' ? open.problem.person : open.does === 'edit' ? open.person : undefined)
+const whoseIs = (open: Open): string | undefined =>
+  (open.does === 'fix' ? open.problem.person : open.does === 'edit' ? open.person : undefined)
+
+const BELOW = ['phone', 'ext', 'email', 'deptAr', 'deptEn']
 
 export const mountFrame: MountFrame = (paper, store, others) => {
   let open: Open | undefined, box: { for: unknown[]; element: HTMLElement } | undefined, shown: View = store.view
@@ -75,7 +79,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     const own = store.problems().filter(({ person, field }) => person === id && FIELDS.includes(field as Field))
     return own.find(({ sure }) => sure) ?? own[0]
   }
-  const isPhoto = (one: Open | undefined): boolean => one?.does === 'fix' && one.problem.code.startsWith('photo.')
+  const isPhoto = (one: Open): one is Open & { does: 'fix' } => one.does === 'fix' && one.problem.code.startsWith('photo.')
 
   // ---- what is open in the list
 
@@ -113,7 +117,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     element?.scrollIntoView({ block: 'nearest' })
     const row = open && whoseIs(open)
     if (row) list.row(row)?.scrollIntoView({ block: 'nearest' })
-    if (control instanceof HTMLInputElement && control.type === 'text') control.setSelectionRange(control.value.length, control.value.length)
+    if (control instanceof HTMLInputElement) control.setSelectionRange(control.value.length, control.value.length) // all of them hold text
   }
 
   function walk(id: string): void {
@@ -222,17 +226,19 @@ export const mountFrame: MountFrame = (paper, store, others) => {
       return { ...rest, ...(version && { version }), ...(smaller && { smaller }) }
     })
   }
+  const says = (what: 'added' | 'removed', person: Person): Both =>
+    ({ ar: TEXTS.ar.notes[what](nameOf(person, 'ar')), en: TEXTS.en.notes[what](nameOf(person, 'en')) })
   function add({ draft }: Open & { does: 'add' }): string {
     const { people } = store.doc, id = newId(people), person = tidyForm(draft, id)
     store.change({ people: [...people, person] })
     store.show({ person: id })
-    note(both(t => t.notes.added(nameOf(person, t.dir === 'rtl' ? 'ar' : 'en'))), { label: both(t => t.notes.only), act: () => others.desk().handOut(id) })
+    note(says('added', person), { label: both(t => t.notes.only), act: () => others.desk().handOut(id) })
     return id
   }
   function remove(id: string): void {
     const { people } = store.doc, gone = people.find(person => person.id === id)!
     open = box = undefined
-    store.change({ people: people.filter(person => person !== gone) }, both(t => t.notes.removed(nameOf(gone, t.dir === 'rtl' ? 'ar' : 'en'))))
+    store.change({ people: people.filter(person => person !== gone) }, says('removed', gone))
     shut()
   }
 
@@ -272,7 +278,8 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     const waiting = open
     void filesIn(event.dataTransfer!).then(dropped => {
       const [first] = dropped
-      if (isPhoto(waiting) && dropped.length === 1 && first && isImage(first)) return readPhoto(first, name => givePhoto(waiting as Open & { does: 'fix' }, name))
+      const isOne = dropped.length === 1 && first && isImage(first)
+      if (isOne && waiting && isPhoto(waiting)) return readPhoto(first, name => givePhoto(waiting, name))
       put(undefined)
       trouble = undefined
       return bringing.receive(dropped)
@@ -288,7 +295,8 @@ export const mountFrame: MountFrame = (paper, store, others) => {
   /** The columns that somebody has something in. */
   function columns(): Field[] {
     const { people } = store.doc, { lang } = store.view, has = (field: Field): boolean => people.some(person => person[field])
-    const extra = store.problems().some(({ person, field, sure }) => person && sure && ['phone', 'ext', 'email', 'deptAr', 'deptEn'].includes(field))
+    // Below the mobile number stands what is wrong and has no column of its own.
+    const extra = store.problems().some(({ person, field, sure }) => person && sure && BELOW.includes(field))
     const names = (lang === 'ar' ? ['nameAr', 'nameEn'] as const : ['nameEn', 'nameAr'] as const).filter(has)
     return [
       ...(['number', 'photo'] as const).filter(has),
@@ -418,21 +426,25 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     const found = typed === undefined ? people : find(people, typed), shown = columns(), element = boxNow()
     const greeting: Inside = trouble
       ? troubleBox(trouble, { paste: () => bring('paste'), choose: () => bring('file'), close: closeTrouble })
-      : size() !== 'slim' && promise({ paste: () => bring('paste'), open: () => bring('file'), how: () => store.show({ sheet: 'privacy' }) })
+      : size() !== 'slim' && promise({
+        paste: () => bring('paste'), open: () => bring('file'), how: () => store.show({ sheet: 'privacy' }),
+      })
     fill(above, headNow(found), ...lines(), wide && people.length > 0 && headings(shown))
     if (people.length || open) {
       const whose = open && whoseIs(open)
-      const isNew = open?.does === 'add', nobody = typed !== undefined && !found.length && nobodyFound(typed, searchActs)
+      const isNew = open?.does === 'add', hasBox = element && !isTicking(store) && (isNew || found.some(({ id }) => id === whose))
+      const nobody = typed !== undefined && !found.length && nobodyFound(typed, searchActs)
       list.place.style.setProperty('--columns', tracks(shown))
       above.style.setProperty('--columns', tracks(shown))
       list.draw({
         people: found, columns: shown, size: size(), ticked: chosenOnes(store),
-        below: element && !isTicking(store) && (isNew || found.some(({ id }) => id === whose)) ? { ...(whose && { person: whose }), box: element } : undefined,
+        below: hasBox ? { ...(whose && { person: whose }), box: element } : undefined,
         end: nobody || (!isNew && typed === undefined && size() !== 'slim' && addRow(() => openNew())),
       })
       fill(below, list.place)
     } else fill(below, emptyList())
-    fill(paper, top, menu.view(), greeting, view.place === 'list' && !trouble && people.length > 0 && strip, above, below, h('footer', { class: 'f-foot pad' }, source()))
+    const pieces = view.place === 'list' && !trouble && people.length > 0 && strip
+    fill(paper, top, menu.view(), greeting, pieces, above, below, h('footer', { class: 'f-foot pad' }, source()))
     if (heldKey !== undefined) box?.element.querySelector<HTMLElement>(`[data-key="${heldKey}"]`)?.focus({ preventScroll: true })
     heldKey = undefined
   }
@@ -444,7 +456,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
 
   /** Every column has its width, and the names share what is left. */
   const tracks = (shown: Field[]): string =>
-    shown.map(field => ({ number: 'var(--to-number)', photo: 'var(--to-photo)', mobile: 'var(--to-mobile)' })[field as string] ?? 'minmax(0, 1fr)').join(' ')
+    shown.map(field => (field.startsWith('name') ? 'minmax(0, 1fr)' : `var(--to-${field})`)).join(' ')
 
   // ---- what others change
 

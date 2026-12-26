@@ -78,7 +78,8 @@ export function mountWindows(store: Store): { draw(): void } {
     const { privacy: p } = words().sheets, roomy = matchMedia(ROOMY).matches, isMac = /Mac/.test(navigator.platform)
     const step = ([title, how, mac]: string[], i: number): HTMLElement =>
       h('li', {}, i === 1 && !roomy && h('p', { class: 'f-on-pc' }, p.pc), h('b', {}, title), h('span', {}, isMac ? mac ?? how : how))
-    return h('div', { class: 'f-window' }, x(), h('h2', {}, p.h), h('ol', {}, ...[p.a, p.b, p.c].map(step)), h('p', { class: 'hint' }, p.kept))
+    return h('div', { class: 'f-window' }, x(),
+      h('h2', {}, p.h), h('ol', {}, ...[p.a, p.b, p.c].map(step)), h('p', { class: 'hint' }, p.kept))
   }
   function about(): HTMLElement {
     const { about: a } = words().sheets
@@ -107,7 +108,8 @@ export function mountWindows(store: Store): { draw(): void } {
 }
 
 /** Opens the menu below its button, and says how it closes. */
-export function openMenu(store: Store, others: Others, bring: Frame['bring'], changed: () => void): { toggle(button: HTMLElement): void; isOpen(): boolean; view(): Inside } {
+type Menu = { toggle(button: HTMLElement): void; isOpen(): boolean; view(): Inside }
+export function openMenu(store: Store, others: Others, bring: Frame['bring'], changed: () => void): Menu {
   let open: HTMLElement | undefined
   const close = (back = true): void => {
     if (!open) return

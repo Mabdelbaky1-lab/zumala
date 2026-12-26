@@ -19,7 +19,8 @@ const keyOf = ({ person, field, short }: Typed): string => `${person} ${field}${
  * saved: somebody has pressed "Save", so the short name that we have proposed counts too.
  */
 export function typedIn(problem: Problem, draft: Draft, { doc: { people }, view: { lang } }: Store, saved = false): Person[] | undefined {
-  const typed = boxOf(problem, people, lang, false).fields.filter(field => draft.has(keyOf(field)) || (field.short && (saved || draft.size)))
+  const typed = boxOf(problem, people, lang, false).fields
+    .filter(field => draft.has(keyOf(field)) || (field.short && (saved || draft.size)))
   const next = withFix(people, typed.map(field => ({ ...field, value: draft.get(keyOf(field)) ?? field.value })))
   return next.some((person, i) => person !== people[i]) ? next : undefined
 }

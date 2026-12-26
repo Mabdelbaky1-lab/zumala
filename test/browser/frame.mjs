@@ -201,7 +201,10 @@ await onStage(async ({ open }) => {
     await openFile(page, 'messy-64.xlsx')
     await page.until(COLUMNS)
     await page.click(at('column-use'))
-    assert.deepEqual(await page.play(({ store }) => [store.doc.people.length, store.doc.sample, store.view.slip, store.view.paper]), [64, false, 'look', 'list'])
+    assert.deepEqual(
+      await page.play(({ store: { doc, view } }) => [doc.people.length, doc.sample, view.slip, view.paper]),
+      [64, false, 'look', 'list'],
+    )
     assert.match(await text(page, '.toast'), /^Your list is in\. \d+ phone numbers were tidied\.$/)
     assert.doesNotMatch(JSON.stringify(await people(page)), /10000002\d\d/)
 
@@ -211,7 +214,9 @@ await onStage(async ({ open }) => {
       store.change({ people: store.doc.people.map((person, i) => (i === 1 ? { ...person, version: 'ar' } : person)) })
     })
     const [, hind] = await people(page)
-    await paste(page, row([['Name', 'Staff number', 'Mobile'], [hind.nameEn, hind.number, '0522000901'], ['Lina Al-Sayegh', '900', '0522000902']]))
+    await paste(page, row([
+      ['Name', 'Staff number', 'Mobile'], [hind.nameEn, hind.number, '0522000901'], ['Lina Al-Sayegh', '900', '0522000902'],
+    ]))
     await page.until(COLUMNS)
     await page.click(at('column-use'))
     const [again] = await people(page)
@@ -227,8 +232,8 @@ await onStage(async ({ open }) => {
     await openFile(page, 'filtered.xlsx')
     await page.until(COLUMNS)
     assert.equal(await text(page, '.f-told p'), `${hiddenRows(7).en} ${INCLUDE_HIDDEN.en}`)
-    const kind = `[...document.querySelectorAll('.f-kind')].findIndex(e => e.innerText.trim() === ${JSON.stringify(t.columns.kinds.titleEn)})`
-    const title = await page.run(kind)
+    const labels = await page.run(`[...document.querySelectorAll('.f-kind')].map(e => e.innerText.trim())`)
+    const title = labels.indexOf(t.columns.kinds.titleEn)
     assert.ok(title >= 0)
     await page.run(`${at(`kind-${title}`)}.focus()`)
     await page.key('Enter')
@@ -329,7 +334,8 @@ await onStage(async ({ open }) => {
     }
     await paste(page, CHAT)
     await page.until(COLUMNS)
-    assert.equal(await page.run(`[...document.querySelectorAll('.f-sure')].filter(e => e.innerText === ${JSON.stringify(t.columns.sure)}).length`), 2)
+    const asked = await page.run(`[...document.querySelectorAll('.f-sure')].map(e => e.innerText)`)
+    assert.deepEqual(asked, [t.columns.sure, t.columns.sure])
     await page.shot(`frame-office-chat-${lang}`)
     await page.close()
   }
@@ -345,9 +351,13 @@ await onStage(async ({ open }) => {
     assert.equal(await text(page, '#f-photo-count'), t.photos.matched(28, 30))
     const offered = `[...document.activeElement.options].slice(1, 3).map(e => e.innerText)`
     assert.deepEqual(await page.run(offered), ['Rowena Dizon, 0107', 'Tomas Reyes, 0128'], 'whoever has no photo comes first')
-    await page.run(`(e => { e.value = e.options[1].value; e.dispatchEvent(new Event('change', { bubbles: true })) })(document.activeElement)`)
+    await page.run(`(e => {
+      e.value = e.options[1].value
+      e.dispatchEvent(new Event('change', { bubbles: true }))
+    })(document.activeElement)`)
     assert.equal(await page.run(`document.querySelectorAll('.f-asked').length`), 1)
-    assert.equal(await page.run(`document.activeElement.options[1].innerText`), 'Tomas Reyes, 0128', 'the next question is ready, without Rowena')
+    const [next] = await page.run(offered)
+    assert.equal(next, 'Tomas Reyes, 0128', 'the next question is ready, without Rowena')
     await page.play(({ store }) => store.undo())
     assert.equal((await people(page))[6].photo, undefined)
     await page.click(at('photos-done'))
@@ -436,8 +446,9 @@ await onStage(async ({ open }) => {
     await page.close()
   }
 
-  // ---- the link to the code is seen without opening anything, and what is pressed on a phone is large enough
-  for (const [w, h] of [[1440, 900], [1280, 720], [820, 1180], [390, 844], [320, 640]]) for (const lang of ['en', 'ar']) {
+  // ---- the link to the code is seen without opening anything, and what is pressed on a phone is large enough. 720 × 450 is a small
+  // computer at 200 %.
+  for (const [w, h] of [[1440, 900], [1280, 720], [820, 1180], [720, 450], [390, 844], [320, 640]]) for (const lang of ['en', 'ar']) {
     const page = await open({ lang, w, h, mobile: w < 700 })
     const { inside, small } = await page.run(`(() => {
       const link = [...document.querySelectorAll('.f-source')].find(e => e.getClientRects().length), box = link.getBoundingClientRect()
@@ -458,12 +469,21 @@ await onStage(async ({ open }) => {
     const page = await open()
     await page.play(({ store }) => {
       const some = store.doc.people
-      store.change({ people: Array.from({ length: 700 }, (_, i) => ({ ...some[i % 30], id: `p${i + 1}`, number: String(1000 + i), mobile: `052200${String(i).padStart(4, '0')}` })) })
+      store.change({
+        people: Array.from({ length: 700 }, (_, i) => (
+          { ...some[i % 30], id: `p${i + 1}`, number: String(1000 + i), mobile: `052200${String(i).padStart(4, '0')}` }
+        )),
+      })
     })
     await page.until(`zumala.store.problems().length > 6`)
     assert.ok(await page.run(`document.querySelectorAll('.f-row').length`) < 120, 'only the rows in sight are there')
     const times = await page.run(`(async () => {
-      const longest = async act => { const from = performance.now(); act(); await new Promise(requestAnimationFrame); return Math.round(performance.now() - from) }
+      const longest = async act => {
+        const from = performance.now()
+        act()
+        await new Promise(requestAnimationFrame)
+        return Math.round(performance.now() - from)
+      }
       const rows = document.querySelector('.f-rows'), scrolls = []
       for (let i = 0; i < 20; i++) scrolls.push(await longest(() => { rows.scrollTop += 700 }))
       const walk = await longest(() => zumala.store.show({ person: 'p300' }))
@@ -477,4 +497,14 @@ await onStage(async ({ open }) => {
     await page.close()
   }
 })
+// ---- without the letters and the certificates no word leads there
+await onStage(async ({ open }) => {
+  const page = await open(), t = TEXTS.en
+  await page.click(at('menu'))
+  const menu = await text(page, '.f-menu')
+  assert.ok(menu.includes(t.menuItems.about) && !menu.includes(t.menuItems.letters), menu)
+  await page.key('Escape')
+  await page.play(({ store }) => store.show({ tab: 'certificate' }))
+  assert.equal(await page.run(`document.querySelectorAll('.f-tick').length`), 0)
+}, { without: ['letters', 'certificate'] })
 console.log('The paper and the list: everything as it should be.')

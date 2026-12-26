@@ -1,8 +1,8 @@
 // A list comes in: it is pasted, dropped or chosen, looked at column by column, and taken. Then the photos. All of it stands on the
 // paper, which is wide meanwhile, and the desk shows what becomes of it.
 import {
-  designsOf, homeOf, isProject, mainSheet, openList, openProject, openText, pagesOf, readColumns, SAMPLE_PEOPLE, takeOver, tidied, tidyCount,
-  webFrom, type List, type Office, type Person,
+  designsOf, homeOf, isProject, mainSheet, openList, openProject, openText, pagesOf, readColumns, SAMPLE_PEOPLE, takeOver, tidied,
+  tidyCount, webFrom, type List, type Office, type Person,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { both, escape, fill, h, icon, ltr, note, other, paint, ROOMY, words, type Inside } from '../dom.ts'
@@ -106,7 +106,8 @@ export function mountBring(store: Store, act: BringActs): Bring {
         change(comingOf({ ...rest, sheet, table, hidden: false, reading: readColumns(table.rows) }))
       },
       async includeHidden() {
-        const table = await coming.sheet.read(true), fresh = readColumns(table.rows), { headingRow: _, taken: __, reading: old, ...rest } = coming
+        const table = await coming.sheet.read(true), fresh = readColumns(table.rows)
+        const { headingRow: _, taken: __, reading: old, ...rest } = coming
         // What was chosen above the columns stays.
         const reading = { ...fresh, columns: fresh.columns.map((column, i) => old.columns[i] ?? column) }
         change(comingOf({ ...rest, table, hidden: true, reading }))
@@ -168,17 +169,20 @@ export function mountBring(store: Store, act: BringActs): Bring {
         await receiveText(await navigator.clipboard.readText())
       } catch { place.querySelector<HTMLElement>('.f-catch')!.focus() } // the browser does not allow it, but the hand can paste there
     }
-    const keys = h('span', { class: 'f-keys', dir: 'ltr', 'aria-hidden': 'true' }, h('kbd', {}, isMac ? '⌘' : /Ctrl/.exec(bring.p)?.[0]), h('kbd', {}, 'V'))
+    const keys = h('span', { class: 'f-keys', dir: 'ltr', 'aria-hidden': 'true' },
+      h('kbd', {}, isMac ? '⌘' : /Ctrl/.exec(bring.p)?.[0]), h('kbd', {}, 'V'))
     const buttons = h('span', { class: 'f-tap' },
       h('button', { class: 'button main', 'data-key': 'tap', onclick: () => void pasteNow() }, icon('paste'), bring.tap),
       h('button', { class: 'button', 'data-key': 'tap-file', onclick: () => start('file') }, icon('file'), bring.choose))
     const example = ({ nameAr = '', nameEn = '', titleAr, titleEn, mobile = '', number = '' }: Person): HTMLElement => {
-      const names = [other(nameEn, 'en'), other(nameAr, 'ar')]
-      return h('div', { class: 'f-ghost' },
-        ...[...(t.dir === 'rtl' ? names.reverse() : names), t.dir === 'rtl' ? titleAr : titleEn, ltr(mobile), ltr(number)].map(one => h('span', {}, one)))
+      const english = other(nameEn, 'en'), arabic = other(nameAr, 'ar')
+      const names = t.dir === 'rtl' ? [arabic, english, titleAr] : [english, arabic, titleEn]
+      return h('div', { class: 'f-ghost' }, ...[...names, ltr(mobile), ltr(number)].map(one => h('span', {}, one)))
     }
     return [
-      h('div', { class: 'f-intro pad' }, h('h2', { tabindex: -1 }, bring.h), h('p', {}, !roomy ? bring.pPhone : isMac ? bring.pMac : bring.p)),
+      h('div', { class: 'f-intro pad' },
+        h('h2', { tabindex: -1 }, bring.h),
+        h('p', {}, !roomy ? bring.pPhone : isMac ? bring.pMac : bring.p)),
       h('div', { class: 'f-bars' },
         field,
         !now.typed && h('div', { class: 'f-ghosts pad', 'aria-hidden': 'true' },
@@ -266,7 +270,8 @@ export function mountBring(store: Store, act: BringActs): Bring {
   /** The card of somebody who is not in the store yet. */
   function card(person: Person, people: Person[], label: string): HTMLElement | undefined {
     const { settings, office } = store.doc
-    const front = pagesOf(person, { ...store.job(), designs: designsOf(settings, office, people) }).find(({ design }) => design.kind === 'card')
+    const pages = pagesOf(person, { ...store.job(), designs: designsOf(settings, office, people) })
+    const front = pages.find(({ design }) => design.kind === 'card')
     if (!front) return undefined
     const canvas = paint(front.page, store.pictures, Math.round(Math.min(280, innerWidth * 0.2)), label)
     canvas.className = 'f-card'
