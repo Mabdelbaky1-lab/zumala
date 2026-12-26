@@ -97,8 +97,9 @@ const numberIn = (text: string): number =>
 
 /** A number with a button at both sides. change: what comes out when it grows by so much, or nothing when nothing would happen. */
 function stepper(
-  key: string, label: string, value: number, { unit, placeStep }: Panel, change: (by: number) => Change | undefined, act: (change: Change) => void,
+  key: string, label: string, value: number, { unit: of, placeStep }: Panel, change: (by: number) => Change | undefined, act: (change: Change) => void,
 ): HTMLElement {
+  const unit = of === 'px' ? 'px' : 'mm' // letters have their size in points, but never their place
   return numberBox(key, label, `${shown(value, unit)}\u00a0${words().slips.part.units[unit]}`,
     [change(-placeStep), change(placeStep)], act, typed => change(typed - value))
 }
@@ -155,12 +156,13 @@ function sizeOf(store: Store, person: Person, piece: Piece, panel: Panel, label:
 
 /** An Arabic line beside its English twin. The eye should see one size, and the number says how much larger that makes the Arabic letters. */
 function pair(panel: Panel, change: Change | undefined, to: (change: Change) => void): HTMLElement {
-  const t = words().slips.part, now = Math.round(panel.pair!), { scale: _, ...rest } = change ?? {}
+  const t = words().slips.part, now = Math.round(panel.pair!), { scale = 1, ...rest } = change ?? {}
+  const usual = panel.pair! / scale // at the start, and in the middle of the slider
   return group(t.pair,
     h('div', { class: 'd-slider' },
       h('input', {
-        type: 'range', min: 80, max: 150, value: now, 'data-key': 'pair', 'aria-label': t.pair, 'aria-valuetext': `${now} %`,
+        type: 'range', min: Math.round(usual * 0.7), max: Math.round(usual * 1.3), value: now, 'data-key': 'pair', 'aria-label': t.pair, 'aria-valuetext': `${now} %`,
         oninput: event => to(resized(panel, change, (panel.size * Number((event.currentTarget as HTMLInputElement).value)) / panel.pair!)),
       }), h('bdi', { dir: 'ltr' }, `${now}%`)),
-    hint(t.pairNote, ' ', change?.scale !== undefined && link('auto', t.auto, () => to(rest))))
+    hint(t.pairNote, ' ', scale !== 1 && link('auto', t.auto, () => to(rest))))
 }

@@ -14,14 +14,10 @@ export const letterOf = (t: Texts, sample: boolean): { subject: string; lines: s
 const NIGHT = '#1a1e23', ENOUGH = 6
 /** What most dark mail programs do: grounds become dark, words become light, and strong colours stay. */
 export function darkened(html: string): string {
-  const lighter = (ink: string): string => {
-    let shown = ink
-    for (let share = 0.05; contrast(shown, NIGHT) < ENOUGH && share <= 1; share += 0.05) shown = mix(ink, '#ffffff', share)
-    return shown
-  }
+  const lighter = (ink: string): string => (contrast(ink, NIGHT) < ENOUGH ? mix(ink, '#ffffff', 0.9) : ink)
   const ground = (colour: string): string => {
     const light = contrast(colour, '#000000')
-    return light > 15 ? '#3a4149' : light < 2.2 ? mix(colour, '#ffffff', 0.28) : colour
+    return light > 15 ? '#3a4149' : light < 2.2 ? mix(colour, '#ffffff', 0.72) : colour
   }
   return html
     .replace(/([^-\w])color:(#[0-9a-f]{6})/gi, (_, before: string, ink: string) => `${before}color:${lighter(ink)}`)
@@ -68,9 +64,9 @@ export function letters(store: Store, redraw: () => void): Letters {
       seen = seen.replaceAll(`${office.pictureFolder!.replace(/\/*$/, '/')}${name}`, own)
       return own
     })
-    const height = signaturePage(store, person)?.h ?? 0, title = words().pictureOf.signature(nameOf(person, store.view.lang))
-    show(light, seen, title, height)
-    show(dark, darkened(seen), title, height)
+    const page = signaturePage(store, person), title = words().pictureOf.signature(nameOf(person, store.view.lang))
+    show(light, seen, title, page)
+    show(dark, darkened(seen), title, page)
     redraw()
   }
 
@@ -115,8 +111,9 @@ export function letters(store: Store, redraw: () => void): Letters {
 }
 
 /** Puts the code of a mail into a frame. The old one stays until the new one is drawn, so nothing flickers. */
-function show(place: HTMLElement, html: string, title: string, height: number): void {
-  place.style.setProperty('--high', `${height}px`)
+function show(place: HTMLElement, html: string, title: string, { w, h: high }: Pick<Page, 'w' | 'h'> = { w: 0, h: 0 }): void {
+  place.style.setProperty('--wide', `${w}px`)
+  place.style.setProperty('--high', `${high}px`)
   const frame = h('iframe', {
     sandbox: 'allow-same-origin', title, class: 'd-coming', srcdoc: `<body style="margin:0">${html}</body>`,
     onload: () => {

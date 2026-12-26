@@ -60,7 +60,7 @@
 .d-text { margin-block: 12px 8px }
 .d-text p { max-width: 64ch; margin-block-end: 7px; font-size: 15px }
 .d-sign { position: relative; height: var(--high, 160px); overflow: hidden }
-.d-sign iframe { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 480px; height: 100%; border: 0; color-scheme: light }
+.d-sign iframe { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: var(--wide, 100%); height: 100%; border: 0; color-scheme: light }
 .d-sign .d-coming { visibility: hidden }
 .d-night .d-letter { padding-block: 24px 20px; background: #1a1e23 }
 .d-night iframe { background: #1a1e23 }
@@ -132,6 +132,7 @@
 }
 .d-slip h2 { font-size: 19px; line-height: 1.3 }
 .d-slip header .hint { margin-block-start: 4px; font-size: 14px }
+.d-slip > div:empty { display: none }
 .d-link { justify-self: start }
 .d-stack { display: grid; gap: 10px }
 .d-remark { font-size: 13.5px }

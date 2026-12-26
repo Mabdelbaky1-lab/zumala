@@ -11,8 +11,10 @@ const AROUND: Record<string, Ringed> = { photo: 'photo', name: 'name', mobile: '
 /** The mistakes of this person that this piece shows, each with its circle. Questions get none, because nobody knows yet. */
 export function ringsOn(page: Page, scale: number, problems: readonly Problem[], person: string): HTMLElement[] {
   const ids = new Set(problems.flatMap(problem => {
-    const isAbout = problem.sure && (problem.person === person || problem.others?.includes(person))
-    return (isAbout && circleOn(page, problem)) || []
+    if (!problem.sure || (problem.person !== person && !problem.others?.includes(person))) return []
+    // Where one language of a name is missing, the other one gets the circle. A band is as long as the piece, so a missing photo gets none.
+    const id = circleOn(page, problem) ?? (problem.field.startsWith('name') ? page.items.find(item => /^(name|first)/.test(item.id))?.id : undefined)
+    return id && !/^(band|strip)$/.test(id) ? [id] : []
   }))
   return [...ids].flatMap(id => {
     const frame = frameOf(page, id)
