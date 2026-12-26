@@ -58,13 +58,13 @@ A program goes the whole way in both languages: it removes the two samples, fixe
 <!-- tested -->
 | Browser | Version | System | Date | Result |
 | --- | --- | --- | --- | --- |
-| Chrome | 159 | macOS 27.3.0 | 26 December 2026 | Passed |
-| Edge |  |  |  | Not tested here |
-| Firefox |  |  |  | Not tested here |
-| Safari |  |  |  | Not tested here |
+| Chrome | 159 | macOS 27.3 | 26 December 2026 | Passed |
+| Edge | 159 | Windows Server 2025 | 26 December 2026 | Passed |
+| Firefox | 162 | Ubuntu 26.04 | 26 December 2026 | Passed |
+| Safari | 27.2 | macOS 26.7.3 | 26 December 2026 | Passed |
 <!-- /tested -->
 
-“Not tested here” means that this browser was not on the computer that wrote the table. `npm run finished` runs this and 14 more checks, among them the comparison of the Arabic, 200 long and short names in every look, names that try to be code, the whole way with the keyboard alone, and every state of the page in eight widths.
+Chrome ran on our own Mac, the other three on machines of GitHub. `npm run finished` runs this and 14 more checks, among them the comparison of the Arabic, 200 long and short names in every look, names that try to be code, the whole way with the keyboard alone, and every state of the page in eight widths.
 
 ## What is not tested yet
 

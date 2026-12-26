@@ -3,8 +3,9 @@
 //   node test/whole/browsers.mjs                 all four. This fails only when a browser that is here does not get through
 //   node test/whole/browsers.mjs firefox safari  only these, and now all of them have to be here
 import assert from 'node:assert/strict'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { release, tmpdir } from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { release, tmpdir, version as nameOfWindows } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build, write } from '../../tools/build.mjs'
@@ -15,7 +16,16 @@ import { serve } from '../../tools/serve.mjs'
 import { walk } from './walk.mjs'
 
 const quoted = JSON.stringify, wait = ms => new Promise(done => setTimeout(done, ms)), SHOTS = new URL('../../dist-shots/', import.meta.url)
-const SYSTEMS = { darwin: 'macOS', linux: 'Linux', win32: 'Windows' }
+/** The system by the name that people know it by: "macOS 27.3", "Ubuntu 26.04", "Windows Server 2025 Datacenter". */
+async function systemHere() {
+  try {
+    if (process.platform === 'darwin') return `macOS ${execFileSync('sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim()}`
+    if (process.platform === 'win32') return nameOfWindows()
+    return /^PRETTY_NAME="?([^"\n]+)/m.exec(await readFile('/etc/os-release', 'utf8'))[1]
+  } catch { return `${process.platform} ${release()}` }
+}
+/** 159 of 159.0.4402.55, and 27.2 of 27.2 */
+const shortOf = version => /^\d+(\.[1-9]\d*)?/.exec(version)?.[0] ?? version
 /** Catches the files that a page saves, because each browser puts them somewhere else. */
 const CATCH = `(() => {
   if (window.caught) return 1
@@ -96,7 +106,7 @@ try {
   await mkdir(SHOTS, { recursive: true })
   await write(await build(), inside('site'))
   for (const name of names) {
-    const date = new Date().toISOString().slice(0, 10), system = `${SYSTEMS[process.platform] ?? process.platform} ${release()}`
+    const date = new Date().toISOString().slice(0, 10), system = await systemHere()
     let browser, why = 'no driver on this computer'
     try { browser = await drive(name) } catch (error) { why = error.message.split('\n')[0] }
     if (!browser && name === 'chrome') browser = await chromeItself().catch(error => { why = error.message.split('\n')[0] })
@@ -131,7 +141,7 @@ try {
       await Promise.all(servers.map(server => server.close()))
     }
     results.push([name, result, said])
-    await keep({ what: name, version: browser.version, system, date, result })
+    await keep({ what: name, version: shortOf(browser.version), system, date, result })
   }
 } finally { await rm(folder, { recursive: true, force: true }) }
 
