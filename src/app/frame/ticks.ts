@@ -24,7 +24,7 @@ export function ticksHead(store: Store, find: () => void): HTMLElement {
   const link = (key: string, text: string, people: string[]): HTMLElement =>
     h('button', { class: 'link', 'data-key': `tick-${key}`, onclick: () => choose(store, people) }, text)
   return h('div', { class: 'f-head f-ticks pad' },
-    h('h2', { role: 'status' }, certificate.chosen(chosenOnes(store)!.length)),
+    h('h2', { role: 'status' }, certificate.brief(chosenOnes(store)!.length)),
     link('all', certificate.everyone, everyone),
     link('none', certificate.nobody, []),
     h('button', { class: 'quiet', 'aria-label': t.find, title: t.find, 'data-key': 'find', onclick: find }, icon('find')))

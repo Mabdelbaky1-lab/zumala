@@ -410,21 +410,36 @@ await onStage(async ({ open }) => {
     await page.close()
   }
 
+  // ---- how many are chosen stands in one line above the narrow list, so no row moves with the first tick
+  for (const lang of ['ar', 'en']) {
+    const page = await open({ lang, w: 1366, h: 650 })
+    await page.play(({ store }) => store.show({ tab: 'certificate' }))
+    for (const n of [0, 1, 2, 12, 30]) {
+      await page.play(({ store }, n) => {
+        const { settings, people } = store.doc, certificate = { ...settings.certificate, people: people.slice(0, n).map(({ id }) => id) }
+        store.change({ settings: { ...settings, certificate } })
+      }, n)
+      assert.deepEqual(await page.run(`(head => [head.offsetHeight, head.scrollWidth <= head.clientWidth,
+        head.children[0].scrollWidth <= head.children[0].clientWidth])(document.querySelector('.f-ticks'))`), [46, true, true], `${lang}, ${n}`)
+    }
+    await page.close()
+  }
+
   // ---- certificates: ticks with the space bar, everyone, nobody
   {
     const page = await open(), t = TEXTS.en
     await page.play(({ store }) => store.show({ tab: 'certificate' }))
-    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.chosen(0))
+    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.brief(0))
     await page.run(`${at('row-p2')}.focus()`)
     await page.key(' ')
     await page.key('ArrowDown')
     await page.key(' ')
-    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.chosen(2))
+    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.brief(2))
     assert.match(await page.run(`${at('row-p3')}.ariaLabel`), new RegExp(`${t.slips.certificate.yes}$`))
     await page.click(at('tick-all'))
-    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.chosen(30))
+    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.brief(30))
     await page.click(at('tick-none'))
-    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.chosen(0))
+    assert.equal(await text(page, '.f-head h2'), t.slips.certificate.brief(0))
     assert.equal(await page.run(`document.querySelectorAll('.f-rows .ring').length`), 0)
     await page.close()
   }

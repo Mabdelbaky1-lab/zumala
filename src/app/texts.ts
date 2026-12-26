@@ -397,6 +397,7 @@ const en = {
       kind: 'Kind',
       kinds: { thanks: 'Thanks', attended: 'Attendance', finished: 'Course finished' } satisfies Record<Certificate, string>,
       chosen: (n: number) => (n ? `${nf(n)} chosen` : 'Nobody chosen yet'),
+      brief: (n: number) => `${nf(n)} chosen`, // above the narrow list there is no room for more
       tick: 'Tick who gets one.',
       tip: 'Click a part of the certificate to change it.',
       togetherTip: 'Click a certificate to see it large.',
@@ -951,6 +952,7 @@ const ar: Texts = {
       kind: 'النوع',
       kinds: { thanks: 'شكر', attended: 'حضور', finished: 'إتمام دورة' },
       chosen: n => (n ? `اخترت ${arN(n, 'موظفًا واحدًا', 'موظفين', 'موظفين', 'موظفًا', 'موظف')}` : 'لم تختر أحدًا بعد'),
+      brief: n => (n > 1 ? `اخترت ${arN(n, '', 'موظفين', 'موظفين', 'موظفًا', 'موظف')}` : n ? 'اخترت موظفًا' : 'لم تختر أحدًا'),
       tick: 'ضع علامة أمام من يستلم شهادة.',
       tip: 'اضغط على أي جزء من الشهادة لتعديله.',
       togetherTip: 'اضغط على أي شهادة لعرضها كبيرة.',

@@ -139,6 +139,7 @@
 .d-slip h2 { font-size: 19px; line-height: 1.3 }
 .d-slip header .hint { margin-block-start: 4px; font-size: 14px }
 .d-slip > div:empty { display: none }
+.d-slip .button { max-width: 100%; padding-inline: 10px }
 .d-link { justify-self: start }
 .d-stack { display: grid; gap: 10px }
 .d-remark { font-size: 13.5px }

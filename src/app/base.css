@@ -99,6 +99,7 @@ a:hover, .link:hover { text-decoration-thickness: 2px }
 }
 .quiet:hover { background: var(--bar) }
 .desk .quiet:hover { background: var(--desk2) }
+.d-sheet .quiet:hover, .d-slip .quiet:hover { background: var(--bar) } /* white places on the desk */
 
 /* A small menu that opens beside its button. The part that opens it says where. */
 .pop {
