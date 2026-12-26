@@ -44,9 +44,9 @@ export const piecesIn = ({ page, cards, greetings, folders }: Contents): Piece[]
 
 /** "Ghaima Shades 2026-12-24" */
 export const packageName = (office: Office, language: Lang, day: Day = today()): string =>
-  fileName([(language === 'ar' ? office.officeAr || office.officeEn : office.officeEn || office.officeAr) ?? '', day]
-    .filter(Boolean)
-    .join(' '))
+  fileName([
+    (language === 'ar' ? office.officeAr || office.officeEn : office.officeEn || office.officeAr) || FILE_NAMES[language].list, day,
+  ].join(' '))
 
 type Making = { entry: Entry; folder: string; weight: number; files(job: Job): AsyncIterable<FileOut> }
 

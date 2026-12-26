@@ -268,9 +268,9 @@ export function mountBring(store: Store, act: BringActs): Bring {
   // ---- the desk meanwhile
 
   /** The card of somebody who is not in the store yet. */
-  function card(person: Person, people: Person[], label: string): HTMLElement | undefined {
-    const { settings, office } = store.doc
-    const pages = pagesOf(person, { ...store.job(), designs: designsOf(settings, office, people) })
+  function card(person: Person, people: Person[], office: Office, label: string): HTMLElement | undefined {
+    const { settings } = store.doc
+    const pages = pagesOf(person, { ...store.job(), office, designs: designsOf(settings, office, people) })
     const front = pages.find(({ design }) => design.kind === 'card')
     if (!front) return undefined
     const canvas = paint(front.page, store.pictures, Math.round(Math.min(280, innerWidth * 0.2)), label)
@@ -279,19 +279,19 @@ export function mountBring(store: Store, act: BringActs): Bring {
   }
   function drawSide(): void {
     if (!matchMedia(ROOMY).matches) return fill(side)
-    const t = words(), { people } = store.doc
+    const t = words(), { people, office, sample } = store.doc
     if (step.at === 'paste') {
       fill(side, h('div', { class: 'f-drop' }, icon('file'), h('h2', {}, t.bring.drop), h('p', {}, t.bring.types),
         h('button', { class: 'button', 'data-key': 'side-file', onclick: () => start('file') }, t.bring.choose)))
     } else if (step.at === 'columns') {
       const { taken, reading } = step.coming, [first] = taken.people
       const number = reading.columns.find(({ use, because }) => use === 'number' && because === 'content')
-      fill(side, first && h('div', { class: 'f-live' }, card(first, taken.people, t.columns.live), h('b', {}, t.columns.live),
+      fill(side, first && h('div', { class: 'f-live' }, card(first, taken.people, sample ? {} : office, t.columns.live), h('b', {}, t.columns.live),
         number?.heading.trim() && h('p', {}, t.columns.from(`\u2068${number.heading.trim()}\u2069`)),
         h('p', {}, t.columns.never)))
     } else if (step.at === 'photos') {
       const { files } = step.view, person = people.find(({ id }) => files.has(id)) ?? people.find(({ id }) => id === store.view.person)
-      fill(side, person && h('div', { class: 'f-live' }, card(person, people, t.captions.card)))
+      fill(side, person && h('div', { class: 'f-live' }, card(person, people, office, t.captions.card)))
     } else fill(side)
   }
 

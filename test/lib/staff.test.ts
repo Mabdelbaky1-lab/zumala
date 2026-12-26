@@ -340,8 +340,8 @@ test('contacts for the phone book, and names for the big download', () => {
   assert.equal(file.match(/BEGIN:VCARD/g)!.length, SAMPLE_PEOPLE.length)
   assert.ok(file.includes(contactCard(detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), 'en')))
   assert.deepEqual(
-    [packageName(SAMPLE_OFFICE, 'en', DAY), packageName(SAMPLE_OFFICE, 'ar', DAY), packageName({}, 'en', DAY)],
-    ['Ghaima Shades 2026-12-24', 'غيمة للمظلات 2026-12-24', '2026-12-24'])
+    [packageName(SAMPLE_OFFICE, 'en', DAY), packageName(SAMPLE_OFFICE, 'ar', DAY), packageName({}, 'en', DAY), packageName({}, 'ar', '')],
+    ['Ghaima Shades 2026-12-24', 'غيمة للمظلات 2026-12-24', 'Staff list 2026-12-24', 'قائمة الموظفين'])
   assert.deepEqual(
     [packageName({ officeEn: 'Ghaima Shades' }, 'ar', DAY), packageName({ officeAr: 'غيمة للمظلات' }, 'en', DAY)],
     ['Ghaima Shades 2026-12-24', 'غيمة للمظلات 2026-12-24'],
