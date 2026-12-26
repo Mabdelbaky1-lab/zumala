@@ -1,0 +1,4 @@
+# The same files on every computer: Windows would put other line ends into them.
+* text=auto eol=lf
+# These are as offices really have them, down to the last byte.
+test/files/** -text

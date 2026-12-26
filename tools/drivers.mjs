@@ -35,8 +35,9 @@ const freePort = () => new Promise((done, failed) => {
 })
 /** Where a program lies: at the place that somebody names, in the folder of GitHub, or on the path. */
 function placeOf({ driver, folder }) {
-  const folders = [folder && process.env[folder], ...(process.env.PATH ?? '').split(process.platform === 'win32' ? ';' : ':')]
-  return folders.filter(Boolean).map(one => join(one, driver)).find(existsSync)
+  const isWindows = process.platform === 'win32'
+  const folders = [folder && process.env[folder], ...(process.env.PATH ?? '').split(isWindows ? ';' : ':')]
+  return folders.filter(Boolean).map(one => join(one, isWindows ? `${driver}.exe` : driver)).find(existsSync)
 }
 
 /** Starts a browser. Gives nothing when its driver is not on this computer. driver: the program, when it lies somewhere else. */

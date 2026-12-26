@@ -35,10 +35,13 @@ jobs:
       matrix:
         include:
           - { browser: firefox, machine: ubuntu-latest }
-          - { browser: edge, machine: ubuntu-latest }
+          - { browser: edge, machine: windows-latest }
           - { browser: safari, machine: macos-latest }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash # on Windows too, where the usual one takes the two dashes away
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
