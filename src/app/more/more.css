@@ -1,0 +1,24 @@
+/* What package "more" draws into a white slip of the desk, from the top to the bottom. */
+.m-slip { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; min-width: 0 }
+.m-slip h2 { font-size: 19px; line-height: 1.3 }
+.m-lede { margin-block-start: -14px; color: var(--ink2); font-size: 14px }
+.m-slip > .link { justify-self: start }
+.m-narrow { display: none }
+
+/* The certificate */
+.m-hours { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px }
+.m-date { position: relative; display: grid }
+.m-date > span {
+  position: absolute; inset: 1.5px; display: flex; align-items: center; padding-inline: 12px; border-radius: 4px; background: #fff;
+  font-size: 15.5px; font-weight: 400; line-height: normal; pointer-events: none
+}
+.m-date > :focus + span { display: none }
+.m-date ::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+.m-styles .pic { aspect-ratio: 297 / 210 }
+.m-styles canvas { display: block }
+
+@media (max-width: 1279px) {
+  .m-slip h2 { font-size: 20px }
+  .m-narrow { display: inline-flex }
+  .m-date > span { font-size: 17px }
+}
