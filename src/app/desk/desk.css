@@ -324,7 +324,7 @@
   .d-files { padding-inline: 0 }
   .d-sheet { max-height: none; min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); margin: 0; overflow: visible; border-radius: 0; box-shadow: none }
   .d-sheet > header { flex-wrap: wrap; gap: 12px; padding: 18px 18px 14px }
-  .d-sheet h2 { font-size: 22px }
+  .d-sheet h2 { font-size: 22px; scroll-margin-block-start: 18px }
   .d-which { padding: 0 18px 12px }
   .d-which .opts { flex-direction: column }
   .d-gives { grid-template-columns: minmax(0, 1fr) }

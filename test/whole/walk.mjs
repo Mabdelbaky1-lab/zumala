@@ -27,7 +27,8 @@ export const PEOPLE = [
   ['Sara Al-Attar', 'سارة العطار', 'Reception', 'موظفة استقبال', '0522000913', 'sara@example.com', '0212'],
   ['Hamad Al-Saffar', 'حمد الصفار', 'Welder', 'لحّام', '0522000914', 'hamad@example.com', '0213'],
 ]
-const ALL = PEOPLE.length, LIST = [HEAD, ...PEOPLE].map(cells => cells.join('\t')).join('\n')
+const ALL = PEOPLE.length
+export const LIST = [HEAD, ...PEOPLE].map(cells => cells.join('\t')).join('\n')
 const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 40"><rect width="80" height="40" rx="8" fill="#7a2e4d"/>
 <circle cx="24" cy="20" r="11" fill="#e8b04a"/></svg>`
 export const COMPANY = { officeEn: 'Noor Workshop', officeAr: 'ورشة نور' }
