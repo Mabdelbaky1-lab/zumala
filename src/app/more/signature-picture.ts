@@ -20,7 +20,7 @@ export function signaturePicture(place: HTMLElement, store: Store): void {
       store.doc.settings),
   })
   fill(place, h('div', { class: 'm-slip m-picture' },
-    choice('signature-picture', s.picture, [['none', s.pictures.none], ['logo', s.pictures.logo], ['photo', s.pictures.photo]], chosen, choose),
+    choice('signature-picture', s.picture, Object.entries(s.pictures) as [Chosen, string][], chosen, choose),
     ...(chosen === 'none' ? [h('p', { class: 'hint' }, s.noPictures)] : forTheWeb(store, chosen)),
     chosen === 'photo' && choice<Corners>(
       'signature-corners', t.slips.crop.corners, Object.entries(t.slips.crop.shapes) as [Corners, string][], cornersOf(design)!,
@@ -45,7 +45,8 @@ function forTheWeb(store: Store, chosen: 'logo' | 'photo'): (HTMLElement | false
       'data-key': 'signature-folder', 'aria-invalid': wrong, 'aria-describedby': 'm-folder',
       ontext: text => store.change({ office: { ...store.doc.office, pictureFolder: text.trim() || undefined } }),
     })),
-    (wrong || !typed) && h('p', { class: 'hint', id: 'm-folder' }, wrong && h('span', { class: 'wrong' }, s.folderWrong, ' '), s.folderNone),
+    (wrong || !typed) && h('p', { class: 'hint', id: 'm-folder' },
+      wrong && h('span', { class: 'wrong' }, s.folderWrong, ' '), s.folderNone),
     fileButton('signature-pictures', s.folderSave, async () =>
       [await webPicturesZip(store.job()), fileName(FILE_NAMES[lang].pictures, '.zip')], !isThere),
     chosen === 'photo' && h('p', { class: 'hint' }, s.folderSeen),

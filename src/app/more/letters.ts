@@ -49,23 +49,26 @@ export function lettersWindow(store: Store): (opener?: HTMLElement) => void {
       picture.setAttribute('aria-hidden', 'true')
       return h('li', { 'data-letter': letter }, picture, letter)
     })
-    // On a phone the keyboard would cover the window before somebody has seen it, and who was sent a name wants to see that one.
+    // On a phone the keyboard would cover the window before somebody has seen it. And who was sent a name wants to see that one.
     const typeAtOnce = from !== null && matchMedia(ROOMY).matches
     fill(box,
-      h('button', { class: 'quiet m-close', 'aria-label': t.sheets.privacy.close, 'data-key': 'letters-close', onclick: () => shown?.close() }, icon('x')),
+      h('button', {
+        class: 'quiet m-close', 'aria-label': t.sheets.privacy.close, 'data-key': 'letters-close', onclick: () => shown?.close(),
+      }, icon('x')),
       h('h2', {}, l.h),
       h('p', {}, l.p),
       h('ul', { class: 'm-signs', lang: 'ar', dir: 'rtl' }, ...signs),
       h('div', { class: 'm-try' },
         h('label', { class: 'field' }, l.type, h('input', {
-          class: 'input big', dir: 'auto', maxlength: LONGEST, value: nameNow(), autofocus: typeAtOnce, autocomplete: 'off', spellcheck: 'false',
-          'data-key': 'letters-name',
+          class: 'input big', dir: 'auto', maxlength: LONGEST, value: nameNow(), 'data-key': 'letters-name', autofocus: typeAtOnce,
+          autocomplete: 'off', spellcheck: 'false',
           oninput: ({ target }) => { typed = readable((target as HTMLInputElement).value); weave() },
         })),
         h('div', { class: 'm-band' })),
       h('div', { class: 'm-take' },
         fileButton('letters-save', l.save, saveBand), h('p', { class: 'hint' }, l.saveP),
-        h('button', { class: 'button lean', 'data-key': 'letters-link', onclick: copyLink }, icon('copy'), l.link), h('p', { class: 'hint' }, l.linkP)),
+        h('button', { class: 'button lean', 'data-key': 'letters-link', onclick: copyLink }, icon('copy'), l.link),
+        h('p', { class: 'hint' }, l.linkP)),
       h('p', { class: 'hint m-sound' }, l.sound),
       people.length >= POSTER_FROM && h('hr'),
       people.length >= POSTER_FROM && team())

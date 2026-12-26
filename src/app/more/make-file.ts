@@ -3,7 +3,9 @@ import { save } from '../../lib/index.ts'
 import { both, h, icon, note } from '../dom.ts'
 
 /** make gives the content and the name of the file. off: there is nothing to put into it. */
-export function fileButton(key: string, label: string, make: () => Promise<[data: Blob | Uint8Array, name: string]>, off = false): HTMLElement {
+export function fileButton(
+  key: string, label: string, make: () => Promise<[data: Blob | Uint8Array, name: string]>, off = false,
+): HTMLElement {
   return h('button', {
     class: 'button lean m-file', 'data-key': key, disabled: off,
     onclick: async ({ currentTarget }) => {

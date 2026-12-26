@@ -2,8 +2,9 @@
 // both languages: with a real mouse and a real keyboard, and with the files that come out.
 //   node test/browser/more.mjs
 import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
 import { TEXTS } from '../../src/app/texts.ts'
-import { FILE_NAMES } from '../../src/lib/index.ts'
+import { FILE_NAMES, TROUBLE } from '../../src/lib/index.ts'
 import { onStage } from './stage.mjs'
 
 /**
@@ -11,7 +12,9 @@ import { onStage } from './stage.mjs'
  * one and drawn again after every change of the store.
  */
 const desk = ({ store, more, h, fill, paint }) => {
-  const slip = h('aside', { style: `width:${matchMedia('(min-width: 1280px)').matches ? '324px;overflow:hidden auto' : '100%'};flex:none;--focus:var(--ink);padding:18px 20px 22px;background:#fff;color:var(--ink)` })
+  const isWide = matchMedia('(min-width: 1280px)').matches, size = isWide ? '324px;overflow:hidden auto' : '100%'
+  const colours = '--focus:var(--ink);background:#fff;color:var(--ink)'
+  const slip = h('aside', { style: `width:${size};flex:none;padding:18px 20px 22px;${colours}` })
   const piece = h('div', { style: 'flex:1;display:grid;place-items:center' })
   const draw = () => {
     const { doc, view, pictures } = store, person = doc.people.find(({ id }) => id === view.person)
@@ -22,13 +25,14 @@ const desk = ({ store, more, h, fill, paint }) => {
     else if (view.slip === 'signature') more.signaturePicture(slip)
     else fill(slip)
   }
-  const direction = matchMedia('(min-width: 1280px)').matches ? 'row' : 'column' // on a phone the slip stands below the piece
+  const direction = isWide ? 'row' : 'column' // on a phone the slip stands below the piece
   piece.style.zoom = Math.min(1, innerWidth / 700)
   const place = h('main', { class: 'desk', style: `display:flex;flex-direction:${direction};padding:64px 0 0` }, piece, slip)
   document.querySelector('#desk').replaceWith(place)
   for (const what of ['doc', 'view', 'pictures']) store.on(what, draw)
   draw()
 }
+const MAIN = 'document.querySelector("main")'
 const at = key => `document.querySelector('[data-key="${key}"]')`
 /** Writes into a field from its beginning, in the place of what stood there. */
 async function write(page, key, text) {
@@ -39,16 +43,17 @@ async function write(page, key, text) {
 }
 /** What stands on the piece of the shown person now: the id of a part → its words. */
 const printed = (page, kind) => page.play(({ store }, kind) => {
-  const { doc, view } = store, { page } = store.pages(doc.people.find(({ id }) => id === view.person)).find(({ design }) => design.kind === kind)
+  const { doc, view } = store, person = doc.people.find(({ id }) => id === view.person)
+  const { page } = store.pages(person).find(({ design }) => design.kind === kind)
   const lines = {}
-  for (const item of page.items) if (item.kind === 'text') lines[item.id] = item.lines.map(({ text }) => text.replace(/\u00a0/g, ' ')).join(' ')
+  for (const { kind, id, lines: all } of page.items) if (kind === 'text') lines[id] = all.map(({ text }) => text).join(' ').replace(/\u00a0/g, ' ')
   return lines
 }, kind)
 const settingsOf = (page, name) => page.play(({ store }, name) => store.doc.settings[name], name)
 
 await onStage(async ({ open }) => {
   for (const lang of ['ar', 'en']) {
-    const T = TEXTS[lang], c = T.slips.certificate, page = await open({ lang }), slip = name => page.control(name, 'document.querySelector("main")')
+    const T = TEXTS[lang], c = T.slips.certificate, page = await open({ lang }), slip = name => page.control(name, MAIN)
     await page.play(desk)
 
     // ---- A certificate: what somebody types stands on it at once
@@ -121,12 +126,13 @@ await onStage(async ({ open }) => {
     await phone.close()
 
     // ---- A photo: for one person where it lies, for everybody its frame
-    const card = await open({ lang }), inCard = name => card.control(name, 'document.querySelector("main")'), crop = T.slips.crop
+    const card = await open({ lang }), inCard = name => card.control(name, MAIN), crop = T.slips.crop
     await card.play(desk)
     await card.play(({ store }) => { store.show({ tab: 'card' }); store.show({ part: { page: 'front', id: 'photo' } }) })
     await card.shot(`08-photo-of-one-person-${lang}`)
     const place = () => card.play(({ store }) => {
-      const photo = store.pictures.get(store.doc.people[1].photo), { crop } = store.pages(store.doc.people[1])[1].page.items.find(({ id }) => id === 'photo')
+      const person = store.doc.people[1], photo = store.pictures.get(person.photo)
+      const { crop } = store.pages(person)[1].page.items.find(({ id }) => id === 'photo')
       return { crop, w: photo.w, h: photo.h, zoom: photo.zoom ?? 1 }
     })
     await card.run(`(e => { e.focus(); e.value = 200; e.dispatchEvent(new Event('input')) })(${at('crop-zoom')})`)
@@ -139,7 +145,8 @@ await onStage(async ({ open }) => {
     for (const [key, times] of [['ArrowLeft', 200], ['ArrowDown', 200]]) for (let i = 0; i < times; i++) await card.run(
       `${at('crop-place')}.dispatchEvent(new KeyboardEvent('keydown', { key: '${key}', shiftKey: true }))`)
     const end = await place()
-    assert.ok(end.crop.x >= 0 && end.crop.y >= 0 && end.crop.x + end.crop.w <= end.w + 0.1 && end.crop.y + end.crop.h <= end.h + 0.1, 'no empty edge')
+    assert.ok(end.crop.x >= 0 && end.crop.y >= 0, 'no empty edge')
+    assert.ok(end.crop.x + end.crop.w <= end.w + 0.1 && end.crop.y + end.crop.h <= end.h + 0.1, 'no empty edge')
     assert.ok(Math.abs(end.crop.x + end.crop.w - end.w) < 1 && end.crop.y < 1, 'and it goes as far as the photo goes')
     const [x, y] = await card.run(`(({ x, y, width }) => [x + width / 2, y + width / 2])(${at('crop-place')}.getBoundingClientRect())`)
     const mouse = (type, x, y) => card.tell('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: 1, clickCount: 1 })
@@ -150,7 +157,8 @@ await onStage(async ({ open }) => {
     assert.ok(Math.abs((end.crop.x - pulled) / end.crop.w - 40 / (onScreen * 226 / 330)) < 0.01, 'the photo stays under the finger')
     await mouse('mouseMoved', x + 80, y)
     assert.equal((await place()).crop.x, pulled, 'and stops when it is let go')
-    assert.deepEqual(await card.play(({ store }) => [...store.pictures].filter(([, { zoom, middle }]) => zoom || middle).length), 1, 'only one person')
+    const placed = await card.play(({ store }) => [...store.pictures].filter(([, { zoom, middle }]) => zoom || middle).length)
+    assert.equal(placed, 1, 'only one person')
     assert.equal(await card.run(`${at('crop-width')}.value`), lang === 'ar' ? '43.5 مم' : '43.5 mm')
     await card.click(at('crop-width--1'))
     assert.match(await card.run(`${at('crop-width')}.value`), /^43 /)
@@ -163,15 +171,33 @@ await onStage(async ({ open }) => {
     assert.match(await card.run(`${at('crop-top')}.value`), /^6 /, 'what is no number is gone')
     await card.click(inCard(crop.shapes.square))
     await card.click(at('crop-hide'))
-    assert.deepEqual(await card.play(({ store }) => [store.view.slip, store.pages(store.doc.people[1])[1].page.items.some(({ id }) => id === 'photo')]), ['card', false])
+    assert.deepEqual(await card.play(({ store }) => {
+      const { page } = store.pages(store.doc.people[1])[1]
+      return [store.view.slip, page.items.some(({ id }) => id === 'photo')]
+    }), ['card', false])
     await card.play(({ store }) => { store.undo(); store.show({ person: 'p7' }); store.show({ part: { page: 'front', id: 'photo' } }) })
     await card.run(at('crop-new')) // Rowena has no photo yet
     assert.equal(await card.run(`${at('crop-new')}.innerText`), crop.add)
     assert.ok(!(await card.run(`!!${at('crop-place')}`)))
+    const files = new URL('../files/', import.meta.url), file = `${at('crop-new')}.nextSibling`
+    await card.choose(file, fileURLToPath(new URL('rowena.jpg', files)))
+    await card.until(at('crop-place'))
+    await card.choose(file, fileURLToPath(import.meta.url)) // no picture at all
+    await card.until(`document.querySelector('.toast')`)
+    assert.ok((await card.run(`document.querySelector('.toast').innerText`)).includes(TROUBLE.photo('more.mjs').reason[lang]))
+    assert.ok(await card.run(`!!${at('crop-place')}`), 'the photo that was there stays')
+
+    // The same slip for a greeting, where the photo is rounded and off at the start
+    await card.play(({ store }) => { store.show({ tab: 'greeting' }); store.show({ part: { page: 'square', id: 'photo' } }) })
+    await card.click(inCard(T.slips.part.hidden(1)))
+    await card.shot(`photo-on-greeting-${lang}`)
+    assert.deepEqual(await card.run(`[${at('corners-round')}.checked, ${at('crop-hide')}.innerText]`), [true, crop.hideAllGreetings])
+    await card.click(at('crop-hide'))
+    assert.deepEqual((await settingsOf(card, 'changes'))['greeting.cloth'], {}, 'as designed, so nobody is new')
     await card.close()
 
     // ---- A picture in the signature is only there when everybody can find it
-    const mail = await open({ lang }), inMail = name => mail.control(name, 'document.querySelector("main")'), s = T.slips.signature
+    const mail = await open({ lang }), inMail = name => mail.control(name, MAIN), s = T.slips.signature
     await mail.play(desk)
     await mail.play(({ store }) => store.show({ tab: 'signature' }))
     const copied = () => mail.play(async ({ store }) => {
@@ -237,9 +263,20 @@ await onStage(async ({ open }) => {
     await page.click(page.control(l.poster('A3')))
     const poster = await page.file(), pdf = new TextDecoder('latin1').decode(poster.data)
     assert.equal(poster.name, `${FILE_NAMES[lang].poster}.pdf`)
-    assert.deepEqual(pdf.match(/MediaBox ?\[[^\]]*\]/g).map(box => box.match(/[\d.]+/g).slice(2).map(n => Math.round(n / 72 * 25.4))), [[297, 420]])
+    const sheets = pdf.match(/MediaBox ?\[[^\]]*\]/g).map(box => box.match(/[\d.]+/g).slice(2).map(n => Math.round(n / 72 * 25.4)))
+    assert.deepEqual(sheets, [[297, 420]])
     await page.key('Escape')
-    assert.deepEqual(await page.play(({ store }) => [store.view.sheet ?? '', document.querySelectorAll('dialog').length, location.hash]), ['', 0, ''])
+    const left = await page.play(({ store }) => [store.view.sheet ?? '', document.querySelectorAll('dialog').length, location.hash])
+    assert.deepEqual(left, ['', 0, ''])
+
+    await page.play(({ store, more }) => {
+      const { people } = store.doc, some = n => Array.from({ length: n }, (_, i) => ({ ...people[i % 30], id: `p${i + 1}` }))
+      store.change({ people: some(64) })
+      more.letters()
+    })
+    assert.ok(await page.run(page.control(l.poster('A2')) + ' instanceof HTMLElement'))
+    await page.play(({ store }) => store.change({ people: store.doc.people.slice(0, 2) }))
+    assert.ok(!(await page.run(`!!${at('letters-poster')}`)), 'two people are no team')
 
     const friend = await open({ lang, at: link.slice(link.indexOf('?')), w: 390, h: 844, mobile: true })
     await friend.until(`document.querySelector('.m-letters')`)
@@ -247,7 +284,8 @@ await onStage(async ({ open }) => {
     await friend.shot(`30-phone-letters-${lang}`)
     await friend.run(`document.querySelector('.m-team').scrollIntoView()`)
     await friend.shot(`30-phone-letters-end-${lang}`)
-    assert.ok(await friend.run(`(({ scrollWidth, clientWidth }) => scrollWidth <= clientWidth)(document.querySelector('dialog'))`), 'nothing sticks out')
+    const [wide, room] = await friend.run(`(e => [e.scrollWidth, e.clientWidth])(document.querySelector('dialog'))`)
+    assert.ok(wide <= room, 'nothing sticks out')
     await friend.click(friend.control(T.sheets.privacy.close))
     assert.deepEqual(await friend.play(({ store }) => [store.doc.people.length, location.hash, location.search]), [30, '', `?lang=${lang}`])
     await friend.run(`location.hash = '#letters'`) // also while the page is open
@@ -255,7 +293,8 @@ await onStage(async ({ open }) => {
     assert.equal(await friend.run(`${at('letters-name')}.value`), 'هدى الوراق')
     await friend.run(`location.hash = '#letters=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E%E2%80%AE'`)
     await friend.until(`${at('letters-name')}.value.startsWith('<')`)
-    assert.deepEqual(await friend.run(`[${at('letters-name')}.value, document.querySelectorAll('.m-letters img').length]`), ['<img src=x onerror=alert(1)>', 0])
+    assert.equal(await friend.run(`${at('letters-name')}.value`), '<img src=x onerror=alert(1)>')
+    assert.equal(await friend.run(`document.querySelectorAll('.m-letters img').length`), 0)
     await friend.close()
   }
 })

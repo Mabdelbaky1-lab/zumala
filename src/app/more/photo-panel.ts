@@ -9,6 +9,7 @@ import { choice, fill, h, icon, ltr, note, words } from '../dom.ts'
 import { isShown, switchPart } from './switch-part.ts'
 
 const PHOTO = 'photo'
+const WAYS: Record<string, [x: number, y: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 type Image = Extract<Item, { kind: 'image' }>
 type Shown = { design: Design; page: Page; panel: Panel; item: Image; photo: Loaded }
 
@@ -22,11 +23,10 @@ export function photoPanel(store: Store): (place: HTMLElement, person: Person) =
       store.placePicture(person.photo!, { middle: photoMoved(photo, item, dx, dy) })
     }
     const step = (event: KeyboardEvent): void => {
-      const [x, y] = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as const)[event.key as 'ArrowUp'] ?? []
-      if (x === undefined || y === undefined) return
+      const way = WAYS[event.key], by = item.box.w * (event.shiftKey ? 0.1 : 0.01)
+      if (!way) return
       event.preventDefault()
-      const by = item.box.w * (event.shiftKey ? 0.1 : 0.01)
-      shift(x * by, y * by)
+      shift(way[0] * by, way[1] * by)
     }
     return h('div', {
       class: 'm-crop', tabindex: 0, role: 'group', 'aria-label': c.move, 'data-key': 'crop-place', onkeydown: step,
@@ -157,7 +157,8 @@ function numbers(store: Store, person: Person, { design, page, panel }: Shown): 
   /** The change, when it does anything and the photo still fits on the paper. A button that would do nothing is grey. */
   const useful = (change: Change): Change | undefined => {
     const next = designsOf(withChange(change), office, people).find(({ kind, part }) => kind === design.kind && part === design.part)!
-    const { box } = layout(forPerson(next, person), detailsFor(person, next, office), store.job().kit).items.findLast(({ id }) => id === PHOTO)!
+    const { items } = layout(forPerson(next, person), detailsFor(person, next, office), store.job().kit)
+    const { box } = items.findLast(({ id }) => id === PHOTO)!
     const old = panel.item.box, same = (['x', 'y', 'w', 'h'] as const).every(side => Math.abs(box[side] - old[side]) < 0.01)
     return !same && box.w <= page.w + 2 * page.bleed && box.h <= page.h + 2 * page.bleed ? change : undefined
   }

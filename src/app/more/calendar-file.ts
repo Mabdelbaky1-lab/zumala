@@ -4,6 +4,7 @@ import type { Store } from '../contract.ts'
 import { words } from '../dom.ts'
 
 export function saveCalendar({ doc: { settings: { greeting } }, view: { lang } }: Store): void {
-  const file = new Blob([calendarOf(occasionsFrom(today(), greeting.dates), lang)], { type: 'text/calendar' }) // so a phone knows where to open it
+  const days = calendarOf(occasionsFrom(today(), greeting.dates), lang)
+  const file = new Blob([days], { type: 'text/calendar' }) // so a phone knows where to open it
   save(file, fileName(words().slips.greeting.calendarFile, '.ics'))
 }

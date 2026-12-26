@@ -144,7 +144,7 @@ async function harmIn(page, browser, parts) {
   return { files: zip.names.length, found }
 }
 
-/** Whoever sends an address of the letters decides what stands in the window: every one of these words, as it is or written as an address. */
+/** Whoever sends an address of the letters decides what stands in the window: each of these words, as it is or written as an address. */
 async function harmByAddress(open) {
   const page = await open({ at: '#letters=Huda' }), found = [], listOf = () => page.play(({ store }) => JSON.stringify(store.doc.people))
   const field = `document.querySelector('[data-key=letters-name]')`, before = await listOf()
