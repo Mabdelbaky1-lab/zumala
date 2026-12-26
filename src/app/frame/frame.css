@@ -14,7 +14,7 @@
 .f-trust .f-source { display: none } /* on a wide screen it stands at the foot of the paper */
 .f-source { position: relative; color: var(--ink2); font-size: 13px; font-weight: 400; text-decoration-color: var(--edge) }
 .f-source:hover { color: var(--ink) }
-.f-source::after { content: ''; position: absolute; inset: -7px -5px }
+.f-source::after { content: ''; position: absolute; inset: -8px -5px }
 .f-foot { flex: none; padding-block: 5px 6px; border-block-start: 1px solid var(--rule); line-height: 1.4 }
 .f-strip:empty { display: none }
 .f-above { flex: none; min-width: 0 }
@@ -307,6 +307,7 @@ kbd {
 .f-window h2 small { margin-inline-start: 6px; color: var(--ink2); font-size: 14px; font-weight: 400 }
 .f-window ol { display: grid; gap: 10px }
 .f-window li > b { display: block }
+.f-window p > a { display: inline-block; padding-block: 7px }
 .f-about ul {
   display: grid; gap: 7px; padding-block-start: 12px; border-block-start: 1px solid var(--hair); color: var(--ink2); font-size: 14px
 }
@@ -404,7 +405,7 @@ kbd {
     width: 100%; max-height: 88vh; padding: 20px 18px calc(28px + env(safe-area-inset-bottom)); overflow: auto;
     border-radius: 14px 14px 0 0
   }
-  .f-window a { display: inline-block; padding-block: 10px }
+  .f-window p > a { padding-block: 11px }
 
   .f-places {
     position: fixed; z-index: 5; inset-block-end: 0; inset-inline: 0; display: grid; grid-template-columns: repeat(3, 1fr);

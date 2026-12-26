@@ -2,7 +2,7 @@
 import {
   copy, FILE_NAMES, messageForAll, nextOccasion, occasionsFrom, packageName, today, type Entry,
 } from '../../lib/index.ts'
-import { both, h, icon, note, words, type Inside } from '../dom.ts'
+import { both, h, icon, ltr, note, words, type Inside } from '../dom.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import type { Done } from './making.ts'
@@ -19,9 +19,10 @@ export function readySheet(
   }
   const order = occasionsFrom(today(), doc.settings.greeting.dates), at = order.findIndex(({ day }) => day === coming.day)
   const next = order[contents.greetings || contents.page || contents.folders ? (at + 1) % order.length : at]!
+  const day = file.lastIndexOf(' ') + 1 // the date reads from the left to the right, also behind an Arabic name
   return [
     h('header', {},
-      h('div', {}, h('h2', {}, r.h), h('p', {}, r.look, ' ', h('b', {}, h('bdi', {}, file)))),
+      h('div', {}, h('h2', {}, r.h), h('p', {}, r.look, ' ', h('b', {}, h('bdi', {}, file.slice(0, day), ltr(file.slice(day)))))),
       h('button', { class: 'button', 'data-key': 'again', onclick: again }, r.again),
       closeButton(close)),
     h('div', { class: 'd-steps' },
