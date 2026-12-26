@@ -335,7 +335,6 @@ const CHAPTERS = {
     }
   },
 
-  /** Whoever comes back takes only what is new, and nothing is lost by a stop, a reload or another logo. */
   /** An office that has forgotten its own name is told before sixty cards are printed. */
   async nameless({ open }) {
     const page = await open()
@@ -352,6 +351,7 @@ const CHAPTERS = {
     console.log('An office without a name is told so.')
   },
 
+  /** Whoever comes back takes only what is new, and nothing is lost by a stop, a reload or another logo. */
   async second({ open }) {
     const page = await open({ visitor: 'an office' })
     const people = SAMPLE_PEOPLE.slice(0, 8).map(({ id, nameAr, nameEn, titleAr, titleEn, number, mobile, email }) => ({ id, nameAr, nameEn, titleAr, titleEn, number, mobile, email }))
@@ -433,6 +433,76 @@ const CHAPTERS = {
     await settled(page)
     assert.match(await sheet(), /18 pages/)
     console.log('The second download: only what is new, also after Stop, a reload, another occasion and another logo.')
+  },
+
+  /** The smaller things that SPEC 4.1 promises: each of them is there, does something, and says the truth. */
+  async promises({ open }) {
+    const page = await open(), painted = find => page.run(`document.querySelector('${find}').toDataURL()`)
+    // The woven name belongs to the person
+    const band = await painted('.d-band canvas')
+    assert.match(await said(page, '.d-woven'), new RegExp(`${en.ribbon.h('Huda')}.*inspired by Sadu weaving`))
+    await page.click(keyed('next'))
+    await settled(page)
+    assert.notEqual(await painted('.d-band canvas'), band, 'two people have one band')
+    await page.click(keyed('previous'))
+    // The signature in the dark, and how long it is
+    await press(page, en.tabs.signature)
+    const inks = find => page.run(`[...document.querySelector('${find} iframe').contentDocument.querySelectorAll('td')].map(e => getComputedStyle(e).color).join()`)
+    assert.notEqual(await inks('.d-night'), await inks('.d-text + .d-sign'), 'the dark signature has the colours of the light one')
+    await page.run(`window.copied = [], window.addEventListener('copy', event => copied.push(event.clipboardData.getData('text/html'), event.clipboardData.getData('text/plain')))`)
+    await page.click(keyed('copy'))
+    await page.until('copied.length')
+    assert.ok((await said(page, '.d-slip')).includes(en.slips.signature.length(await page.run('copied[0].length'))), 'the slip counts something else than what is copied')
+    // One card as a file for each side, and with a card printer no edge that is cut away
+    await press(page, en.tabs.card)
+    let file = page.file()
+    await page.click(keyed('save'))
+    const card = await file, sides = openZip(new Uint8Array(card.data))
+    assert.deepEqual([card.name, sides.names.length], ['Huda Al-Warraq.zip', 2])
+    const wide = () => page.run(`document.querySelector('.d-mat canvas').offsetWidth / parseFloat(getComputedStyle(document.querySelector('.d-mat')).getPropertyValue('--mm'))`)
+    assert.ok(await wide() > 59)
+    await page.click(keyed('printer-true'))
+    await settled(page)
+    assert.ok(Math.abs(await wide() - 54) < 0.6, 'the card printer would get the edge as well')
+    // A part that was made much too large touches the next one, and the slip says for how many people
+    assert.equal(await page.run(`document.querySelectorAll('.d-remark').length`), 0)
+    await page.play(({ store, files }) => {
+      const design = store.designs().find(({ part }) => part === 'front')
+      store.change({ settings: files['src/lib/index.ts'].changeParts(store.doc.settings, design, 'titleAr', { scale: 2.6, dy: -4 }) })
+    })
+    await page.until(`document.querySelector('.d-remark')`)
+    await page.play(({ store }) => store.undo())
+    // The logo already says the name, so the signature does not say it again
+    await page.play(({ store }) => store.show({ slip: 'look' }))
+    await settled(page)
+    const names = () => page.run(`document.querySelector('.d-letter iframe').contentDocument.body.innerText.includes('Ghaima Shades')`)
+    const cards = () => painted('.d-three [data-side=front], .d-three canvas')
+    const before = [await names(), await cards()]
+    await page.click(keyed('name-in-logo'))
+    await settled(page)
+    assert.notDeepEqual([await names(), await cards()], before, 'the tick changes nothing')
+    // One certificate as a PDF
+    await press(page, en.tabs.certificate)
+    file = page.file()
+    await page.click(keyed('save'))
+    const { name, data } = await file
+    assert.match(name, /^Huda Al-Warraq, .+\.pdf$/)
+    assert.equal(Buffer.from(data.slice(0, 5)).toString(), '%PDF-')
+    // After the download: the message for the office, word for word, and the occasions for the calendar
+    await page.play(({ desk }) => desk.handOut())
+    for (const entry of ['cards', 'greetings', 'project']) await page.click(keyed(`give-${entry}`))
+    file = page.file(60)
+    await page.click(keyed('go'))
+    await file
+    await page.until(keyed('copy-all'), 30)
+    await page.run('copied.length = 0')
+    await page.click(keyed('copy-all'))
+    assert.equal(await page.run('copied[1]'), await page.run(`document.querySelector('.d-message').textContent`))
+    assert.match(await page.run('copied[1]'), /signature/)
+    file = page.file()
+    await page.click(keyed('calendar'))
+    assert.match((await file).name, /\.ics$/)
+    console.log('Band, dark signature, one card, one certificate, remarks, the message and the calendar.')
   },
 
   /** All at once, the keyboard, and what is there when there is nobody. */
