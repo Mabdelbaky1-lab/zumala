@@ -1,8 +1,9 @@
 // "Logo and colour": what is set once for everything that is made.
 import {
-  contrast, ListError, LOOKS, palette, sentence, checkLogo, TROUBLE, webFrom, whiteOn,
+  checkLogo, contrast, ListError, LOOKS, palette, sentence, TROUBLE, webFrom, whiteOn,
   type Office, type OfficeField, type Page, type Person,
 } from '../../lib/index.ts'
+import type { Store } from '../contract.ts'
 import { h, icon, note, paint, words, type Inside } from '../dom.ts'
 import type { Bench } from './bench.ts'
 import { changeSettings, field, hint, inOrder, remarks, tick, ticks, tiles, title, toggle, wouldBe } from './slip.ts'
@@ -23,6 +24,7 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
     logo(bench),
     h('fieldset', { class: 'group' }, h('legend', {}, t.colour),
       samples(bench, 'colour', settings.colour, colour => changeSettings(store, { colour })),
+      ofLogo(store).length === 2 && hint(t.fromLogo),
       hint(whiteOn(contrast('#ffffff', settings.colour))[lang]),
       second(bench)),
     h('div', { class: 'group' },
@@ -111,10 +113,13 @@ async function takeLogo({ store }: Bench, file: File | undefined): Promise<void>
 
 // ---- the colours
 
+/** The colours of the logo that are not among ours. */
+const ofLogo = ({ pictures, doc: { office } }: Store): string[] =>
+  (pictures.get(office.logo ?? '')?.logo?.colours ?? []).slice(0, 2).filter(colour => !COLOURS.includes(colour))
+
 /** Samples to choose from: first those of the logo, then four of ours, then any other one. */
 function samples({ store }: Bench, name: string, chosen: string | undefined, act: (colour: string) => void): HTMLElement {
-  const t = words().slips.look, own = store.pictures.get(store.doc.office.logo ?? '')?.logo?.colours.slice(0, 2) ?? []
-  const all = [...own.filter(colour => !COLOURS.includes(colour)), ...COLOURS]
+  const t = words().slips.look, all = [...ofLogo(store), ...COLOURS]
   const isOther = chosen !== undefined && !all.includes(chosen)
   const sample = (colour: string, i: number): HTMLElement => {
     const known = COLOURS.indexOf(colour)

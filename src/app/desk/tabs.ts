@@ -22,8 +22,9 @@ export function headOf(store: Store, download: string, handOut: () => void): HTM
     'data-key': `tab-${one}`, onclick: () => store.show({ tab: one }),
   }, t.tabs[one]))
   const step = (event: KeyboardEvent): void => {
-    const to = arrows(event, tabs, true)
-    if (to) store.show({ tab: TABS[tabs.indexOf(to)]! })
+    // Asked for now, because the tab that has the focus stays on the page when the others are drawn again
+    const there = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role=tab]')], to = arrows(event, there, true)
+    if (to) store.show({ tab: TABS[there.indexOf(to)]! })
   }
   return [
     h('div', { class: 'd-tabs', role: 'tablist', 'aria-label': t.deskName, onkeydown: step }, ...tabs),
