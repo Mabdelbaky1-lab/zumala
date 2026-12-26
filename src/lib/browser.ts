@@ -231,15 +231,23 @@ function isSolid(pen: CanvasRenderingContext2D): boolean {
 
 // ---- to the person
 
-/** Puts exactly our HTML on the clipboard. Selecting and copying the preview would add colours and lose the Outlook rules. */
+/**
+ * Puts exactly our HTML on the clipboard. Selecting and copying the preview would add colours and lose the Outlook rules. Nothing is selected
+ * then, and Safari, also on the iPhone, refuses to copy nothing. It asks first, with "beforecopy", and whoever answers is allowed to.
+ */
 export function copy({ html, text }: Pick<Signature, 'html' | 'text'>): boolean {
-  const put = (event: ClipboardEvent) => {
+  const put = (event: ClipboardEvent): void => {
     event.clipboardData!.setData('text/html', html)
     event.clipboardData!.setData('text/plain', text)
     event.preventDefault()
   }
+  const answer = (event: Event): void => event.preventDefault()
+  document.addEventListener('beforecopy', answer)
   document.addEventListener('copy', put, { once: true })
-  try { return document.execCommand('copy') } finally { document.removeEventListener('copy', put) }
+  try { return document.execCommand('copy') } finally {
+    document.removeEventListener('beforecopy', answer)
+    document.removeEventListener('copy', put)
+  }
 }
 
 export function save(data: Blob | Uint8Array | string, name: string): void {
