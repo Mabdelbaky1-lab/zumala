@@ -4,6 +4,7 @@ import { logoSeen, photoFile, pictureFile } from './files.ts'
 import { nameLooks, readNames, sampleStory, tryNames } from './names.ts'
 import { start, useFonts } from './office.ts'
 import { edges, everyone, everything, folders, measure } from './outputs.ts'
+import { social } from './social.ts'
 import { describe, pdf, picture, show, showSignature, showWitness } from './witness.ts'
 
 Object.assign(window, { proof: {
@@ -17,5 +18,5 @@ Object.assign(window, { proof: {
     })),
   readNames, nameLooks, tryNames, sampleStory,
   everyone, folders, everything, edges, measure,
-  photoFile, pictureFile, logoSeen,
+  photoFile, pictureFile, logoSeen, social,
 } })
