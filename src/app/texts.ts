@@ -440,6 +440,8 @@ const en = {
       last: (d: string) => `Last time: ${d}`,
       stillToFix: (n: number) => `${enN(n, 'thing is', 'things are')} still to fix.`,
       fixFirst: 'Fix first',
+      noName: 'The name of your company is missing.',
+      addName: 'Add the name',
       page: {
         h: 'For your colleagues',
         f: 'Staff page',
@@ -987,6 +989,8 @@ const ar: Texts = {
       last: d => `آخر مرة: ${d}`,
       stillToFix: n => `بقيت ${arN(n, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة')} دون تصحيح.`,
       fixFirst: 'التصحيح أولًا',
+      noName: 'اسم الجهة ناقص.',
+      addName: 'إضافة الاسم',
       page: {
         h: 'لزملائك',
         f: 'صفحة الموظفين',

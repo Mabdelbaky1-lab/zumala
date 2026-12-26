@@ -105,8 +105,11 @@ export function handing(bench: Bench, redraw: () => void): Handing {
         ...(['poster', 'contacts', 'list'] as const).filter(entry => entry !== 'poster' || canHavePoster(doc))
           .map(entry => h('label', {}, tickOf(context, entry), nameOfEntry(bench, entry)[1]))),
       h('footer', {},
-        wrong > 0 && h('p', {}, h('b', { class: 'wrong' }, t.stillToFix(wrong)), ' ', t.without, ' ',
-          link('fix-first', t.fixFirst, () => bench.others.frame().nextProblem())),
+        h('div', {},
+          !doc.office.officeAr && !doc.office.officeEn && h('p', {}, h('b', {}, t.noName), ' ',
+            link('add-name', t.addName, () => store.show({ slip: 'look' }))),
+          wrong > 0 && h('p', {}, h('b', { class: 'wrong' }, t.stillToFix(wrong)), ' ', t.without, ' ',
+            link('fix-first', t.fixFirst, () => bench.others.frame().nextProblem()))),
         h('button', {
           class: 'button main d-go', 'data-key': 'go', disabled: !ENTRIES.some(entry => ticks[entry]), onclick: () => start(ticks, news),
         }, icon('get'), t.go, total && h('span', {}, total))),

@@ -336,6 +336,22 @@ const CHAPTERS = {
   },
 
   /** Whoever comes back takes only what is new, and nothing is lost by a stop, a reload or another logo. */
+  /** An office that has forgotten its own name is told before sixty cards are printed. */
+  async nameless({ open }) {
+    const page = await open()
+    await page.play(({ store }) => store.change({ sample: false, office: {} }))
+    await page.play(({ desk }) => desk.handOut())
+    await settled(page)
+    assert.match(await said(page, '.d-sheet > footer'), new RegExp(HANDOUT.noName))
+    await press(page, HANDOUT.addName, '.d-sheet')
+    assert.deepEqual(await page.play(({ store: { view } }) => [view.slip, view.sheet ?? 'none']), ['look', 'none'])
+    await page.play(({ store }) => store.change({ office: { officeAr: 'غيمة للمظلات' } }))
+    await page.play(({ desk }) => desk.handOut())
+    await settled(page)
+    assert.doesNotMatch(await said(page, '.d-sheet > footer'), new RegExp(HANDOUT.noName))
+    console.log('An office without a name is told so.')
+  },
+
   async second({ open }) {
     const page = await open({ visitor: 'an office' })
     const people = SAMPLE_PEOPLE.slice(0, 8).map(({ id, nameAr, nameEn, titleAr, titleEn, number, mobile, email }) => ({ id, nameAr, nameEn, titleAr, titleEn, number, mobile, email }))
