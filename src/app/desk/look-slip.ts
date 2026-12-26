@@ -27,10 +27,9 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
       ofLogo(store).length === 2 && hint(t.fromLogo),
       hint(whiteOn(contrast('#ffffff', settings.colour))[lang]),
       second(bench)),
-    h('div', { class: 'group' },
-      tiles('d-look', t.style, 'three', looks, settings.card.look, look =>
-        changeSettings(store, { signature: { ...store.doc.settings.signature, look }, card: { ...store.doc.settings.card, look } })),
-      hint(t.notes[look] ?? '')),
+    tiles('d-look', t.style, 'three', looks, settings.card.look, look =>
+      changeSettings(store, { signature: { ...store.doc.settings.signature, look }, card: { ...store.doc.settings.card, look } }),
+    hint(t.notes[look] ?? '')),
     h('div', { class: 'group' },
       h('h3', {}, t.company),
       ...inOrder(lang, officeField(bench, 'officeAr', t.nameAr, 'ar'), officeField(bench, 'officeEn', t.nameEn, 'en')),

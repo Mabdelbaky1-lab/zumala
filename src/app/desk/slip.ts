@@ -45,10 +45,11 @@ export function toggle({ unfolded, redraw }: Bench, key: string, label: string):
 /** One of several, each shown as a small picture. */
 export function tiles<Id extends string>(
   name: string, label: string, kind: string, options: readonly (readonly [Id, string, HTMLElement])[], chosen: Id, act: (id: Id) => void,
+  ...below: Inside[]
 ): HTMLElement {
   return group(label, h('div', { class: `tiles ${kind}` }, ...options.map(([id, word, picture]) => h('label', {},
     h('input', { type: 'radio', name, value: id, checked: id === chosen, 'data-key': `${name}-${id}`, onchange: () => act(id) }),
-    picture, h('span', { class: 'word' }, word)))))
+    picture, h('span', { class: 'word' }, word)))), ...below)
 }
 
 /** How a piece of this person would look with other settings. from: the name of the difference, because the settings are always new. */

@@ -28,7 +28,7 @@ const TALL = 760 // Lower windows have no room for the woven name above the piec
 
 export const mountDesk: MountDesk = (desk, store, others) => {
   // These places stay, so nothing that is scrolled or watched is ever replaced as a whole
-  const head = h('div', { class: 'd-head' }), who = h('div', { class: 'd-who' }), woven = h('div', { class: 'd-woven' })
+  const head = h('div', { class: 'd-head' }), who = h('div', { class: 'd-who' }), woven = h('section', { class: 'd-woven' })
   const stage = h('div', { class: 'd-stage', id: 'd-stage', role: 'tabpanel' }), slip = h('aside', { class: 'd-slip' })
   const row = h('div', { class: 'd-strip' }), sheet = h('section', { class: 'd-sheet' })
   const place = { certificate: h('div', { class: 'd-given' }), crop: h('div', { class: 'd-given' }), picture: h('div') }

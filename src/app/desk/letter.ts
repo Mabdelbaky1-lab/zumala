@@ -99,7 +99,7 @@ export function letters(store: Store, redraw: () => void): Letters {
     dark(person) {
       const t = words().slips.signature
       ready(person)
-      fill(night, black, h('figcaption', {}, h('b', {}, t.dark), h('span', {}, t.darkNote)))
+      fill(night, black, h('figcaption', {}, h('b', {}, t.dark), ' ', h('span', {}, t.darkNote)))
       return night
     },
     copyMessage(person) {

@@ -1,7 +1,7 @@
 // "Ready to hand out": what goes into the download, for whom it is, and how large it will be. After the first download it begins with
 // the question whether only the new things are needed.
 import {
-  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, nameOf, offeredUntil, piecesIn, sizesOf, ticked, written,
+  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, making, nameOf, offeredUntil, piecesIn, sizesOf, ticked, written,
   type Contents, type Design, type Entry, type Job, type Person, type Piece,
 } from '../../lib/index.ts'
 import { both, choice, fill, h, icon, note, words, type Inside } from '../dom.ts'
@@ -117,7 +117,7 @@ export function handing(bench: Bench, redraw: () => void): Handing {
         artOf(bench, entry, next(store.doc.people, person)), ...nameLines({ size, lang }, entry, nameOfEntry(bench, entry)),
         progressOf(work, entry, lang))))
     return [
-      h('header', {}, h('div', {}, h('h2', {}, t.making.h), h('p', {}, t.making.top(Math.floor((step?.share ?? 0) * 100)))), closeButton(() => close())),
+      h('header', {}, h('div', {}, h('h2', {}, t.making.h), h('p', {}, step ? making(step)[lang] : t.making.waiting)), closeButton(() => close())),
       h('div', { class: 'd-gives' }, column('page', 'project', 'contacts', 'list'), column('cards', 'poster', 'greetings', 'folders', 'certificates')),
       h('footer', {}, h('p', {}, t.making.note), h('button', { class: 'button', 'data-key': 'stop-all', onclick: work.stop }, t.making.stop)),
     ]
@@ -150,9 +150,10 @@ const megabytes = (bytes: number): number => {
 }
 export const closeButton = (act: () => void): HTMLElement =>
   h('button', { class: 'quiet d-close', 'data-key': 'close', 'aria-label': words().sheets.privacy.close, onclick: act }, icon('x'))
-const next = (people: Person[], person: Person): Person[] => {
-  const at = Math.max(people.indexOf(person), 0)
-  return [0, 1, 2].slice(0, people.length).map(n => people[(at + n) % people.length]!)
+/** Whose pieces are drawn beside an entry: the chosen person and the next ones, or those who are new. */
+function next(people: Person[], person: Person, only?: string[]): Person[] {
+  const some = only?.length ? people.filter(({ id }) => only.includes(id)) : people, at = Math.max(some.indexOf(person), 0)
+  return [0, 1, 2].slice(0, some.length).map(n => some[(at + n) % some.length]!)
 }
 
 // ---- one entry
@@ -191,9 +192,10 @@ const nameLines = ({ size, lang }: Pick<Context, 'size' | 'lang'>, entry: Entry,
 }
 
 function entry(context: Context, id: Entry, what: string, lines: Inside[], where: string, ...more: Inside[]): HTMLElement {
-  const { bench, person, lang } = context, [who] = nameOfEntry(bench, id), isNothing = isUnneeded(context, id)
+  const { bench, person, lang, news } = context, [who] = nameOfEntry(bench, id), isNothing = isUnneeded(context, id)
+  const only = news && (id === 'folders' ? foldersFor(news) : PIECE[id] && news[PIECE[id]])
   return h('section', { class: 'd-give', 'aria-label': who },
-    artOf(bench, id, next(bench.store.doc.people, person)),
+    artOf(bench, id, next(bench.store.doc.people, person, only)),
     ...nameLines(isNothing ? { size: {}, lang } : context, id, [who, what], tickOf(context, id, what, isNothing)),
     ...(isNothing ? [h('p', {}, words().sheets.handout.newNone)] : [...lines.map(line => line && h('p', {}, line)), h('p', { class: `hint${id === 'page' ? ' d-under' : ''}` }, where)]),
     ...more)

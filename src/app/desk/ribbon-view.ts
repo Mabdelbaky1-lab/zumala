@@ -13,7 +13,7 @@ export function ribbonView({ store, others }: Bench): (person: Person, width: nu
     const now = [person.nameAr || person.nameEn, width, colours.brand, colours.spark, colours.deep, devicePixelRatio].join()
     if (now !== from) {
       from = now
-      band = h('span', { class: `d-band ${person.nameAr ? 'd-rightward' : 'd-leftward'}`, 'aria-hidden': true },
+      band = h('span', { class: `d-band ${person.nameAr ? 'd-arabic' : 'd-latin'}`, 'aria-hidden': true },
         paint(ribbon(person, width, HIGH, colours), store.pictures, width, ''))
     }
     const letters = (event: MouseEvent): void => others.more().letters(event.currentTarget as HTMLElement)

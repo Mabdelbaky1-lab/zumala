@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { TEXTS } from '../../src/app/texts.ts'
 import { FILE_NAMES, SAMPLE_PEOPLE } from '../../src/lib/index.ts'
 import { openZip } from '../../src/lib/zip.ts'
@@ -62,6 +63,7 @@ async function touch(page, find) {
   }
   await settled(page)
 }
+const logo = name => fileURLToPath(new URL(`../files/logos/${name}`, import.meta.url))
 const pagesIn = pdf => pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g)?.length
 /** Opens the sheet, sets the ticks, and takes the file. */
 async function download(page, ticks = {}, t = en) {
@@ -270,7 +272,7 @@ const CHAPTERS = {
       if (key !== 'plate') assert.notEqual(await cards(), old, `${key} changes nothing`)
     }
     assert.match(await said(page, '.d-slip'), /so the letters turn dark/)
-    await page.choose(keyed('logo'), new URL('../files/logos/white-box.jpg', import.meta.url).pathname)
+    await page.choose(keyed('logo'), logo('white-box.jpg'))
     await page.until(`zumala.store.doc.settings.colour !== '#e3a51d'`)
     await settled(page)
     assert.match(await said(page, '.d-slip'), /The white box around it is gone[^]*The first two come from your logo/)
@@ -292,7 +294,13 @@ const CHAPTERS = {
       await page.play(({ desk }) => desk.handOut())
       await page.until(`document.querySelectorAll('.d-size').length > 5`)
       await page.run('longest = 0')
-      const said = await page.run(`document.querySelector('.d-go span').textContent`)
+      const size = await said(page, '.d-go span')
+      const alone = page.file()
+      await page.click(keyed('see'))
+      const staffPage = await alone
+      assert.equal(staffPage.name, `${FILE_NAMES[lang].page}.html`)
+      assert.match(Buffer.from(staffPage.data).toString(), /^<!DOCTYPE html>[^]*ghaima|^<!DOCTYPE html>[^]*غيمة/i)
+      assert.ok((await said(page, '.toast')).includes(staffPage.name))
       const { name, data } = await download(page, every, t)
       assert.ok(await page.run('longest') < 200, `the page stood still for ${await page.run('longest')} ms`)
       assert.equal(name, `${lang === 'en' ? 'Ghaima Shades' : 'غيمة للمظلات'} 2026-12-24.zip`)
@@ -307,8 +315,8 @@ const CHAPTERS = {
       const pdf = await zip.read(`2 ${names.forPrinter}/${names.cards}.pdf`), text = pdf.toString('latin1')
       assert.equal(pagesIn(pdf), 60)
       const boxes = /\/MediaBox\s*\[([^\]]+)\][^]*?\/TrimBox\s*\[([^\]]+)\]/.exec(text).slice(1).map(box => box.trim().split(/\s+/).map(n => +n * 25.4 / 72))
-      const size = ([x, y, x2, y2]) => [(x2 - x).toFixed(1), (y2 - y).toFixed(1)]
-      assert.deepEqual(boxes.map(size), [['60.0', '91.6'], ['54.0', '85.6']])
+      const sides = ([x, y, x2, y2]) => [(x2 - x).toFixed(1), (y2 - y).toFixed(1)]
+      assert.deepEqual(boxes.map(sides), [['60.0', '91.6'], ['54.0', '85.6']])
       assert.equal(pagesIn(await zip.read(`${4 + folders} ${names.toHandOver}/${names.certificates}.pdf`)), 2)
       if (process.platform === 'darwin') { // the first page as this computer shows it
         const png = join(folder, `card-${lang}.png`)
@@ -322,7 +330,7 @@ const CHAPTERS = {
         // Another program draws the PDF, with its own way to make a picture smaller. The card of somebody else is far away.
         assert.ok(far.p1 < 6 && far.p3 > 3 * far.p1, `the first page of the PDF is no picture of the first card: ${JSON.stringify(far)}`)
       }
-      const real = data.length / 1e6, promised = parseFloat(said)
+      const real = data.length / 1e6, promised = parseFloat(size)
       console.log(`Everything in ${lang}: ${zip.names.length} files, ${real.toFixed(1)} MB (without folders the button had said ${promised}).`)
     }
   },
@@ -383,10 +391,24 @@ const CHAPTERS = {
     const eid = await unpack((await download(page)).data, 'eid')
     assert.equal(eid.names.filter(name => name.endsWith('Eid al-Fitr.png')).length, 9)
     assert.ok(!eid.names.some(name => name.endsWith('cards.pdf')))
+    // Whoever reloads the page while the files are made has not taken them, so the next time still offers them
+    await page.play(({ store }) => store.change({ people: store.doc.people.map(person => (person.id === 'p4' ? { ...person, titleEn: 'Head of People' } : person)) }))
+    await page.run(`new Promise(done => setTimeout(done, 900))`)
+    const wentOut = () => doc(page, '[given.signature, given.card, given.greeting]'), before = await wentOut()
+    await page.play(({ desk }) => desk.handOut())
+    if (await page.run(`!!${keyed('again')}`)) await page.click(keyed('again'))
+    await settled(page)
+    await page.run(`${keyed('go')}.click()`)
+    await page.reload()
+    await page.until('window.zumala')
+    assert.deepEqual(await wentOut(), before)
+    await page.play(({ desk }) => desk.handOut())
+    await settled(page)
+    assert.match(await sheet(), /For the print shop[^]*Reem Al-Sarhan, new job title/)
     // Another logo: everybody needs every piece again
     await page.play(({ store }) => store.show({ slip: 'look' }))
     await settled(page)
-    await page.choose(keyed('logo'), new URL('../files/logos/two-colours.svg', import.meta.url).pathname)
+    await page.choose(keyed('logo'), logo('two-colours.svg'))
     await page.until(`zumala.store.doc.settings.colour === '#0f5c5a'`)
     await page.play(({ desk }) => desk.handOut())
     await settled(page)
