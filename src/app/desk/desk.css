@@ -64,6 +64,8 @@
 .d-sign .d-coming { visibility: hidden }
 .d-night .d-letter { padding-block: 24px 20px; background: #1a1e23 }
 .d-night iframe { background: #1a1e23 }
+/* A page in a page keeps what falls on it. A file or a paste over the letter belongs to the list. */
+.d-sign iframe { pointer-events: none }
 .d-night figcaption { margin-block-start: 8px; color: var(--ondesk2); font-size: 14px }
 .d-night b { margin-inline-end: 10px; color: var(--ondesk) }
 
