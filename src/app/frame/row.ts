@@ -29,7 +29,9 @@ export function rowOf(
 ): Row {
   const tick = OPEN.certificate && ticked ? ticked.includes(person.id) : undefined
   const own = ticked ? [] : problems.filter(problem => problem.person === person.id), sure = own.filter(problem => problem.sure)
-  const said = [...sure, ...own.filter(problem => !problem.sure)], wrong = new Set(sure.map(({ field }) => field as Field))
+  const said = [...sure, ...own.filter(problem => !problem.sure)]
+  // Both names are too long, and the library says so once. The circle goes around the one that stands first.
+  const wrong = new Set(sure.map(({ code, field }) => (code === 'name.long' ? nameFieldOf(person, lang) : field as Field)))
   const cells = [...new Set([...shown, ...wrong])].map((field): Cell => {
     const value = person[field] ?? '', circle = wrong.has(field)
     const text = isPhone(field) ? readPhone(value, home, sample).show : field === 'email' ? endOf(value) : value

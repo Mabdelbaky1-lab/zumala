@@ -1,23 +1,482 @@
-// The paper: the name of the page, its promise, and the list.
-import type { MountFrame } from '../contract.ts'
-import { fill, h, sign, words } from '../dom.ts'
+// The paper: the name of the page, its promise, and the list with everything that can be done in it. What is open in the list, a box
+// below a row or a form, is known only here. Everything else comes from the store.
+import {
+  accept, checkPeople, FIELDS, fieldsIn, find, nameOf, newId, nextToFix, samplePictures, shortenAll,
+  tidyAll, TROUBLE, type Field, type Person, type Problem,
+} from '../../lib/index.ts'
+import type { MountFrame, View } from '../contract.ts'
+import { both, escape, fill, h, isTyping, note, ROOMY, words, type Inside } from '../dom.ts'
+import { paperOf, SAMPLE } from '../store.ts'
+import { withFix } from './box.ts'
+import { mountBring } from './bring.ts'
+import { chooser, filesIn, PHOTOS } from './files-in.ts'
+import { fixBox, typedIn, type Draft } from './fix-box.ts'
+import { brand, headOf, promise, source, wholeLines } from './head.ts'
+import { addRow, mountList } from './list.ts'
+import { hasName, newPerson, personForm, tidyForm } from './person-form.ts'
+import { phoneBar } from './phone-bar.ts'
+import { isImage } from './photo-step.ts'
+import { nobodyFound, searchHead } from './search.ts'
+import { chosenOnes, isTicking, ticksHead, toggle } from './ticks.ts'
+import { troubleBox, type Trouble } from './trouble.ts'
+import { mountWindows, openMenu } from './windows.ts'
+
+/** What is open in the list, with everything that was typed into it so far. */
+type Open =
+  | { does: 'fix'; problem: Problem; draft: Draft }
+  | { does: 'edit'; person: string; draft: Omit<Person, 'id'>; before: string }
+  | { does: 'add'; draft: Omit<Person, 'id'> }
+const whoseIs = (open: Open): string | undefined => (open.does === 'fix' ? open.problem.person : open.does === 'edit' ? open.person : undefined)
 
 export const mountFrame: MountFrame = (paper, store, others) => {
-  const strip = h('div', { class: 'f-strip' })
-  const draw = (): void => {
-    const t = words()
-    const language = h('button', {
-      class: 'quiet', lang: t.otherLang, 'data-key': 'language', onclick: () => store.show({ lang: t.otherLang }),
-    }, t.other)
-    others.desk().strip(strip)
-    fill(paper,
-      h('header', { class: 'f-brand pad' }, sign(), h('strong', {}, t.name), h('span', { lang: t.otherLang }, t.otherName), language),
-      h('div', { class: 'f-hello pad' }, h('h1', {}, t.h1), h('p', {}, t.trust)),
-      strip,
-      h('div', { class: 'f-head pad' }, h('h2', {}, t.listName)),
-      h('div', { class: 'f-rows' }))
+  let open: Open | undefined, box: { for: unknown[]; element: HTMLElement } | undefined, shown: View = store.view
+  let typed: string | undefined             // into the search, or nothing while nobody searches
+  let trouble: Trouble | undefined
+  let heldKey: string | undefined           // the control of the box that has lost the focus because the box is drawn anew
+  let after: string | undefined             // where "6 to fix" goes on: the row that was pressed, or where it stopped last
+
+  const strip = h('div', { class: 'f-strip' }), above = h('div', { class: 'f-above' }), below = h('div', { class: 'f-below' })
+  const files = chooser(), bar = phoneBar(store, others), windows = mountWindows(store), roomy = matchMedia(ROOMY)
+  const menu = openMenu(store, others, how => bring(how), () => draw())
+  const bringing = mountBring(store, {
+    choose: files.choose,
+    trouble(what) {
+      trouble = what
+      store.show({ tab: 'all', place: 'list' })
+      draw()
+      scrollTo(0, 0)
+      paper.querySelector<HTMLElement>('.f-trouble h1')!.focus()
+    },
+    typeFirst,
+    draw: () => draw(),
+  })
+  const list = mountList(store, {
+    choose(id) {
+      const problem = problemOf(id)
+      after = id
+      if (open && whoseIs(open) === id) return
+      if (problem && !isTicking(store)) openFix(problem)
+      else walk(id)
+    },
+    walk,
+    enter: id => {
+      const problem = problemOf(id)
+      if (problem && !isTicking(store)) openFix(problem)
+      else openPerson(id)
+    },
+    edit: id => openPerson(id),
+    tick(id) {
+      walk(id)
+      toggle(store, id)
+    },
+  })
+
+  const problemOf = (id: string): Problem | undefined => {
+    const own = store.problems().filter(({ person, field }) => person === id && FIELDS.includes(field as Field))
+    return own.find(({ sure }) => sure) ?? own[0]
   }
-  store.on('view', draw)
+  const isPhoto = (one: Open | undefined): boolean => one?.does === 'fix' && one.problem.code.startsWith('photo.')
+
+  // ---- what is open in the list
+
+  /** Opens something in the place of what was open. What somebody has typed there is kept: it goes into the list, with "Undo". */
+  function put(next: Open | undefined): void {
+    const old = open
+    open = next
+    box = undefined
+    if (old) keepTyped(old)
+  }
+  function keepTyped(old: Open): void {
+    if (old.does === 'fix') {
+      const next = typedIn(old.problem, old.draft, store)
+      if (next) store.change({ people: next }, both(t => t.notes.saved))
+    } else if (old.does === 'edit') {
+      if (JSON.stringify(old.draft) !== old.before && hasName(old.draft)) store.change({ people: withForm(old) }, both(t => t.notes.saved))
+    } else if (hasName(old.draft)) add(old)
+  }
+  /** Nothing of it is kept. */
+  function shut(): void {
+    open = box = undefined
+    draw()
+    toRow(store.view.person)
+  }
+  function toRow(id: string): void {
+    const row = list.row(id)
+    row?.focus({ preventScroll: true })
+    row?.scrollIntoView({ block: 'nearest' })
+    if (!row) paper.querySelector<HTMLElement>('.f-note button, [data-key=add-row]')?.focus()
+  }
+  /** Brings the whole box into sight, or at least its beginning with the row above it, and puts the cursor into its first field. */
+  function toBox(find = 'input, .button.main'): void {
+    const { element } = box ?? {}, control = element?.querySelector<HTMLElement>(find)
+    control?.focus({ preventScroll: true })
+    element?.scrollIntoView({ block: 'nearest' })
+    const row = open && whoseIs(open)
+    if (row) list.row(row)?.scrollIntoView({ block: 'nearest' })
+    if (control instanceof HTMLInputElement && control.type === 'text') control.setSelectionRange(control.value.length, control.value.length)
+  }
+
+  function walk(id: string): void {
+    put(undefined)
+    store.show({ person: id })
+    draw()
+    toRow(id)
+  }
+  function openFix(problem: Problem): void {
+    const person = problem.person!
+    if (typed !== undefined && !find(store.doc.people, typed).some(({ id }) => id === person)) typed = undefined
+    put({ does: 'fix', problem, draft: new Map() })
+    after = person
+    store.show({ person })
+    draw()
+    toBox()
+  }
+  function openPerson(id: string, field?: Field): void {
+    const person = store.doc.people.find(one => one.id === id)
+    if (!person) return
+    const { id: _, ...draft } = person
+    typed = undefined
+    put({ does: 'edit', person: id, draft, before: JSON.stringify(draft) })
+    store.show({ person: id, ...(isTicking(store) || paperOf(store.view) !== 'list' ? { tab: 'all' as const } : {}), place: 'list' })
+    draw()
+    toBox(field && field !== 'photo' ? `[data-key=form-${field}]` : field ? '[data-key=form-photo]' : undefined)
+  }
+  function openNew(name = ''): void {
+    typed = undefined
+    put({ does: 'add', draft: newPerson(store.doc.people, name) })
+    store.show({ tab: 'all', place: 'list' })
+    draw()
+    toBox()
+  }
+  function typeFirst(): void {
+    if (store.doc.sample) store.change({ people: [], office: {}, sample: false })
+    openNew()
+  }
+
+  // ---- mistakes
+
+  /** What is wrong with the list now. The store says it a moment later, and by then the next box is open. */
+  function problemsIn(people: Person[]): Problem[] {
+    const { office, sample } = store.doc
+    return checkPeople(people, {
+      shown: fieldsIn(store.designs()),
+      sample,
+      ...(office.home && { home: office.home }),
+      hasPicture: name => store.pictures.has(name),
+      pages: person => store.pages(person).filter(({ design: { only } }) => !only || only.includes(person.id)).map(({ page }) => page),
+    })
+  }
+  function save(problem: Problem, people: Person[]): void {
+    const { person: id, field, code } = problem, left = problemsIn(people), changed = people !== store.doc.people
+    const same = left.find(one => one.person === id && one.field === field && one.sure === problem.sure && one.code !== 'person.twice')
+    open = box = undefined
+    if (changed && same) { // it is still wrong, and the box says what it is now
+      store.change({ people })
+      return openFix(same)
+    }
+    if (changed) store.change({ people }, both(t => t.notes.fixed))
+    const next = left.find(one => one.person === id && one.sure && one !== same) ?? nextToFix(left, people, id)
+    if (next && (changed || next.person !== id || next.code !== code)) goTo(next)
+    else shut()
+  }
+  function nextProblem(): void {
+    const next = nextToFix(store.problems(), store.doc.people, after)
+    if (next) goTo(next)
+  }
+  function goTo(problem: Problem): void {
+    typed = undefined
+    if (isTicking(store) || store.view.place !== 'list' || store.view.paper !== 'list') store.show({ tab: 'all', place: 'list' })
+    if (problem.person) {
+      if (paperOf(store.view) !== 'list') store.show({ tab: 'all', place: 'list' })
+      return openFix(problem)
+    }
+    // One mistake in most of the list. It has no row, and its line stands above the list.
+    after = undefined
+    put(undefined)
+    store.show({ tab: 'all', place: 'list' })
+    draw()
+    const line = above.querySelector<HTMLElement>('.f-whole button') ?? above.querySelector<HTMLElement>('.f-whole')
+    line?.focus()
+    line?.scrollIntoView({ block: 'nearest' })
+  }
+  function choosePhoto(done: (name: string) => void): void {
+    files.choose(PHOTOS, false, ([file]) => file && void readPhoto(file, done))
+  }
+  async function readPhoto(file: File, done: (name: string) => void): Promise<void> {
+    try { done(await store.putPicture(file, 'photo')) } catch {
+      const { label, reason } = TROUBLE.photo(file.name)
+      note({ ar: `${label.ar} ${reason.ar}`, en: `${label.en} ${reason.en}` })
+    }
+  }
+
+  // ---- people
+
+  /** Everybody, with this person as the form says. Whatever hangs on the old name goes with it, as in the box. */
+  function withForm({ person: id, draft }: Open & { does: 'edit' }): Person[] {
+    const { version, smaller, ...now } = tidyForm(draft, id)
+    const people = withFix(store.doc.people, FIELDS.map(field => ({ person: id, field, value: now[field] ?? '' })))
+    return people.map(person => {
+      if (person.id !== id) return person
+      const { version: _, smaller: __, ...rest } = person
+      return { ...rest, ...(version && { version }), ...(smaller && { smaller }) }
+    })
+  }
+  function add({ draft }: Open & { does: 'add' }): string {
+    const { people } = store.doc, id = newId(people), person = tidyForm(draft, id)
+    store.change({ people: [...people, person] })
+    store.show({ person: id })
+    note(both(t => t.notes.added(nameOf(person, t.dir === 'rtl' ? 'ar' : 'en'))), { label: both(t => t.notes.only), act: () => others.desk().handOut(id) })
+    return id
+  }
+  function remove(id: string): void {
+    const { people } = store.doc, gone = people.find(person => person.id === id)!
+    open = box = undefined
+    store.change({ people: people.filter(person => person !== gone) }, both(t => t.notes.removed(nameOf(gone, t.dir === 'rtl' ? 'ar' : 'en'))))
+    shut()
+  }
+
+  // ---- a list comes in
+
+  function bring(how: 'paste' | 'file' | 'photos' | 'saved' = 'paste'): void {
+    put(undefined)
+    bringing.start(how)
+  }
+  const letGo = h('div', { class: 'f-let-go', hidden: true, 'aria-hidden': 'true' })
+  document.addEventListener('paste', event => {
+    const { clipboardData: data } = event, isOurs = (event.target as Element).matches?.('.f-catch')
+    if (!data || event.defaultPrevented || document.querySelector('dialog[open]') || (isTyping() && !isOurs)) return
+    const text = data.getData('text/plain'), pasted = [...data.files]
+    if (!text.trim() && !pasted.length) return
+    event.preventDefault()
+    put(undefined)
+    trouble = undefined
+    if (text.trim()) void bringing.receiveText(text) // Excel puts a picture of the cells beside them, and nobody wants that one
+    else void bringing.receive(pasted)
+  })
+  const isFile = (event: DragEvent): boolean => !event.defaultPrevented && Boolean(event.dataTransfer?.types.includes('Files'))
+  let leaving = 0
+  document.addEventListener('dragover', event => {
+    letGo.hidden = !isFile(event)
+    clearTimeout(leaving)
+    if (letGo.hidden) return
+    event.preventDefault()
+    letGo.textContent = words().bring.letGo
+    leaving = setTimeout(() => { letGo.hidden = true }, 300) // it comes again and again as long as the file is over the page
+  })
+  document.addEventListener('drop', event => {
+    letGo.hidden = true
+    if (!isFile(event)) return
+    event.preventDefault()
+    const waiting = open
+    void filesIn(event.dataTransfer!).then(dropped => {
+      const [first] = dropped
+      if (isPhoto(waiting) && dropped.length === 1 && first && isImage(first)) return readPhoto(first, name => givePhoto(waiting as Open & { does: 'fix' }, name))
+      put(undefined)
+      trouble = undefined
+      return bringing.receive(dropped)
+    })
+  })
+  const givePhoto = ({ problem }: Open & { does: 'fix' }, name: string): void =>
+    save(problem, withFix(store.doc.people, [{ person: problem.person!, field: 'photo', value: name }]))
+
+  // ---- drawing
+
+  const size = (): 'wide' | 'slim' | 'phone' => (!roomy.matches ? 'phone' : paperOf(store.view) === 'list' ? 'wide' : 'slim')
+
+  /** The columns that somebody has something in. */
+  function columns(): Field[] {
+    const { people } = store.doc, { lang } = store.view, has = (field: Field): boolean => people.some(person => person[field])
+    const extra = store.problems().some(({ person, field, sure }) => person && sure && ['phone', 'ext', 'email', 'deptAr', 'deptEn'].includes(field))
+    const names = (lang === 'ar' ? ['nameAr', 'nameEn'] as const : ['nameEn', 'nameAr'] as const).filter(has)
+    return [
+      ...(['number', 'photo'] as const).filter(has),
+      ...(names.length ? names : [lang === 'ar' ? 'nameAr' as const : 'nameEn' as const]),
+      ...(has('mobile') || extra ? ['mobile' as const] : []),
+    ]
+  }
+
+  /** The box that is open. It is drawn again only when it says something else, so nobody loses a letter that is half typed. */
+  function boxNow(): HTMLElement | undefined {
+    if (!open) return undefined
+    const now = open, about = [now, store.view.lang, store.pictures.size]
+    if (box?.for.every((one, i) => one === about[i])) return box.element
+    // The new one is put there as it is, with its own fields. So the old one lets go of the focus, and draw() gives it to the new one.
+    const held = document.activeElement as HTMLElement
+    if (held.closest('.f-box')) {
+      heldKey = held.dataset.key
+      held.blur()
+    }
+    const element = now.does === 'fix' ? fix(now) : form(now)
+    box = { for: about, element }
+    return element
+  }
+  function fix(now: Open & { does: 'fix' }): HTMLElement {
+    const { problem, draft } = now, rest = store.problems().filter(one => one.person !== problem.person || one.field !== problem.field)
+    return fixBox(problem, draft, !nextToFix(rest, store.doc.people, problem.person), store, {
+      save: people => save(problem, people),
+      choosePhoto: () => choosePhoto(name => givePhoto(now, name)),
+    })
+  }
+  function form(now: Open & { does: 'edit' | 'add' }): HTMLElement {
+    return personForm(now.draft, store, {
+      save(_, another) {
+        open = box = undefined
+        if (now.does === 'edit') {
+          const changed = JSON.stringify(now.draft) !== now.before
+          if (changed) store.change({ people: withForm(now) }, both(t => t.notes.saved))
+          return shut()
+        }
+        const id = add(now)
+        if (another) return openNew()
+        draw()
+        toRow(id)
+      },
+      cancel: shut,
+      remove: () => { if (now.does === 'edit') remove(now.person) },
+      choosePhoto: () => choosePhoto(name => {
+        now.draft.photo = name
+        box = undefined
+        draw()
+        paper.querySelector<HTMLElement>('[data-key=form-photo]')?.focus()
+      }),
+    }, now.does === 'edit' ? now.person : undefined)
+  }
+
+  function headNow(found: Person[]): HTMLElement {
+    const startSearch = (): void => {
+      typed = ''
+      draw()
+      paper.querySelector<HTMLElement>('[data-key=search]')!.focus()
+    }
+    if (typed !== undefined) return searchHead(typed, found.length, searchActs)
+    if (isTicking(store)) return ticksHead(store, startSearch)
+    return headOf(store, size() !== 'wide', size() !== 'slim', { next: nextProblem, add: () => openNew(), find: startSearch })
+  }
+  const searchActs = {
+    type(now: string) {
+      typed = now
+      draw()
+    },
+    close() {
+      typed = undefined
+      draw()
+      paper.querySelector<HTMLElement>('[data-key=find]')?.focus()
+    },
+    add: () => openNew(typed),
+    toList() {
+      const [first] = find(store.doc.people, typed ?? '')
+      if (first) walk(first.id)
+    },
+  }
+
+  function lines(): HTMLElement[] {
+    if (isTicking(store) || typed !== undefined) return []
+    return wholeLines(store, (does, problem) => {
+      const { people } = store.doc
+      if (does === 'again') bring('paste')
+      else if (does === 'photos') bring('photos')
+      else if (does === 'language') store.show({ tab: 'signature' })
+      else {
+        store.change({ people: { shorten: shortenAll, tidy: tidyAll, keep: accept }[does](people, problem) }, both(t => t.notes.fixed))
+        toRow(store.view.person)
+      }
+    })
+  }
+
+  function emptyList(): HTMLElement {
+    const { empty } = words()
+    return h('div', { class: 'f-bars' }, h('div', { class: 'f-note' },
+      h('h2', { tabindex: -1 }, empty.h),
+      h('p', {}, empty.p),
+      h('div', { class: 'f-do' },
+        h('button', { class: 'link', 'data-key': 'empty-type', onclick: () => openNew() }, empty.typeFirst),
+        h('button', {
+          class: 'link', 'data-key': 'empty-back', onclick: async () => store.open(SAMPLE, await samplePictures()),
+        }, empty.back))))
+  }
+
+  function headings(shown: Field[]): HTMLElement {
+    const { headings: names } = words()
+    return h('div', { class: 'f-columns', 'aria-hidden': 'true' },
+      ...shown.map(field => h('span', { class: `f-to-${field}` }, names[field as keyof typeof names])))
+  }
+
+  function draw(): void {
+    const { view, doc: { people } } = store, isBringing = view.paper === 'bring', wide = size() === 'wide'
+    paper.dataset.size = size()
+    const top = brand(store, isBringing || (size() === 'slim' && !trouble), menu.toggle, menu.isOpen())
+    others.desk().strip(strip)
+    bar.draw()
+    windows.draw()
+    escape('box', open && !isBringing && shut)
+    escape('search', typed !== undefined && !isBringing && searchActs.close)
+    escape('trouble', trouble && !isBringing && closeTrouble)
+    if (isBringing) return fill(paper, top, menu.view(), ...bringing.inside())
+
+    const found = typed === undefined ? people : find(people, typed), shown = columns(), element = boxNow()
+    const greeting: Inside = trouble
+      ? troubleBox(trouble, { paste: () => bring('paste'), choose: () => bring('file'), close: closeTrouble })
+      : size() !== 'slim' && promise({ paste: () => bring('paste'), open: () => bring('file'), how: () => store.show({ sheet: 'privacy' }) })
+    fill(above, headNow(found), ...lines(), wide && people.length > 0 && headings(shown))
+    if (people.length || open) {
+      const whose = open && whoseIs(open)
+      const isNew = open?.does === 'add', nobody = typed !== undefined && !found.length && nobodyFound(typed, searchActs)
+      list.place.style.setProperty('--columns', tracks(shown))
+      above.style.setProperty('--columns', tracks(shown))
+      list.draw({
+        people: found, columns: shown, size: size(), ticked: chosenOnes(store),
+        below: element && !isTicking(store) && (isNew || found.some(({ id }) => id === whose)) ? { ...(whose && { person: whose }), box: element } : undefined,
+        end: nobody || (!isNew && typed === undefined && size() !== 'slim' && addRow(() => openNew())),
+      })
+      fill(below, list.place)
+    } else fill(below, emptyList())
+    fill(paper, top, menu.view(), greeting, view.place === 'list' && !trouble && people.length > 0 && strip, above, below, h('footer', { class: 'f-foot pad' }, source()))
+    if (heldKey !== undefined) box?.element.querySelector<HTMLElement>(`[data-key="${heldKey}"]`)?.focus({ preventScroll: true })
+    heldKey = undefined
+  }
+  const closeTrouble = (): void => {
+    trouble = undefined
+    draw()
+    paper.querySelector<HTMLElement>('[data-key=paste]')?.focus()
+  }
+
+  /** Every column has its width, and the names share what is left. */
+  const tracks = (shown: Field[]): string =>
+    shown.map(field => ({ number: 'var(--to-number)', photo: 'var(--to-photo)', mobile: 'var(--to-mobile)' })[field as string] ?? 'minmax(0, 1fr)').join(' ')
+
+  // ---- what others change
+
+  store.on('view', () => {
+    const { person, tab, paper: now } = store.view, old = shown
+    shown = store.view
+    if (now !== old.paper && now === 'bring') trouble = undefined
+    if (now !== old.paper && old.paper === 'bring') bringing.leave()
+    // Somebody has gone on to another person or to another part of the page.
+    if (open && ((open.does !== 'add' && whoseIs(open) !== person) || (tab !== old.tab && tab === 'certificate'))) put(undefined)
+    draw()
+  })
+  store.on('doc', () => {
+    if (open?.does === 'edit' && !store.doc.people.some(({ id }) => id === whoseIs(open!))) open = box = undefined
+    draw()
+  })
+  store.on('problems', () => {
+    // One step back, or a change on the desk, has settled what this box is about.
+    if (open?.does === 'fix') {
+      const { problem: { person, code, field } } = open
+      if (!store.problems().some(one => one.person === person && one.code === code && one.field === field)) {
+        const held = box?.element.contains(document.activeElement)
+        open = box = undefined
+        draw()
+        if (held) toRow(store.view.person)
+        return
+      }
+    }
+    draw()
+  })
+  store.on('pictures', draw)
+  roomy.addEventListener('change', draw)
+
+  paper.parentElement!.append(bar.place, files.field, letGo)
   draw()
-  return { nextProblem() {}, openPerson() {}, bring() {}, beside: desk => fill(desk) }
+  return { nextProblem, openPerson, bring, beside: bringing.beside }
 }
