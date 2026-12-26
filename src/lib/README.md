@@ -44,6 +44,7 @@ type Person = {                                  // everything as it was typed
   short?: { nameAr?: string; nameEn?: string }   // another way to write the name on cards and greetings
   smaller?: boolean                              // on the card: rather smaller letters than a second line
   right?: Record<string, string>                 // what somebody looked at and called right: accept()
+  sample?: true                                  // one of the invented people that the tool opens with
 } & Partial<Record<Field, string>>
 type Field = 'nameAr' | 'nameEn' | 'titleAr' | 'titleEn' | 'deptAr' | 'deptEn'
            | 'number' | 'mobile' | 'phone' | 'ext' | 'email' | 'photo'      // photo: the name of a picture
@@ -70,7 +71,7 @@ type Settings = {                                // what the office has chosen. 
 type Change = { dx?, dy?, scale?: number; color?: Colour; hidden?: boolean; corners?: number
                 oneLine?: boolean }              // true: "Smaller letters". Left out or false: "Two lines", as at the start
 
-// The saved file. sample: it was made from our own sample.
+// The saved file. sample: some of our invented people are still in it.
 type Project = { people: Person[]; office: Office; settings: Settings; given?: Given; sample?: true }
 // What went out last, piece by piece
 type Given = Partial<Record<'signature' | 'card' | 'greeting', { day: Day; people: Person[]; look: number }>>
@@ -124,7 +125,7 @@ All of it comes from `src/lib/index.ts`, with its types. What is not there may c
 | `latinDigits(text): string` | The digits ٠١٢٣ and ۰۱۲۳ as 0123, before a field reads a number. |
 | `nameOf(person, first = 'ar')`, `firstNameOf(person, first = 'ar')` | "Huda Al-Warraq", "Huda". The other language when one is missing. |
 | `detailsOf(person, office = {}): Details` | What is printed: numbers written in one way, first name, rest of the name, first letters. |
-| `SAMPLE_OFFICE`, `SAMPLE_PEOPLE`, `samplePictures(): Promise<Pictures>` | Ghaima Shades, 30 invented people with six mistakes, 29 drawn portraits and a drawn logo. |
+| `SAMPLE_OFFICE`, `SAMPLE_PEOPLE`, `SAMPLE_FIRST`, `samplePictures(): Promise<Pictures>` | What the tool opens with: Ghaima Shades, two invented people with one mistake and with `sample: true`, who of them is shown first, two drawn portraits and a drawn logo. |
 
 A file may have 30 MB, unpack to 80 MB and hold 5,000 parts. A sheet may have 10,000 rows and 20 million letters. More is refused with a reason and never cut off. Columns after the 200th are left out, and a cell ends after 300 letters.
 

@@ -8,7 +8,7 @@ import { LOOKS } from '../../src/lib/looks.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
 import type { Box, Page, TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Office, type Person, type Version } from '../../src/lib/person.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import type { Lang } from '../../src/lib/text.ts'
 import { certificateWords, hours, type Certificate, type Facts } from '../../src/lib/words.ts'
 

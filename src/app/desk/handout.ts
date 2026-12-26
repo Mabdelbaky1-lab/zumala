@@ -6,6 +6,7 @@ import {
 } from '../../lib/index.ts'
 import { both, choice, fill, h, icon, note, words, type Inside } from '../dom.ts'
 import { OPEN } from '../open.ts'
+import { removeSamples, samplesIn } from '../samples.ts'
 import type { Bench } from './bench.ts'
 import {
   canHaveCertificates, canHavePoster, contentsOf, firstTicks, foldersFor, freshOf, projectAfter, type Fresh, type Ticks,
@@ -92,7 +93,7 @@ export function handing(bench: Bench, redraw: () => void): Handing {
     const context: Context = { bench, person, ticks, pick, news: isNew ? news : undefined, size, lang }
     const wrong = countOf(store.problems()).fix, mine = (Object.keys(size) as Entry[]).filter(entry => ticks[entry])
     const isKnown = ENTRIES.every(entry => !ticks[entry] || size[entry] !== undefined)
-    const total = isKnown && mine.length > 0 && t.size(megabytes(mine.reduce((sum, entry) => sum + size[entry]!, 0)))
+    const samples = samplesIn(store), total = isKnown && mine.length > 0 && t.size(megabytes(mine.reduce((sum, entry) => sum + size[entry]!, 0)))
     return [
       h('header', {}, h('div', {}, h('h2', {}, t.h), h('p', {}, t.sub)), closeButton(close)),
       news && h('div', { class: 'd-which' }, choice('d-which', t.which,
@@ -106,6 +107,11 @@ export function handing(bench: Bench, redraw: () => void): Handing {
           .map(entry => h('label', {}, tickOf(context, entry), nameOfEntry(bench, entry)[1]))),
       h('footer', {},
         h('div', {},
+          // Whoever tries the page with these two alone knows it. Beside real colleagues they would go to the print shop.
+          !!samples && !samples.isAll && h('p', {}, h('b', {}, samples.who), ' ', link('samples-gone-too', samples.remove, () => {
+            removeSamples(store)
+            document.querySelector<HTMLElement>('[data-key=go]')?.focus()
+          })),
           !doc.office.officeAr && !doc.office.officeEn && h('p', {}, h('b', {}, t.noName), ' ',
             link('add-name', t.addName, () => store.show({ slip: 'look' }))),
           wrong > 0 && h('p', {}, h('b', { class: 'wrong' }, t.stillToFix(wrong)), ' ', t.without, ' ',

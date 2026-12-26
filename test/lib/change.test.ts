@@ -10,7 +10,7 @@ import {
   SAFE, type CodeItem, type DrawingItem, type ImageItem, type Page, type ShapeItem, type TextItem,
 } from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Office, type Person } from '../../src/lib/person.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { behind, groundOf } from '../../src/lib/seen.ts'
 import { cut } from '../../src/lib/table.ts'
 import { FACES } from '../../src/lib/type.ts'

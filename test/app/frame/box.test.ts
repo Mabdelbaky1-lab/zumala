@@ -2,8 +2,9 @@
 import { mock, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { boxOf, withFix, type Typed } from '../../../src/app/frame/box.ts'
-import { SAMPLE } from '../../../src/app/store.ts'
-import { accept, SAMPLE_PEOPLE, type Field, type Person, type Problem } from '../../../src/lib/index.ts'
+import { accept, type Field, type Person, type Problem } from '../../../src/lib/index.ts'
+import { SAMPLE_PEOPLE } from '../../files/thirty.ts'
+import { SAMPLE } from '../sample.ts'
 import { EXAMPLE, MISTAKES, office, plain, problemsOf, spoilt } from './mistakes.ts'
 
 mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 24, 6) })
@@ -93,6 +94,13 @@ test('what is typed settles each of the six mistakes of the sample, one after th
   assert.deepEqual(codes(people), [])
   assert.equal(people[8]!.nameAr, 'شفيق موندال', 'without the spaces around it')
   assert.equal(people[28]!.nameAr, 'المهندس عبدالرحمن بن عبدالعزيز بن عبدالمحسن الشرباتي', 'the full name stays')
+})
+
+test('an invented person who gets another name is somebody real, and one whose number is put right is not', () => {
+  const people: Person[] = [{ id: 'p1', nameEn: 'Huda Al-Warraq', mobile: '1', sample: true }]
+  assert.equal(withFix(people, [typed('p1', 'nameEn', 'Sara Al-Own')])[0]!.sample, undefined)
+  assert.equal(withFix(people, [typed('p1', 'mobile', '0522000967')])[0]!.sample, true)
+  assert.equal(withFix(people, [typed('p1', 'nameAr', 'هدى الوراق')])[0]!.sample, true, 'the missing Arabic name is not another name')
 })
 
 test('an empty field takes the detail away, a new name takes the short form of the old one with it, and nobody else is touched', () => {

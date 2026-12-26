@@ -9,6 +9,7 @@ import { both, escape, fill, h, icon, ltr, note, other, paint, ROOMY, words, typ
 import { chosenAs, columnsStep, comingOf, kindMenu, type ColumnActs, type ColumnView, type Coming } from './columns-step.ts'
 import { LISTS, PHOTOS } from './files-in.ts'
 import { isImage, noPhotos, photosStep, takePhotos, type PhotosView } from './photo-step.ts'
+import { hasOwn, ownOf } from '../store.ts'
 import { readingsStep, samplesOf, type Way } from './readings.ts'
 import { troubleOf, type Trouble } from './trouble.ts'
 
@@ -124,13 +125,13 @@ export function mountBring(store: Store, act: BringActs): Bring {
   }
 
   function takeList(found: Person[]): void {
-    const { people: before, office, sample } = store.doc
-    if (!sample && before.length) {
-      store.change({ people: takeOver(found, before) }, both(t => t.notes.replaced(found.length)))
+    const { people: before, office } = ownOf(store.doc), home = homeOf(found.map(({ mobile = '' }) => mobile))
+    if (before.length) {
+      const people = takeOver(found, before), from = office.home ? office : { ...office, home } // whoever has typed the first names has no country yet
+      store.change({ people, office: from, sample: false }, both(t => t.notes.replaced(found.length)))
       return back()
     }
-    const home = homeOf(found.map(({ mobile = '' }) => mobile)), web = webFrom(found), tidy = tidyCount(found, home)
-    const own: Office = { ...(web && { web }), ...(!sample && office), home }
+    const web = webFrom(found), tidy = tidyCount(found, home), own: Office = { ...(web && { web }), ...office, home }
     store.change({ people: found, office: own, sample: false })
     store.show({ slip: 'look' })
     note(tidy ? tidied(tidy) : both(t => t.notes.replaced(found.length)))
@@ -155,7 +156,7 @@ export function mountBring(store: Store, act: BringActs): Bring {
   // ---- drawing
 
   function pasteStep(now: Step & { at: 'paste' }): Inside[] {
-    const t = words(), { bring } = t, { sample, people } = store.doc, roomy = matchMedia(ROOMY).matches
+    const t = words(), { bring } = t, roomy = matchMedia(ROOMY).matches
     const field = h('textarea', {
       class: `f-catch${now.typed ? ' f-typed' : ''}`, 'aria-label': bring.h, value: now.typed, 'data-key': 'catch', spellcheck: 'false',
       oninput: event => { // somebody types the names here, or says them to the phone
@@ -188,11 +189,11 @@ export function mountBring(store: Store, act: BringActs): Bring {
         !now.typed && h('div', { class: 'f-ghosts pad', 'aria-hidden': 'true' },
           roomy && h('div', { class: 'f-ghost f-now' }, h('i', { class: 'f-caret' }), keys),
           h('div', { class: 'f-ghost f-headings' }, ...bring.headings.map(heading => h('span', {}, heading))),
-          ...[1, 3, 9, 14, 15, 24, 26].map(i => example(SAMPLE_PEOPLE[i]!)))),
+          ...SAMPLE_PEOPLE.slice(0, 7).map(example))),
       !roomy && h('div', { class: 'f-steps pad' }, buttons),
       h('div', { class: 'f-steps pad' },
         now.typed && h('button', { class: 'button main', 'data-key': 'typed', onclick: () => void receiveText(now.typed) }, t.encoding.go),
-        h('button', { class: 'button', 'data-key': 'bring-back', onclick: back }, sample || !people.length ? bring.back : bring.backOwn),
+        h('button', { class: 'button', 'data-key': 'bring-back', onclick: back }, hasOwn(store.doc) ? bring.backOwn : bring.back),
         h('button', { class: 'link', 'data-key': 'type-first', onclick: act.typeFirst }, bring.typeFirst),
         h('span', { class: 'hint f-far' }, bring.enough)),
     ]

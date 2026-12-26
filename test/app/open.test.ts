@@ -4,11 +4,12 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import type { More } from '../../src/app/contract.ts'
 import { OPEN } from '../../src/app/open.ts'
-import { createStore, FIRST_VIEW, SAMPLE } from '../../src/app/store.ts'
+import { createStore, FIRST_VIEW } from '../../src/app/store.ts'
 import type { TEXTS } from '../../src/app/texts.ts'
 import { pagesOf } from '../../src/lib/index.ts'
 import { paper } from '../lib/kit.ts'
 import { textsOf } from './every-text.ts'
+import { SAMPLE } from './sample.ts'
 
 type Part = keyof typeof OPEN
 /** The words and the calls that lead to each part, outside its own folder. */

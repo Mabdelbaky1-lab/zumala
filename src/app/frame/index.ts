@@ -6,7 +6,8 @@ import {
 } from '../../lib/index.ts'
 import type { MountFrame, View } from '../contract.ts'
 import { both, escape, fill, h, isTyping, note, ROOMY, words, type Inside } from '../dom.ts'
-import { paperOf, SAMPLE } from '../store.ts'
+import { removeSamples, samplesIn } from '../samples.ts'
+import { ownOf, paperOf, SAMPLE } from '../store.ts'
 import { TEXTS } from '../texts.ts'
 import { withFix } from './box.ts'
 import { mountBring } from './bring.ts'
@@ -148,13 +149,13 @@ export const mountFrame: MountFrame = (paper, store, others) => {
   }
   function openNew(name = ''): void {
     typed = undefined
-    put({ does: 'add', draft: newPerson(store.doc.people, name) })
+    put({ does: 'add', draft: newPerson(ownOf(store.doc).people, name) })
     store.show({ tab: 'all', place: 'list' })
     draw()
     toBox()
   }
   function typeFirst(): void {
-    if (store.doc.sample) store.change({ people: [], office: {}, sample: false })
+    if (store.doc.sample) store.change(ownOf(store.doc))
     openNew()
   }
 
@@ -240,6 +241,20 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     open = box = undefined
     store.change({ people: people.filter(person => person !== gone) }, says('removed', gone))
     shut()
+  }
+
+  /** Below our invented people: whoever they are, and the button that takes them away. */
+  function sampleNote(): HTMLElement | false {
+    const samples = samplesIn(store)
+    return !!samples && h('div', { class: 'f-note' },
+      h('p', {}, samples.who), h('button', { class: 'button', 'data-key': 'samples-gone', onclick: withoutSamples }, samples.remove))
+  }
+  function withoutSamples(): void {
+    put(undefined)
+    removeSamples(store)
+    const { people, office } = store.doc
+    if (people.length && !office.officeAr && !office.officeEn) store.show({ slip: 'look' }) // their company has left, and the own one has no name yet
+    else toRow(store.view.person)
   }
 
   // ---- a list comes in
@@ -441,7 +456,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
       list.draw({
         people: found, columns: shown, size: size(), ticked: chosenOnes(store),
         below: hasBox ? { ...(whose && { person: whose }), box: element } : undefined,
-        end: nobody || (!isNew && typed === undefined && size() !== 'slim' && addRow(() => openNew())),
+        end: nobody ? [nobody] : !isNew && typed === undefined && size() !== 'slim' ? [addRow(() => openNew()), sampleNote()] : [],
       })
       fill(below, list.place)
     } else fill(below, emptyList())

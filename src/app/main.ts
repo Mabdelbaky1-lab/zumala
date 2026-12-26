@@ -1,4 +1,4 @@
-// Puts the page together: its language, the list of the last visit or our sample office, the three parts, and the memory.
+// Puts the page together: its language, the list of the last visit or our sample, the three parts, and the memory.
 import { loadFonts, samplePictures } from '../lib/index.ts'
 import type { Desk, Frame, More, Others, Store } from './contract.ts'
 import { mountDesk } from './desk/index.ts'
@@ -17,7 +17,7 @@ export const page = start()
 
 async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: More }> {
   const [own] = await Promise.all([kept(), loadFonts().catch(() => {})]) // without its fonts the page still works, with those of the system
-  const doc = own ? { ...own.project, sample: false } : SAMPLE
+  const doc = own ? { ...own.project, sample: own.project.sample ?? false } : SAMPLE
   const pictures = own ? await prepare(own.project, own.pictures) : await samplePictures()
   const lang = root.lang === 'ar' ? 'ar' : 'en', person = own ? own.project.people[0]?.id ?? '' : FIRST_VIEW.person
   let message: { close(): void } | undefined

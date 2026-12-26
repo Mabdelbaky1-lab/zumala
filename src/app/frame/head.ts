@@ -41,13 +41,13 @@ export function promise(act: PromiseActs): HTMLElement {
 export type HeadActs = { next(): void; add(): void; find(): void }
 /** small: the paper is narrow or a phone. Then there is less beside the name. */
 export function headOf(store: Store, small: boolean, canAdd: boolean, act: HeadActs): HTMLElement {
-  const t = words(), { doc: { people, office, sample }, view: { lang } } = store
+  const t = words(), { doc: { people, office }, view: { lang } } = store, isSample = people.every(({ sample }) => sample)
   const name = (lang === 'ar' ? office.officeAr || office.officeEn : office.officeEn || office.officeAr) || t.listName
   const button = (key: 'add' | 'find', image: IconName, act: () => void): HTMLElement =>
     h('button', { class: 'quiet', 'aria-label': t[key], title: t[key], 'data-key': key, onclick: act }, icon(image))
   return h('div', { class: 'f-head pad' },
     h('h2', {}, h('span', {}, name)),
-    !small && people.length > 0 && h('span', { class: 'f-count' }, sample ? t.sample(people.length) : t.people(people.length)),
+    !small && people.length > 0 && h('span', { class: 'f-count' }, isSample ? t.sample(people.length) : t.people(people.length)),
     people.length > 0 && toFixButton(store.problems(), act.next),
     canAdd && people.length > 0 && button('add', 'plus', act.add),
     people.length > 0 && button('find', 'find', act.find))

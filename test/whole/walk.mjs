@@ -1,4 +1,5 @@
-// The whole way through the page, as somebody in an office goes it: the mistakes of the sample, a list of one's own, the company, the
+// The whole way through the page, as somebody in an office goes it: the two people that it opens with, an office of thirty with the six
+// mistakes that every list has, a list of one's own, the company, the
 // download, the page for the colleagues, and the next occasion with somebody new. Nothing here knows which browser it is in: path.mjs
 // goes this way in Chrome with a real mouse and real files, browsers.mjs in every browser that has a driver.
 //
@@ -9,6 +10,7 @@ import { TEXTS } from '../../src/app/texts.ts'
 import { FILE_NAMES } from '../../src/lib/index.ts'
 import { EVERYONE as SAY } from '../../src/lib/say.ts'
 import { openZip } from '../../src/lib/zip.ts'
+import { thirtyFile } from '../files/thirty-file.mjs'
 
 const HEAD = ['Name', 'Name in Arabic', 'Job title', 'المسمى الوظيفي', 'Mobile', 'E-mail', 'Staff number']
 /** An office of thirteen: from there on the page for the colleagues has a field to look for a name. The phone numbers are written in four ways, as in every real list. */
@@ -93,8 +95,34 @@ async function insideOf(project) {
 
 // ---- The way
 
-/** The six mistakes of the sample, with the keyboard alone. */
-export async function fixTheSample(hand, lang) {
+const rows = n => `document.querySelectorAll('.f-row').length === ${n}`
+
+/** What everybody finds at first: two invented people and one mistake. It is put right, and one press takes both of them away. */
+async function meetTheTwo(hand, lang) {
+  const t = TEXTS[lang], { says, enter, type, key, until } = hand, press = hand.tap ?? enter
+  await until(rows(2))
+  await says('.f-fix', t.toFix(1))
+  await press(at('to-fix'))
+  await until(one('#f-fix-0'))
+  await key('End')
+  await type('2') // a digit was missing
+  await says('#f-fix-0-count', t.box.count(9, 9))
+  await key('Enter')
+  await says('.f-good', t.allGood)
+  await says('.f-note p', lang === 'en' ? t.samples.who(2, 'Huda Al-Warraq', 'Ziad Al-Farran') : t.samples.who(2, 'هدى الوراق', 'زياد الفران'))
+  await hand.look('two')
+  await press(at('samples-gone'))
+  await until(rows(0))
+  await says('.f-note h2', t.empty.h)
+}
+async function bringTheThirty(hand) {
+  await hand.click(at('open'))
+  await hand.give('.f-file', 'Ghaima Shades.zumala', await thirtyFile())
+  await hand.until(rows(30))
+}
+
+/** The six mistakes that every list has, with the keyboard alone. */
+export async function fixTheSix(hand, lang) {
   const t = TEXTS[lang], { says, enter, type, key, write, until } = hand
   await says('.f-fix', t.toFix(6))
   await enter(at('to-fix'))
@@ -122,8 +150,10 @@ export async function fixTheSample(hand, lang) {
 /** From a list on the clipboard to the page of one colleague and to the greeting of the next occasion. Gives what lies in the last file. */
 export async function walk(plain, lang) {
   const hand = handy(plain), t = TEXTS[lang], names = FILE_NAMES[lang], { says, click, until, write, run } = hand
-  await fixTheSample(hand, lang)
-  await hand.look('sample-fixed')
+  await meetTheTwo(hand, lang)
+  await bringTheThirty(hand)
+  await fixTheSix(hand, lang)
+  await hand.look('six-fixed')
 
   // A list of one's own
   await click(at('paste'))
@@ -245,13 +275,15 @@ async function visitStaffPage(hand, lang) {
   assert.deepEqual([data.readUInt32BE(16), data.readUInt32BE(20)], [1080, 1080], 'the picture has the size of a square greeting')
 }
 
-/** With a finger on a phone: look, fix two mistakes, download. */
+/** With a finger on a phone: look, send the two away, bring the thirty, fix two mistakes, download. */
 export async function walkOnPhone(plain, lang) {
   const hand = handy(plain), t = TEXTS[lang], { click, says, until, type } = hand
   await click(at('place-results'))
   await until(`document.querySelectorAll('.desk canvas').length >= 3`)
   await hand.look('phone-results')
   await click(at('place-list'))
+  await meetTheTwo({ ...hand, tap: click }, lang)
+  await bringTheThirty(hand)
   await click(at('to-fix'))
   await until(one(at('fix-keep')))
   await click(at('fix-keep'))

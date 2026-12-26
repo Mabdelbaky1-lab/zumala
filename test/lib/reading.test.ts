@@ -7,7 +7,7 @@ import { ListError } from '../../src/lib/list-error.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import { detailsOf } from '../../src/lib/person.ts'
 import { readRows } from '../../src/lib/rows.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { openXlsx, writeXlsx } from '../../src/lib/xlsx.ts'
 import { crc32, openZip, ZipWriter } from '../../src/lib/zip.ts'
 

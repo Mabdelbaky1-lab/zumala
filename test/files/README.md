@@ -24,7 +24,7 @@ Drop any of these files on the page to see what it makes of them. `test/lib/offi
 
 | File | What for |
 | --- | --- |
-| `photos/` | 30 drawn portraits for the sample office, named the way people name such files: `0102.jpg`, `120.jpg`, `0115 Hamdi.JPG`, `IMG_0117 (2).jpg`, `ندى الكحال.jpg`. 28 find their owner. `IMG_4471.jpg` could be anybody, and `waleed (1).jpg` is a second one of Waleed. Rowena has none, and `0125.jpg` is too small for print |
+| `photos/` | 30 drawn portraits for the office of thirty, named the way people name such files: `0102.jpg`, `120.jpg`, `0115 Hamdi.JPG`, `IMG_0117 (2).jpg`, `ندى الكحال.jpg`. 28 find their owner. `IMG_4471.jpg` could be anybody, and `waleed (1).jpg` is a second one of Waleed. Rowena has none, and `0125.jpg` is too small for print |
 | `rowena.jpg` | The photo that is missing there. Rowena's card has a red circle until somebody chooses this file |
 | `logos/two-colours.svg`, `with-name.svg` | A sign in two colours, and the same with a name beside it |
 | `logos/from-illustrator.svg` | The first one, saved by a program that adds an element of its own. A browser shows such a drawing, but nothing that was made from it could be saved |
@@ -34,3 +34,5 @@ Drop any of these files on the page to see what it makes of them. `test/lib/offi
 | `logos/photo-of-a-sign.jpg` | Not a logo at all: a photo of a sign on a wall |
 
 `lists.ts` describes the lists, and `node test/files/make.mjs` writes all of these files again.
+
+`thirty.ts` is the office that most tests work with: Ghaima Shades, thirty invented people with the six mistakes that every list has. The page itself begins with two people, so the tests put this office in their place, or open it as a saved file with `thirty-file.mjs`.

@@ -2,18 +2,18 @@
 // people who asked their computer for less motion, and one picture for each of the three features.
 //   npm run pictures
 import { mkdir, stat, writeFile } from 'node:fs/promises'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../src/lib/index.ts'
 import { EVERYONE as SAY } from '../src/lib/say.ts'
 import { TEXTS } from '../src/app/texts.ts'
 import { putFile } from '../test/browser/open.mjs'
 import { onStage } from '../test/browser/stage.mjs'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../test/files/thirty.ts'
 import { gif } from './gif.mjs'
 
 const PICTURES = new URL('../docs/pictures/', import.meta.url), WIDTH = 960, WINDOW = { w: 1280, h: 800 }, MOST = 4 * 1024 * 1024
 const at = key => `document.querySelector('[data-key="${key}"]')`
 const ARROW = `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" width="30" height="38" viewBox="0 0 15 19"><path d="M1 1v14l3.6-3.2 2.5 5.6 2.6-1.1-2.5-5.5 4.9-.4z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>')}`
 
-/** The list of the sample as somebody would have it in Excel, with two mistakes in it: a name without its Arabic, a number twice. */
+/** The office of thirty of the tests as somebody would have it in Excel, with two mistakes in it: a name without its Arabic, a number twice. */
 const LIST = [
   ['Name', 'Name in Arabic', 'Job title', 'المسمى الوظيفي', 'Staff number'],
   ...SAMPLE_PEOPLE.map(({ nameEn, nameAr, titleEn, titleAr, number }) => (
@@ -68,15 +68,16 @@ async function camera(page, frames) {
   }
 }
 
-async function film(open, lang) {
+/** openTwo: the page as everybody finds it. open: the page with the office of thirty. */
+async function film(openTwo, open, lang) {
   const t = TEXTS[lang], frames = [], how = { lang, ...WINDOW, still: false }
 
-  // ---- Four names, and each weaves its own band on every piece
-  const page = await open(how), scene = await camera(page, frames)
+  // ---- Two names, and each weaves its own band on every piece
+  const page = await openTwo(how), scene = await camera(page, frames)
   await scene.settle()
-  await page.play(({ store }) => { store.show({ person: 'p1' }); store.show({ person: 'p2' }) })
-  await scene.weave(600)
-  for (const id of ['p3', 'p4', 'p6']) { await scene.press(at(`row-${id}`), 0); await scene.weave(400) }
+  await page.play(({ store }) => { store.show({ person: 'p2' }); store.show({ person: 'p1' }) })
+  await scene.weave(700)
+  for (const id of ['p2', 'p1']) { await scene.press(at(`row-${id}`), 0); await scene.weave(600) }
 
   // ---- A list comes in, and two circles are put right
   await scene.press(at('paste'), 350)
@@ -133,17 +134,19 @@ const save = async (name, data) => { await writeFile(new URL(name, PICTURES), da
 const still = async (page, clip) => Buffer.from((await page.tell('Page.captureScreenshot', { format: 'png', ...(clip && { clip: { scale: 1, ...clip } }) })).data, 'base64')
 
 await mkdir(PICTURES, { recursive: true })
-await onStage(async ({ open }) => {
+await onStage(({ open: openTwo }) => onStage(async ({ open }) => {
   for (const lang of ['en', 'ar']) {
-    const frames = await film(open, lang), moving = gif(frames, WIDTH), seconds = frames.reduce((sum, { ms }) => sum + ms, 0) / 1000
+    const frames = await film(openTwo, open, lang), moving = gif(frames, WIDTH), seconds = frames.reduce((sum, { ms }) => sum + ms, 0) / 1000
     if (moving.length > MOST) throw new Error(`zumala-${lang}.gif has ${moving.length} bytes, and ${MOST} are the most`)
     await save(`zumala-${lang}.gif`, moving)
     console.log(`    ${frames.length} pictures, ${seconds.toFixed(1)} s`)
     if (process.env.FRAMES) for (const [i, { png }] of frames.entries()) await writeFile(new URL(`../dist-shots/film-${lang}-${String(i).padStart(3, '0')}.png`, import.meta.url), png)
 
+    const first = await openTwo({ lang, ...WINDOW })
+    await first.run('new Promise(done => setTimeout(done, 300))')
+    await save(`zumala-${lang}.png`, await still(first))
+    await first.close()
     const page = await open({ lang, ...WINDOW })
-    await page.run('new Promise(done => setTimeout(done, 300))')
-    await save(`zumala-${lang}.png`, await still(page))
     const shoot = async (name, view) => {
       await page.play(({ store }, view) => { store.show({ tab: 'all', place: 'list' }); store.show(view) }, view)
       await page.run('document.activeElement.blur(), new Promise(done => setTimeout(done, 700))') // no line around a button that nobody has pressed
@@ -154,4 +157,4 @@ await onStage(async ({ open }) => {
     await shoot('greetings', { tab: 'greeting', together: true })
     await page.close()
   }
-})
+}), { two: true })

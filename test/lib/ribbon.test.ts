@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { palette, threads } from '../../src/lib/colour.ts'
 import { stepsOf, type Box, type Page } from '../../src/lib/page.ts'
 import { bandToSave, letterSigns, ribbon, wovenName } from '../../src/lib/ribbon.ts'
-import { SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { letters } from '../../src/lib/weave.ts'
 import { COLOUR, inside } from './kit.ts'
 

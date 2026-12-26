@@ -140,12 +140,14 @@ await onStage(async ({ open }) => {
 
     // ---- somebody new, removed again, and back
     await page.click(at('add'))
-    assert.equal(await page.run(`${at('form-number')}.value`), '0131')
+    assert.equal(await page.run(`${at('form-number')}.value`), '', 'the next number is only proposed for a real list, see two.mjs')
     await page.click(at('form-save'))
     assert.equal(await page.run(`!document.querySelector('#f-name-first').hidden && ${FOCUS}`), 'form-nameEn')
     await page.type('Amal Al-Zajjaj')
-    await page.run(`${at('form-email')}.focus()`)
-    await page.type('amal')
+    for (const [field, words] of [['number', '0131'], ['email', 'amal@example.com']]) {
+      await page.run(`${at(`form-${field}`)}.focus()`)
+      await page.type(words)
+    }
     await page.click(at('form-save'))
     const amal = (await people(page)).at(-1)
     assert.deepEqual([amal.nameEn, amal.number, amal.email], ['Amal Al-Zajjaj', '0131', 'amal@example.com'])

@@ -22,7 +22,7 @@ export function newPerson(people: Person[], words = ''): Omit<Person, 'id'> {
 
 /** The person without what stays empty. The ending of an address alone is none. */
 export function tidyForm(draft: Omit<Person, 'id'>, id: string): Person {
-  const { version, smaller, right, short, ...texts } = draft
+  const { version, smaller, right, short, sample: _, ...texts } = draft
   const said = Object.entries(texts).map(([field, value]) => [field, value.trim()] as const)
     .filter(([field, value]) => value && !(field === 'email' && value.startsWith('@')))
   return {

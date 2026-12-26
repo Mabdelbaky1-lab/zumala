@@ -3,11 +3,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import {
-  ListError, SAMPLE_PEOPLE, checkPeople, countOf, homeOf, mainSheet, matchPhotos, openList, openText, readColumns, readPhone,
+  ListError, checkPeople, countOf, homeOf, mainSheet, matchPhotos, openList, openText, readColumns, readPhone,
   takePeople,
 } from '../../src/lib/index.ts'
 import { openZip } from '../../src/lib/zip.ts'
 import { lists } from '../files/lists.ts'
+import { SAMPLE_PEOPLE } from '../files/thirty.ts'
 
 const FOLDER = new URL('../files/', import.meta.url)
 const bytesOf = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(name, FOLDER)))

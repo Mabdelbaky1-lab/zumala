@@ -16,7 +16,7 @@ export type Listed = {
   /** What is open below a person, or at the end of the list when no person is named. */
   below?: { person?: string; box: HTMLElement } | undefined
   /** What stands after the last row. */
-  end?: HTMLElement | false | undefined
+  end?: readonly (HTMLElement | false)[]
 }
 export type Acts = {
   /** A row was pressed. */
@@ -77,7 +77,7 @@ export function mountList(store: Store, acts: Acts): List {
 
   function draw(listed: Listed): void {
     now = listed
-    const { people, columns, size, ticked, below, end } = listed, { doc, view, pictures } = store, { lang, person: chosen } = view
+    const { people, columns, size, ticked, below, end = [] } = listed, { doc, view, pictures } = store, { lang, person: chosen } = view
     const t = words(), known = kept, scope = { sample: doc.sample, ...(doc.office.home && { home: doc.office.home }) }
     kept = new Map()
     const about = new Map<string, Problem[]>()
@@ -123,7 +123,7 @@ export function mountList(store: Store, acts: Acts): List {
     grid.setAttribute('aria-label', t.listName)
     grid.setAttribute('aria-rowcount', String(people.length))
     fill(grid, ...inside)
-    fill(place, grid, end)
+    fill(place, grid, ...end)
     // The row with the focus stays on the page and has become what the new one is, see fill().
     for (const [id, one] of kept) if (!one.element.isConnected) one.element = rowIn(id) ?? one.element
   }

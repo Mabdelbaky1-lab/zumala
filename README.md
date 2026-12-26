@@ -6,7 +6,7 @@ Paste one list of names. Get everyone’s e-mail signature, staff card and greet
 
 ### [Open Zumala](https://mabdelbaky1-lab.github.io/zumala/?lang=en) · [العربية](README.ar.md)
 
-Free, without an account, and your list never leaves your browser. It opens with an invented office of 30 people, so there is something to click on at once.
+Free, without an account, and your list never leaves your browser. It opens with two invented people, so there is something to click on at once. One press removes them.
 
 ## One list in, everybody’s set out
 
@@ -53,7 +53,7 @@ Your list stays in your browser, so it is there again tomorrow. “Remove everyt
 
 ## What was tested
 
-A program goes the whole way in both languages: it fixes the sample, pastes a list, copies a signature, downloads all files, opens them, and comes back for the next occasion. This is the last time it did, in each browser:
+A program goes the whole way in both languages: it removes the two samples, fixes the mistakes of an office of thirty, pastes a list, copies a signature, downloads all files, opens them, and comes back for the next occasion. This is the last time it did, in each browser:
 
 <!-- tested -->
 | Browser | Version | System | Date | Result |
@@ -109,6 +109,6 @@ Version 1.1: cards upright or wide, a code to scan on the back, a third size for
 
 ## Licence
 
-[MIT](LICENSE). The fonts Readex Pro, Alyamama and Aref Ruqaa are under the SIL Open Font License, and [THIRD-PARTY.md](THIRD-PARTY.md) names everything that others have made. All people, companies and numbers in the sample are invented.
+[MIT](LICENSE). The fonts Readex Pro, Alyamama and Aref Ruqaa are under the SIL Open Font License, and [THIRD-PARTY.md](THIRD-PARTY.md) names everything that others have made. All people, companies and numbers in the samples and in these pictures are invented.
 
 AI tools helped in the process.

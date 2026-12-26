@@ -11,7 +11,7 @@ import { PIECES, type Given } from './staff.ts'
 import { CERTIFICATE_WORDS, type Certificate, type Facts } from './words.ts'
 import { openZip, ZipWriter } from './zip.ts'
 
-/** sample: it was made from our own sample, whose example numbers are right. */
+/** sample: some of our invented people are still in it, and their example numbers are right. */
 export type Project = { people: Person[]; office: Office; settings: Settings; given?: Given; sample?: true }
 export type SavedPicture = { file: Blob; middle?: { x: number; y: number }; zoom?: number }
 
@@ -84,7 +84,7 @@ function readPeople(raw: unknown): Person[] {
       ...oneOf(person, 'version', VERSIONS),
       ...(Object.keys(short).length && { short }),
       ...(person.smaller === true && { smaller: true }),
-      ...(right.length && { right: Object.fromEntries(right) }),
+      ...(right.length && { right: Object.fromEntries(right) }), ...yes(person, 'sample'),
     }
   })
 }

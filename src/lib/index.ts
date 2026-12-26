@@ -10,7 +10,7 @@ export { byName, changedSince, find, givenNow, lookMarks, newId, newSince, nextN
 export { detailsOf, FIELDS, firstNameOf, languageOf, nameOf, OFFICE_FIELDS } from './person.ts'
 export { ListError } from './list-error.ts'
 export { latinDigits, shortName, tidyName } from './text.ts'
-export { SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from './sample.ts'
+export { SAMPLE_FIRST, SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from './sample.ts'
 
 // 2. What a careful colleague would say about it
 export {

@@ -12,7 +12,7 @@ import { stepsOf, type Box, type Item, type Mark, type Page, type TextItem } fro
 import { detailsOf, type Office, type Person, type Version } from '../../src/lib/person.ts'
 import { picture } from '../../src/lib/picture.ts'
 import { teamCloth, teamSheets } from '../../src/lib/poster.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { CRADLE, evening, scene } from '../../src/lib/scene.ts'
 import { behind, colourAt, letterBoxes, touching } from '../../src/lib/seen.ts'
 import { cut, print } from '../../src/lib/table.ts'

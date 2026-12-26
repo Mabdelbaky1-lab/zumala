@@ -1,7 +1,7 @@
 // Staff lists the way offices really have them. README.md says what is the matter with each of them, make.mjs writes them into
 // this folder. Everybody is invented. Nobody can be called, because 052 is no mobile code in Saudi Arabia, and nobody has these
 // ID numbers, because their check digit is wrong.
-import { SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_PEOPLE } from './thirty.ts'
 import { escapeXml } from '../../src/lib/xml.ts'
 import { ZipWriter } from '../../src/lib/zip.ts'
 

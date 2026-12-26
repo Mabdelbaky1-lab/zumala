@@ -2,12 +2,14 @@
 import { mock, test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Doc, Store, View } from '../../src/app/contract.ts'
-import { createStore, FIRST_VIEW, paperOf, SAMPLE } from '../../src/app/store.ts'
+import { createStore, FIRST_VIEW, hasOwn, ownOf, paperOf, SAMPLE as TWO } from '../../src/app/store.ts'
 import {
-  changeParts, givenNow, ListError, newSince, openProject, pause, SAMPLE_OFFICE, saveProject, START, toFix, type Both, type Kit,
-  type Page, type Person, type Pictures, type Project, type Settings,
+  changeParts, givenNow, ListError, newSince, openProject, pause, saveProject, START, toFix, type Both, type Kit, type Page,
+  type Person, type Pictures, type Project, type Settings,
 } from '../../src/lib/index.ts'
+import { SAMPLE_FIRST, SAMPLE_OFFICE } from '../files/thirty.ts'
 import { paper } from '../lib/kit.ts'
+import { SAMPLE } from './sample.ts'
 
 const MORNING = Date.UTC(2026, 11, 24, 6)
 mock.timers.enable({ apis: ['Date'], now: MORNING })
@@ -21,7 +23,7 @@ const OWN: Doc = {
 const OWN_FILE: Project = { people: OWN.people, office: OWN.office, settings: OWN.settings }
 function opened(doc: Doc = SAMPLE, kit: Kit = paper, tell?: (said: Both) => void): Store {
   mock.timers.setTime(MORNING)
-  return createStore({ doc, view: { lang: 'en', ...FIRST_VIEW }, pictures: new Map() }, kit, tell)
+  return createStore({ doc, view: { lang: 'en', ...FIRST_VIEW, person: SAMPLE_FIRST }, pictures: new Map() }, kit, tell)
 }
 const named = ({ doc }: Store, id: string): Person => doc.people.find(person => person.id === id)!
 const withPerson = ({ doc }: Store, id: string, more: Partial<Person>): Person[] =>
@@ -116,6 +118,46 @@ test('a step back leaves alone what went out', () => {
   assert.equal(store.undo(), false)
   store.redo()
   assert.deepEqual(store.doc, { ...OWN, office: { officeEn: 'Ghaima' }, given })
+})
+
+test('the page begins with two people who are marked as invented, and with one mistake', async () => {
+  assert.deepEqual(TWO.people.map(({ sample, id }) => [sample, id]), [[true, 'p1'], [true, 'p2']])
+  assert.equal(TWO.people.some(({ id }) => id === FIRST_VIEW.person), true)
+  const store = opened(TWO)
+  await settled()
+  assert.deepEqual(toFix(store.problems()).map(({ code, person }) => `${person} ${code}`).filter(one => !one.includes('photo')), ['p2 phone.short'])
+  for (const { mobile } of TWO.people) assert.match(mobile!, /^\+966 00 /, 'after +966 no real number begins with 0')
+})
+
+const SARA: Person = { id: 'p900', nameEn: 'Sara Al-Own' }
+test('what is own stays when the invented people leave, and their company leaves with them', () => {
+  assert.deepEqual([hasOwn(TWO), hasOwn(OWN)], [false, true])
+  assert.deepEqual(ownOf(OWN), { people: OWN.people, office: OWN.office, sample: false })
+  assert.deepEqual(ownOf(TWO), { people: [], office: {}, sample: false })
+  const store = opened(TWO)
+  store.change({ people: [...store.doc.people, SARA] })
+  assert.deepEqual([store.doc.sample, hasOwn(store.doc)], [true, true], 'the invented ones are still there')
+  store.change({ office: { ...store.doc.office, officeEn: 'Own Office', logo: '' } })
+  store.change(ownOf(store.doc))
+  assert.deepEqual([store.doc.people, store.doc.office, store.doc.sample, store.view.person], [[SARA], { officeEn: 'Own Office' }, false, 'p900'])
+  store.undo()
+  assert.deepEqual([store.doc.people.length, store.doc.sample], [3, true])
+})
+
+test('the sample is over when the last invented person is removed one by one, and one step brings it back', () => {
+  const store = opened(TWO)
+  store.change({ people: store.doc.people.slice(1) })
+  assert.deepEqual([store.doc.sample, hasOwn(store.doc), store.doc.office], [true, false, SAMPLE_OFFICE])
+  store.change({ people: [] })
+  assert.deepEqual([store.doc.sample, hasOwn(store.doc), store.doc.office, store.view.person], [false, true, {}, ''])
+  store.undo()
+  assert.deepEqual([store.doc.sample, store.doc.people.length], [true, 1])
+})
+
+test('a company that is typed before the list comes in is kept', () => {
+  const doc = { ...TWO, office: { ...TWO.office, officeAr: 'مكتبي' } }
+  assert.deepEqual([hasOwn(doc), ownOf(doc).office], [true, { officeAr: 'مكتبي' }])
+  assert.equal(hasOwn({ ...TWO, office: { ...TWO.office, logo: '' } }), false, 'whoever only takes the logo away has nothing to lose')
 })
 
 test('what went out of the sample says nothing about the first own list', () => {

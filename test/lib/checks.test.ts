@@ -9,7 +9,7 @@ import { fileName } from '../../src/lib/files.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { detailsOf, FIELDS, languageOf, type Field, type Person } from '../../src/lib/person.ts'
 import { detailsFor } from '../../src/lib/handover.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import {
   ADJUSTED, colleagues, EVERYONE, FIELD_NAMES, FILE_NAMES, hiddenRows, INCLUDE_HIDDEN, inDays, LEFT_OUT, mendedIn, MOON,
   namesFound, noName, PROGRAMS, promised, question, sentence, tidied, TROUBLE, yourGreeting,

@@ -3,8 +3,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Doc } from '../../../src/app/contract.ts'
 import { contentsOf, firstTicks, foldersFor, freshOf, type Fresh } from '../../../src/app/desk/contents.ts'
-import { SAMPLE } from '../../../src/app/store.ts'
 import { designsOf, givenNow, piecesIn, type Contents, type Settings } from '../../../src/lib/index.ts'
+import { SAMPLE } from '../sample.ts'
 
 const DAY = '2026-12-24', staff = { parts: { script: '', style: '' }, fonts: [] }, save = async (): Promise<Blob> => new Blob()
 const jobOf = ({ people, office, settings }: Doc) => ({ people, office, designs: designsOf(settings, office, people, DAY) })

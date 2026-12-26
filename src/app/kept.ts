@@ -1,9 +1,9 @@
-// What this browser remembers between two visits: the own list with its pictures, until somebody removes it. Nothing is kept of the
-// sample office.
+// What this browser remembers between two visits: whatever somebody has brought or typed, with its pictures, until they remove it. Of the
+// sample alone nothing is kept.
 import { openProject, samplePictures, saveProject, type Project, type SavedPicture } from '../lib/index.ts'
 import type { Store } from './contract.ts'
 import { both, note } from './dom.ts'
-import { FIRST_VIEW, SAMPLE } from './store.ts'
+import { FIRST_VIEW, hasOwn, SAMPLE } from './store.ts'
 
 // Other projects of the same owner live at the same address, so the names of everything that is kept begin like this.
 const NAME = 'zumala'
@@ -80,18 +80,19 @@ const NEWER = 'newer', REMOVED = 'removed'
 const others = (): BroadcastChannel => (channel ??= new BroadcastChannel(NAME))
 
 /**
- * Keeps every change from the first own list on, and takes over what another tab has kept in the meantime, as long as the page is
+ * Keeps every change from the first own person or word on, and takes over what another tab has kept in the meantime, as long as the page is
  * open. at: the time of the list that this tab has begun with.
  */
 export function keep(store: Store, at = 0): void {
-  let timer = 0, isOwn = !store.doc.sample, isTaking = false, isTold = false
+  let timer = 0, isOwn = hasOwn(store.doc), isTaking = false, isTold = false
 
   const changed = (): void => {
     if (isTaking) return
     clearTimeout(timer)
-    timer = store.doc.sample ? 0 : setTimeout(save, WAIT)
-    if (isOwn && store.doc.sample) removeList().catch(() => {}) // the sample is back. A browser that refuses has kept nothing.
-    isOwn = !store.doc.sample
+    const wasOwn = isOwn
+    isOwn = hasOwn(store.doc)
+    timer = isOwn ? setTimeout(save, WAIT) : 0
+    if (wasOwn && !isOwn) removeList().catch(() => {}) // only the sample is left. A browser that refuses has kept nothing.
   }
   const save = async (): Promise<void> => {
     clearTimeout(timer)

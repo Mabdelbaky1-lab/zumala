@@ -133,9 +133,35 @@ const MISTAKES = {
 }
 
 const asked = process.argv.slice(2).map(Number), sizes = SIZES.filter(([w]) => !asked.length || asked.includes(w)), found = new Map()
+let count = 0
+await onStage(async ({ open }) => {
+  // ---- What everybody finds at first: two invented people. Then somebody real beside them, the download with all three, and nobody at all
+  const run = async lang => {
+    for (const [w, h] of sizes) {
+      const page = await open({ lang, w, h, mobile: w < 700, scale: 1 })
+      const note = async view => {
+        await page.run('new Promise(done => setTimeout(done, 150))')
+        count++
+        const [wide, room] = await page.run('[document.documentElement.scrollWidth, document.documentElement.clientWidth]')
+        for (const one of [...(wide > room ? [`wider than the window: ${wide} px`] : []), ...await problems(page, w < 700 ? 44 : 32)]) {
+          found.set(one, [...(found.get(one) ?? []), `${w} ${lang} ${view}`])
+        }
+      }
+      await note('two invented people')
+      await page.play(({ store }) => store.change({ people: [...store.doc.people, { id: 'p900', nameEn: 'Sara Al-Own', nameAr: 'سارة العون' }] }))
+      await note('somebody real beside them')
+      await page.play(({ desk }) => desk.handOut())
+      await page.until(`document.querySelector('[data-key=samples-gone-too]')`)
+      await note('the download with all three')
+      await page.play(({ store }) => { store.show({ tab: 'all', place: 'list' }); store.change({ people: [], office: {}, sample: false }) })
+      await note('nobody')
+      await page.close()
+    }
+  }
+  await Promise.all(['en', 'ar'].map(run))
+}, { two: true })
 await onStage(async ({ open }) => {
   // ---- Every state, in every width
-  let count = 0
   const run = async lang => {
     for (const [w, h] of sizes) {
       const page = await open({ lang, w, h, mobile: w < 700, scale: 1 })

@@ -2,9 +2,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { askedFor, hoursIn, withFact, type Fact } from '../../../src/app/more/facts.ts'
-import { createStore, FIRST_VIEW, SAMPLE } from '../../../src/app/store.ts'
+import { createStore, FIRST_VIEW } from '../../../src/app/store.ts'
 import { certificateWords, missingFact, type Certificate, type Settings } from '../../../src/lib/index.ts'
 import { paper } from '../../lib/kit.ts'
+import { SAMPLE } from '../sample.ts'
 
 const KINDS: Certificate[] = ['thanks', 'attended', 'finished'], ALL: Fact[] = ['reason', 'course', 'place', 'hours']
 const settingsFor = (kind: Certificate): Settings => ({ ...SAMPLE.settings, certificate: { ...SAMPLE.settings.certificate, kind } })

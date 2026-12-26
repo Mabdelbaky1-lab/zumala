@@ -2,17 +2,29 @@
 // It knows nothing of the page itself. Whoever shows something reads it here, and is told when it changes.
 import {
   browserKit, checkPeople, designsOf, detailsFor, fieldsIn, forPerson, layout, ListError, loadFonts, loadLogo, loadPicture, occasionOf,
-  pause, SAMPLE_OFFICE, SAMPLE_PEOPLE, START, today,
+  pause, SAMPLE_FIRST, SAMPLE_OFFICE, SAMPLE_PEOPLE, START, today,
   type Both, type Design, type Given, type Kit, type Loaded, type Office, type Page, type Person, type Pictures, type Problem,
   type Project, type SavedPicture,
 } from '../lib/index.ts'
 import type { Doc, Store, View } from './contract.ts'
 import { OPEN } from './open.ts'
 
-/** What somebody sees who was never here: our own office, with one person on the desk. */
+/** What somebody sees who was never here: two invented people in an invented office, one of them on the desk. */
 export const SAMPLE = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, settings: START, sample: true } as const satisfies Project
 export const FIRST_VIEW: Omit<View, 'lang'> = {
-  tab: 'all', person: 'p2', together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list',
+  tab: 'all', person: SAMPLE_FIRST, together: false, slip: undefined, part: undefined, paper: 'list', sheet: undefined, place: 'list',
+}
+
+/** What somebody has brought or typed: the list without our invented people, and the office without what was invented for it. */
+export function ownOf({ people, office, sample }: Doc): Pick<Doc, 'people' | 'office' | 'sample'> {
+  if (!sample) return { people, office, sample }
+  const typed = Object.entries(office).filter(([field, value]) => value && value !== SAMPLE_OFFICE[field as keyof Office])
+  return { people: people.filter(person => !person.sample), office: Object.fromEntries(typed), sample: false }
+}
+/** Whoever only plays with the sample has nothing to lose. */
+export function hasOwn(doc: Doc): boolean {
+  const { people, office } = ownOf(doc)
+  return !doc.sample || people.length > 0 || Object.keys(office).length > 0
 }
 
 /** The slip that is open in a tab as long as nothing on the piece is chosen. */
@@ -172,7 +184,9 @@ export function createStore(
     get view() { return view },
     pictures,
 
-    change(next, said) {
+    change(asked, said) {
+      const whole = { ...doc, ...asked }, isOver = whole.sample && !whole.people.some(({ sample }) => sample) // the last invented one has left
+      const next = isOver ? { ...asked, ...ownOf(whole) } : asked
       const another = doc.sample && next.sample === false, to = { ...(another ? forAnother(doc) : doc), ...next }
       const places = placesOf(withGiven(doc), withGiven(to)).join()
       if (places) remember(places)

@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { hasName, newPerson, tidyForm } from '../../../src/app/frame/person-form.ts'
-import { SAMPLE_PEOPLE } from '../../../src/lib/index.ts'
+import { SAMPLE_PEOPLE } from '../../files/thirty.ts'
 
 test('somebody new gets the next number and the ending of the addresses, and the name that was looked for', () => {
   assert.deepEqual(newPerson(SAMPLE_PEOPLE), { number: '0131', email: '@example.com' })

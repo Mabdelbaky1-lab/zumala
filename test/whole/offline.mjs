@@ -27,7 +27,7 @@ await onStage(async ({ open, server }) => {
   await page.tell('Network.clearBrowserCache') // the ordinary memory of the browser may forget at any time
 
   await page.reload()
-  await people(30)
+  await people(2)
   await hand.click(at('paste'))
   await hand.paste(LIST)
   await hand.until(`document.querySelector('.f-table')`)
@@ -59,7 +59,7 @@ await onStage(async ({ open, server }) => {
   await hand.click(at('menu'))
   await hand.click(at('menu-clear'))
   await page.click(page.control(TEXTS.ar.sheets.remove.go))
-  await hand.until(`document.querySelectorAll('.f-row').length === 30 && document.querySelector('.toast')`)
+  await hand.until(`document.querySelectorAll('.f-row').length === 2 && document.querySelector('.toast')`)
   assert.deepEqual(await page.run(MEMORY), NOTHING)
   console.log('Without the internet: back again, a new list, a signature, all files. Then everything removed, and nothing is left.')
 }, { real: true })

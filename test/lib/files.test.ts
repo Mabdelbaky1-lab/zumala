@@ -12,7 +12,7 @@ import { rowsOf, takePeople } from '../../src/lib/people.ts'
 import { detailsOf, FIELDS, type Field, type Office, type Person } from '../../src/lib/person.ts'
 import { matchPhotos } from '../../src/lib/photos.ts'
 import { isProject, openProject, saveProject, type Project } from '../../src/lib/project.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { FIELD_NAMES } from '../../src/lib/say.ts'
 import { START, type Settings } from '../../src/lib/settings.ts'
 import { newId } from '../../src/lib/staff.ts'
@@ -108,7 +108,7 @@ test('file names that every system accepts', () => {
 const HEADINGS = (language: 'ar' | 'en') =>
   Object.fromEntries(FIELDS.map(field => [field, FIELD_NAMES[field][language]])) as Record<Field, string>
 test('out as an Excel file and in again: the same people, with our own headings in both languages', async () => {
-  const people = SAMPLE_PEOPLE.filter(({ id }) => !['p18', 'p19'].includes(id)).map((person, i): Person => ({
+  const people = SAMPLE_PEOPLE.filter(({ id }) => !['p18', 'p19'].includes(id)).map(({ sample: _, ...person }, i): Person => ({
     ...person,
     id: `p${i + 1}`,
     deptAr: 'المبيعات',
@@ -205,6 +205,7 @@ const HUDA: Required<Person> = {
   id: 'p1', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq', titleAr: 'مديرة العمليات', titleEn: 'Operations Manager', deptAr: 'العمليات',
   deptEn: 'Operations', number: '0102', mobile: '+966 00 123 4518', phone: '+966 00 123 4500', ext: '18', email: 'huda.w@example.com',
   photo: 'photo-1', version: 'ar', short: { nameAr: 'هدى', nameEn: 'Huda' }, smaller: true, right: { 'phone.short': '+966 00 123 456' },
+  sample: true,
 }
 const OFFICE: Required<Office> = {
   officeAr: 'غيمة للمظلات', officeEn: 'Ghaima Shades', addressAr: 'شارع المثال 12، الرياض', addressEn: '12 Sample Street, Riyadh',

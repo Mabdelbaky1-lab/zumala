@@ -9,7 +9,7 @@ import { layout } from '../../src/lib/layout.ts'
 import { LOOKS } from '../../src/lib/looks.ts'
 import { offeredUntil, occasionsFrom, today, written, type Occasion } from '../../src/lib/occasions.ts'
 import { detailsOf, type Person } from '../../src/lib/person.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { inDays, nextOccasion, whiteOn } from '../../src/lib/say.ts'
 import { cornersOf } from '../../src/lib/change.ts'
 import {

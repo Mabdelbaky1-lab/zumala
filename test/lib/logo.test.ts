@@ -5,7 +5,7 @@ import { palette } from '../../src/lib/colour.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { oneColour, readLogo, type Pixels } from '../../src/lib/logo.ts'
 import { detailsOf } from '../../src/lib/person.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { COLOUR, dressed, pageOf, paper } from './kit.ts'
 
 type RGB = [number, number, number]

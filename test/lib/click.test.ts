@@ -6,7 +6,7 @@ import { frameOf, moved, offers, panelFor, partAt, partsIn, resized } from '../.
 import { layout } from '../../src/lib/layout.ts'
 import { isGround } from '../../src/lib/page.ts'
 import { detailsOf } from '../../src/lib/person.ts'
-import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../../src/lib/sample.ts'
+import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { partName } from '../../src/lib/say.ts'
 import { letterBoxes } from '../../src/lib/seen.ts'
 import { VISITOR } from './examples/look.ts'

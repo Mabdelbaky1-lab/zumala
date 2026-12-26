@@ -5,6 +5,7 @@ import {
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { both, fill, h, icon, ltr, note, words } from '../dom.ts'
+import { hasOwn } from '../store.ts'
 import type { Texts } from '../texts.ts'
 
 /** Whose company is it? The letter of the sample office speaks of its work, any other one is neutral. */
@@ -85,7 +86,7 @@ export function letters(store: Store, redraw: () => void): Letters {
   return {
     signature: ready,
     letter(person) {
-      const t = words(), { subject, lines } = letterOf(t, store.doc.sample)
+      const t = words(), { subject, lines } = letterOf(t, !hasOwn(store.doc))
       ready(person)
       fill(paper,
         h('div', { class: 'd-mail' },

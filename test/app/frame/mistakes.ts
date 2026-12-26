@@ -1,7 +1,9 @@
 // Every mistake of one person that the design knows: a small list that has it, and what the page says about it. The words stand here once
 // more, letter by letter, so that a row or a box that says something else is noticed.
-import { FIRST_VIEW, SAMPLE, createStore } from '../../../src/app/store.ts'
-import { SAMPLE_PEOPLE, type Code, type Field, type Person, type Pictures, type Problem } from '../../../src/lib/index.ts'
+import { FIRST_VIEW, createStore } from '../../../src/app/store.ts'
+import type { Code, Field, Person, Pictures, Problem } from '../../../src/lib/index.ts'
+import { SAMPLE_PEOPLE } from '../../files/thirty.ts'
+import { SAMPLE } from '../sample.ts'
 import { usual } from '../../lib/kit.ts'
 
 type Words = readonly [en: string, ar: string]

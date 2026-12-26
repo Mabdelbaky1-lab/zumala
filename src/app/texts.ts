@@ -35,6 +35,12 @@ const en = {
   source: 'Open source on GitHub',
   sample: (n: number) => `sample office, ${enN(n, 'person', 'people')}`,
   people: (n: number) => enN(n, 'person', 'people'),
+  samples: {
+    who: (n: number, a: string, b: string) =>
+      (n === 1 ? `${a} is only a sample.` : n === 2 ? `${a} and ${b} are only samples.` : `These ${nf(n)} people are only samples.`),
+    remove: (n: number): string => (n === 1 ? 'Remove the sample' : n === 2 ? 'Remove both samples' : 'Remove the samples'),
+    gone: 'The samples are gone.',
+  },
   toFix: (n: number) => `${nf(n)} to fix`,
   questions: (n: number) => enN(n, 'question', 'questions'),
   allGood: 'Nothing to fix',
@@ -588,6 +594,11 @@ const ar: Texts = {
   source: 'مفتوح المصدر على GitHub',
   sample: n => `مكتب للتجربة، ${arN(n, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'موظف')}`,
   people: n => arN(n, 'موظف واحد', 'موظفان', 'موظفين', 'موظفًا', 'موظف'),
+  samples: {
+    who: (n, a, b) => (n === 1 ? `${a} مثال للتجربة فقط.` : n === 2 ? `${a} و${b} مثالان للتجربة فقط.` : 'هذه الأسماء كلها أمثلة للتجربة فقط.'),
+    remove: n => (n === 1 ? 'حذف المثال' : n === 2 ? 'حذف المثالين' : 'حذف الأمثلة'),
+    gone: 'حُذفت أمثلة التجربة.',
+  },
   toFix: n => arN(n, 'ملاحظة واحدة', 'ملاحظتان', 'ملاحظات', 'ملاحظة'),
   questions: n => arN(n, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤالًا', 'سؤال'),
   allGood: 'لا ملاحظات',

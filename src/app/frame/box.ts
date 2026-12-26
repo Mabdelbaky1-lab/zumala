@@ -75,9 +75,9 @@ function withOne(person: Person, { field, short, value }: Entry): Person {
   const text = value.trim()
   if (short) return withShort(person, { ...person.short, [field]: text })
   if (text === (person[field] ?? '')) return person
-  const { [field]: _, ...others } = person
+  const { [field]: old, sample, ...others } = person, isRenamed = old && field.startsWith('name') // then this is nobody whom we have invented
   // A short form belongs to the name that it was made from.
-  return withShort({ ...others, ...(text && { [field]: text }) } as Person, { ...person.short, [field]: '' })
+  return withShort({ ...others, ...(text && { [field]: text }), ...(sample && !isRenamed && { sample }) } as Person, { ...person.short, [field]: '' })
 }
 function withShort({ short: _, ...person }: Person, forms: Record<string, string | undefined>): Person {
   const short = Object.fromEntries(Object.entries(forms).filter(([, form]) => form))

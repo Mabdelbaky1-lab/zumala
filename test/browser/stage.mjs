@@ -9,6 +9,8 @@
 //     assert.deepEqual(await page.fonts('h1, h2'), ['Alyamama'])
 //   })
 //
+// It begins with the office of thirty of test/files/thirty.ts in the place of our two people, because most tests are about a whole list.
+//
 // shot() writes into dist-shots/, and tools/side.mjs puts the picture beside the one of the design. It fails when the page is wider than
 // its window. play() runs a function of the test in the page, with the store, the three parts and everything from dom.ts, run() any
 // code: what each file of the program offers is there. fonts() names the fonts that these letters are really drawn with, or all
@@ -48,14 +50,14 @@ const control = (name, within = `[...document.querySelectorAll('dialog[open]')].
 
 /**
  * without: parts that are switched off in open.ts, as in ['certificate']. real: the page as the public gets it, without window.zumala, so
- * a test can only do what a person does.
+ * a test can only do what a person does. two: it begins with our two people, as it does for the public.
  */
-export async function onStage(play, { without = [], real = false } = {}) {
+export async function onStage(play, { without = [], real = false, two = real } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'zumala-stage-')), site = pathToFileURL(join(folder, 'site/')), pages = []
   let visitors = 0, server, browser
   /** Builds the page and puts it on the server. changes: places that read differently this time, [file, old, new]. */
   async function goPublic(changes = []) {
-    const files = await build({ test: !real, root: changes.length ? await copyWith(changes, folder) : PROJECT })
+    const files = await build({ test: !real, root: changes.length || !two ? await copyWith(changes, folder, two) : PROJECT })
     await write(files, site)
     return files
   }
@@ -139,9 +141,13 @@ async function shot(page, name) {
   return fileURLToPath(file)
 }
 
-async function copyWith(changes, folder) {
+async function copyWith(changes, folder, two) {
   const copy = pathToFileURL(join(folder, 'project/'))
-  for (const part of ['src', 'fonts', 'public']) await cp(new URL(part, PROJECT), new URL(part, copy), { recursive: true })
+  for (const part of ['src', 'fonts', 'public', 'LICENSE', 'THIRD-PARTY.md']) await cp(new URL(part, PROJECT), new URL(part, copy), { recursive: true })
+  if (!two) {
+    const thirty = await readFile(new URL('test/files/thirty.ts', PROJECT), 'utf8')
+    await writeFile(new URL('src/lib/sample.ts', copy), thirty.replaceAll('../../src/lib/', './'))
+  }
   for (const [name, old, fresh] of changes) {
     const file = new URL(name, copy), code = await readFile(file, 'utf8')
     assert.equal(code.split(old).length, 2, `“${old}” stands in ${name} once`)

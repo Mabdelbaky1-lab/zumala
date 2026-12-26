@@ -10,7 +10,7 @@ export type Field = typeof FIELDS[number]
 /**
  * Everything as it was typed. photo is the name of a picture. version: only for a person who gets other languages than the rest.
  * short: another way to write the name on cards and greetings. smaller: on the card, rather smaller letters than a second line.
- * right: what somebody looked at and called right, see accept() in checks.ts.
+ * right: what somebody looked at and called right, see accept() in checks.ts. sample: one of the invented people that the tool opens with.
  */
 export type Person = {
   id: string
@@ -18,6 +18,7 @@ export type Person = {
   short?: { nameAr?: string; nameEn?: string }
   smaller?: boolean
   right?: Record<string, string>
+  sample?: true
 } & Partial<Record<Field, string>>
 export type Version = 'both' | 'ar' | 'en'
 
@@ -38,7 +39,7 @@ export const numberOf = ({ number = '' }: Pick<Person, 'number'>): string => (is
  * Excel cut short is not printed.
  */
 export function detailsOf(person: Person, office: Office = {}): Details {
-  const { id: _id, version, short: _short, smaller: _smaller, right: _right, ...typed } = person
+  const { id: _id, version, short: _short, smaller: _smaller, right: _right, sample: _sample, ...typed } = person
   const { home, pictureFolder: _folder, ...shared } = office
   const all: Partial<Record<Detail, string>> = { ...shared, ...typed }
   for (const key of Object.keys(all) as Detail[]) all[key] = clean(all[key] ?? '')
