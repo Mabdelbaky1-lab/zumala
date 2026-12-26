@@ -38,12 +38,11 @@ const textOf = css => `(${one(css)}?.innerText ?? '').replace(/\\s+/g, ' ').trim
 /** The first control of a page with these words, for a page whose buttons have no keys. */
 const called = words => `[...document.querySelectorAll('button')].find(e => e.getClientRects().length && e.innerText.trim() === ${quoted(words)})`
 
-/** Everything that a hand does in more than one step. */
+/** Everything that a hand does in more than one step. What the hand brings itself comes first: the keyboard alone presses in its own way. */
 export function handy(hand) {
   const { run, until, click, type, key } = hand
   const focus = css => run(`(e => { e.focus(); return document.activeElement === e })(${one(css)})`)
   return {
-    ...hand,
     says: (css, words) => until(`${textOf(css)} === ${quoted(words.replace(/\s+/g, ' ').trim())}`),
     text: css => run(textOf(css)),
     /** With the keyboard: a control gets the focus and Enter. */
@@ -72,6 +71,7 @@ export function handy(hand) {
       copied.push({ html: clipboardData.getData('text/html'), text: clipboardData.getData('text/plain') })
     }), 1)`),
     copied: () => run('copied.at(-1)'),
+    ...hand,
   }
 }
 
