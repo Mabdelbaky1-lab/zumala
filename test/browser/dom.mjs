@@ -586,7 +586,9 @@ await onStage(async ({ open }) => {
       )
       await page.close()
     }
-    assert.deepEqual(seen.ar, seen.en, `${w} × ${h}: Arabic is the mirror image`)
+    // Below 1280 px the page is as long as what stands on it, and Arabic lines are higher. There only the sides are compared.
+    const sides = seen => seen.map(halves => halves.map(half => (roomy ? half : half && half.slice(0, 2))))
+    assert.deepEqual(sides(seen.ar), sides(seen.en), `${w} × ${h}: Arabic is the mirror image`)
     const [list, narrow, wide, results] = seen.en, near = (a, b) => Math.abs(a - b) <= 1
     if (roomy)
       for (const [paper, desk] of seen.en)
