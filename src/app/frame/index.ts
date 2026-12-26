@@ -379,8 +379,9 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     },
   }
 
+  /** While a box or a form is open it gets this room, else its buttons end up below the window. */
   function lines(): HTMLElement[] {
-    if (isTicking(store) || typed !== undefined) return []
+    if (isTicking(store) || typed !== undefined || open) return []
     return wholeLines(store, size() === 'wide' ? 2 : 1, (does, problem) => {
       const { people } = store.doc
       if (does === 'again') bring('paste')

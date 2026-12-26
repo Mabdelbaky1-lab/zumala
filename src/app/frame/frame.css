@@ -100,6 +100,8 @@
 .f-hole { display: inline-block; min-width: 34px; height: 20px; border: 1.5px dashed #87a897; border-radius: 3px; background: #fff }
 .f-mobile { font-size: 14px; line-height: 1.25 }
 .f-mobile > * { display: block; width: max-content; max-width: 100% }
+/* Two numbers in one cell. A circle would be cut off here, and whatever has one is short. */
+.f-mobile > :not(.ringed) { overflow-x: clip; text-overflow: ellipsis }
 .f-mobile small { margin-block-start: 5px; font-size: 13px; font-weight: 500 }
 .f-mobile small.f-wrong { font-weight: 600 }
 .f-chosen .f-no, .f-chosen small:not(.f-wrong):not(.f-ask) { color: #33493f }
@@ -361,7 +363,7 @@ kbd {
   .f-pen { margin-inline-end: -10px }
   .f-row .f-tick { width: 24px; height: 24px; outline: 10px solid transparent }
   .f-add { height: 56px; padding-inline-start: 14px; border-block-end: 1px solid var(--rule) }
-  .f-box { scroll-margin-block: 64px calc(72px + env(safe-area-inset-bottom)) }
+  .f-box { scroll-margin-block: 64px calc(136px + env(safe-area-inset-bottom)) } /* room for the three places and a message */
   .f-box > form { padding: 14px 14px 18px }
   .f-box .actions { display: flex; gap: 12px 18px }
   .f-box .actions > .button { width: 100% }

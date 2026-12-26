@@ -190,7 +190,7 @@ legend, .group > h3 {
 }
 .tiles :checked ~ .pic { box-shadow: 0 0 0 2.5px var(--ink) }
 .tiles :checked ~ .word { font-weight: 600 }
-.colours { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.colours { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 6px } /* two of the logo, four of ours, and any other one */
 .colours label, .colours .any { width: 34px; height: 34px }
 .colours i { position: absolute; inset: 0; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1px #9bb5a8; pointer-events: none }
 .colours :checked + i { box-shadow: 0 0 0 2.5px var(--ink) }
@@ -227,10 +227,10 @@ button > .marker::before, button > .marker::after { background: var(--marker); o
 .ring.part { width: calc(100% + 24px); height: calc(100% + 20px) }
 .ring.small { width: calc(100% + 16px) }
 
-/* A message lies on the paper, over the end of the list and never over a piece. */
+/* A message lies on the foot of the paper: never over a piece, and never over the buttons of the next mistake. */
 .toast {
-  --focus: #fff; position: fixed; z-index: 9; inset-block-end: 16px; inset-inline-start: 40px; display: flex; flex-wrap: wrap;
-  gap: 2px 16px; max-width: calc(var(--list) - 80px); padding: 11px 16px; border-radius: var(--corner); background: var(--ink); color: #fff;
+  --focus: #fff; position: fixed; z-index: 9; inset-block-end: 3px; inset-inline-start: 40px; display: flex; flex-wrap: wrap;
+  gap: 2px 16px; max-width: calc(var(--list) - 80px); padding: 5px 16px; border-radius: var(--corner); background: var(--ink); color: #fff;
   font-weight: 500; box-shadow: 0 8px 24px rgba(4, 22, 16, .4)
 }
 [lang=ar] .both > :lang(en), [lang=en] .both > :lang(ar) { display: none }
@@ -293,7 +293,7 @@ button > .marker::before, button > .marker::after { background: var(--marker); o
   .stepper input { font-size: 16px }
   .colours label, .colours .any { width: 44px; height: 44px }
   .drop { min-height: 60px }
-  .toast { inset-inline: 14px; inset-block-end: calc(78px + env(safe-area-inset-bottom)); gap: 4px 16px; max-width: none }
+  .toast { inset-inline: 14px; inset-block-end: calc(78px + env(safe-area-inset-bottom)); gap: 4px 16px; max-width: none; padding: 11px 16px }
   .box { padding: 20px 18px }
 }
 @media (max-width: 699px) {
@@ -305,7 +305,7 @@ button > .marker::before, button > .marker::after { background: var(--marker); o
   .paper::before, .paper::after, [data-paper=narrow] .paper::before, [data-paper=narrow] .paper::after { width: 20px }
   .pad, [data-paper] .pad { padding-inline: 20px }
   .desk { padding-inline: 24px }
-  .toast { inset-inline: 24px auto; max-width: 460px }
+  .toast { inset-inline: 24px auto; inset-block-end: calc(78px + env(safe-area-inset-bottom)); max-width: 460px; padding: 11px 16px }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important }

@@ -302,6 +302,27 @@ await onStage(async ({ open }) => {
     await page.close()
   }
 
+  // ---- the message about one mistake never lies on the box of the next one
+  for (const [w, h, mobile] of [[1440, 900, false], [820, 1100, false], [390, 844, true]]) {
+    const page = await open({ lang: 'ar', w, h, mobile })
+    await openFile(page, 'messy-64.xlsx')
+    await page.until(COLUMNS)
+    await page.click(at('column-use'))
+    await page.play(({ store }) => store.show({ tab: 'all', place: 'list' }))
+    await page.click(at('to-fix'))
+    for (let i = 0; i < 4; i++) {
+      await page.click(`document.querySelector('.f-box [data-key=fix-keep]')`)
+      await page.run('new Promise(done => setTimeout(done, 300))')
+      const [message, box] = await page.run(`['.toast', '.f-box .actions'].map(find => {
+        const { top, bottom } = document.querySelector(find).getBoundingClientRect()
+        return [top, bottom]
+      })`)
+      assert.ok(box[1] <= h, `${w} px, box ${i}: its buttons end at ${box[1]}, below the window`)
+      assert.ok(message[0] >= box[1] || message[1] <= box[0], `${w} px, box ${i}: the message at ${message} covers the buttons at ${box}`)
+    }
+    await page.close()
+  }
+
   // ---- one mistake in the whole list: one thing to fix, and the way to the right list
   {
     const page = await open(), t = TEXTS.en
