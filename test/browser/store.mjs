@@ -349,7 +349,7 @@ await onStage(async ({ open, goPublic, files, server }) => {
     ])
   const kept = `caches.keys().then(names => Promise.all(names.map(async name =>
     (await (await caches.open(name)).keys()).map(({ url }) => url.split('/zumala/')[1]).sort())))`
-  const all = files => [...files.keys()].filter(name => name !== 'sw.js').map(name => (name === 'index.html' ? '' : name)).sort()
+  const all = files => [...files.keys()].filter(name => !['sw.js', 'social.png'].includes(name)).map(name => (name === 'index.html' ? '' : name)).sort()
   const staffName = files => [...files.keys()].find(name => name.startsWith('staff.'))
   const staffFile = files => `import('${server.address}${staffName(files)}').then(({ fonts }) => fonts.length)`
   const fonts = all(files).filter(name => name.endsWith('.woff2')).length
@@ -365,7 +365,7 @@ await onStage(async ({ open, goPublic, files, server }) => {
   // ---- A new version is there at the visit after the one that finds it, and nobody loses anything who has the page open
   const page = await visit()
   await inCharge(page, files)
-  assert.deepEqual(await page.run(kept), [all(files)], 'the browser keeps every file of the page, and nothing else')
+  assert.deepEqual(await page.run(kept), [all(files)], 'the browser keeps every file that the page shows, and nothing else')
   const second = await publish(2), finder = await visit()
   assert.equal(await title(finder), 'Staff card, Zumala')
   await inCharge(finder, second)
