@@ -614,6 +614,17 @@ await onStage(async ({ open }) => {
   assert.deepEqual(await skipFrom({ place: 'list' }), ['desk', 'results', 'no sheet'])
   assert.deepEqual(await skipFrom({ sheet: 'handout' }), ['desk', 'download', 'handout'])
 
+  /** The picture of a page on which everything has arrived: it looks the same twice. On a slow machine the last piece comes a moment later. */
+  async function calm(page) {
+    let last = await page.photo()
+    for (let i = 0; i < 40; i++) {
+      await page.run('new Promise(done => setTimeout(done, 150))')
+      const next = await page.photo()
+      if (next.equals(last)) return next
+      last = next
+    }
+    throw new Error('this page never comes to rest')
+  }
   // It is a light page, also on a computer that is set to dark
   const photos = []
   for (const dark of [false, true]) {
@@ -622,7 +633,7 @@ await onStage(async ({ open }) => {
     await page.run(`document.querySelector('#paper').append(
       Object.assign(document.createElement('textarea'), { style: 'position:absolute;inset:200px 40px' }))`)
     assert.equal(await page.run(`matchMedia('(prefers-color-scheme: dark)').matches`), dark)
-    photos.push(await page.photo())
+    photos.push(await calm(page))
   }
   assert.ok(photos[0].equals(photos[1]), 'a page as light as paper')
   console.log('Paper and desk stand where they belong in every width, in Arabic as the mirror image.')
