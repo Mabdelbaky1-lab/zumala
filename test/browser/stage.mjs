@@ -46,13 +46,16 @@ const control = (name, within = `[...document.querySelectorAll('dialog[open]')].
   throw new Error((found.length || 'No') + ' controls are called “' + name + '”. There are: ' + all.map(nameOf).join(' | '))
 })(${JSON.stringify(name)}, ${within})`
 
-/** without: parts that are switched off in open.ts, as in ['certificate']. */
-export async function onStage(play, { without = [] } = {}) {
+/**
+ * without: parts that are switched off in open.ts, as in ['certificate']. real: the page as the public gets it, without window.zumala, so
+ * a test can only do what a person does.
+ */
+export async function onStage(play, { without = [], real = false } = {}) {
   const folder = await mkdtemp(join(tmpdir(), 'zumala-stage-')), site = pathToFileURL(join(folder, 'site/')), pages = []
   let visitors = 0, server, browser
   /** Builds the page and puts it on the server. changes: places that read differently this time, [file, old, new]. */
   async function goPublic(changes = []) {
-    const files = await build({ test: true, root: changes.length ? await copyWith(changes, folder) : PROJECT })
+    const files = await build({ test: !real, root: changes.length ? await copyWith(changes, folder) : PROJECT })
     await write(files, site)
     return files
   }
@@ -60,11 +63,11 @@ export async function onStage(play, { without = [] } = {}) {
   /**
    * A window with the page. Everybody who opens one is somebody new, unless visitor says who it is.
    * still: nothing moves, so a picture and a click are never in the middle of a movement. dark: the computer is set to dark. Its real
-   * settings play no part.
+   * settings play no part. at: a place on the server, or the whole address of a file on this computer.
    */
   async function open({
     lang = 'en', w = 1440, h = 900, scale = 1.5, first = '', visitor = `visitor ${++visitors}`, still = true, dark = false, at = '',
-    ready = 'window.zumala', ...more
+    ready = real ? `document.querySelector('.f-row')` : 'window.zumala', ...more
   } = {}) {
     const page = await browser.page('about:blank', { lang, w, h, scale, first: CLOCK + first, visitor, zone: 'Asia/Riyadh', ...more })
     const { close } = page
@@ -76,7 +79,7 @@ export async function onStage(play, { without = [] } = {}) {
     }))
     const settings = { 'prefers-reduced-motion': still ? 'reduce' : 'no-preference', 'prefers-color-scheme': dark ? 'dark' : 'light' }
     await page.tell('Emulation.setEmulatedMedia', { features: Object.entries(settings).map(([name, value]) => ({ name, value })) })
-    await page.goto(server.address + at)
+    await page.goto(at.startsWith('file:') ? at : server.address + at)
     await page.until(ready)
     return page
   }
@@ -105,7 +108,7 @@ export async function onStage(play, { without = [] } = {}) {
 function behaved({ log, asked }, address) {
   assert.deepEqual(log, [], 'the page has said something')
   assert.deepEqual(
-    asked.filter(url => !url.startsWith(address) && !/^(about|data|blob):/.test(url)),
+    asked.filter(url => !url.startsWith(address) && !/^(about|data|blob|file):/.test(url)),
     [],
     'the page has asked somebody else for something',
   )
