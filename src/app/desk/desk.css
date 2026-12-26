@@ -286,6 +286,10 @@
   .d-give { grid-template-columns: 92px minmax(0, 1fr); gap: 0 18px; padding-inline: 22px }
   .d-give > .pic { zoom: .8 }
 }
+@media (min-width: 1280px) and (max-width: 1365px) { /* five tabs, the colours and the download in one line */
+  .d-all:not(.d-set) .d-long { display: none }
+  .d-all:not(.d-set) .d-short { display: inline }
+}
 @media (min-width: 1280px) and (max-height: 830px) {
   .d-text p:not(:last-child) { display: none }
   .d-letter { padding-block: 12px 14px }
