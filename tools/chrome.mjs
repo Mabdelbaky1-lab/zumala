@@ -168,7 +168,9 @@ export async function chrome() {
       const modifiers = ({ alt, ctrl, meta, shift } = {}) => (alt && 1) | (ctrl && 2) | (meta && 4) | (shift && 8)
       const press = async (key, text, held) => {
         const code = /^[a-z]$/i.test(key) ? `Key${key.toUpperCase()}` : key === ' ' ? 'Space' : key
-        const one = { key, code, windowsVirtualKeyCode: KEYS[key] ?? key.toUpperCase().charCodeAt(0), modifiers: modifiers(held) }
+        // Only letters, digits and the space bar are numbered like their signs. 46 is the full stop, and as a key it is Delete.
+        const number = KEYS[key] ?? (/^[a-z\d ]$/i.test(key) ? key.toUpperCase().charCodeAt(0) : 0)
+        const one = { key, code, windowsVirtualKeyCode: number, modifiers: modifiers(held) }
         await tell('Input.dispatchKeyEvent', { type: 'keyDown', ...one, text })
         await tell('Input.dispatchKeyEvent', { type: 'keyUp', ...one })
       }
