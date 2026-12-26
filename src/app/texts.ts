@@ -320,6 +320,7 @@ const en = {
       pairNote: 'Set so that both look the same size.',
       auto: 'Set automatically',
       size: 'Size',
+      units: { pt: 'pt', mm: 'mm', px: 'px' },
       full: 'No room for larger letters.',
       fromTop: 'From the top',
       fromRight: 'From the right',
@@ -441,6 +442,7 @@ const en = {
         never: 'Photos and staff numbers are never on this page.',
         asks: 'Questions go to',
         see: 'See it as a colleague',
+        seen: (f: string) => `“${f}” is saved. Open it from your Downloads folder: this is what your colleagues see.`,
       },
       cards: {
         h: 'For the print shop',
@@ -855,6 +857,7 @@ const ar: Texts = {
       pairNote: 'مضبوطة حتى تبدو اللغتان بحجم واحد.',
       auto: 'ضبط تلقائي',
       size: 'الحجم',
+      units: { pt: 'نقطة', mm: 'مم', px: 'بكسل' },
       full: 'لا يتسع المكان لخط أكبر.',
       fromTop: 'من الأعلى',
       fromRight: 'من اليمين',
@@ -971,6 +974,7 @@ const ar: Texts = {
         never: 'لا تحتوي هذه الصفحة أبدًا على الصور ولا الأرقام الوظيفية.',
         asks: 'بريد من يجيب عن الأسئلة',
         see: 'عرضها كما يراها الزميل',
+        seen: f => `حُفظ الملف «${f}». افتحه من مجلد التنزيلات، فهذا ما يراه زملاؤك.`,
       },
       cards: {
         h: 'للمطبعة',
