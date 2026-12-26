@@ -114,8 +114,10 @@ http.createServer(async (request, answer) => {
   for await (const part of request) text += part
   const body = text ? JSON.parse(text) : undefined, path = request.url.replace('/session/one', ''), what = request.method + ' ' + path
   told.push([what, body])
-  const failed = what === 'POST /element' && body.value === '.missing'
-  const value = failed ? { error: 'no such element', message: 'There is no .missing' } : {
+  const isMissing = what === 'POST /element' && body.value === '.missing', times = told.filter(([one]) => one === what).length
+  const isOld = what === 'POST /element/it/click' && (times === 2 || times > 3) // this control was drawn anew: once, and later again and again
+  const failed = isMissing || isOld
+  const value = isMissing ? { error: 'no such element', message: 'There is no .missing' } : isOld ? { error: 'stale element reference', message: 'gone' } : {
     'GET /status': { ready: told.length > 2 },
     'POST /session': { sessionId: 'one', capabilities: { browserName: 'fake', browserVersion: '1.2.3', platformName: 'test' } },
     'POST /element': { 'element-6066-11e4-a52e-4f735466cecf': 'it' },
@@ -137,13 +139,15 @@ test('drivers.mjs opens, presses, types and photographs through the protocol tha
     await browser.type('#search', 'هدى')
     await browser.key('Enter')
     assert.equal((await browser.shot()).toString('latin1'), 'a picture')
+    await browser.click('.drawn-anew')
+    await assert.rejects(browser.click('.never-still'), /stale element reference/)
     await assert.rejects(browser.click('.missing'), /no such element: There is no \.missing/)
     const told = await browser.run('document.title') as [string, unknown][]
     const did = (what: string): unknown[] => told.filter(([one]) => one === what).map(([, body]) => body)
     assert.deepEqual(did('POST /url'), [{ url: 'http://localhost/zumala/' }])
     assert.deepEqual(did('POST /window/rect'), [{ width: 390, height: 844 }])
     assert.deepEqual(did('POST /element/it/value'), [{ text: 'هدى' }])
-    assert.equal(did('POST /element/it/click').length, 1)
+    assert.equal(did('POST /element/it/click').length, 1 + 2 + 6, 'at once, at the second time, and never')
     assert.match(JSON.stringify(did('POST /actions')), /"keyDown","value":"\uE007"/)
     assert.deepEqual(did('POST /execute/sync'), [{ script: 'return (document.title)', args: [] }])
     await browser.close()

@@ -73,13 +73,19 @@ export async function drive(browser, { driver = placeOf(BROWSERS[browser]) } = {
     const { sessionId, capabilities } = await tell('POST', '/session', { capabilities: { alwaysMatch: { browserName: name, ...options } } })
     const session = (method, path, body) => tell(method, `/session/${sessionId}${path}`, body)
     const element = async css => (await session('POST', '/element', { using: 'css selector', value: css }))[ELEMENT]
+    /** Between finding and pressing, the page may draw a control anew. Whoever looks at the page presses the new one, and so does this. */
+    const withElement = async (css, act) => {
+      for (let more = 5; ; more--) {
+        try { return await act(await element(css)) } catch (error) { if (!more || !error.message.startsWith('stale element')) throw error }
+      }
+    }
     return {
       name: browser, version: capabilities.browserVersion, system: capabilities.platformName,
       open: async address => { await session('POST', '/url', { url: address }) },
       /** One line of code. When it gives a promise, this waits for it. */
       run: code => session('POST', '/execute/sync', { script: `return (${code})`, args: [] }),
-      click: async css => { await session('POST', `/element/${await element(css)}/click`, {}) },
-      type: async (css, text) => { await session('POST', `/element/${await element(css)}/value`, { text }) },
+      click: async css => { await withElement(css, found => session('POST', `/element/${found}/click`, {})) },
+      type: async (css, text) => { await withElement(css, found => session('POST', `/element/${found}/value`, { text })) },
       async key(name) {
         const value = KEYS[name] ?? name, actions = ['keyDown', 'keyUp'].map(type => ({ type, value }))
         await session('POST', '/actions', { actions: [{ type: 'key', id: 'keys', actions }] })
