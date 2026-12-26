@@ -375,14 +375,22 @@ function mySignature(mine: Mine): HTMLElement {
   // Where it goes
   const where = h('h2', {}, chosen(say('where')))
   const last = h('li', {}, where, ...programs(mine, copyPlain))
-  /** The button that was pressed says so, and the next step is marked, until something changes. */
+  /**
+   * The button that was pressed says so, and the next step is marked, until something changes. Its words are only put there when they are
+   * others: whoever goes from the number straight to the button leaves the field in the middle of the press, and Safari forgets a press on
+   * something that was replaced meanwhile.
+   */
+  let shown: typeof mine.copied | null = null
   const tell = (): void => {
     const wrong = problem()
     mobile.setAttribute('aria-invalid', String(!!wrong))
     hint.textContent = wrong ? said(wrong) : say(usual)
     hint.classList.toggle('wrong', !!wrong)
-    copyIt.replaceChildren(icon(mine.copied === 'mail' ? 'tick' : 'copy'), say(mine.copied === 'mail' ? 'copied' : 'copy'))
-    copyPlain.replaceChildren(icon(mine.copied === 'text' ? 'tick' : 'copy'), say(mine.copied === 'text' ? 'copied' : 'plainText'))
+    if (shown !== mine.copied) {
+      shown = mine.copied
+      copyIt.replaceChildren(icon(shown === 'mail' ? 'tick' : 'copy'), say(shown === 'mail' ? 'copied' : 'copy'))
+      copyPlain.replaceChildren(icon(shown === 'text' ? 'tick' : 'copy'), say(shown === 'text' ? 'copied' : 'plainText'))
+    }
     last.className = mine.copied === 'mail' ? 'next' : ''
     if (!mine.copied) told.textContent = ''
   }

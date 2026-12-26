@@ -180,6 +180,10 @@ try {
     await page.type('8')
     assert.deepEqual(await page.run(`[${hint}, ${isWrong}]`), [mobiles ? SAY.mobileHintIn.ar : SAY.mobileHint.ar, 'false'])
     await page.until(`!document.querySelector('.ring')`)
+    const inside = `${button('نسخ التوقيع')}.lastChild`
+    assert.ok(
+      await page.run(`(before => { ${mobile}.blur(); return before === ${inside} })(${inside})`),
+      'whoever leaves the field by pressing the button presses something that stays: Safari forgets a press on what is replaced')
     await page.click(button('نسخ التوقيع'))
     assert.deepEqual(await page.run('copied'), { html: made.signature.html, text: made.signature.text })
     await page.click(`document.querySelector('#tab-phone')`)
