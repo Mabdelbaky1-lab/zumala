@@ -4,7 +4,7 @@ import {
   type Change, type Field, type Panel, type Person, type Phrase, type Settings,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
-import { choice, h, icon, words, type Inside } from '../dom.ts'
+import { choice, h, icon, stepper, words, type Inside } from '../dom.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import { chosenPanel, pieceOf, withPart, type Piece } from './grip.ts'
@@ -29,9 +29,9 @@ export function partSlip(bench: Bench, person: Person): Inside[] {
     h('div', { class: 'd-pairs' },
       can('size') && sizeOf(store, person, piece, panel, isLogo ? words().slips.crop.width : t.size),
       can('colour') && colours(panel, change, color => to({ ...change, color })),
-      can('place') && panel.free.top && stepper('top', t.fromTop, panel.top, panel,
+      can('place') && panel.free.top && placeOf('top', t.fromTop, panel.top, panel,
         by => step(0, by), to),
-      can('place') && panel.free.side && stepper(
+      can('place') && panel.free.side && placeOf(
         'side', { right: t.fromRight, left: t.fromLeft, middle: t.fromMiddle }[panel.from], panel.side, panel,
         by => step(panel.from === 'right' ? -by : by, 0), to)),
     panel.item.kind === 'text' && panel.item.wish && hint(ADJUSTED[lang]),
@@ -100,41 +100,15 @@ function colours(panel: Panel, change: Change | undefined, act: (role: Panel['co
 
 /** 18, 48.0, 16.5: no more than anybody can see. */
 const shown = (n: number, unit: Panel['unit']): string => (unit === 'mm' ? n.toFixed(1) : String(+n.toFixed(1)))
-/** The number that somebody has typed, also with the digits of an Arabic keyboard. */
-function numberIn(text: string): number {
-  const latin = text.replace(/[\u0660-\u0669]/g, digit => String(digit.charCodeAt(0) - 0x660))
-  return parseFloat(latin.replace(/[\u066b,]/, '.').replace(/^[^\d.-]+/, ''))
-}
 
-/** A number with a button at both sides. change: what comes out when it grows by so much, or nothing when nothing would happen. */
-function stepper(
+/** Where a part stands. change: what comes out when the number grows by so much, or nothing when nothing would happen. */
+function placeOf(
   key: string, label: string, value: number, { unit: of, placeStep }: Panel,
   change: (by: number) => Change | undefined, act: (change: Change) => void,
 ): HTMLElement {
   const unit = of === 'px' ? 'px' : 'mm' // letters have their size in points, but never their place
-  return numberBox(key, label, `${shown(value, unit)}\u00a0${words().slips.part.units[unit]}`,
-    [change(-placeStep), change(placeStep)], act, typed => change(typed - value))
-}
-
-function numberBox(
-  key: string, label: string, text: string, [less, more]: [Change | undefined, Change | undefined], act: (change: Change) => void,
-  typed: (n: number) => Change | undefined,
-): HTMLElement {
-  const t = words().slips.part, id = `d-${key}`
-  const button = (sign: string, name: string, change: Change | undefined): HTMLElement =>
-    h('button', { 'aria-label': name, 'data-key': `${key}${sign}`, disabled: !change, onclick: () => change && act(change) }, sign)
-  return h('div', { class: 'field' },
-    h('label', { for: id }, label),
-    h('div', { class: 'stepper' },
-      button('−', t.less(label), less),
-      h('input', {
-        id, value: text, autocomplete: 'off', inputmode: 'decimal', 'data-key': key, onchange: event => {
-          const field = event.currentTarget as HTMLInputElement, n = numberIn(field.value), next = Number.isFinite(n) ? typed(n) : undefined
-          if (next) act(next)
-          else field.value = text
-        },
-      }),
-      button('+', t.more(label), more)))
+  return stepper(key, label, `${shown(value, unit)}\u00a0${words().slips.part.units[unit]}`,
+    [change(-placeStep), change(placeStep)], typed => change(typed - value), act)
 }
 
 /**
@@ -161,7 +135,7 @@ function sizeOf(store: Store, person: Person, piece: Piece, panel: Panel, label:
     return undefined
   }
   const more = next(panel.sizeStep), text = `${shown(panel.size, panel.unit)}\u00a0${t.units[panel.unit]}`
-  const box = numberBox('size', label, text, [next(-panel.sizeStep), more], act, n => (n > 0 ? resized(panel, before, n) : undefined))
+  const box = stepper('size', label, text, [next(-panel.sizeStep), more], n => (n > 0 ? resized(panel, before, n) : undefined), act)
   if (!more && panel.item.kind === 'text') box.append(h('small', {}, t.full))
   return box
 }

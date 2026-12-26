@@ -1,11 +1,11 @@
 // The slip of a photo. Above: where the photo of this person lies in its frame. Below: the frame itself, the same for everybody.
 import {
-  changeCorners, changeOf, changeParts, cornersOf, designsOf, detailsFor, firstNameOf, forPerson, latinDigits, layout, ListError, moved,
+  changeCorners, changeOf, changeParts, cornersOf, designsOf, detailsFor, firstNameOf, forPerson, layout, ListError, moved,
   panelFor, partName, photoMoved, resized, TROUBLE,
   type Change, type Corners, type Design, type Item, type Loaded, type Page, type Panel, type Person,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
-import { choice, fill, h, icon, ltr, note, words } from '../dom.ts'
+import { choice, fill, h, icon, ltr, note, stepper, words } from '../dom.ts'
 import { isShown, switchPart } from './switch-part.ts'
 
 const PHOTO = 'photo'
@@ -162,26 +162,9 @@ function numbers(store: Store, person: Person, { design, page, panel }: Shown): 
     const old = panel.item.box, same = (['x', 'y', 'w', 'h'] as const).every(side => Math.abs(box[side] - old[side]) < 0.01)
     return !same && box.w <= page.w + 2 * page.bleed && box.h <= page.h + 2 * page.bleed ? change : undefined
   }
-  const number = (key: string, label: string, value: number, step: number, to: (value: number) => Change): HTMLElement => {
-    const shown = `${+value.toFixed(1)} ${p.units[panel.unit]}`, go = (change?: Change): void => {
-      if (change) store.change({ settings: withChange(change) })
-    }
-    const button = (sign: 1 | -1, name: string, face: string): HTMLElement => {
-      const change = useful(to(value + sign * step))
-      return h('button', { 'aria-label': name, disabled: !change, 'data-key': `crop-${key}-${sign}`, onclick: () => go(change) }, face)
-    }
-    return h('div', { class: 'field' }, h('span', {}, label), h('span', { class: 'stepper' },
-      button(-1, p.less(label), '−'),
-      h('input', {
-        'aria-label': label, inputmode: 'decimal', autocomplete: 'off', value: shown, 'data-key': `crop-${key}`,
-        onchange: ({ target }) => {
-          const field = target as HTMLInputElement, typed = parseFloat(latinDigits(field.value).replace(/[,\u060C\u066B]/, '.'))
-          field.value = shown // what is no number, or no use, is gone again
-          if (typed >= 0) go(useful(to(typed)))
-        },
-      }),
-      button(1, p.more(label), '+')))
-  }
+  const number = (key: string, label: string, value: number, step: number, to: (value: number) => Change): HTMLElement => stepper(
+    `crop-${key}`, label, `${+value.toFixed(1)}\u00a0${p.units[panel.unit]}`, [useful(to(value - step)), useful(to(value + step))],
+    typed => (typed >= 0 ? useful(to(typed)) : undefined), change => store.change({ settings: withChange(change) }))
   return h('div', { class: 'm-numbers' },
     number('width', c.width, panel.size, panel.sizeStep, size => resized(panel, now, Math.max(size, panel.sizeStep))),
     panel.free.top && number('top', p.fromTop, panel.top, panel.placeStep, top => moved(panel, page, now, 0, top - panel.top)),

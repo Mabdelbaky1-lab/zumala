@@ -1,5 +1,5 @@
 // The door to everything that writes into the page. The screens take their helpers from here.
-import { draw, type Both, type Lang, type Page, type Pictures } from '../lib/index.ts'
+import { draw, latinDigits, type Both, type Lang, type Page, type Pictures } from '../lib/index.ts'
 import { h } from './element.ts'
 import { TEXTS, type Texts } from './texts.ts'
 
@@ -36,6 +36,34 @@ export function choice<Value extends string>(
     h('legend', {}, label),
     h('div', { class: 'opts' }, ...options.map(([value, text]) => h('label', {}, button(value), h('span', {}, text)))))
 }
+
+/**
+ * A number with a button at both sides. less, more and typed give what would come out, or nothing when that would change nothing: then
+ * the button is grey, and what was typed gives way to the old text.
+ */
+export function stepper<Change>(
+  key: string, label: string, text: string, [less, more]: readonly [Change | undefined, Change | undefined],
+  typed: (n: number) => Change | undefined, act: (change: Change) => void,
+): HTMLElement {
+  const t = words().slips.part, id = `n-${key}`
+  const button = (sign: string, name: string, change: Change | undefined): HTMLElement =>
+    h('button', { 'aria-label': name, 'data-key': `${key}${sign}`, disabled: !change, onclick: () => change && act(change) }, sign)
+  return h('div', { class: 'field' },
+    h('label', { for: id }, label),
+    h('div', { class: 'stepper' },
+      button('−', t.less(label), less),
+      h('input', {
+        id, value: text, autocomplete: 'off', inputmode: 'decimal', 'data-key': key, onchange: event => {
+          const field = event.currentTarget as HTMLInputElement, n = numberIn(field.value), next = Number.isNaN(n) ? undefined : typed(n)
+          if (next) act(next)
+          else field.value = text
+        },
+      }),
+      button('+', t.more(label), more)))
+}
+/** Digits and commas of an Arabic keyboard count too. */
+const numberIn = (text: string): number =>
+  parseFloat(latinDigits(text).replace(/[,\u060C\u066B]/, '.').replace(/^[^\d.-]+/, ''))
 
 const UPRIGHT = ['ArrowDown', 'ArrowUp'] as const
 const SIDEWAYS = { ltr: ['ArrowRight', 'ArrowLeft'], rtl: ['ArrowLeft', 'ArrowRight'] } as const
