@@ -79,7 +79,7 @@ A program goes the whole way in both languages: it removes the two samples, fixe
 - **Phone numbers.** The plans of the countries are checked once a year. For the Emirates and Jordan the sources were weak, so the check there is generous.
 - **Screen readers.** Names and order of everything are tested by a program, but nobody has listened to the page yet.
 - **The Arabic** still waits for one native reader who goes through all of it.
-- **Real devices.** The phone in the tests is a window of the size of a phone.
+- **Real devices.** The phone in the tests is a window of the size of a phone. In Apple’s iPhone simulator, copying a signature, making all files and opening the staff page work. A phone in the hand has not been tried.
 
 ## For the print shop
 
