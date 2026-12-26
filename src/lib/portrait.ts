@@ -59,7 +59,7 @@ const CORD = '<g fill="none" stroke="#17181b" stroke-width="3.600" stroke-lineca
 const CHECK = '<defs><pattern id="check" width="4.600" height="4.600" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">'
   + '<path d="M0 1.200H4.600M0 3.500H4.600M1.200 0V4.600M3.500 0V4.600" stroke="#c23a33" stroke-width=".95" opacity=".8"/></pattern></defs>'
 
-export function portrait(p: Portrait, ground = '#d9e2ea'): string {
+export function portrait(p: Portrait, ground = '#c9d8f0'): string {
   const { kind, wear, cloth = '#ffffff', hair = '#2a1e19', shirt = '#ffffff' } = p, [skin, dark] = SKIN[p.skin - 1]!
   const path = (d: string, fill: string, opacity = '') => `<path d="${d}" fill="${fill}"${opacity && ` opacity="${opacity}"`}/>`
   const sheet = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 120 150">${CHECK}`
