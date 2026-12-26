@@ -194,6 +194,7 @@
 .d-gives { display: grid; flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block-start: 1px solid var(--hair) }
 .d-gives > div + div { border-inline-start: 1px solid var(--hair) }
 .d-give { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 0 24px; align-content: start; padding: 16px 32px }
+.d-which ~ .d-gives .d-give { padding-block: 8px } /* with one question more the sheet still fits into a window of 900 px */
 .d-give + .d-give { border-block-start: 1px solid var(--hair) }
 .d-give > .pic { grid-row: 1 / 9; padding-block-start: 2px }
 .d-give > * { grid-column: 2 }
