@@ -314,9 +314,13 @@ const CHAPTERS = {
         const png = join(folder, `card-${lang}.png`)
         execFileSync('/usr/bin/sips', ['-s', 'format', 'png', join(folder, `everything-${lang}/2 ${names.forPrinter}/${names.cards}.pdf`), '--out', png, '--resampleHeight', '1400'], { stdio: 'ignore' })
         await show(page, { tab: 'card' })
-        await show(page, { person: 'p1' })
-        const far = await apart(page, '.d-mat canvas', await readFile(png))
-        assert.ok(far < 4, `the page of the PDF differs from the preview by ${far}`)
+        const far = {}
+        for (const person of ['p1', 'p3']) {
+          await show(page, { person })
+          far[person] = await apart(page, '.d-mat canvas', await readFile(png))
+        }
+        // Another program draws the PDF, with its own way to make a picture smaller. The card of somebody else is far away.
+        assert.ok(far.p1 < 6 && far.p3 > 3 * far.p1, `the first page of the PDF is no picture of the first card: ${JSON.stringify(far)}`)
       }
       const real = data.length / 1e6, promised = parseFloat(said)
       console.log(`Everything in ${lang}: ${zip.names.length} files, ${real.toFixed(1)} MB (without folders the button had said ${promised}).`)
@@ -341,6 +345,7 @@ const CHAPTERS = {
     assert.match(await page.run(`document.querySelector('.toast').innerText`), new RegExp(en.notes.stopped))
     assert.equal(await doc(page, 'given'), undefined)
     // At first only the greetings
+    await page.run(`new Promise(done => setTimeout(done, 900))`) // the browser keeps the list half a second after the last change
     await page.reload()
     await page.until('window.zumala')
     const first = await unpack((await download(page, { ...ONLY, greetings: true })).data, 'first')

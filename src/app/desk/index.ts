@@ -105,7 +105,11 @@ export const mountDesk: MountDesk = (desk, store, others) => {
       if (!wasOpen) sheet.scrollTop = 0
       fill(desk, sheet)
       files.draw(sheet, person)
-      if (!wasOpen) sheet.querySelector<HTMLElement>('h2')?.focus()
+      if (!wasOpen) {
+        const title = sheet.querySelector('h2')!
+        title.tabIndex = -1
+        title.focus()
+      }
       wasOpen = true
       return
     }
