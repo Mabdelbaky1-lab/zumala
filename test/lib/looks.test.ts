@@ -604,6 +604,14 @@ test('hours are written the way they are said', () => {
   assert.deepEqual([1, 2].map(n => spaced(hours(n, 'en'))), ['one hour', '2 hours'])
 })
 
+test('a short course may take an hour and a half', () => {
+  assert.deepEqual([0.5, 1.5, 2.5, 3.5, 11.5, 1.25].map(n => spaced(hours(n, 'ar'))), [
+    'نصف ساعة', 'ساعة ونصف', 'ساعتان ونصف', '3 ساعات ونصف', '11 ساعة ونصف', '1.25 ساعة',
+  ])
+  assert.equal(spaced(hours(2.5, 'ar', true)), 'ساعتين ونصف')
+  assert.deepEqual([0.5, 1.5, 1.25].map(n => spaced(hours(n, 'en'))), ['half an hour', '1.5 hours', '1.25 hours'])
+})
+
 test('every day and every certificate has words in both languages, and no text asks for man or woman', () => {
   for (const day of OCCASIONS) {
     for (const words of [greetingWords(day), greetingWords(day, true)]) {

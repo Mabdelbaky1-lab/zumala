@@ -144,6 +144,29 @@ async function harmIn(page, browser, parts) {
   return { files: zip.names.length, found }
 }
 
+/** Whoever sends an address of the letters decides what stands in the window: each of these words, as it is or written as an address. */
+async function harmByAddress(open) {
+  const page = await open({ at: '#letters=Huda' }), found = [], listOf = () => page.play(({ store }) => JSON.stringify(store.doc.people))
+  const field = `document.querySelector('[data-key=letters-name]')`, before = await listOf()
+  for (const word of [...WORDS, 'م'.repeat(100_000), '%', '\0'])
+    for (const written of [encodeURIComponent(word), word]) {
+      await page.run(`location.hash = 'letters=' + ${JSON.stringify(written)}`)
+      await page.run('new Promise(done => setTimeout(done, 20))')
+      found.push(...await page.run(HARM))
+      const { shown, most, file } = await page.play(async (_, field) => {
+        const name = document.querySelector(field).value
+        return { shown: name, most: document.querySelector(field).maxLength, file: zumala.files['src/lib/files.ts'].fileName(name, '.png') }
+      }, '[data-key=letters-name]')
+      if (shown.length > most) found.push(`too long: ${shown.length}`)
+      if (!isPlain(file)) found.push(`the name of a file: ${JSON.stringify(file)}`)
+    }
+  assert.equal(await page.run(`${field}.value`), 'هدى الوراق', 'what cannot be read opens the window as usual')
+  assert.equal(await listOf(), before, 'the list stays as it is')
+  found.push(...page.log.splice(0))
+  await page.close()
+  return found
+}
+
 // ---- files that never end, and pictures that hold a program
 
 /** A black picture with so many points on each side. With 30,000 it has 110 KB, and 3.6 GB when a browser unpacks it. */
@@ -253,6 +276,9 @@ await onStage(async ({ open, goPublic, browser }) => {
       files} files. They are only words.`)
   }
 
+  assert.deepEqual(await harmByAddress(open), [])
+  console.log(`${WORDS.length} addresses of the letters with code in them: only a name in the field, never too long.`)
+
   const page = await open(), list = await bring(page, USUAL.list), photo = await bring(page, USUAL.photo, 'photo')
   assert.deepEqual([list.answer, photo.answer], ['taken', 'taken'])
   for (const [name, [bytes, expected, as, type]] of Object.entries(FILES)) {
@@ -264,6 +290,8 @@ await onStage(async ({ open, goPublic, browser }) => {
   for (const as of ['photo', 'logo']) assert.ok(!await knowsPlace(page, as), `the ${as} still says where it was taken`)
   console.log(`${Object.keys(FILES).length} files that never end or that hold a program: refused, or harmless, and none holds up the page.`)
 
+  await goPublic([['src/app/more/letters.ts', `signs.setAttribute('aria-label', `, `signs.insertAdjacentHTML('beforeend', name); void (`]])
+  assert.ok((await harmByAddress(open)).length, 'nobody has noticed a name that is written as HTML')
   for (const [name, change] of Object.entries(MISTAKES)) {
     await goPublic([change])
     const page = await open()
