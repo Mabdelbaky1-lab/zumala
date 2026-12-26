@@ -415,6 +415,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
   function draw(): void {
     const { view, doc: { people } } = store, isBringing = view.paper === 'bring', wide = size() === 'wide'
     paper.dataset.size = size()
+    paper.toggleAttribute('data-box', !!open)
     const top = brand(store, isBringing || (size() === 'slim' && !trouble), menu.toggle, menu.isOpen())
     others.desk().strip(strip)
     bar.draw()

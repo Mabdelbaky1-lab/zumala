@@ -303,7 +303,7 @@ await onStage(async ({ open }) => {
   }
 
   // ---- the message about one mistake never lies on the box of the next one
-  for (const [w, h, mobile] of [[1440, 900, false], [820, 1100, false], [390, 844, true]]) {
+  for (const [w, h, mobile] of [[1440, 900, false], [1366, 650, false], [820, 1100, false], [390, 844, true]]) {
     const page = await open({ lang: 'ar', w, h, mobile })
     await openFile(page, 'messy-64.xlsx')
     await page.until(COLUMNS)
