@@ -412,7 +412,7 @@ await onStage(async ({ open }) => {
     await page.click(at('menu'))
     await page.click(at('menu-clear'))
     await page.click(page.control(t.sheets.remove.go))
-    await page.until(`zumala.store.doc.sample`)
+    await page.until(`zumala.store.doc.sample && document.querySelector('.toast')`)
     assert.equal(await text(page, '.toast'), t.notes.allRemoved)
     await openFile(page, fileURLToPath(await putFile('next.zumala', saved.data)))
     await page.until(`!zumala.store.doc.sample`)

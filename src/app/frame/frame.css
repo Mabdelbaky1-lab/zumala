@@ -309,7 +309,7 @@ kbd { padding: 3px 10px; border: 1.5px solid var(--ink); border-radius: 5px; bac
   .f-trust { gap: 4px 18px; font-size: 14.5px }
   .f-trust > span { flex-basis: 100% }
   .f-trust .f-source { display: inline; font-size: 14.5px }
-  .f-source::after { inset: -11px -6px }
+  .f-trust .link::after, .f-source::after { inset: -12px -6px }
   .f-foot, .f-count { display: none }
   .f-head { min-height: 52px }
   .f-search + .f-count { display: block }
