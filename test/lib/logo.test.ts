@@ -68,6 +68,12 @@ test('a white sign on a coloured square keeps its square on light grounds and le
   assert.deepEqual([tile('#e2202c'), tile('#ffffff')], [['#e2202c'], ['#101010']], 'black counts only when there is no other colour')
 })
 
+test('a square with round corners, as every app has one, is a coloured square too', () => {
+  const corner = (x: number, y: number) => 40.5 - Math.hypot(Math.max(40 - x, x - 159, 0), Math.max(40 - y, y - 159, 0))
+  const { ground, colours } = readLogo(make(200, 200, null, [['#7a2e4d', corner], ['#e8b04a', disc(100, 100, 50)]]))
+  assert.deepEqual([ground, colours], ['tile', ['#7a2e4d', '#e8b04a']])
+})
+
 test('a clean PNG stays as it is, only the empty margin goes', () => {
   const { ground, own, colours } = readLogo(make(240, 160, null, [['#b3203d', disc(120, 80, 30)]]))
   assert.deepEqual([ground, colours[0]], ['clear', '#b3203d'])

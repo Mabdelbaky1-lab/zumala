@@ -32,11 +32,12 @@ export function readLogo(picture: Pixels): Logo {
   const off = (i: number) =>
     Math.max(Math.abs(data[i * 4]! - back[0]), Math.abs(data[i * 4 + 1]! - back[1]), Math.abs(data[i * 4 + 2]! - back[2]))
 
-  if (rim.filter(i => data[i * 4 + 3]! < 128).length > rim.length * 0.5) {
+  const solid = rim.filter(i => data[i * 4 + 3]! >= 128) // round corners leave holes in the rim of a coloured square
+  if (solid.length < rim.length * 0.5) {
     const own = trim(picture)
     return { ground: 'clear', own, sign: own, ...coloursIn(own) }
   }
-  if (rim.filter(i => off(i) < 26).length < rim.length * 0.85) return { ground: 'busy', own: picture, pale: false, colours: [] }
+  if (solid.filter(i => off(i) < 26).length < solid.length * 0.85) return { ground: 'busy', own: picture, pale: false, colours: [] }
 
   /**
    * One flat colour lies behind it. A JPG is dirty around every edge, so a little difference still counts as ground, and what
