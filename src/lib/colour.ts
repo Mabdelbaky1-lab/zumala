@@ -117,7 +117,7 @@ export function linesOn(ground: string, wish: string): string {
   return line
 }
 /** One colour over another one that shines through. share: 1 covers it. */
-const painted = (above: string, below: string, share: number): string => '#' + [1, 3, 5].map(at => {
+export const painted = (above: string, below: string, share: number): string => '#' + [1, 3, 5].map(at => {
   const [a, b] = [above, below].map(hex => parseInt(parse(hex).slice(at, at + 2), 16)) as [number, number]
   return Math.round(b + (a - b) * share).toString(16).padStart(2, '0')
 }).join('')

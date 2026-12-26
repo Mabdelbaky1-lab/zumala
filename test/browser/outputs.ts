@@ -4,7 +4,7 @@ import { draw, loadPicture, pngOf } from '../../src/lib/browser.ts'
 import { checkPeople } from '../../src/lib/checks.ts'
 import { contactCard } from '../../src/lib/contact.ts'
 import type { Design } from '../../src/lib/design.ts'
-import { everyonePage, type EveryoneParts, type Font } from '../../src/lib/everyone.ts'
+import { everyonePage, type EveryoneOptions, type EveryoneParts, type Font } from '../../src/lib/everyone.ts'
 import {
   cardsZip, contactsFile, foldersZip, greetingsZip, pagesOf, printPdf, signaturesOf, webPicturesZip, type Job,
 } from '../../src/lib/handover.ts'
@@ -21,9 +21,12 @@ import { base64 } from './witness.ts'
 const PARTS = (window as unknown as { PARTS: EveryoneParts }).PARTS
 const officeFor = (web: boolean): Office => { const { pictureFolder: _folder, ...without } = OFFICE; return web ? OFFICE : without }
 
-/** Everything that can be made for these people, with the photo and the logo in the signature, and with both shapes of the greeting. */
-function designs(people: Person[], more: Partial<Settings> = {}): Design[] {
-  const shown = { hidden: false }, changes = onEvery('signature', { photo: shown, logo: shown })
+/**
+ * Everything that can be made for these people, with both shapes of the greeting. inMail: the pictures in the signature. At the start
+ * it has none.
+ */
+function designs(people: Person[], more: Partial<Settings> = {}, inMail: ('photo' | 'logo')[] = ['photo', 'logo']): Design[] {
+  const changes = onEvery('signature', Object.fromEntries(inMail.map(id => [id, { hidden: false }])))
   return (['square', 'upright'] as const).flatMap((shape, i) =>
     designsOf(
       { ...START, changes, greeting: { ...START.greeting, shape }, ...more },
@@ -38,7 +41,8 @@ async function fontFiles(): Promise<Font[]> {
     .flatMap(sheet => [...sheet.cssRules])
     .filter(rule => rule instanceof CSSFontFaceRule)
     .map(({ style }) => (name: string) => style.getPropertyValue(name).trim())
-  return Promise.all(faces.filter(of => !of('font-family').includes('Ruqaa')).map(async of => ({
+  // Tahoma stands in the test page only, for machines that do not have it.
+  return Promise.all(faces.filter(of => !/Ruqaa|Tahoma/.test(of('font-family'))).map(async of => ({
     family: of('font-family').replace(/['"]/g, ''),
     weight: of('font-weight'),
     range: of('unicode-range'),
@@ -46,31 +50,30 @@ async function fontFiles(): Promise<Font[]> {
   })))
 }
 
-/**
- * The page for everyone, and what the office itself would hand to the second person of the list. web: there is a public folder
- * for pictures.
- */
-export async function everyone(
-  web: boolean,
-  stranger: Partial<Person>,
-  more: { mobiles?: boolean; until?: string; fonts?: boolean; shape?: 'square' | 'upright' } = {},
-) {
-  const huda = person('p2'), list = [...here.people, { ...stranger, id: 'stranger' }]
-  const all = jobFor(list, designs(list), officeFor(web))
-  const blob = await everyonePage(all, PARTS, {
-    colour: START.colour,
-    ask: 'reem@example.com',
-    ...more,
-    fonts: more.fonts ? await fontFiles() : [],
-  })
+/** What a test can ask for beside the options of the page. */
+type Wanted = Partial<EveryoneOptions> & {
+  web?: boolean                              // there is a public folder for pictures
+  count?: number                             // only the first people of the list
+  stranger?: Partial<Person>                 // one person more, at the end of the list
+  changes?: Record<string, Partial<Person>>  // other details for some people, by their id
+  inMail?: ('photo' | 'logo')[]              // the pictures in the signature
+}
+
+/** The page for everyone, the list that it was made from, and what the office itself would hand to the second person of this list. */
+export async function everyone({ web = false, count, stranger, changes = {}, inMail, ...options }: Wanted = {}) {
+  const list = here.people.slice(0, count).map(person => ({ ...person, ...changes[person.id] }))
+  if (stranger) list.push({ ...stranger, id: 'stranger' })
+  const huda = list[1]!, all = jobFor(list, designs(list, {}, inMail), officeFor(web))
+  const blob = await everyonePage(all, PARTS, { colour: START.colour, ask: 'reem@example.com', fonts: await fontFiles(), ...options })
   const greeting = pagesOf(huda, all).find(({ design }) => design.part === 'square')!
   const { mobile: _mobile, ...without } = huda, signatures = await signaturesOf(all, web ? 'web' : 'none')
   return {
     file: await base64(blob),
+    people: list,
     signature: signatures.of(huda),
-    withoutMobile: signatures.of(more.mobiles ? huda : without),
+    withoutMobile: signatures.of(options.mobiles ? huda : without),
     greeting: await base64(await pngOf(greeting.page, here.pictures)),
-    contact: contactCard(detailsOf(huda, OFFICE), 'en'),
+    contact: contactCard(detailsOf(huda, OFFICE), 'ar'),
   }
 }
 

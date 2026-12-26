@@ -13,7 +13,7 @@ npm run words            no official slogan, no "woven" without "inspired by", n
 npm run danger           strangers whose names are code, and files that never end
 npm run measure          time, file size, memory and the longest moment without an answer, for 30 and for 200 people
 node test/browser/folders.mjs     every file for everyone, opened and looked at
-node test/browser/everyone.mjs    the page for colleagues, used the way a colleague does
+node test/browser/staff.mjs       the page for colleagues, used the way a colleague does
 ```
 
 `npm run agree -- webkit` does the same in the engine of Safari, on a Mac with Xcode, and `npm run agree -- greeting letters` checks only these kinds. `folders` and `ends` know `webkit` too. `SLOWER=4 npm run measure` slows the processor down four times.
@@ -536,7 +536,7 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 **The files, `node test/browser/folders.mjs`.** Everything for five difficult people is there, in the right size, under names that Windows and macOS accept, in Chrome and in the engine of Safari. The sizes that are told before the download are right within 12 %. Seven logos lose their white box and their margin, and keep their colours. The programs of macOS open the ZIP, the PDF (cards of 53.98 × 85.60 mm with 3 mm around them), the pictures and the Excel file, and Python reads the ZIP too.
 
-**The page for everyone, `node test/browser/everyone.mjs`.** A name is found in both languages and in other spellings, the copied signature is the one of the office letter by letter, the saved greeting pixel by pixel. After the last day the greeting is gone. The page asks nobody for anything, and the browser stops it when it is made to try. With the functions of an iPhone of 2022 it is the same page, and an older one gets a sentence.
+**The page for everyone, `node test/browser/staff.mjs`.** A name is found in both languages and in other spellings, the copied signature is the one of the office letter by letter, the saved greeting pixel by pixel. After the last day the greeting is gone. The page asks nobody for anything, and the browser stops it when it is made to try. With the functions of an iPhone of 2022 it is the same page, and an older one gets a sentence.
 
 **Without a browser, `npm test`.** More than 300 tests of the library. Two of them send random nonsense through everything: 250 people through all looks, and 300 lists through the reader and the checks. `test/lib/places.txt` has the place of every text and a checksum of every drawing, so a look cannot change unseen. A last one reads this guide: every call, code, command and file in it has to exist.
 
@@ -587,7 +587,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 `browser`, `handover`, `package`, `everyone` and `everyone-page` need a browser. Everything else also runs in Node.
 
 - `test/lib/`: the unit tests, `kit.ts` with a paper ruler, `places.txt`, and `examples/` with a small look and the whole way from a file to a finished job.
-- `test/browser/`: `agree`, `names`, `words`, `danger`, `folders`, `everyone`, `measure`, and `ends` (a check really ends, also on a Mac). `proof.ts` is what they do inside the browser, `views.mjs` knows every state of the page.
+- `test/browser/`: `agree`, `names`, `words`, `danger`, `folders`, `staff`, `measure`, and `ends` (a check really ends, also on a Mac). `proof.ts` is what they do inside the browser, `views.mjs` knows every state of the page.
 - `test/files/`: lists, photos and logos the way offices really have them, with what should come out of each.
 - `tools/`: `types`, `webkit` (drives the engine of Safari, a small Swift program), `pixels` (compares ink).
 - The structure of `qr.ts` follows the QR Code generator library of Project Nayuki (MIT). The full licence text is in the file and stays in the built files.

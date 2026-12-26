@@ -916,6 +916,7 @@ export const making = ({ what, done, all }: {
 /** The page that every colleague opens. */
 export const EVERYONE = {
   title: both('توقيع بريدك', 'your e-mail signature'),
+  language: both('العربية', 'English'), // each language in its own letters: the button names the other one
   find: both('ابحث عن اسمك', 'Find your name'),
   search: both('اسمك', 'Your name'),
   tryAgain: both('جرّب كتابة أخرى، أو الحروف الأولى فقط.', 'Try another spelling, or only the first letters.'),
@@ -956,6 +957,7 @@ export const EVERYONE = {
   shape: both('المقاس', 'Shape'),
   square: both('مربع', 'Square'),
   upright: both('طولي', 'Upright'),
+  shapeNote: both('المربع للمحادثات، والطولي للحالة.', 'Square for chats, upright for Status.'),
   share: both('مشاركة', 'Share'),
   save: both('حفظ الصورة', 'Save picture'),
   saved: both('ابحث عن الصورة في مجلد التنزيلات.', 'Look for the picture in your Downloads folder.'),
