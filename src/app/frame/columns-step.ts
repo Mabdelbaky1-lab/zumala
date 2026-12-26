@@ -137,7 +137,10 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
 
   const heading = h('input', {
     type: 'checkbox', checked: firstRow >= headingRow, 'data-key': 'column-heading',
-    onchange: event => act.change({ ...reading, firstRow: (event.target as HTMLInputElement).checked ? headingRow : headingRow - 1 }),
+    onchange: event => {
+      const { checked } = event.target as HTMLInputElement, names = checked ? table.rows[headingRow - 1] : undefined
+      act.change({ firstRow: checked ? headingRow : headingRow - 1, columns: columns.map((column, i) => ({ ...column, heading: names?.[i] ?? '' })) })
+    },
   })
   const count = columns.length
   return [

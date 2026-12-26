@@ -23,7 +23,7 @@ import { mountWindows, openMenu } from './windows.ts'
 
 /** What is open in the list, with everything that was typed into it so far. */
 type Open =
-  | { does: 'fix'; problem: Problem; draft: Draft }
+  | { does: 'fix'; problem: Problem; last: boolean; draft: Draft } // last: no other mistake follows
   | { does: 'edit'; person: string; draft: Omit<Person, 'id'>; before: string }
   | { does: 'add'; draft: Omit<Person, 'id'> }
 const whoseIs = (open: Open): string | undefined => (open.does === 'fix' ? open.problem.person : open.does === 'edit' ? open.person : undefined)
@@ -122,10 +122,11 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     draw()
     toRow(id)
   }
-  function openFix(problem: Problem): void {
-    const person = problem.person!
+  /** problems: everything that is wrong now. Right after a change the store does not know it yet. */
+  function openFix(problem: Problem, problems = store.problems()): void {
+    const person = problem.person!, others = problems.filter(one => one.person !== person || one.field !== problem.field)
     if (typed !== undefined && !find(store.doc.people, typed).some(({ id }) => id === person)) typed = undefined
-    put({ does: 'fix', problem, draft: new Map() })
+    put({ does: 'fix', problem, last: !nextToFix(others, store.doc.people, person), draft: new Map() })
     after = person
     store.show({ person })
     draw()
@@ -172,23 +173,23 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     open = box = undefined
     if (changed && same) { // it is still wrong, and the box says what it is now
       store.change({ people })
-      return openFix(same)
+      return openFix(same, left)
     }
     if (changed) store.change({ people }, both(t => t.notes.fixed))
     const next = left.find(one => one.person === id && one.sure && one !== same) ?? nextToFix(left, people, id)
-    if (next && (changed || next.person !== id || next.code !== code)) goTo(next)
+    if (next && (changed || next.person !== id || next.code !== code)) goTo(next, left)
     else shut()
   }
   function nextProblem(): void {
     const next = nextToFix(store.problems(), store.doc.people, after)
     if (next) goTo(next)
   }
-  function goTo(problem: Problem): void {
+  function goTo(problem: Problem, problems = store.problems()): void {
     typed = undefined
     if (isTicking(store) || store.view.place !== 'list' || store.view.paper !== 'list') store.show({ tab: 'all', place: 'list' })
     if (problem.person) {
       if (paperOf(store.view) !== 'list') store.show({ tab: 'all', place: 'list' })
-      return openFix(problem)
+      return openFix(problem, problems)
     }
     // One mistake in most of the list. It has no row, and its line stands above the list.
     after = undefined
@@ -312,8 +313,8 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     return element
   }
   function fix(now: Open & { does: 'fix' }): HTMLElement {
-    const { problem, draft } = now, rest = store.problems().filter(one => one.person !== problem.person || one.field !== problem.field)
-    return fixBox(problem, draft, !nextToFix(rest, store.doc.people, problem.person), store, {
+    const { problem, draft, last } = now
+    return fixBox(problem, draft, last, store, {
       save: people => save(problem, people),
       choosePhoto: () => choosePhoto(name => givePhoto(now, name)),
     })

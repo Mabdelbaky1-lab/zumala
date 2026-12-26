@@ -59,20 +59,20 @@ export function photosStep(view: PhotosView, store: Store, small: Map<string, [n
   /** Whoever has no photo yet comes first. Who has been chosen is one of the others then, so nobody is offered twice in a row. */
   function whose(one: Asked, i: number): HTMLElement {
     const image = pictures.get(one.picture)
-    const id = `f-whose-${i}`
+    const id = `f-whose-${i}`, key = `whose-${one.picture}`
     let byKey = false
     const answer = ({ value }: HTMLSelectElement): void => { if (value) act.answer(one, value) }
     // Only when it is needed, because 30 of these lists with 500 people each would be slow.
-    const offer = (event: Event): void => {
-      const select = event.currentTarget as HTMLSelectElement
+    const offer = (select: HTMLSelectElement): void => {
       if (select.options.length > 1) return
       const option = (person: Person): HTMLElement => h('option', { value: person.id }, [nameOf(person, lang), person.number].filter(Boolean).join(', '))
       const without = people.filter(person => !hasPhoto(person)), others = people.filter(hasPhoto).filter(({ id }) => !files.has(id))
       select.append(...without.map(option), ...(without.length && others.length ? [h('hr')] : []), ...others.map(option))
     }
     const select = h('select', {
-      class: 'input', id, 'data-key': `whose-${one.picture}`,
-      onfocus: offer, onpointerdown: offer,
+      class: 'input', id, 'data-key': key,
+      onfocus: event => offer(event.currentTarget as HTMLSelectElement),
+      onpointerdown: event => offer(event.currentTarget as HTMLSelectElement),
       // The arrow keys change a closed list step by step on some computers. So with the keyboard an answer counts when it is confirmed.
       onkeydown: event => {
         const list = event.currentTarget as HTMLSelectElement
@@ -84,6 +84,7 @@ export function photosStep(view: PhotosView, store: Store, small: Map<string, [n
       onchange: event => { if (!byKey) answer(event.currentTarget as HTMLSelectElement) },
       onblur: event => { if (byKey) answer(event.currentTarget as HTMLSelectElement) },
     }, h('option', { value: '' }, p.pick))
+    if ((document.activeElement as HTMLElement).dataset.key === key) offer(select) // it is drawn again while somebody is in it
     return h('figure', { class: 'f-asked' },
       h('span', { class: 'f-photo' }, image && face({ id: '', photo: one.picture }, pictures)),
       h('div', {}, h('label', { for: id }, p.who), h('small', { dir: 'ltr' }, one.file), select))

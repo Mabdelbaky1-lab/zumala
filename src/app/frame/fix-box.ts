@@ -14,9 +14,12 @@ export type FixActs = {
 export type Draft = Map<string, string>
 const keyOf = ({ person, field, short }: Typed): string => `${person} ${field}${short ? ' short' : ''}`
 
-/** The list with everything that is typed into the box so far, or nothing when that changes nothing. */
-export function typedIn(problem: Problem, draft: Draft, { doc: { people }, view: { lang } }: Store): Person[] | undefined {
-  const typed = boxOf(problem, people, lang, false).fields.filter(field => draft.has(keyOf(field)) || (field.short && draft.size))
+/**
+ * The list with everything that is typed into the box so far, or nothing when that changes nothing.
+ * saved: somebody has pressed "Save", so the short name that we have proposed counts too.
+ */
+export function typedIn(problem: Problem, draft: Draft, { doc: { people }, view: { lang } }: Store, saved = false): Person[] | undefined {
+  const typed = boxOf(problem, people, lang, false).fields.filter(field => draft.has(keyOf(field)) || (field.short && (saved || draft.size)))
   const next = withFix(people, typed.map(field => ({ ...field, value: draft.get(keyOf(field)) ?? field.value })))
   return next.some((person, i) => person !== people[i]) ? next : undefined
 }
@@ -69,7 +72,7 @@ export function fixBox(problem: Problem, draft: Draft, last: boolean, store: Sto
     onsubmit: event => {
       event.preventDefault()
       if (isPhoto) act.choosePhoto()
-      else act.save(isTwice ? withoutSecond(people, problem) : typedIn(problem, draft, store) ?? people)
+      else act.save(isTwice ? withoutSecond(people, problem) : typedIn(problem, draft, store, true) ?? people)
     },
   },
   h('h3', { id: 'f-what' }, box.title),
