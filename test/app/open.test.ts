@@ -15,7 +15,7 @@ type Part = keyof typeof OPEN
 const LEADS: Record<Part, { words: string[]; calls: (keyof More)[] }> = {
   certificate: {
     words: [
-      'tabs.certificate', 'captions.certificate', 'slips.certificate', 'part.backCertificate', 'part.allCertificates',
+      'tabs.certificate', 'captions.certificate', 'pictureOf.certificate', 'slips.certificate', 'part.backCertificate', 'part.allCertificates',
       'handout.certificates', 'ready.certificates',
     ],
     calls: ['certificateSlip'],
