@@ -1,7 +1,7 @@
 // What the tests of the screens and of the tools need of Node, on top of test/lib/node.d.ts.
 declare module 'node:child_process' {
   export function spawnSync(
-    program: string, words: string[], options: { cwd?: string | URL; encoding: 'utf8' },
+    program: string, words: string[], options: { cwd?: string | URL; env?: Record<string, string | undefined>; encoding: 'utf8' },
   ): { status: number | null; stdout: string; stderr: string }
 }
 declare module 'node:fs' {

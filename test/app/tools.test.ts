@@ -24,6 +24,12 @@ test('run.mjs runs every check, also after one that fails, and a check that does
     assert.equal(all.status, 1)
     assert.equal(run(at('good.mjs')).status, 0)
     assert.equal(run(at('missing.mjs')).status, 1)
+    const shared = (share: string) => spawnSync(
+      execPath,
+      [fileURLToPath(new URL('../../tools/run.mjs', import.meta.url)), at('good.mjs'), at('bad.mjs'), at('good.mjs')],
+      { encoding: 'utf8', env: { ...process.env, SHARE: share } })
+    assert.deepEqual(['1/2', '2/2', ''].map(share => shared(share).stdout.match(/passed|failed/g)?.length), [2, 1, 3], 'nobody is left out')
+    assert.deepEqual(['1/2', '2/2', '3/2'].map(share => shared(share).status), [0, 1, 1], 'a share without a check is a mistake')
   } finally { rmSync(folder, { recursive: true, force: true }) }
 })
 

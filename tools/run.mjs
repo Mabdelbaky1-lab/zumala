@@ -1,11 +1,13 @@
 // Runs several checks one after the other, also when one of them fails, and says at the end how each has ended.
 //   node tools/run.mjs test/browser/store.mjs test/browser/frame.mjs
-// A check that does not exist yet counts as failed. Words that are no file go to every check.
+// A check that does not exist yet counts as failed. Words that are no file go to every check. SHARE=1/3 runs the first of every three,
+// for machines that work side by side.
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
 const isCheck = word => word.endsWith('.mjs')
-const words = process.argv.slice(2), checks = words.filter(isCheck), others = words.filter(word => !isCheck(word))
+const [share, of] = (process.env.SHARE || '1/1').split('/').map(Number)
+const words = process.argv.slice(2), checks = words.filter(isCheck).filter((_, i) => i % of === share - 1), others = words.filter(word => !isCheck(word))
 let running, stopped = false
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => { stopped = true; running?.kill(signal) }) // the check then stops its browser, too
