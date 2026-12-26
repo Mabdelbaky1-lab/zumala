@@ -146,6 +146,8 @@
 .d-logo { position: relative; display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; min-height: 48px; border-radius: 4px; cursor: pointer }
 .d-logo .hint { display: block; margin-block-start: 3px }
 .d-logo.over { outline: 1.5px dashed var(--ink); outline-offset: 6px }
+/* The real file field is hidden in it. It has to move with the slip, else the slip does not come along when it gets the focus. */
+:is(.d-logo, .drop) { position: relative }
 :is(.d-logo, .drop):focus-within { outline: 3px solid var(--focus); outline-offset: 4px }
 .colours .any.d-on { border: 2px solid #fff; box-shadow: 0 0 0 2.5px var(--ink) }
 .d-slip .tiles .word { font-size: 13.5px }
@@ -180,8 +182,8 @@
 /* ---- the sheet for handing out */
 .d-sheet {
   --focus: var(--ink); display: flex; flex-direction: column; align-self: start; min-height: 0; max-height: calc(100% - 48px); margin-block: 24px;
-  overflow: auto; border-radius: 6px; background: #fff; box-shadow: var(--lift); color: var(--ink)
-}
+  overflow: auto; scroll-padding-block-end: 80px; border-radius: 6px; background: #fff; box-shadow: var(--lift); color: var(--ink)
+} /* what gets the focus never hides behind the foot */
 .d-sheet > header { display: flex; flex: none; align-items: flex-start; gap: 20px; padding: 24px 32px 18px }
 .d-sheet h2 { font-size: 24px; line-height: 1.3 }
 .d-sheet header p { color: var(--ink2) }
@@ -220,14 +222,15 @@
 .d-also legend { float: inline-start; width: auto; padding: 0; font-size: 15px }
 .d-also label { display: flex; align-items: center; gap: 10px; min-height: 28px }
 .d-sheet > footer {
-  position: sticky; inset-block-end: 0; display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 14px 32px;
+  position: sticky; z-index: 1; inset-block-end: 0; display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 14px 32px;
   border-block-start: 1px solid var(--hair); background: #fff
 }
 .d-sheet > footer .button { margin-inline-start: auto }
 .d-go { min-height: 46px; padding-inline: 26px; font-size: 16px }
 .d-go span { font-weight: 400 }
 .d-progress { display: grid; gap: 6px; margin-block-start: 8px; font-size: 14.5px }
-.d-fan { position: relative; display: block; width: 104px; height: 112px }
+.d-fan { position: relative; isolation: isolate; display: block; width: 104px; height: 112px }
 .d-fan canvas { position: absolute; border-radius: 4px; box-shadow: 0 0 0 1px #9bb5a8 }
 .d-fan-front canvas:nth-child(1) { z-index: 1; inset-block-start: 8px; inset-inline-start: 4px }
 .d-fan-front canvas:nth-child(2) { inset-block-start: 0; inset-inline-start: 36px }
@@ -337,6 +340,9 @@
   .d-also { flex-direction: column; align-items: flex-start; padding-inline: 18px }
   .d-also label { min-height: 44px }
   .d-sheet > footer { inset-block-end: calc(64px + env(safe-area-inset-bottom)); margin-block-start: auto; padding: 12px 18px }
+  /* The tabs above and the places and buttons below never cover what has the focus */
+  .desk :is(input, button, select) { scroll-margin-block: 64px 76px }
+  .d-sheet > :not(footer) :is(input, button) { scroll-margin-block-end: 220px }
   [data-place=download] .toast { inset-block-end: calc(232px + env(safe-area-inset-bottom)) } /* above the button for the files */
   .d-sheet > footer .button { width: 100%; min-height: 50px }
   .d-steps { grid-template-columns: minmax(0, 1fr); padding-inline: 18px }
