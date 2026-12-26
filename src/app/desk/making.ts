@@ -86,5 +86,6 @@ export function worker(store: Store, redraw: () => void): Work {
 export function progressOf(work: Work, entry: Entry, lang: 'ar' | 'en'): Inside {
   const now = work.now(), t = words().sheets.making, isNow = now?.entry === entry, isMade = now?.made.has(entry) ?? false
   const share = isMade ? 1 : isNow && now?.step ? now.step.done / now.step.all : 0
-  return h('div', { class: 'd-progress' }, meter(share), h('span', {}, isMade ? t.done : isNow && now?.step ? making(now.step)[lang] : t.waiting))
+  return h('div', { class: 'd-progress' }, meter(share),
+    h('span', {}, isMade ? t.done : isNow && now?.step ? making(now.step)[lang] : t.waiting))
 }

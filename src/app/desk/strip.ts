@@ -19,7 +19,8 @@ export function stripOf(bench: Bench, place: HTMLElement, person: Person): void 
   const piece = (one: Piece, tab: Tab, width: number): HTMLElement => {
     const name = spokenOf(bench, one, person)
     return h('button', {
-      class: `d-art d-${one.page.kind}`, 'data-key': `strip-${tab}`, 'aria-label': `${words().change}: ${name}`, onclick: () => store.show({ tab }),
+      class: `d-art d-${one.page.kind}`, 'data-key': `strip-${tab}`, 'aria-label': `${words().change}: ${name}`,
+      onclick: () => store.show({ tab }),
     }, paint(one.page, width, name))
   }
   const by = (one: Piece): number => (high * one.page.w) / one.page.h

@@ -43,7 +43,9 @@ export function piecesOf({ store }: Bench, person: Person) {
   const all = store.pages(person), { shape } = store.doc.settings.greeting
   const find = (kind: Design['kind'], part?: Design['part']): Piece | undefined =>
     all.find(({ design }) => design.kind === kind && (!part || design.part === part))
-  return { front: find('card', 'front')!, back: find('card', 'back')!, greeting: find('greeting', shape)!, certificate: find('certificate') }
+  return {
+    front: find('card', 'front')!, back: find('card', 'back')!, greeting: find('greeting', shape)!, certificate: find('certificate'),
+  }
 }
 
 /** Card and greeting below the letter. place: what the letter has left. */
@@ -97,7 +99,7 @@ function onMat(bench: Bench, person: Person, screen: Screen, room: Size, sides: 
 }
 
 function greetingFoot({ store, saver }: Bench, person: Person, page: Page): Inside[] {
-  const t = words(), { part } = store.view, { people, settings: { greeting: { shape } } } = store.doc, all = t.slips.greeting.saveAll(people.length)
+  const t = words(), { part } = store.view, { people, settings: { greeting: { shape } } } = store.doc
   // The first file of one person is the picture that is seen here: the same page and the same name as in the download for all.
   const one = async (job: Job): Promise<Made> => (await greetingFiles({ ...job, people: [person] }, shape).next()).value!
   const each = async (job: Job): Promise<Made> =>
@@ -105,7 +107,7 @@ function greetingFoot({ store, saver }: Bench, person: Person, page: Page): Insi
   return [
     h('span', {}, t.slips.greeting.size(page.w, page.h)),
     !part && button('save', t.slips.greeting.save, () => void saver.save(one)),
-    !part && people.length > 1 && button('save-all', all, () => void saver.save(each)),
+    !part && people.length > 1 && button('save-all', t.slips.greeting.saveAll(people.length), () => void saver.save(each)),
   ]
 }
 

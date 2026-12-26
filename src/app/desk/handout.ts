@@ -13,7 +13,7 @@ import {
 import { artOf } from './entry-art.ts'
 import { progressOf, worker, type Work } from './making.ts'
 import { readySheet } from './ready.ts'
-import { comma, hint, link } from './slip.ts'
+import { closeButton, comma, hint, link } from './slip.ts'
 
 /** The staff page as a file: its script, its style and its fonts. Only the download needs them, so only the sheet loads them. */
 const loadStaffParts = async (): Promise<StaffFile> => await import(STAFF_FILE) as StaffFile
@@ -63,12 +63,14 @@ export function handing(bench: Bench, redraw: () => void): Handing {
 
   /** The size of every entry, also of those without a tick. They come a moment later, and until then their place is empty. */
   function sizes(ticks: Ticks, news: Fresh | undefined): Partial<Record<Entry, number>> {
-    const { people, office, settings, given } = store.doc, of = [people, office, settings, given, ticks.onlyNew, ticks.mobiles, store.view.lang]
+    const { people, office, settings, given } = store.doc
+    const of = [people, office, settings, given, ticks.onlyNew, ticks.mobiles, store.view.lang]
     if (known && of.every((one, i) => one === known!.of[i])) return known.sizes ?? {}
     known?.stop.abort()
     const mine = known = { of, stop: new AbortController() } as NonNullable<typeof known>, job = store.job({ signal: mine.stop.signal })
-    const every = { ...ticks, page: true, cards: true, greetings: true, folders: true, certificates: true, project: true, contacts: true, list: true }
-    void contentsFor(job, { ...every, poster: canHavePoster(store.doc) }, news).then(contents => sizesOf(job, contents)).then(found => {
+    const all = Object.fromEntries(ENTRIES.map(entry => [entry, true])) as Record<Entry, true>
+    const made = contentsFor(job, { ...ticks, ...all, poster: canHavePoster(store.doc) }, news).then(contents => sizesOf(job, contents))
+    made.then(found => {
       mine.sizes = found
       if (known === mine) bench.redraw()
     }, () => {}) // the sheet works without them, and a real failure shows when the files are made
@@ -92,15 +94,16 @@ export function handing(bench: Bench, redraw: () => void): Handing {
     const isKnown = ENTRIES.every(entry => !ticks[entry] || size[entry] !== undefined)
     const total = isKnown && mine.length > 0 && t.size(megabytes(mine.reduce((sum, entry) => sum + size[entry]!, 0)))
     return [
-      h('header', {}, h('div', {}, h('h2', {}, t.h), h('p', {}, t.sub)), closeButton(() => close())),
+      h('header', {}, h('div', {}, h('h2', {}, t.h), h('p', {}, t.sub)), closeButton(close)),
       news && h('div', { class: 'd-which' }, choice('d-which', t.which,
-        [['new', t.onlyNew], ['all', t.everyone(people.length)]], isNew ? 'new' : 'all', of => { picked = {}; pick({ onlyNew: of === 'new' }) })),
+        [['new', t.onlyNew], ['all', t.everyone(people.length)]], isNew ? 'new' : 'all',
+        of => { picked = {}; pick({ onlyNew: of === 'new' }) })),
       h('div', { class: 'd-gives' },
         h('div', {}, pageEntry(context, () => see(ticks)), entry(context, 'project', t.project.f, [t.project.p], t.project.where)),
         h('div', {}, ...printed(context), OPEN.certificate && certificates(context))),
       h('fieldset', { class: 'd-also' }, h('legend', {}, t.also.h),
-        ...([OPEN.letters && canHavePoster(doc) && ['poster', t.also.poster], ['contacts', t.also.contacts], ['list', t.also.list]] as const)
-          .flatMap(one => one ? [h('label', {}, tickOf(context, one[0] as Entry), one[1])] : [])),
+        ...(['poster', 'contacts', 'list'] as const).filter(entry => entry !== 'poster' || canHavePoster(doc))
+          .map(entry => h('label', {}, tickOf(context, entry), nameOfEntry(bench, entry)[1]))),
       h('footer', {},
         wrong > 0 && h('p', {}, h('b', { class: 'wrong' }, t.stillToFix(wrong)), ' ', t.without, ' ',
           link('fix-first', t.fixFirst, () => bench.others.frame().nextProblem())),
@@ -117,9 +120,13 @@ export function handing(bench: Bench, redraw: () => void): Handing {
         artOf(bench, entry, next(store.doc.people, person)), ...nameLines({ size, lang }, entry, nameOfEntry(bench, entry)),
         progressOf(work, entry, lang))))
     return [
-      h('header', {}, h('div', {}, h('h2', {}, t.making.h), h('p', {}, step ? making(step)[lang] : t.making.waiting)), closeButton(() => close())),
-      h('div', { class: 'd-gives' }, column('page', 'project', 'contacts', 'list'), column('cards', 'poster', 'greetings', 'folders', 'certificates')),
-      h('footer', {}, h('p', {}, t.making.note), h('button', { class: 'button', 'data-key': 'stop-all', onclick: work.stop }, t.making.stop)),
+      h('header', {},
+        h('div', {}, h('h2', {}, t.making.h), h('p', {}, step ? making(step)[lang] : t.making.waiting)), closeButton(close)),
+      h('div', { class: 'd-gives' }, 
+        column('page', 'project', 'contacts', 'list'),
+        column('cards', 'poster', 'greetings', 'folders', 'certificates')),
+      h('footer', {},
+        h('p', {}, t.making.note), h('button', { class: 'button', 'data-key': 'stop-all', onclick: work.stop }, t.making.stop)),
     ]
   }
 
@@ -148,8 +155,6 @@ const megabytes = (bytes: number): number => {
   const mb = bytes / 1e6
   return mb < 9.95 ? Math.max(0.1, Math.round(mb * 10) / 10) : Math.round(mb)
 }
-export const closeButton = (act: () => void): HTMLElement =>
-  h('button', { class: 'quiet d-close', 'data-key': 'close', 'aria-label': words().sheets.privacy.close, onclick: act }, icon('x'))
 /** Whose pieces are drawn beside an entry: the chosen person and the next ones, or those who are new. */
 function next(people: Person[], person: Person, only?: string[]): Person[] {
   const some = only?.length ? people.filter(({ id }) => only.includes(id)) : people, at = Math.max(some.indexOf(person), 0)
@@ -174,7 +179,7 @@ const tickOf = ({ ticks, pick }: Context, entry: Entry, label?: string, disabled
 function nameOfEntry({ store }: Bench, entry: Entry): [string, string] {
   const t = words().sheets.handout, { people } = store.doc
   switch (entry) {
-    case 'poster': return [t.cards.h, t.also.poster]
+    case 'poster': return OPEN.letters ? [t.cards.h, t.also.poster] : ['', '']
     case 'contacts': case 'list': return [t.project.h, t.also[entry]]
     case 'greetings': return [t.greetings.h, t.greetings.f(words().slips.greeting.occasions[store.coming().day])]
     case 'folders': return [t.folders.h, t.folders.f(people.length)]
@@ -182,7 +187,9 @@ function nameOfEntry({ store }: Bench, entry: Entry): [string, string] {
     default: return [t[entry].h, t[entry].f]
   }
 }
-const nameLines = ({ size, lang }: Pick<Context, 'size' | 'lang'>, entry: Entry, [who, what]: [string, string], tick?: HTMLElement): HTMLElement[] => {
+function nameLines(
+  { size, lang }: Pick<Context, 'size' | 'lang'>, entry: Entry, [who, what]: [string, string], tick?: HTMLElement,
+): HTMLElement[] {
   const bytes = size[entry]
   return [
     h('h3', {}, who, tick && h('label', { class: 'd-tick' }, tick)),
@@ -197,7 +204,8 @@ function entry(context: Context, id: Entry, what: string, lines: Inside[], where
   return h('section', { class: 'd-give', 'aria-label': who },
     artOf(bench, id, next(bench.store.doc.people, person, only)),
     ...nameLines(isNothing ? { size: {}, lang } : context, id, [who, what], tickOf(context, id, what, isNothing)),
-    ...(isNothing ? [h('p', {}, words().sheets.handout.newNone)] : [...lines.map(line => line && h('p', {}, line)), h('p', { class: `hint${id === 'page' ? ' d-under' : ''}` }, where)]),
+    ...(isNothing ? [h('p', {}, words().sheets.handout.newNone)] : lines.map(line => line && h('p', {}, line))),
+    !isNothing && h('p', { class: `hint${id === 'page' ? ' d-under' : ''}` }, where),
     ...more)
 }
 const PIECE: Partial<Record<Entry, Piece>> = { cards: 'card', greetings: 'greeting' }
@@ -212,14 +220,15 @@ function whoIsNew({ bench: { store }, news, lang }: Context, piece: Piece): Insi
   const printed: string[] = ['new', 'languages', 'letters', ...fieldsIn(store.designs().filter(({ kind }: Design) => kind === piece))]
   const changed = changedSince(people, given?.[piece]?.people ?? []).filter(({ person }) => ids.includes(person.id))
   const MOST = 5, parts = changed.slice(0, MOST).flatMap(({ person, what }, i): Inside[] => [
-    i > 0 && (lang === 'ar' ? '؛ ' : '; '), h('b', {}, nameOf(person, lang)), comma(lang), changedIn(what.filter(one => printed.includes(one)))[lang],
+    i > 0 && (lang === 'ar' ? '؛ ' : '; '), h('b', {}, nameOf(person, lang)), comma(lang),
+    changedIn(what.filter(one => printed.includes(one)))[lang],
   ])
   return h('span', {}, ...parts, changed.length > MOST && ` ${t.columns.more(changed.length - MOST)}`)
 }
 
 function printed(context: Context): HTMLElement[] {
   const { bench: { store }, news, lang } = context, { people, settings, given } = store.doc, t = words().sheets.handout
-  const [front] = store.designs().filter(({ kind }) => kind === 'card'), { w, h: high } = front!, round = (n: number): number => Math.round(n * 10) / 10
+  const { w, h: high } = store.designs().find(({ kind }) => kind === 'card')!, round = (n: number): number => Math.round(n * 10) / 10
   const cards = news ? news.card.length : people.length, greetings = news ? news.greeting.length : people.length
   const folders = news ? foldersFor(news).length : people.length
   const last = (piece: Piece): Inside => given?.[piece] && hint(t.last(written(given[piece].day, lang)))
@@ -237,7 +246,8 @@ function printed(context: Context): HTMLElement[] {
 /** Only there when somebody is ticked. A certificate without the name of the course is not made, and nothing else has to wait for it. */
 function certificates(context: Context): HTMLElement | false {
   if (!OPEN.certificate) return false
-  const { bench: { store }, lang, person } = context, { doc } = store, n = ticked(doc.people, doc.settings).length, t = words().sheets.handout.certificates
+  const { bench: { store }, lang, person } = context, { doc } = store
+  const n = ticked(doc.people, doc.settings).length, t = words().sheets.handout.certificates
   if (!n) return false
   if (canHaveCertificates(doc)) return entry(context, 'certificates', t.f, [t.p(n)], t.where)
   return h('section', { class: 'd-give', 'aria-label': t.h },
@@ -249,10 +259,14 @@ function certificates(context: Context): HTMLElement | false {
 function pageEntry(context: Context, see: () => void): HTMLElement {
   const { ticks, pick, news } = context, t = words().sheets.handout.page
   const numbers = (isIn: boolean, name: string, note: string): HTMLElement => h('label', { class: 'radio' },
-    h('input', { type: 'radio', name: 'd-mobiles', checked: ticks.mobiles === isIn, 'data-key': `mobiles-${isIn}`, onchange: () => pick({ mobiles: isIn }) }),
+    h('input', {
+      type: 'radio', name: 'd-mobiles', checked: ticks.mobiles === isIn, 'data-key': `mobiles-${isIn}`,
+      onchange: () => pick({ mobiles: isIn }),
+    }),
     h('b', {}, name), h('small', {}, note))
   return entry(context, 'page', t.f, [t.p], news ? t.again : t.where,
-    h('fieldset', { class: 'd-numbers' }, h('legend', {}, t.mobiles), numbers(false, t.leaveOut, t.leaveOutNote), numbers(true, t.putIn, t.putInNote)),
+    h('fieldset', { class: 'd-numbers' }, h('legend', {}, t.mobiles),
+      numbers(false, t.leaveOut, t.leaveOutNote), numbers(true, t.putIn, t.putInNote)),
     hint(t.never),
     h('div', { class: 'd-asks' },
       h('label', { class: 'field' }, t.asks, h('input', {

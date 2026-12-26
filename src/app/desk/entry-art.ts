@@ -14,7 +14,7 @@ export function artOf(bench: Bench, entry: Entry, people: Person[]): HTMLElement
   const draw = (piece: 'front' | 'greeting' | 'certificate', width: number, n: number): HTMLElement =>
     h('span', { class: `d-fan d-fan-${piece}` }, ...people.slice(0, n).flatMap(person => {
       const page = piecesOf(bench, person)[piece]?.page
-      return page ? [paint(page, store.pictures, width, '', 0)] : []
+      return page ? [paint(page, store.pictures, width, '')] : []
     }))
   return tiles.place(`art-${entry}`, depends, () => {
     switch (entry) {
@@ -30,7 +30,8 @@ export function artOf(bench: Bench, entry: Entry, people: Person[]): HTMLElement
 
 /** The staff page: a field to search, a name that is found, and the others. */
 function page(colour: string): SVGSVGElement {
-  const lines = [71, 85, 99, 113, 127].map((y, i) => `M12 ${y}h${32 + ((i * 7) % 12)}M${68 + ((i * 5) % 8)} ${y}h${32 - ((i * 5) % 8)}`).join('')
+  const line = (y: number, i: number): string => `M12 ${y}h${32 + ((i * 7) % 12)}M${68 + ((i * 5) % 8)} ${y}h${32 - ((i * 5) % 8)}`
+  const lines = [71, 85, 99, 113, 127].map(line).join('')
   return svg('svg', { viewBox: '0 0 112 138', width: 104, height: 128 },
     svg('rect', { x: 0.75, y: 0.75, width: 110.5, height: 136.5, rx: 4, ...LINE }),
     svg('rect', { x: 1.5, y: 1.5, width: 109, height: 20, fill: colour }),

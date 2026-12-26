@@ -35,7 +35,8 @@ export const mountDesk: MountDesk = (desk, store, others) => {
   let opener: Element | null = null, wasOpen = false, shownIn = '', paperStrip: HTMLElement | undefined
 
   const bench: Bench = {
-    store, others, easel: easel(store), tiles: gallery(), letters: letters(store, draw), saver: saver(store, draw), unfolded: new Set(), redraw: draw,
+    store, others, easel: easel(store), tiles: gallery(), letters: letters(store, draw), saver: saver(store, draw),
+    unfolded: new Set(), redraw: draw,
   }
   const files = handing(bench, () => { if (wasOpen) draw(); else if (head.isConnected) drawHead() })
   const all = together(bench, stage), ribbon = ribbonView(bench)
@@ -55,7 +56,8 @@ export const mountDesk: MountDesk = (desk, store, others) => {
     fill(head, ...headOf(store, files.work.label(), () => handOut()))
     const tabs = head.querySelector<HTMLElement>('.d-tabs')!, tab = tabs.querySelector<HTMLElement>('[aria-selected=true]')
     // On a phone the row is wider than the window, and the chosen tab has to be in sight
-    if (tab) tabs.scrollLeft += tab.getBoundingClientRect().left + tab.offsetWidth / 2 - tabs.getBoundingClientRect().left - tabs.offsetWidth / 2
+    const middle = (one: HTMLElement): number => one.getBoundingClientRect().left + one.offsetWidth / 2
+    if (tab) tabs.scrollLeft += middle(tab) - middle(tabs)
   }
 
   /** The room inside of the stage. */
@@ -96,9 +98,11 @@ export const mountDesk: MountDesk = (desk, store, others) => {
   function draw(): void {
     const { view } = store, person = chosen(), isOpen = HANDING_OUT.includes(view.sheet) && !!person
     escape(sheet, isOpen && view.paper !== 'bring' && files.close)
-    escape(slip, !isOpen && (view.part ? () => store.show({ part: undefined }) : view.slip === 'look' && (() => store.show({ slip: undefined }))))
+    const leave = view.part ? { part: undefined } : view.slip === 'look' && { slip: undefined }
+    escape(slip, !isOpen && leave && (() => store.show(leave)))
     if (view.paper === 'bring') { desk.className = 'desk'; return others.frame().beside(desk) }
-    desk.className = `desk d-${isOpen ? 'files' : person ? view.tab : 'none'}${!isOpen && view.slip ? ' d-set' : ''}${view.part && !isOpen ? ' d-part' : ''}`
+    const shown = isOpen ? ['d-files'] : [`d-${person ? view.tab : 'none'}`, view.slip && 'd-set', view.part && 'd-part']
+    desk.className = ['desk', ...shown].filter(Boolean).join(' ')
     if (!desk.getClientRects().length) return // on a phone the list is in front of it
     if (!person) return fill(desk, ...nothing())
     if (isOpen) {

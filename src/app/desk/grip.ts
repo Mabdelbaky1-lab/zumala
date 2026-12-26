@@ -34,12 +34,13 @@ export function grips(store: Store, piece: Piece, scale: number): HTMLElement[] 
     const box = frameOf(page, id), can = offers(design, id)
     if (!box || !can.length) return []
     const isChosen = part?.id === id && part.page === sideOf(design)
+    const corners = isChosen && can.includes('size') ? CORNERS : []
     const x = Math.max(box.x, 0), y = Math.max(box.y, 0)
     const seen = { x, y, w: Math.min(box.x + box.w, page.w) - x, h: Math.min(box.y + box.h, page.h) - y }
     return [h('button', {
       class: `d-grip${isChosen ? ' d-chosen' : ''}`, style: place(seen, scale), 'data-key': `grip-${sideOf(design)}-${id}`, 'data-part': id,
       'aria-label': t.change(partName(id, lang, true)), 'aria-pressed': isChosen,
-    }, ...(isChosen && can.includes('size') ? CORNERS.map(corner => h('i', { class: `d-corner d-${corner}`, 'data-corner': corner })) : []))]
+    }, ...corners.map(corner => h('i', { class: `d-corner d-${corner}`, 'data-corner': corner })))]
   })
 }
 
@@ -73,7 +74,8 @@ export function listenForGrips(stage: HTMLElement, store: Store, person: () => P
     pulled = false
     const there = under(event), id = (event.target as Element).closest<HTMLElement>('.d-chosen')?.dataset.part
     if (!there || !id || event.button) return
-    const { piece, scale } = there, { design, page } = piece, panel = panelFor(design, page, id), { corner } = (event.target as HTMLElement).dataset
+    const { piece, scale } = there, { design, page } = piece, panel = panelFor(design, page, id)
+    const { corner } = (event.target as HTMLElement).dataset
     if (!panel || !panel.offers.includes(corner ? 'size' : 'place')) return
     const before = changeOf(store.doc.settings, design, id), [fromX, fromY] = [event.clientX, event.clientY]
     stage.setPointerCapture(event.pointerId)

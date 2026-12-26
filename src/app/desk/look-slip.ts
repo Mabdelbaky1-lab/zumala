@@ -70,7 +70,8 @@ function logo(bench: Bench): HTMLElement {
     ;(event.currentTarget as HTMLElement).classList.toggle('over', is)
   }
   // Whatever is dropped here is a logo, and not a list
-  const onto = { ondragover: over(true), ondragleave: over(false), ondrop: (event: DragEvent) => { over(false)(event); take(event.dataTransfer?.files) } }
+  const drop = (event: DragEvent): void => { over(false)(event); take(event.dataTransfer?.files) }
+  const onto = { ondragover: over(true), ondragleave: over(false), ondrop: drop }
   if (!known) {
     return h('div', { class: 'group' }, h('h3', {}, t.logo),
       h('label', { class: 'drop', ...onto }, input, icon('photo'), h('b', {}, t.choose), h('small', {}, t.logoHint)))

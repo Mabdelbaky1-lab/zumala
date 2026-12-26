@@ -6,10 +6,12 @@ import { both, h, icon, note, words, type Inside } from '../dom.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import type { Done } from './making.ts'
-import { button, link } from './slip.ts'
+import { button, closeButton, link } from './slip.ts'
 
 /** close: leaves the sheet. again: back to the choice. */
-export function readySheet({ store, others }: Bench, { file, contents, doc, job, news }: Done, close: () => void, again: () => void): Inside[] {
+export function readySheet(
+  { store, others }: Bench, { file, contents, doc, job, news }: Done, close: () => void, again: () => void,
+): Inside[] {
   const { lang } = store.view, t = words().sheets, r = t.ready, names = FILE_NAMES[job.language], coming = store.coming()
   const step = (entry: Entry, who: string, name: string, say: (file: string) => string[]): Inside => {
     const [what, how] = say(name) as [string, string]
@@ -21,7 +23,7 @@ export function readySheet({ store, others }: Bench, { file, contents, doc, job,
     h('header', {},
       h('div', {}, h('h2', {}, r.h), h('p', {}, r.look, ' ', h('b', {}, h('bdi', {}, file)))),
       h('button', { class: 'button', 'data-key': 'again', onclick: again }, r.again),
-      h('button', { class: 'quiet d-close', 'data-key': 'close', 'aria-label': t.privacy.close, onclick: close }, icon('x'))),
+      closeButton(close)),
     h('div', { class: 'd-steps' },
       contents.page && h('div', {},
         h('section', {}, h('h3', {}, t.handout.page.h), pageSteps()),

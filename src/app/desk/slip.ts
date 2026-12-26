@@ -15,6 +15,10 @@ export const link = (key: string, label: string, act: () => void, more = {}): HT
 export const button = (key: string, sign: IconName, label: string, act: () => void): HTMLElement =>
   h('button', { class: 'button lean', 'data-key': key, onclick: act }, icon(sign), label)
 
+/** The cross in the corner of a sheet. */
+export const closeButton = (act: () => void): HTMLElement =>
+  h('button', { class: 'quiet d-close', 'data-key': 'close', 'aria-label': words().sheets.privacy.close, onclick: act }, icon('x'))
+
 export const tick = (key: string, label: string, checked: boolean, act: (on: boolean) => void): HTMLElement =>
   h('label', {}, h('input', {
     type: 'checkbox', checked, 'data-key': key, onchange: event => act((event.currentTarget as HTMLInputElement).checked),
@@ -25,6 +29,16 @@ export const ticks = (...inside: Inside[]): HTMLElement => h('div', { class: 'ti
 export const field = (key: string, label: string, lang: Lang, value: string, more = {}, ...below: Inside[]): HTMLElement =>
   h('label', { class: 'field' }, label,
     h('input', { class: 'input', 'data-key': key, lang, dir: lang === 'ar' ? 'rtl' : 'ltr', value, ...more }), ...below)
+
+/** For words that have usual ones. An empty field brings these back, but not while somebody has only just taken out the old ones. */
+export const usually = ({ redraw }: Bench, say: (text: string) => void) => ({
+  ontext: (text: string) => { if (text.trim()) say(text) },
+  onblur: (event: FocusEvent) => {
+    if ((event.currentTarget as HTMLInputElement).value.trim()) return
+    say('')
+    redraw()
+  },
+})
 
 /** The language of the screen comes first. */
 export const inOrder = (lang: Lang, ar: HTMLElement, en: HTMLElement): HTMLElement[] => (lang === 'ar' ? [ar, en] : [en, ar])
@@ -61,7 +75,7 @@ export function wouldBe(
   return gallery.place(from, depends, () => {
     const designs = designsOf(settings, office, people).filter(({ kind, part }) => kind === wanted.kind && part === wanted.part)
     const [made] = pagesOf(person, { ...store.job(), designs })
-    return made && paint(made.page, pictures, width, '', 0)
+    return made && paint(made.page, pictures, width, '')
   })
 }
 
@@ -86,8 +100,10 @@ const showing = (design: Design, details: readonly string[]): ReturnType<typeof 
 /** Shows or hides parts for everybody. A part that the look itself shows or hides like this keeps no change. */
 export function showParts(store: Store, design: Design, ids: string[], on: boolean): void {
   const { settings, office, people } = store.doc
-  const isOff = (now: Settings, id: string): boolean =>
-    showing(designsOf(now, office, people).find(({ kind, part }) => kind === design.kind && part === design.part)!, [id])[0]?.hidden ?? false
+  const isOff = (now: Settings, id: string): boolean => {
+    const same = designsOf(now, office, people).find(({ kind, part }) => kind === design.kind && part === design.part)!
+    return showing(same, [id])[0]?.hidden ?? false
+  }
   store.change({
     settings: ids.reduce((now, id) => {
       const { hidden: _, ...rest } = changeOf(now, design, id) ?? {}, usual = changeParts(now, design, id, rest)

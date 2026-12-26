@@ -27,7 +27,8 @@ export function together(bench: Bench, stage: HTMLElement): Together {
   function cell(person: Person, isChosen: boolean, width: number): HTMLElement {
     const { lang, tab } = store.view, { people } = store.doc, piece = pieceFor(bench, person)!, { page } = piece, scale = width / page.w
     const wrong = wrongOn(piece, person), label = wrong && sentence(wrong, people).label[lang]
-    const picture = pictures.place(`${tab}-${person.id}`, seen.has(person.id) ? [page, width] : undefined, () => paint(page, store.pictures, width, '', 0))
+    const picture = pictures.place(`${tab}-${person.id}`, seen.has(person.id) ? [page, width] : undefined,
+      () => paint(page, store.pictures, width, ''))
     picture.style.setProperty('aspect-ratio', `${page.w} / ${page.h}`)
     picture.style.setProperty('background', groundOf(page))
     return h('button', {

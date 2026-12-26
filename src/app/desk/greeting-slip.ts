@@ -1,13 +1,14 @@
 // The settings of the greeting: for which day, how it looks, what it says.
 import {
   changeWords, greetingWords, inDays, loadFonts, LOOKS, MOON, occasionOf, occasionsFrom, today, written,
-  type Coming, type Person, type Phrase, type Phrases, type Settings,
+  type Coming, type Person, type Phrase, type Phrases, type Settings, type Version,
 } from '../../lib/index.ts'
 import { choice, h, marker, words, type Inside } from '../dom.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import {
-  button, changeSettings, comma, field, group, hiddenLink, hint, languageIn, languages, link, partTicks, remarks, tick, tiles, title, toggle, wouldBe,
+  button, changeSettings, comma, field, group, hiddenLink, hint, languageIn, languages, link, partTicks, remarks, tick, tiles, title,
+  toggle, usually, wouldBe,
 } from './slip.ts'
 
 const DATE = 'd-date' // the field for another date is open
@@ -28,7 +29,8 @@ export function greetingSlip(bench: Bench, person: Person): Inside[] {
     phrases(bench, design.version, design.layers),
     ...remarks(store, ['words.long', 'parts.touch'], 'greeting'),
     h('div', { class: 'group' },
-      choice('d-colours', t.colours, [['ours', t.ours], ['day', t.ofTheDay]], isOfTheDay ? 'day' : 'ours', of => set({ dayColours: of === 'day' })),
+      choice('d-colours', t.colours, [['ours', t.ours], ['day', t.ofTheDay]], isOfTheDay ? 'day' : 'ours',
+        of => set({ dayColours: of === 'day' })),
       h('div', { class: 'ticks' },
         tick('hand', t.hand, greeting.hand ?? false, async hand => {
           if (hand) await loadFonts(true)
@@ -47,7 +49,8 @@ const SQUARE = { kind: 'greeting', part: 'square' } as const
 /** The five days in the order in which they come, each with the picture that this person would get. */
 function occasions(bench: Bench, person: Person, set: (next: Partial<Settings['greeting']>) => void): HTMLElement {
   const { store, others, unfolded } = bench, { lang } = store.view, { settings } = store.doc, { greeting } = settings
-  const t = words().slips.greeting, coming = store.coming(), next = occasionOf({ ...settings, greeting: { ...greeting, day: undefined } }).day
+  const t = words().slips.greeting, coming = store.coming()
+  const next = occasionOf({ ...settings, greeting: { ...greeting, day: undefined } }).day
   const row = ({ day, date, inDays: n }: Coming): HTMLElement => {
     const said = h('span', { class: 'd-day' },
       h('b', {}, t.occasions[day]), h('small', {}, written(date, lang, 'short'), comma(lang), inDays(n)[lang]))
@@ -86,23 +89,19 @@ function dateOf(bench: Bench, coming: Coming, set: (next: Partial<Settings['gree
 }
 
 /** Two lines: the greeting in both languages, or the greeting and the wish below it. */
-function phrases(bench: Bench, version: 'both' | 'ar' | 'en', layers: { id: string; when?: string }[]): HTMLElement {
-  const { store, redraw } = bench, { day } = store.coming(), t = words().slips.greeting
+const LINES: Record<Version, Phrase[]> = {
+  both: ['greetingAr', 'greetingEn'], ar: ['greetingAr', 'wishAr'], en: ['greetingEn', 'wishEn'],
+}
+
+function phrases(bench: Bench, version: Version, layers: { id: string; when?: string }[]): HTMLElement {
+  const { store } = bench, { day } = store.coming(), t = words().slips.greeting
   const own = store.doc.settings.texts[`greeting.${day}`] ?? {}, usual = greetingWords(day), second = greetingWords(day, true)
   const say = (next: Phrases): void => store.change({ settings: changeWords(store.doc.settings, 'greeting', next) })
-  const ids: Phrase[] = version === 'both' ? ['greetingAr', 'greetingEn'] : version === 'ar' ? ['greetingAr', 'wishAr'] : ['greetingEn', 'wishEn']
-  const lines = ids.filter(id => layers.some(layer => layer.id === id && layer.when?.split(' ').includes(version)))
+  const lines = LINES[version].filter(id => layers.some(layer => layer.id === id && layer.when?.split(' ').includes(version)))
   const isSecond = lines.every(id => own[id] === second[id])
   return h('div', { class: 'group' },
-    ...lines.map((id, i) => field(`words-${id}`, i ? t.secondLine : t.words, languageIn(id), own[id] ?? usual[id] ?? '', {
-      // An empty line brings the usual words back, but not while somebody has only just taken out the old ones
-      ontext: (text: string) => { if (text.trim()) say({ [id]: text === usual[id] ? '' : text }) },
-      onblur: (event: FocusEvent) => {
-        if ((event.currentTarget as HTMLInputElement).value.trim()) return
-        say({ [id]: '' })
-        redraw()
-      },
-    })),
+    ...lines.map((id, i) => field(`words-${id}`, i ? t.secondLine : t.words, languageIn(id), own[id] ?? usual[id] ?? '',
+      usually(bench, text => say({ [id]: text === usual[id] ? '' : text })))),
     link('other-words', t.otherWords, () =>
       say(isSecond ? { greetingAr: '', greetingEn: '', wishAr: '', wishEn: '' } : second)))
 }

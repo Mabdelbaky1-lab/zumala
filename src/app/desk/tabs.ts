@@ -46,8 +46,10 @@ const beside = (people: Person[], person: Person, by: number): string =>
 export function whoOf(store: Store, person: Person, frame: () => Frame): Inside[] {
   const t = words(), { doc: { people, settings }, view: { lang, tab, together, slip } } = store
   const some = tab === 'certificate' ? ticked(people, settings) : people
-  const count = { all: '', signature: t.tabs.signature, card: t.slips.card.count(some.length), greeting: t.slips.greeting.count(some.length),
-    certificate: OPEN.certificate && t.slips.certificate.count(some.length) }[tab]
+  const count = {
+    all: '', signature: t.tabs.signature, card: t.slips.card.count(some.length), greeting: t.slips.greeting.count(some.length),
+    certificate: OPEN.certificate && t.slips.certificate.count(some.length),
+  }[tab]
   const way = (all: boolean, label: string): HTMLElement => pressed(together === all, {
     'aria-pressed': together === all, 'data-key': `together-${all}`, onclick: () => store.show({ together: all }),
   }, label)

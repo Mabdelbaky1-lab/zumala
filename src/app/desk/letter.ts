@@ -28,8 +28,8 @@ export function darkened(html: string): string {
 export function signaturePage(store: Store, person: Person): Page | undefined {
   const page = store.pages(person).find(({ design }) => design.kind === 'signature')?.page
   if (isWebFolder(store.doc.office.pictureFolder) || !page?.items.some(({ kind }) => kind === 'image')) return page
-  const { kit, designs, office } = store.job()
-  return pagesOf(person, { office, kit: { ...kit, picture: () => undefined }, designs: designs.filter(({ kind }) => kind === 'signature') })[0]!.page
+  const { kit, designs, office } = store.job(), only = designs.filter(({ kind }) => kind === 'signature')
+  return pagesOf(person, { office, kit: { ...kit, picture: () => undefined }, designs: only })[0]!.page
 }
 
 export type Letters = {

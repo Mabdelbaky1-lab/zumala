@@ -8,27 +8,31 @@ import { choice, h, icon, words, type Inside } from '../dom.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import { chosenPanel, pieceOf, withPart, type Piece } from './grip.ts'
-import { group, hint, languageIn, link, remarks, showParts } from './slip.ts'
+import { group, hint, languageIn, link, remarks, showParts, usually } from './slip.ts'
 
-export function partSlip({ store, others }: Bench, person: Person): Inside[] {
+export function partSlip(bench: Bench, person: Person): Inside[] {
+  const { store, others } = bench
   const panel = chosenPanel(store, person)!, piece = pieceOf(store, person)!, { design } = piece, { id } = panel
   const { lang } = store.view, { settings, people } = store.doc, t = words().slips.part, change = changeOf(settings, design, id)
   const to = (next?: Change): void => store.change({ settings: withPart(store, piece, id, next) })
   const can = (offer: Panel['offers'][number]): boolean => panel.offers.includes(offer)
   const kind = design.kind as 'card' | 'greeting' | 'certificate', isLogo = panel.item.kind === 'image'
   const back = kind === 'certificate' ? OPEN.certificate && t.backCertificate : kind === 'greeting' ? t.backGreeting : t.back
-  const holds = kind === 'certificate' ? OPEN.certificate && t.allCertificates : (kind === 'greeting' ? t.allGreetings : t.all)(people.length)
+  const holds = kind === 'certificate' ? OPEN.certificate && t.allCertificates
+    : (kind === 'greeting' ? t.allGreetings : t.all)(people.length)
   return [
-    h('button', { class: 'd-back', 'data-key': 'back', onclick: () => store.show({ part: undefined }) }, icon('back'), h('span', { class: 'link' }, back)),
+    h('button', { class: 'd-back', 'data-key': 'back', onclick: () => store.show({ part: undefined }) },
+      icon('back'), h('span', { class: 'link' }, back)),
     h('header', {}, h('h2', {}, partName(id, lang, true)),
       source(panel, store, field => others.frame().openPerson(person.id, field))),
-    can('words') && ownWords(store, piece, panel),
+    can('words') && ownWords(bench, piece, panel),
     h('div', { class: 'd-pairs' },
       can('size') && sizeOf(store, person, piece, panel, isLogo ? words().slips.crop.width : t.size),
       can('colour') && colours(panel, change, color => to({ ...change, color })),
       can('place') && panel.free.top && stepper('top', t.fromTop, panel.top, panel,
         by => step(0, by), to),
-      can('place') && panel.free.side && stepper('side', { right: t.fromRight, left: t.fromLeft, middle: t.fromMiddle }[panel.from], panel.side, panel,
+      can('place') && panel.free.side && stepper(
+        'side', { right: t.fromRight, left: t.fromLeft, middle: t.fromMiddle }[panel.from], panel.side, panel,
         by => step(panel.from === 'right' ? -by : by, 0), to)),
     panel.item.kind === 'text' && panel.item.wish && hint(ADJUSTED[lang]),
     can('place') && hint(panel.unit === 'px' ? t.keysPx : t.keys),
@@ -66,13 +70,16 @@ function source(panel: Panel, store: Store, edit: (field: Field) => void): HTMLE
 }
 
 /** Words that are the same for everybody. They stay with their occasion, or with the kind of the certificate. */
-function ownWords(store: Store, { design }: Piece, { item }: Panel): HTMLElement | false {
+function ownWords(bench: Bench, { design }: Piece, { item }: Panel): HTMLElement | false {
   const kind = design.kind as 'card' | 'greeting' | 'certificate', phrase = item.kind === 'text' ? item.fields[0] as Phrase : undefined
   if (!phrase || !(phrase in design.texts)) return false
-  const { settings } = store.doc, lang = languageIn(phrase)
-  const place = kind === 'greeting' ? `greeting.${store.coming().day}` : kind === 'certificate' ? `certificate.${settings.certificate.kind}` : kind
-  const given = { class: 'input', 'data-key': 'words', lang, dir: lang === 'ar' ? 'rtl' : 'ltr', value: settings.texts[place]?.[phrase] ?? design.texts[phrase] ?? '',
-    ontext: (text: string) => store.change({ settings: changeWords(store.doc.settings, kind, { [phrase]: text }) }) }
+  const { store } = bench, { settings } = store.doc, lang = languageIn(phrase)
+  const place = { card: 'card', greeting: `greeting.${store.coming().day}`, certificate: `certificate.${settings.certificate.kind}` }[kind]
+  const given = {
+    class: 'input', 'data-key': 'words', lang, dir: lang === 'ar' ? 'rtl' : 'ltr',
+    value: settings.texts[place]?.[phrase] ?? design.texts[phrase] ?? '',
+    ...usually(bench, text => store.change({ settings: changeWords(store.doc.settings, kind, { [phrase]: text }) })),
+  }
   return h('label', { class: 'field' }, words().slips.greeting.words,
     /^(before|after)/.test(phrase) ? h('textarea', { ...given, rows: 4 }) : h('input', given))
 }
@@ -83,7 +90,8 @@ function colours(panel: Panel, change: Change | undefined, act: (role: Panel['co
   return h('fieldset', { class: 'field' }, h('legend', {}, t.colour),
     h('div', { class: 'colours' }, ...panel.colours.map(({ role, shown }, i) => h('label', {},
       h('input', {
-        type: 'radio', name: 'd-ink', value: role, checked: role === chosen?.role, 'aria-label': t.inks[i], 'data-key': `ink-${role}`, onchange: () => act(role),
+        type: 'radio', name: 'd-ink', value: role, checked: role === chosen?.role, 'aria-label': t.inks[i], 'data-key': `ink-${role}`,
+        onchange: () => act(role),
       }),
       h('i', { style: `background: ${shown}` })))))
 }
@@ -92,12 +100,16 @@ function colours(panel: Panel, change: Change | undefined, act: (role: Panel['co
 
 /** 18, 48.0, 16.5: no more than anybody can see. */
 const shown = (n: number, unit: Panel['unit']): string => (unit === 'mm' ? n.toFixed(1) : String(+n.toFixed(1)))
-const numberIn = (text: string): number =>
-  parseFloat(text.replace(/[\u0660-\u0669]/g, digit => String(digit.charCodeAt(0) - 0x660)).replace(/[\u066b,]/, '.').replace(/^[^\d.-]+/, ''))
+/** The number that somebody has typed, also with the digits of an Arabic keyboard. */
+function numberIn(text: string): number {
+  const latin = text.replace(/[\u0660-\u0669]/g, digit => String(digit.charCodeAt(0) - 0x660))
+  return parseFloat(latin.replace(/[\u066b,]/, '.').replace(/^[^\d.-]+/, ''))
+}
 
 /** A number with a button at both sides. change: what comes out when it grows by so much, or nothing when nothing would happen. */
 function stepper(
-  key: string, label: string, value: number, { unit: of, placeStep }: Panel, change: (by: number) => Change | undefined, act: (change: Change) => void,
+  key: string, label: string, value: number, { unit: of, placeStep }: Panel,
+  change: (by: number) => Change | undefined, act: (change: Change) => void,
 ): HTMLElement {
   const unit = of === 'px' ? 'px' : 'mm' // letters have their size in points, but never their place
   return numberBox(key, label, `${shown(value, unit)}\u00a0${words().slips.part.units[unit]}`,
@@ -154,14 +166,15 @@ function sizeOf(store: Store, person: Person, piece: Piece, panel: Panel, label:
   return box
 }
 
-/** An Arabic line beside its English twin. The eye should see one size, and the number says how much larger that makes the Arabic letters. */
+/** An Arabic line beside its English twin. The eye should see one size: the number says how much larger the Arabic letters are for that. */
 function pair(panel: Panel, change: Change | undefined, to: (change: Change) => void): HTMLElement {
   const t = words().slips.part, now = Math.round(panel.pair!), { scale = 1, ...rest } = change ?? {}
   const usual = panel.pair! / scale // at the start, and in the middle of the slider
   return group(t.pair,
     h('div', { class: 'd-slider' },
       h('input', {
-        type: 'range', min: Math.round(usual * 0.7), max: Math.round(usual * 1.3), value: now, 'data-key': 'pair', 'aria-label': t.pair, 'aria-valuetext': `${now} %`,
+        type: 'range', min: Math.round(usual * 0.7), max: Math.round(usual * 1.3), value: now, 'data-key': 'pair',
+        'aria-label': t.pair, 'aria-valuetext': `${now} %`,
         oninput: event => to(resized(panel, change, (panel.size * Number((event.currentTarget as HTMLInputElement).value)) / panel.pair!)),
       }), h('bdi', { dir: 'ltr' }, `${now}%`)),
     hint(t.pairNote, ' ', scale !== 1 && link('auto', t.auto, () => to(rest))))

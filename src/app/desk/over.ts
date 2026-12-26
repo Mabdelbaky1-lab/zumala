@@ -2,7 +2,7 @@
 import { circleOn, frameOf, type Box, type Page, type Problem } from '../../lib/index.ts'
 import { circle, h, type Ringed } from '../dom.ts'
 
-/** An empty element over a part of a piece. scale: how many CSS pixels a unit of the page has. A picture has a left side in every language. */
+/** Where a part lies on the piece. scale: how many CSS pixels a unit of the page has. A picture has a left side in every language. */
 export const place = ({ x, y, w, h }: Box, scale: number): string =>
   `left: ${x * scale}px; top: ${y * scale}px; width: ${w * scale}px; height: ${h * scale}px`
 
@@ -13,7 +13,8 @@ export function ringsOn(page: Page, scale: number, problems: readonly Problem[],
   const ids = new Set(problems.flatMap(problem => {
     if (!problem.sure || (problem.person !== person && !problem.others?.includes(person))) return []
     // Where one language of a name is missing, the other one gets the circle. A band is as long as the piece, so a missing photo gets none.
-    const id = circleOn(page, problem) ?? (problem.field.startsWith('name') ? page.items.find(item => /^(name|first)/.test(item.id))?.id : undefined)
+    const other = problem.field.startsWith('name') ? page.items.find(item => /^(name|first)/.test(item.id))?.id : undefined
+    const id = circleOn(page, problem) ?? other
     return id && !/^(band|strip)$/.test(id) ? [id] : []
   }))
   return [...ids].flatMap(id => {
