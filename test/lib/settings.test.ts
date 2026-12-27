@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { calendarOf } from '../../src/lib/calendar.ts'
 import { frameOf, panelFor, resized } from '../../src/lib/click.ts'
 import { contrast, palette } from '../../src/lib/colour.ts'
-import { fieldsIn, type Design, type Kind } from '../../src/lib/design.ts'
+import { fieldsIn, type Design, type Kind, type Look } from '../../src/lib/design.ts'
 import { layout } from '../../src/lib/layout.ts'
-import { LOOKS } from '../../src/lib/looks.ts'
+import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import { offeredUntil, occasionsFrom, today, written, type Occasion } from '../../src/lib/occasions.ts'
 import { detailsOf, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
@@ -82,6 +82,51 @@ test('both sides of a card keep their own changes, and two parts can be changed 
   assert.equal(wordsOn(one(settings, 'card', 'front')).nameAr, undefined)
   const logoOn = (design: Design) => frameOf(layout(design, detailsOf({ id: '' }, office), paper), 'logo')!
   assert.ok(logoOn(one(settings, 'card', 'back')).w > logoOn(back).w)
+})
+
+/** Runs with a second format of Weave, which carries nothing but a name, whatever the looks of today offer. */
+function withWide(run: () => void): void {
+  const weave = lookOf('card', 'weave'), { wide } = weave
+  const turned = ({ w, h, layers, ...look }: Look): Look => ({ ...look, w: h, h: w, layers: layers.filter(({ id }) => id === 'nameEn') })
+  weave.wide = weave.pages.map(turned)
+  try { run() } finally { if (wide) weave.wide = wide; else delete weave.wide }
+}
+
+test('the other format of a card has its own changes, and the names of 1.0 stay with the format of 1.0', () => withWide(() => {
+  const front = (settings: Settings) => one(settings, 'card', 'front'), wide: Settings = { ...START, card: { look: 'weave', format: 'wide' } }
+  assert.deepEqual([front(START), front({ ...START, card: { look: 'weave', format: 'upright' } }), front(wide)].map(({ w, h }) => w > h), [
+    false, false, true,
+  ])
+  const settings = changeParts(changeParts(wide, front(START), 'nameEn', { dy: 1 }), front(wide), 'nameEn', { dy: 2 })
+  assert.deepEqual(settings.changes, { 'card.weave.front': { nameEn: { dy: 1 } }, 'card.weave.wide.front': { nameEn: { dy: 2 } } })
+  const y = (settings: Settings) => front(settings).layers.find(({ id }) => id === 'nameEn')!.box.y
+  assert.ok(Math.abs(y(settings) - y(wide) - 2) < 1e-9, 'the change of the wide one is on the wide one')
+  assert.ok(Math.abs(y({ ...settings, card: START.card }) - y(START) - 1) < 1e-9, 'and that of the upright one on the upright one')
+  assert.equal(front({ ...START, card: { look: 'axis', format: 'wide' } }).w, lookOf('card', 'axis').pages[0]!.w, 'Axis lies down by itself')
+  const axis = front({ ...START, card: { look: 'axis' } }), key = (design: Look) => Object.keys(changeParts(START, design, 'x', { dy: 1 }).changes)
+  assert.deepEqual([key(axis), key({ ...axis, w: axis.h, h: axis.w })], [['card.axis.front'], ['card.axis.upright.front']])
+}))
+
+test('letters, and what stands on the back of a card, reach the pages they are meant for, and no others', () => {
+  const settings: Settings = {
+    ...START, card: { look: 'weave', code: 'contact' }, greeting: { ...START.greeting, letters: 'kufi' },
+    certificate: { ...START.certificate, letters: 'hand' },
+  }
+  const chosen = (settings: Settings) => designs(settings).map(({ kind, letters, code }) => [kind, letters, code].filter(Boolean).join(' '))
+  assert.deepEqual(chosen(settings), [
+    'signature', 'card contact', 'card contact', 'greeting kufi', 'greeting kufi', 'certificate hand',
+  ])
+  assert.deepEqual(chosen(START), ['signature', 'card', 'card', 'greeting', 'greeting', 'certificate'], 'missing means as in 1.0')
+})
+
+test('the size for a chat is made only when the office has chosen it', () => {
+  const { pages } = lookOf('greeting', 'cloth'), parts = (shape: Settings['greeting']['shape']) =>
+    designs({ ...START, greeting: { ...START.greeting, shape } }).filter(({ kind }) => kind === 'greeting').map(({ part }) => part)
+  const isNew = !pages.some(({ part }) => part === 'chat')
+  if (isNew) pages.splice(1, 0, { ...pages[0]!, part: 'chat', h: 1350 })
+  try {
+    assert.deepEqual([parts('square'), parts('upright'), parts('chat')], [['square', 'upright'], ['square', 'upright'], ['square', 'chat', 'upright']])
+  } finally { if (isNew) pages.splice(1, 1) }
 })
 
 test('own words stay with their occasion, and an empty text brings the usual ones back', () => {

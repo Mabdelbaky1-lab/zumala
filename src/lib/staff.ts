@@ -116,17 +116,23 @@ export type Given = Partial<Record<Piece, { day: string; people: Person[]; look:
  */
 export function lookMarks(designs: Design[], office: Office): Record<Piece, number> {
   const mark = (piece: Piece): number => {
-    const mine = designs.filter(({ kind }) => kind === piece)
+    const mine = designs.filter(({ kind, part }) => kind === piece && part !== 'chat') // another size of the same greeting
     const printed = printedIn(mine)
     const pictures = piece === 'signature' && (printed.has('logo') || printed.has('photo'))
     return crc32(new TextEncoder().encode(JSON.stringify([
-      mine,
+      mine.map(asMarked),
       OFFICE_FIELDS.filter(field => printed.has(field)).map(field => office[field] ?? ''),
       pictures && (office.pictureFolder ?? ''),
     ])))
   }
   return { signature: mark('signature'), card: mark('card'), greeting: mark('greeting') }
 }
+/**
+ * The marks lie in the files of version 1.0, where a design had a switch "hand" in the place of the letters. They have to come out
+ * the same, or after the update everybody would be offered everything again. dress() writes the letters down also when there are none.
+ */
+const asMarked = (design: Design): object => Object.fromEntries(Object.entries(design).map(([key, value]) =>
+  (key === 'letters' ? ['hand', value === 'kufi' ? value : value === 'hand'] : [key, value])))
 
 type Now = { people: Person[]; office: Office; designs: Design[] }
 /** After a download: these pieces have reached everybody as they are now. What did not go out keeps its old entry. */

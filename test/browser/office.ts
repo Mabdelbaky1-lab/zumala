@@ -26,8 +26,8 @@ export const person = (id: string): Person => here.people.find(person => person.
  */
 export async function useFonts(rules: string): Promise<void> {
   document.head.append(Object.assign(document.createElement('style'), { textContent: rules }))
-  await loadFonts(true)
-  for (const { family, weight } of [...cutsOf(true), { family: 'Tahoma', weight: 400 }, { family: 'Tahoma', weight: 700 }]) {
+  await Promise.all([loadFonts('hand'), loadFonts('kufi')])
+  for (const { family, weight } of [...[...cutsOf('hand'), ...cutsOf('kufi')], { family: 'Tahoma', weight: 400 }, { family: 'Tahoma', weight: 700 }]) {
     for (const word of ['هدى', 'Huda', '0123'])
       if (!(await document.fonts.load(fontAt(family, weight), word)).length) {
         throw new Error(`No font file has "${word}" in ${family}, ${weight}`)
@@ -71,11 +71,12 @@ export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] =
 export function every(kind: Offering, more: object = {}, changes: Settings['changes'] = {}, people = here.people): Design[] {
   return (['both', 'ar', 'en'] as const).flatMap(version => LOOKS[kind].flatMap(({ id }) =>
     designsOf(
-      { ...START, changes, [kind]: { ...START[kind], look: id, version, ...more } },
+      // A greeting is made in the size for a chat only when that is chosen, and then in all three
+      { ...START, changes, [kind]: { ...START[kind], look: id, version, ...(kind === 'greeting' && { shape: 'chat' }), ...more } },
       OFFICE,
       people,
       DAY).filter(design => design.kind === kind)))
 }
 /** What a design is called in the answers of a test. */
-export const titleOf = ({ kind, id, part, day, version, hand }: Design): string =>
-  [kind, id, part, day, version, hand && 'by hand'].filter(Boolean).join(' ')
+export const titleOf = ({ kind, id, part, day, version, letters }: Design): string =>
+  [kind, id, part, day, version, letters].filter(Boolean).join(' ')

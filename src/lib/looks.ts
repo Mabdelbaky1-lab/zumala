@@ -1,7 +1,7 @@
 // All looks in the order in which the screens offer them. The first one of each kind is there at the start.
 import { CARDS } from './cards.ts'
 import { CERTIFICATES } from './certificates.ts'
-import type { Kind, Look, Offered } from './design.ts'
+import type { Format, Kind, Look, Offered } from './design.ts'
 import { GREETINGS } from './greetings.ts'
 import { SIGNATURES } from './signatures.ts'
 import type { Both } from './text.ts'
@@ -27,5 +27,11 @@ export const LOOKS: Record<Exclude<Kind, 'poster'>, Offered[]> = {
   certificate: offer(CERTIFICATES, { weave: WEAVE, axis: AXIS }),
 }
 
-/** A look by its name, for example from a saved project. A name that nobody knows any more gives the first look. */
-export const lookOf = (kind: keyof typeof LOOKS, id: string): Offered => LOOKS[kind].find(look => look.id === id) ?? LOOKS[kind][0]!
+/**
+ * A look by its name, for example from a saved project. A name that nobody knows any more gives the first look. format: with the pages of
+ * this format. Left out, or when there are none: those for which the look was drawn.
+ */
+export function lookOf(kind: keyof typeof LOOKS, id: string, format?: Format): Offered {
+  const look = LOOKS[kind].find(look => look.id === id) ?? LOOKS[kind][0]!, pages = format && look[format]
+  return pages ? { ...look, pages } : look
+}

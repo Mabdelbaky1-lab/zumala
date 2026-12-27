@@ -90,14 +90,14 @@ function pieces(): Case[] {
   let turn = 0
   const next = () => difficult[turn++ % difficult.length]!
   for (const [i, day] of OCCASIONS.entries()) {
-    const settings = { day, hand: i % 2 === 1, dayColours: i % 2 === 0 }
+    const settings = { day, letters: [undefined, 'hand', 'kufi'][i % 3], dayColours: i % 2 === 0 }
     for (const design of every('greeting', settings, i > 2 ? onEvery('greeting', { photo: shown }) : {})) {
       add(design, next(), turn % 4 ? OFFICE : noLogo)
     }
   }
   const list = [...here.people, ...difficult], people = difficult.map(({ id }) => id)
   for (const kind of ['thanks', 'attended', 'finished'] as const) {
-    const settings = { kind, facts: FACTS, signer: 'p1', date: '2026-12-23', people, hand: kind === 'attended' }
+    const settings = { kind, facts: FACTS, signer: 'p1', date: '2026-12-23', people, letters: { thanks: undefined, attended: 'hand', finished: 'kufi' }[kind] }
     for (const design of every('certificate', settings, {}, list)) add(design, next(), OFFICE, ` ${kind}`)
   }
 

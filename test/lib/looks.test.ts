@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { contrast, mix, palette, type Palette } from '../../src/lib/colour.ts'
-import { dress, PHRASES, type Look, type Phrases } from '../../src/lib/design.ts'
+import { dress, PHRASES, type Letters, type Look, type Phrases } from '../../src/lib/design.ts'
 import { dpiFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
@@ -160,13 +160,15 @@ test('before the office has a name the back shows the word for colleagues, woven
   }
 })
 
-test('every greeting carries every day, also in the handwritten face', () => {
+const LETTERS = [undefined, 'hand', 'kufi'] as const
+
+test('every greeting carries every day, in all three kinds of letters', () => {
   for (const look of PAGES.filter(({ kind }) => kind === 'greeting')) {
-    for (const day of OCCASIONS) for (const hand of [false, true]) for (const { page, title } of each(look, { day, hand })) {
+    for (const day of OCCASIONS) for (const letters of LETTERS) for (const { page, title } of each(look, { day, letters })) {
       calm(page, title)
       const { size, lines, box, fit } = textsOf(page).find(({ id }) => id === 'greetingAr')
         ?? { lines: [] as TextItem['lines'] } as TextItem
-      if (hand && lines.length && fit !== 'too long') {
+      if (letters === 'hand' && lines.length && fit !== 'too long') {
         assert.ok(
           lines[0]!.base - 1.36 * size >= box.y - 0.01 && lines.at(-1)!.base + 0.45 * size <= box.y + box.h + 0.01,
           `${title}: the ink leaves its place`)
@@ -247,7 +249,7 @@ test('the words of a drawing stand on its calm part', () => {
 
 test('every certificate carries every text, and its date stays on one line', () => {
   for (const look of PAGES.filter(({ kind }) => kind === 'certificate')) {
-    for (const kind of MADE) for (const hand of [false, true]) for (const { page, title } of each(look, { kind, hand })) {
+    for (const kind of MADE) for (const letters of LETTERS) for (const { page, title } of each(look, { kind, letters })) {
       calm(page, `${title}, ${kind}`)
       if (kind !== 'thanks') for (const { lines, id } of textsOf(page).filter(({ id }) => id.startsWith('after')))
         assert.ok(
@@ -650,13 +652,25 @@ test('no printed text is the slogan of an official campaign', () => {
 
 test('the names of the font families stand in one place, and no look names a font itself', () => {
   const families = new Set(Object.values(FACES).flatMap(({ ar, en }) => [ar.family, en.family]))
-  assert.equal(families.size, 4)
+  assert.equal(families.size, 5)
   for (const look of PAGES) {
     for (const { page } of seen(look, COLOUR)) for (const { font } of textsOf(page)) assert.ok(families.has(font), font)
   }
   assert.ok(!/family|Tahoma|sans-serif/.test(JSON.stringify(PAGES)))
-  const loaded = (hand: boolean) => cutsOf(hand).some(({ family }) => family === FACES.hand.ar.family)
-  assert.deepEqual([loaded(true), loaded(false)], [true, false], 'the handwritten face is loaded only when it is used')
+})
+
+test('the handwritten letters and the Kufi are loaded only by those who have chosen them, and stand in the large words only', () => {
+  const usual = cutsOf(), others = (letters: Letters) => cutsOf(letters).filter(cut => !usual.includes(cut)).map(({ family }) => family.split(',')[0])
+  assert.deepEqual([...new Set(usual.map(({ family }) => family.split(',')[0]))], ['Readex Pro', 'Alyamama'])
+  assert.deepEqual([others('hand'), others('kufi')], [['Aref Ruqaa'], ['Reem Kufi']])
+  for (const look of PAGES.filter(({ kind }) => kind === 'greeting' || kind === 'certificate')) {
+    const fontOf = (letters?: Letters) => textsOf(layout(dressed(look, { letters }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper))
+      .map(({ id, font }) => `${id} ${font.split(',')[0]}`)
+    const kufi = fontOf('kufi').filter(one => one.endsWith('Reem Kufi')).map(one => one.split(' ')[0])
+    const usual = fontOf().filter(one => !fontOf('kufi').includes(one)).map(one => one.split(' ')[0])
+    assert.deepEqual(kufi, usual, titleOf(look))
+    assert.ok(kufi.length && kufi.every(id => /^(greeting|heading)(Ar|En)$/.test(id!)), `${titleOf(look)}: ${kufi}`)
+  }
 })
 
 // ---- nothing moves without somebody seeing it

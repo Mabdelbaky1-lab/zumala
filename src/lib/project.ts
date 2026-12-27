@@ -1,7 +1,7 @@
 // The saved file "for next time": a ZIP with one readable JSON file and the pictures. A browser may forget, this file does not.
 import type { Change, Changes } from './change.ts'
 import { ROLES, type Colour } from './colour.ts'
-import { PHRASES, type Phrases } from './design.ts'
+import { PHRASES, type Letters, type Phrases } from './design.ts'
 import { ListError } from './list-error.ts'
 import { isDay, OCCASIONS, type Occasion } from './occasions.ts'
 import { FIELDS, OFFICE_FIELDS, type Office, type Person } from './person.ts'
@@ -94,6 +94,11 @@ function readPeople(raw: unknown): Person[] {
 
 const VERSIONS = ['both', 'ar', 'en'] as const, FACTS = ['reason', 'course', 'place', 'hours'] as const satisfies (keyof Facts)[]
 
+const FORMATS = ['upright', 'wide'] as const, CODES = ['web', 'contact'] as const, SHAPES = ['square', 'chat', 'upright'] as const
+/** Version 1.0 had a switch "hand" in this place, for the handwritten letters. */
+const lettersIn = (raw: Known): { letters?: Letters } =>
+  ({ ...(raw.hand === true && { letters: 'hand' }), ...oneOf(raw, 'letters', ['hand', 'kufi'] as const) })
+
 function readSettings(raw: Known): Settings {
   const chosen = <K extends Offering>(kind: K) => {
     const from = record(raw[kind])
@@ -112,14 +117,15 @@ function readSettings(raw: Known): Settings {
     ...(isHex(raw.second) && { second: raw.second }),
     ...yes(raw, 'plate', 'nameInLogo'),
     signature,
-    card: { ...cards, ...yes(card, 'exact') },
+    card: { ...cards, ...yes(card, 'exact'), ...oneOf(card, 'format', FORMATS), ...oneOf(card, 'code', CODES) },
     greeting: {
       ...greetings,
-      shape: greeting.shape === 'upright' ? 'upright' : 'square',
+      shape: START.greeting.shape,
+      ...oneOf(greeting, 'shape', SHAPES),
       ...oneOf(greeting, 'day', OCCASIONS),
       ...(dates.length && { dates: Object.fromEntries(dates) }),
       ...(typeof greeting.dayColours === 'boolean' && { dayColours: greeting.dayColours }),
-      ...yes(greeting, 'hand'),
+      ...lettersIn(greeting),
     },
     certificate: {
       ...certificates,
@@ -129,7 +135,7 @@ function readSettings(raw: Known): Settings {
       ...(isDay(certificate.date) && { date: certificate.date }),
       ...(typeof certificate.signer === 'string' && { signer: text(certificate.signer) }), // '' says something too: nobody signs
       people: list(certificate.people).slice(0, MOST_PEOPLE).map(id => text(id)).filter(Boolean),
-      ...yes(certificate, 'hand'),
+      ...lettersIn(certificate),
     },
     texts: named(raw.texts, own => pick(own, phrases, LONGEST_WORDS) as Phrases),
     changes: named(raw.changes, (parts): Changes => named(parts, readChange)),

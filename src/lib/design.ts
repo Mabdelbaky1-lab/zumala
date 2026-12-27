@@ -13,7 +13,12 @@ import type { Sides } from './weave.ts'
 import { CLOTH, DAYS, FOUND, greetingWords } from './words.ts'
 
 export type Kind = 'signature' | 'card' | 'greeting' | 'certificate' | 'poster'
-export type Part = 'front' | 'back' | 'square' | 'upright' // a card has two sides, a greeting two shapes
+/** The three sizes of a greeting: for everywhere, for a conversation, for Status. */
+export type Shape = 'square' | 'chat' | 'upright'
+export type Part = 'front' | 'back' | Shape // a card has two sides
+export type Format = 'upright' | 'wide'     // how a card is held
+export type Letters = 'hand' | 'kufi'       // of the large words. Left out: the usual ones.
+export type QrCode = 'web' | 'contact'      // what the QR code on the back of a card holds
 
 /** Words that are the same for everyone: a greeting, the back of a card, the text of a certificate and who signs it. */
 export const PHRASES = ['greeting', 'wish', 'found', 'please', 'heading', 'before', 'after', 'signer', 'signerTitle'] as const
@@ -67,8 +72,12 @@ export type Look = {
   stacks?: Record<string, 'top' | 'middle' | 'bottom'> // where a stack stays when it gets shorter. Left out: at the top.
   dayColours?: boolean                                 // a greeting that starts in the colours of the day
 }
-/** A look as the screens offer it: a name and its pages, for example the front and the back of a card. */
-export type Offered = { id: string; name: Both; pages: Look[] }
+export const formatOf = ({ w, h }: Pick<Look, 'w' | 'h'>): Format => (w > h ? 'wide' : 'upright')
+/**
+ * A look as the screens offer it: a name and its pages, for example the front and the back of a card. A card also has the pages of the
+ * other format.
+ */
+export type Offered = { id: string; name: Both; pages: Look[] } & Partial<Record<Format, Look[]>>
 
 /** What an office chooses for one page of a look. The same for everyone in the list. */
 export type Choices = {
@@ -80,7 +89,8 @@ export type Choices = {
   dayColours?: boolean      // the colours of the day instead of the colour of the company. Left out: as the look starts.
   usual?: Phrases           // the usual words of a certificate, which need facts: certificateWords()
   texts?: Phrases           // own words instead of the usual ones
-  hand?: boolean            // the large Arabic words in the handwritten face
+  letters?: Letters         // of the greeting, or of the title of a certificate
+  code?: QrCode             // cards only
   only?: string[]           // the ids of those who get this page. Left out: everybody.
   plate?: boolean           // a logo keeps its own colours, on a white plate, where the look would show it in one colour
 }
@@ -91,7 +101,8 @@ export type Design = Look & {
   colours: Palette
   texts: Phrases
   day?: Occasion
-  hand: boolean
+  letters?: Letters
+  code?: QrCode
   plate: boolean
   only?: string[]
   byHand?: boolean
@@ -101,7 +112,7 @@ export function dress(
   look: Look,
   {
     colour, second, version = 'both', changes = {}, day = 'fitr', dayColours = look.dayColours, usual = {}, texts = {},
-    hand = false, plate = false, only,
+    letters, code, plate = false, only,
   }: Choices,
 ): Design {
   const greeting = look.kind === 'greeting'
@@ -111,7 +122,8 @@ export function dress(
   const sky = look.layers.some(layer => layer.kind === 'drawing' && layer.draw === 'picture') ? tone : daylight
   return {
     ...changed(look, changes),
-    version, hand, plate,
+    version, letters, plate,
+    ...(code && { code }),
     ...(only && { only }),
     texts: { ...start, ...own },
     ...(greeting ? { day, colours: sky(day, colours) } : { colours }),

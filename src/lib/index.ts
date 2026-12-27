@@ -61,7 +61,9 @@ export type { Code, Problem, Scope } from './checks.ts'
 export type { Offer, Panel } from './click.ts'
 export type { Colour, Palette, Role } from './colour.ts'
 export type { Column, Reading, Use } from './columns.ts'
-export type { Choices, Design, Kind, Layer, Look, Offered, Part, Phrase, Phrases, Words } from './design.ts'
+export type {
+  Choices, Design, Format, Kind, Layer, Letters, Look, Offered, Part, Phrase, Phrases, QrCode, Shape, Words,
+} from './design.ts'
 export type { EveryoneOptions, EveryoneParts, Font } from './everyone.ts'
 export type { Job, Signatures, Step, Where } from './handover.ts'
 export type { Kit, Picture } from './layout.ts'

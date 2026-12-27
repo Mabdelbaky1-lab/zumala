@@ -32,9 +32,10 @@ export function greetingSlip(bench: Bench, person: Person): Inside[] {
       choice('d-colours', t.colours, [['ours', t.ours], ['day', t.ofTheDay]], isOfTheDay ? 'day' : 'ours',
         of => set({ dayColours: of === 'day' })),
       h('div', { class: 'ticks' },
-        tick('hand', t.hand, greeting.hand ?? false, async hand => {
-          if (hand) await loadFonts(true)
-          set({ hand })
+        tick('hand', t.hand, greeting.letters === 'hand', async on => {
+          const letters = on ? 'hand' : undefined
+          if (letters) await loadFonts(letters)
+          set({ letters })
         }),
         ...partTicks(store, design, [[['photo'], t.photo]]))),
     h('div', { class: 'group' },

@@ -110,7 +110,7 @@ function signer(store: Store): HTMLElement {
 // ---- How it looks
 
 function style(store: Store): HTMLElement {
-  const { look: chosen, hand } = store.doc.settings.certificate, t = words()
+  const { look: chosen, letters } = store.doc.settings.certificate, t = words()
   return h('fieldset', { class: 'group' },
     h('legend', {}, t.slips.look.style),
     h('div', { class: 'tiles two m-styles' }, ...LOOKS.certificate.map(({ id }) => h('label', {},
@@ -122,11 +122,11 @@ function style(store: Store): HTMLElement {
       h('span', { class: 'word' }, t.slips.look.styles[id as 'weave' | 'axis'])))),
     h('p', { class: 'hint' }, t.slips.look.notes.weave), // both have the band, and both tiles stand beside this sentence
     h('div', { class: 'ticks' }, h('label', {}, h('input', {
-      type: 'checkbox', checked: hand, 'data-key': 'certificate-hand',
+      type: 'checkbox', checked: letters === 'hand', 'data-key': 'certificate-hand',
       onchange: async ({ target }) => {
         const box = target as HTMLInputElement
-        if (box.checked) await loadFonts(true).catch(() => {})
-        set(store, { hand: box.checked || undefined }) // as it is now: it may have been pressed again in the meantime
+        if (box.checked) await loadFonts('hand').catch(() => {})
+        set(store, { letters: box.checked ? 'hand' : undefined }) // as it is now: it may have been pressed again in the meantime
       },
     }), t.slips.greeting.hand)))
 }

@@ -262,7 +262,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
   const { align = 'start', stand = 'top', oneLine = false } = layer, dir = dirOf(filled), text = anchor(filled, dir)
   const {
     family, weight, scale, lead: leadOf, centre, climbs = false,
-  } = FACES[design.hand && layer.face === 'poster' ? 'hand' : layer.face][dir === 'rtl' ? 'ar' : 'en']
+  } = FACES[layer.face === 'poster' ? design.letters ?? 'poster' : layer.face][dir === 'rtl' ? 'ar' : 'en']
   const held = mail ? 0 : findRoom(layer, box, design)
 
   const spacing = mail || hasArabic(text) ? 0 : layer.spacing ?? 0 // spacing tears Arabic letters apart

@@ -86,10 +86,10 @@ test('a file from 1.0 opens with everything that was in it', () => {
     colour: '#8a3b2b', second: '#e3a51d', plate: true, nameInLogo: true,
     signature: { look: 'axis', version: 'en' }, card: { look: 'axis', exact: true },
     greeting: {
-      look: 'words', version: 'ar', shape: 'upright', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: true, hand: true,
+      look: 'words', version: 'ar', shape: 'upright', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: true, letters: 'hand',
     },
     certificate: {
-      look: 'axis', version: 'en', kind: 'finished', date: '2027-01-05', signer: 'p2', people: ['p2', 'p4', 'p29'], hand: true,
+      look: 'axis', version: 'en', kind: 'finished', date: '2027-01-05', signer: 'p2', people: ['p2', 'p4', 'p29'], letters: 'hand',
       facts: {
         ar: { reason: 'افتتاح الفرع الجديد', course: 'السلامة عند العمل على ارتفاع', place: 'الرياض', hours: '16' },
         en: { reason: 'the opening of the new branch', course: 'Working safely at height', place: 'Riyadh', hours: '16' },

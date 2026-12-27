@@ -1,6 +1,6 @@
 // "Download for all": one ZIP with a folder for everyone who receives something, numbered in the order in which an office works
 // through them. What is not there leaves no gap in the numbers.
-import type { Design } from './design.ts'
+import type { Design, Shape } from './design.ts'
 import { everyonePage, type EveryoneOptions, type EveryoneParts } from './everyone.ts'
 import { fileName } from './files.ts'
 import { contactsFile, folderFiles, greetingFiles, posterPdf, printPdf, type Job, type Step } from './handover.ts'
@@ -22,7 +22,7 @@ export type Contents = {
   page?: EveryoneOptions & { parts: EveryoneParts }      // for the colleagues
   cards?: { exact?: boolean; only?: string[] }           // for the print shop, or in the exact size for a card printer
   poster?: boolean                                       // the whole team, for the print shop too
-  greetings?: { shape?: 'square' | 'upright'; only?: string[] } // for a chat, one picture for each person
+  greetings?: { shape?: Shape; only?: string[] }         // for a chat, one picture for each person
   folders?: { only?: string[] }                          // everything for each person, for whoever cannot open the staff page
   certificates?: boolean                                 // to hand over, for those who get one
   project?: () => Promise<Blob>                          // for next time: the saved file

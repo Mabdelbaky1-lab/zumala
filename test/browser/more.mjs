@@ -69,7 +69,7 @@ await onStage(async ({ open }) => {
     await page.click(slip(T.slips.greeting.hand))
     await page.until(`${at('certificate-hand')}.checked && document.fonts.check('20px "Aref Ruqaa"')`)
     assert.partialDeepStrictEqual(await settingsOf(page, 'certificate'), {
-      kind: 'finished', look: 'axis', version: 'en', hand: true, signer: 'p2', date: '2027-01-05', people: ['p2', 'p4', 'p6'],
+      kind: 'finished', look: 'axis', version: 'en', letters: 'hand', signer: 'p2', date: '2027-01-05', people: ['p2', 'p4', 'p6'],
     })
     assert.equal((await printed(page, 'certificate')).afterAr, undefined)
 

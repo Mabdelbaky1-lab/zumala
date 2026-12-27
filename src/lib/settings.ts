@@ -1,7 +1,9 @@
 // What an office has chosen, as plain data. It is saved in the project file, and designsOf() makes the finished designs from it.
 // Every change makes new settings and leaves the old ones as they are, so "Undo" only has to keep them.
 import { CORNERS, cornersOf, withChange, type Change, type Changes, type Corners } from './change.ts'
-import { dress, type Design, type Kind, type Look, type Phrases } from './design.ts'
+import {
+  dress, formatOf, type Design, type Format, type Kind, type Letters, type Look, type Phrases, type QrCode, type Shape,
+} from './design.ts'
 import { lookOf } from './looks.ts'
 import { occasionsFrom, today, written, type Coming, type Day, type Occasion } from './occasions.ts'
 import { languageOf, type Office, type Person, type Version } from './person.ts'
@@ -18,13 +20,14 @@ export type Settings = {
   nameInLogo?: boolean                                 // the logo shows the name of the company already, so it is not written beside it
   signature: Chosen
   // exact: for a card printer in the office, without the edge that a print shop cuts away
-  card: Chosen & { exact?: boolean }
+  // format: left out, the one for which the look was drawn. code: a QR code on the back
+  card: Chosen & { exact?: boolean; format?: Format; code?: QrCode }
   greeting: Chosen & {
-    shape: 'square' | 'upright'
+    shape: Shape
     day?: Occasion                                     // left out: the next one
     dates?: Partial<Record<Occasion, Day>>             // set by hand after the moon was seen
     dayColours?: boolean                               // left out: as the look starts
-    hand?: boolean                                     // the large Arabic words in the handwritten face
+    letters?: Letters                                  // of the large words
   }
   certificate: Chosen & {
     kind: Certificate
@@ -32,7 +35,7 @@ export type Settings = {
     date?: Day
     signer?: string                                    // the id of a person in the list. Left out: the general manager. '': nobody
     people: string[]                                   // the ids of those who get one
-    hand?: boolean
+    letters?: Letters
   }
   texts: Record<string, Phrases>                       // own words instead of the usual ones. They stay with their occasion.
   changes: Record<string, Changes>                     // what was changed by hand. It holds for everyone.
@@ -60,11 +63,14 @@ const FRESH = 7
 
 /** Everything that is made for an office, ready for layout(). from: the day of today, which decides about the next occasion. */
 export function designsOf(settings: Settings, office: Office, people: Person[], from: Day = today()): Design[] {
-  const { colour, second, plate, nameInLogo, greeting, certificate } = settings
+  const { colour, second, plate, nameInLogo, card, greeting, certificate } = settings
   const usual = languageOf(people)
   const { day } = occasionOf(settings, from)
   const nameless = nameInLogo && office.logo ? ['officeAr', 'officeEn'] : []
-  return KINDS.flatMap(kind => lookOf(kind, settings[kind].look).pages.map(look => {
+  // Everybody finds the square and the upright greeting. The one for a chat is only made for an office that has chosen it.
+  const pagesOf = (kind: Offering): Look[] => lookOf(kind, settings[kind].look, kind === 'card' ? card.format : undefined).pages
+    .filter(({ part }) => part !== 'chat' || greeting.shape === 'chat')
+  return KINDS.flatMap(kind => pagesOf(kind).map(look => {
     // The back says where a lost card belongs, so the name stays there
     const own = settings.changes[changesOf(look)] ?? {}, off = look.part === 'back' ? [] : nameless
     return dress(look, {
@@ -74,10 +80,11 @@ export function designsOf(settings: Settings, office: Office, people: Person[], 
       version: settings[kind].version ?? usual,
       changes: { ...own, ...Object.fromEntries(off.map(id => [id, { hidden: true, ...own[id] }])) },
       texts: { ...(kind === 'certificate' && signedBy(signerOf(people, settings))), ...settings.texts[wordsOf(settings, kind, from)] },
-      ...(kind === 'greeting' && { day, dayColours: greeting.dayColours, hand: greeting.hand }),
+      ...(kind === 'card' && { code: card.code }),
+      ...(kind === 'greeting' && { day, dayColours: greeting.dayColours, letters: greeting.letters }),
       ...(kind === 'certificate' && {
         usual: certificateWords(certificate.kind, factsOf(certificate, office, from)),
-        hand: certificate.hand,
+        letters: certificate.letters,
         only: ticked(people, settings).map(({ id }) => id),
       }),
     })
@@ -116,8 +123,15 @@ export const signerOf = (people: Person[], { certificate: { signer } }: Settings
 const signedBy = (person?: Person): Phrases =>
   ({ signerAr: person?.nameAr, signerEn: person?.nameEn, signerTitleAr: person?.titleAr, signerTitleEn: person?.titleEn })
 
-/** Where the changes of a page are kept. Both shapes of a greeting share theirs. */
-const changesOf = ({ kind, id, part }: Pick<Look, 'kind' | 'id' | 'part'>): string => `${kind}.${id}${kind === 'card' ? `.${part}` : ''}`
+/**
+ * Where the changes of a page are kept. All shapes of a greeting share theirs. The two formats of a card do not, and only the one that the
+ * look does not have by itself is named: so what version 1.0 has saved stays where it belongs.
+ */
+function changesOf({ kind, id, part, ...size }: Pick<Look, 'kind' | 'id' | 'part' | 'w' | 'h'>): string {
+  if (kind !== 'card') return `${kind}.${id}`
+  const format = formatOf(size), isOther = format !== formatOf(lookOf('card', id).pages[0]!)
+  return `card.${id}.${isOther ? `${format}.` : ''}${part}`
+}
 /** Where own words are kept: each occasion and each certificate has its own. */
 const wordsOf = (settings: Settings, kind: Offering, from: Day): string =>
   (kind === 'greeting' ? `greeting.${occasionOf(settings, from).day}`
@@ -135,7 +149,7 @@ export const changeParts = (settings: Settings, design: Look, ids: string | stri
 
 /** "Corners: Square, Rounded, Circle" for the photo of everybody. The shape that the look has by itself is no change. */
 export function changeCorners(settings: Settings, design: Design, corners: Corners): Settings {
-  const look = lookOf(design.kind as Offering, design.id).pages.find(({ part }) => part === design.part)!
+  const look = lookOf(design.kind as Offering, design.id, formatOf(design)).pages.find(({ part }) => part === design.part)!
   const { corners: _, ...rest } = changeOf(settings, design, 'photo') ?? {}
   return changeParts(settings, design, 'photo', { ...rest, ...(corners !== cornersOf(look) && { corners: CORNERS[corners] }) })
 }

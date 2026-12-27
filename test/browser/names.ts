@@ -25,10 +25,11 @@ export async function readNames(file: string): Promise<number> {
   return names.length
 }
 
+const LETTERS = [undefined, 'hand', 'kufi']
 type Look = { title: string; design: Design; photo: boolean }
 let known: Look[] | undefined
 /**
- * Every look with a name on it: in three versions, with and without a photo, the greetings for all occasions and with both
+ * Every look with a name on it: in three versions, with and without a photo, the greetings for all occasions and with all three
  * kinds of letters.
  */
 function looks(): Look[] {
@@ -39,9 +40,8 @@ function looks(): Look[] {
         .filter(({ part }) => part !== 'back')
         .map(design => ({ design, photo })))
   const all = [
-    ...twice('signature'), ...twice('card'), ...OCCASIONS.flatMap(day => [false, true].flatMap(hand => twice('greeting', { day, hand }))),
-    ...[false, true]
-      .flatMap(hand => every('certificate', { hand, signer: 'p1' }))
+    ...twice('signature'), ...twice('card'), ...OCCASIONS.flatMap(day => LETTERS.flatMap(letters => twice('greeting', { day, letters }))),
+    ...LETTERS.flatMap(letters => every('certificate', { letters, signer: 'p1' }))
       .map(design => ({ design: { ...design, only: undefined }, photo: false })),
   ]
   return (known = all.map(({ design, photo }) => ({ title: `${titleOf(design)}${photo ? ', photo' : ''}`, design, photo })))

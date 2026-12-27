@@ -12,7 +12,7 @@ import { changedIn, hiddenRows, making, mendedIn, messageForAll, tidied } from '
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { messageFor, signatureOf, type Signature } from '../../src/lib/signature.ts'
 import {
-  byName, changedSince, find, givenNow, givenTo, newId, newSince, nextNumber, PIECES, takeOver, tidyCount, webFrom, type Given,
+  byName, changedSince, find, givenNow, givenTo, lookMarks, newId, newSince, nextNumber, PIECES, takeOver, tidyCount, webFrom, type Given,
 } from '../../src/lib/staff.ts'
 import { paper } from './kit.ts'
 
@@ -213,6 +213,15 @@ test('since the last download: who needs which piece again', () => {
     newSince(job({ ...scene, colour: '#b3203d' }), givenNow(job(scene), PIECES, {}, DAY)).greeting,
     [],
     'but the scene has the colours of the day')
+  const wearing = (letters?: 'hand' | 'kufi') => ({ ...START, greeting: { ...START.greeting, letters } })
+  assert.deepEqual([again(wearing()), again(wearing('hand')), again(wearing('kufi'))], [['', '', ''], ['', '', 'all'], ['', '', 'all']], 'other letters')
+  assert.equal(
+    new Set([wearing(), wearing('hand'), wearing('kufi')].map(now => lookMarks(job(now).designs, SAMPLE_OFFICE).greeting)).size, 3)
+  const { designs } = job(), square = designs.find(({ part }) => part === 'square')!
+  assert.deepEqual(
+    lookMarks([...designs, { ...square, part: 'chat', h: 1350 }], SAMPLE_OFFICE),
+    lookMarks(designs, SAMPLE_OFFICE),
+    'another size of the same greeting')
   assert.deepEqual(
     again(START, people, SAMPLE_OFFICE, '2027-03-01'),
     ['', '', 'all'],

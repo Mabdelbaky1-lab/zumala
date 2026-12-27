@@ -188,9 +188,9 @@ const SETTINGS: Required<Settings> & All<'signature' | 'card' | 'greeting' | 'ce
   plate: true,
   nameInLogo: true,
   signature: { look: 'axis', version: 'en' },
-  card: { look: 'axis', version: 'ar', exact: true },
+  card: { look: 'axis', version: 'ar', exact: true, format: 'upright', code: 'contact' },
   greeting: {
-    look: 'cloth', version: 'both', shape: 'upright', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: false, hand: true,
+    look: 'cloth', version: 'both', shape: 'chat', day: 'fitr', dates: { fitr: '2027-03-10' }, dayColours: false, letters: 'kufi',
   },
   certificate: {
     look: 'axis',
@@ -200,7 +200,7 @@ const SETTINGS: Required<Settings> & All<'signature' | 'card' | 'greeting' | 'ce
     date: '2026-12-23',
     signer: 'p1',
     people: ['p2', 'p3'],
-    hand: true,
+    letters: 'hand',
   },
   texts: { 'greeting.fitr': { greetingAr: 'عيدكم مبارك' }, card: { foundEn: 'Is this your card?' } },
   changes: {
@@ -208,6 +208,7 @@ const SETTINGS: Required<Settings> & All<'signature' | 'card' | 'greeting' | 'ce
       photo: { dx: 3, dy: -2.5, scale: 1.2, color: 'brand', hidden: false, corners: 0.25, oneLine: false } satisfies Required<Change>,
       logo: { hidden: true },
     },
+    'card.axis.upright.front': { nameAr: { dy: 1.5 } },
     'greeting.cloth': { greetingAr: { color: '#112233', oneLine: true } },
   },
 }
@@ -291,9 +292,11 @@ test('a project file from a stranger: only what we know, only in the right form'
       second: 'url(x)',
       plate: 'yes',
       signature: { look: 5, version: 'evil' },
-      card: 'x',
-      greeting: { look: 'cloth', shape: 'round', day: 'evil', dates: { fitr: '2027-99-99', evil: '2027-01-01' } },
-      certificate: { kind: 'evil', facts: { ar: { reason: 1, evil: 'x' } }, people: 'x', date: 'soon' },
+      card: { format: 'round', code: 'evil' },
+      greeting: {
+        look: 'cloth', shape: 'round', day: 'evil', dates: { fitr: '2027-99-99', evil: '2027-01-01' }, letters: 'evil', hand: 'yes',
+      },
+      certificate: { kind: 'evil', letters: ['kufi'], facts: { ar: { reason: 1, evil: 'x' } }, people: 'x', date: 'soon' },
       texts: { card: { foundEn: 'ok', evil: 'x' }, '<b>': { foundEn: 'x' }, constructor: { foundEn: 'x' } },
       changes: {
         'card.weave.front': {
@@ -323,6 +326,18 @@ test('a project file from a stranger: only what we know, only in the right form'
     given: { card: { day: '2026-12-01', people: [], look: 0 } },
   })
   assert.equal(({} as Record<string, unknown>).evil, undefined)
+})
+
+test('the switch "Handwritten letters" of version 1.0 becomes the letters of today, and is never written again', async () => {
+  const lettersOf = async (saved: object) => {
+    const { project: { settings: { greeting, certificate } } } = await open({ format: 1, settings: { greeting: saved, certificate: saved } })
+    assert.ok(!('hand' in greeting) && !('hand' in certificate))
+    return [greeting.letters, certificate.letters]
+  }
+  assert.deepEqual(await lettersOf({ hand: true }), ['hand', 'hand'])
+  assert.deepEqual(await lettersOf({ hand: false }), [undefined, undefined])
+  assert.deepEqual(await lettersOf({ hand: true, letters: 'kufi' }), ['kufi', 'kufi'], 'what was chosen last')
+  assert.deepEqual(await lettersOf({ letters: 'hand' }), ['hand', 'hand'])
 })
 
 test('a project file that cannot be opened says why', async () => {

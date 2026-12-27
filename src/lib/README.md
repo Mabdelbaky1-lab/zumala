@@ -61,13 +61,17 @@ type Settings = {                                // what the office has chosen. 
   plate?: boolean                                // the logo stands on a white plate wherever the ground is coloured
   nameInLogo?: boolean                           // the logo shows the name already, so it is not written beside it
   signature:   { look, version? }                // version left out: it follows from the list
-  card:        { look, version?, exact? }        // exact: for a card printer in the office
-  greeting:    { look, version?, shape: 'square' | 'upright', day?: Occasion, dates?, dayColours?, hand? }
+  card:        { look, version?, exact?, format?: Format, code?: QrCode }   // exact: for a card printer in the office
+  greeting:    { look, version?, shape: Shape, day?: Occasion, dates?, dayColours?, letters?: Letters }
   certificate: { look, version?, kind: 'thanks' | 'attended' | 'finished', facts: { ar: Facts, en: Facts },
-                 date?: Day, signer?: id, people: ids[], hand? }  // signer left out: the general manager. '': nobody
+                 date?: Day, signer?: id, people: ids[], letters? }  // signer left out: the general manager. '': nobody
   texts:   Record<string, Phrases>               // own words: 'card', 'greeting.ramadan', 'certificate.thanks'
   changes: Record<string, Record<partId, Change>>// by hand: 'signature.weave', 'card.weave.front', 'greeting.scene', 'certificate.axis'
 }
+type Shape = 'square' | 'chat' | 'upright'       // the one for a chat is only made when it is chosen
+type Letters = 'hand' | 'kufi'                   // left out: the usual ones
+type Format = 'upright' | 'wide'                 // left out: the one for which the look was drawn
+type QrCode = 'web' | 'contact'                  // on the back of the card. Left out: none
 type Change = { dx?, dy?, scale?: number; color?: Colour; hidden?: boolean; corners?: number
                 oneLine?: boolean }              // true: "Smaller letters". Left out or false: "Two lines", as at the start
 
@@ -89,7 +93,7 @@ type Job  = { people; office; designs: Design[]; pictures; kit: Kit; language: '
 
 - Changes are **relative** and lie beside the look: `scale: 1.2` means a fifth larger than designed. So a better version of a look still takes the changes of last year, and "Reset this part" only deletes an entry.
 - One change holds for everybody. There is no different design for one person.
-- Both shapes of a greeting share their changes, both sides of a card have their own.
+- All shapes of a greeting share their changes. Both sides of a card have their own, and so have its two formats: `card.weave.front` is the page of the format for which the look was drawn, `card.weave.wide.front` that of the other one.
 - Days are text such as `2027-02-08`, the way a date field gives them. A `Date` slips to the day before in some time zones.
 - A look that no longer exists becomes the first one of its kind. A colour that is none becomes the calm blue `#1c50a8`.
 
@@ -163,7 +167,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `changeParts(settings, design, ids, change?): Settings` | One change that holds for everybody. Without a change these parts are as designed again. |
 | `changeOf(settings, design, id): Change \| undefined` | What was changed by hand on this part. |
 | `changeWords(settings, kind, words: Phrases, from?): Settings` | Own words for the greeting of this occasion, the back of the card or this certificate. An empty text brings the usual words back. |
-| `dress(look, { colour, second?, version?, changes?, day?, dayColours?, usual?, texts?, hand?, plate?, only? }): Design` | One look with choices in it. `designsOf` does it for all; use this for a small preview of another look. |
+| `dress(look, { colour, second?, version?, changes?, day?, dayColours?, usual?, texts?, letters?, code?, plate?, only? }): Design` | One look with choices in it. `designsOf` does it for all; use this for a small preview of another look. |
 | `forPerson(design, person): Design` | The design for somebody who wants smaller letters. `pagesOf` does it by itself. |
 | `fieldsIn(designs): Field[]` | The details that these designs print. |
 | `palette(colour, second?): Palette`, `contrast(a, b): number`, `mix(a, b, share): string` | 19 colours that can be read together, the contrast of two colours (4.5 is enough for small text), and a colour between two others. |
@@ -181,7 +185,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 
 | Call | Result |
 | --- | --- |
-| `loadFonts(hand = false): Promise<void>` | Before anything is measured. `true`: with the handwritten letters. |
+| `loadFonts(letters?): Promise<void>` | Before anything is measured. `'hand'` or `'kufi'`: with these letters, too. |
 | `browserKit(pictures): Kit` | The ruler for `layout()`. Make a new one after fonts or pictures have been loaded. |
 | `loadPicture(file, ours = false): Promise<Loaded>` | Turns, shrinks (1,000 pixels) and saves a picture anew, so the place where a photo was taken disappears. Throws `TROUBLE.photo` when it is no picture. An SVG is taken only from a file that says so. `ours`: it comes out of a project file. |
 | `loadLogo(file, ours = false): Promise<Loaded & { logo }>` | The logo without its white box and its margin. `logo.colours`: up to three colours, the first one for `settings.colour`, the second for `settings.second`. `logo.ground`: `clear`, `box`, `tile` or `busy`. |
@@ -312,7 +316,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | Photo: zoom and place in the frame, corners | `photoMoved`, `loaded.zoom`, `loaded.middle` for one person; `changeCorners`, `cornersOf` for all |
 | What a change has done to the others | `checkPeople` with `pages`: `parts.touch`, `text.long`, `words.long`; `item.wish` and `ADJUSTED` |
 | Greeting words, second line, back of the card | `changeWords`, `greetingWords(day, true)` for the other set |
-| Handwritten letters | `settings.greeting.hand`, `settings.certificate.hand`, `loadFonts(true)` |
+| Letters: usual, handwritten, Kufi | `settings.greeting.letters`, `settings.certificate.letters`, first `loadFonts(letters)` |
 | Kind of certificate, reason, date, who gets one | `settings.certificate` |
 | "12 chosen", "Signed by", the name of the course that is missing | `ticked`, `signerOf`, `missingFact` |
 | "6 to fix", the next one, the circle | `countOf`, `nextToFix`, `circleOn` |
@@ -398,7 +402,7 @@ QR codes, letter spacing, fading grounds and own outlines are not used by the lo
 
 ## 7. Type and fonts
 
-**The names of the font families stand in one place: the first lines of `src/lib/type.ts`.** For another set change these four lines, then compare the numbers in the table below them.
+**The names of the font families stand in one place: the first lines of `src/lib/type.ts`.** For another set change these five lines, then compare the numbers in the table below them.
 
 | Face | Family and weight | Arabic size for an English size of 1 | Line step, Arabic / English | Middle of the ink above the baseline |
 | --- | --- | --- | --- | --- |
@@ -408,9 +412,10 @@ QR codes, letter spacing, fading grounds and own outlines are not used by the lo
 | `big` | Alyamama 800 | 1.14 | 1.34 / 1.08 | 0.25 / 0.30 |
 | `poster` | Alyamama 900 | 1.14 | 1.20 / 0.98 | 0.26 / 0.30 |
 | `hand` | Aref Ruqaa 700, English Alyamama 900 | 1.26 | 1.20 from the real ink / 0.98 | 0.33 / 0.30 |
+| `kufi` | Reem Kufi 700, in both languages | 1.06 | 1.24 / 1.00 | 0.26 / 0.34 |
 | `mail`, `mailStrong` | Tahoma, then Arial, 400 and 700 | 1.16 | 1.55 / 1.45 and 1.40 / 1.30 | 0.27 / 0.33 and 0.28 / 0.33 |
 
-A mail uses only fonts that every computer has. `hand` is never written in a look: the switch "by hand" puts it in the place of `poster` for the Arabic greeting and the title of a certificate.
+A mail uses only fonts that every computer has. `hand` and `kufi` are never written in a look: whoever chooses other letters puts them in the place of `poster`, for the greeting and the title of a certificate.
 
 The font files and their licence texts (SIL Open Font License 1.1) lie in `fonts/`, split by alphabet, with the rules for them in `fonts/fonts.css`. `loadFonts()` waits for each weight with an Arabic and an English sample, and nothing may be measured before. Without the files everything still works, in Tahoma or Arial. The PDF holds pictures, so it needs no font file of its own. A computer without Tahoma, such as one with Linux, takes Alyamama for it in the tests, so they mean the same everywhere.
 

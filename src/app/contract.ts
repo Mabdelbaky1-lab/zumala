@@ -24,7 +24,7 @@ export type View = {
   readonly together: boolean                                // all 30 at once
   readonly slip?: 'look' | 'signature' | 'card' | 'greeting' | 'part'      // drawn by the desk
     | 'certificate' | 'crop'                                               // drawn by more, in the place that the desk gives it
-  readonly part?: { page: 'front' | 'back' | 'square' | 'upright' | 'certificate'; id: string }
+  readonly part?: { page: 'front' | 'back' | 'square' | 'chat' | 'upright' | 'certificate'; id: string }
   readonly paper: 'list' | 'bring'                          // 'bring': the paper is wide, a list comes in
   readonly sheet?: 'handout' | 'making' | 'ready'           // drawn by the desk
     | 'letters'                                             // drawn by more

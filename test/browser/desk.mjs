@@ -142,7 +142,7 @@ const CHAPTERS = {
     await press(page, g.dateBack)
     assert.match(await said(page, '.d-days label:first-child'), /8 February, in 46 days/)
     // everybody gets the photo, the shape, the handwriting and the colours
-    for (const [act, where] of [['part-square-photo', "changes['greeting.cloth'].photo.hidden === false"], ['hand', 'greeting.hand'], ['d-colours-day', 'greeting.dayColours'], ['d-shape-upright', "greeting.shape === 'upright'"], ['d-version-greeting-en', "greeting.version === 'en'"]]) {
+    for (const [act, where] of [['part-square-photo', "changes['greeting.cloth'].photo.hidden === false"], ['hand', "greeting.letters === 'hand'"], ['d-colours-day', 'greeting.dayColours'], ['d-shape-upright', "greeting.shape === 'upright'"], ['d-version-greeting-en', "greeting.version === 'en'"]]) {
       const before = await picture()
       await page.click(keyed(act))
       await settled(page)

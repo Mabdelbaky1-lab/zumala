@@ -209,7 +209,7 @@ export async function printPdf(job: Job, kind: 'card' | 'certificate' = 'card', 
 export function posterPages({ people, office, designs, kit }: Pick<Job, 'people' | 'office' | 'designs' | 'kit'>): Page[] {
   const { colours } = designs.find(({ kind }) => kind !== 'greeting')!
   return teamSheets(people).looks.map(look =>
-    layout({ ...look, version: 'both', colours, texts: CLOTH, hand: false, plate: false }, detailsOf({ id: '' }, office), kit))
+    layout({ ...look, version: 'both', colours, texts: CLOTH, plate: false }, detailsOf({ id: '' }, office), kit))
 }
 export const posterPdf = (job: Job): Promise<Blob> => pagePdf(posterPages(job), job.pictures, FILE_NAMES[job.language].poster)
 

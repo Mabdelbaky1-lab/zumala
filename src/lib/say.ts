@@ -817,7 +817,7 @@ type FileName =
 export const FILE_NAMES: Record<Lang, Record<FileName, string>> = {
   ar: {
     signature: 'التوقيع', card: 'بطاقة الموظف', greeting: 'التهنئة', certificate: 'الشهادة', poster: 'لوحة الفريق',
-    contact: 'جهة الاتصال', pictures: 'الصور', front: 'الوجه', back: 'الظهر', square: 'مربعة', upright: 'طولية',
+    contact: 'جهة الاتصال', pictures: 'الصور', front: 'الوجه', back: 'الظهر', square: 'مربعة', chat: 'للمحادثة', upright: 'طولية',
     page: 'صفحة الموظفين', cards: 'بطاقات الموظفين', certificates: 'الشهادات', contacts: 'جهات الاتصال', list: 'قائمة الموظفين',
     forColleagues: 'لزملائك', forPrinter: 'للمطبعة', forChat: 'لواتساب', forOne: 'لكل موظف', toHandOver: 'للتسليم',
     forNextTime: 'للمرة القادمة',
@@ -833,6 +833,7 @@ export const FILE_NAMES: Record<Lang, Record<FileName, string>> = {
     front: 'front',
     back: 'back',
     square: 'square',
+    chat: 'chat',
     upright: 'upright',
     page: 'Staff page',
     cards: 'Staff cards',
@@ -956,8 +957,12 @@ export const EVERYONE = {
   saveContact: both('حفظ جهة الاتصال', 'Save contact'),
   shape: both('المقاس', 'Shape'),
   square: both('مربع', 'Square'),
+  chat: both('للمحادثة', 'Chat'),
   upright: both('طولي', 'Upright'),
   shapeNote: both('المربع للمحادثات، والطولي للحالة.', 'Square for chats, upright for Status.'),
+  allShapesNote: both(
+    'المربع يناسب كل مكان، ومقاس المحادثة يملأ مساحة أكبر فيها، والطولي للحالة.',
+    'Square fits everywhere, Chat fills more of a conversation, Upright is for Status.'),
   share: both('مشاركة', 'Share'),
   save: both('حفظ الصورة', 'Save picture'),
   saved: both('ابحث عن الصورة في مجلد التنزيلات.', 'Look for the picture in your Downloads folder.'),

@@ -441,15 +441,21 @@ test('a picture in a saved file that cannot be read is left out, and the list sa
   assert.deepEqual([[...store.pictures.keys()], remarks(store)], [['photo-2'], ['p1 photo.unknown']])
 })
 
-test('the handwritten letters are there before anything is laid out with them', async () => {
-  const store = opened(OWN), { greeting, certificate } = START, asked = () => fonts.some(font => font.includes('Aref Ruqaa'))
+test('the letters that a list has chosen are there before anything is laid out with them', async () => {
+  const store = opened(OWN), { greeting, certificate } = START
+  const asked = () => ['Aref Ruqaa', 'Reem Kufi'].filter(name => fonts.some(font => font.includes(name)))
   await store.open(OWN_FILE, new Map())
-  assert.ok(!asked(), 'who does not use them does not wait for them')
-  for (const settings of [{ ...START, greeting: { ...greeting, hand: true } }, { ...START, certificate: { ...certificate, hand: true } }]) {
+  assert.deepEqual(asked(), [], 'who does not use them does not wait for them')
+  for (const [settings, wanted] of [
+    [{ ...START, greeting: { ...greeting, letters: 'hand' } }, ['Aref Ruqaa']],
+    [{ ...START, certificate: { ...certificate, letters: 'kufi' } }, ['Reem Kufi']],
+    [{ ...START, greeting: { ...greeting, letters: 'kufi' }, certificate: { ...certificate, letters: 'hand' } }, ['Aref Ruqaa', 'Reem Kufi']],
+  ] as const) {
     fonts.length = 0
     store.on('doc', () => fonts.push('drawn'))
     await store.open({ ...OWN_FILE, settings }, new Map())
-    assert.ok(asked() && fonts.at(-1) === 'drawn', `asked for in this order: ${fonts}`)
+    assert.ok(fonts.at(-1) === 'drawn', `asked for in this order: ${fonts}`)
+    assert.deepEqual(asked(), wanted)
   }
 })
 

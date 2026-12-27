@@ -6,7 +6,7 @@ import {
   browserKit, copy, dataAddress, draw, loadFonts, loadMade, pictureForMail, pngOf, save, type Loaded, type Pictures,
 } from './browser.ts'
 import { contactCard } from './contact.ts'
-import { forPerson, type Phrase } from './design.ts'
+import { forPerson, type Phrase, type Shape } from './design.ts'
 import type { Handout } from './everyone.ts'
 import { fileName } from './files.ts'
 import { cutOf, detailsFor } from './handover.ts'
@@ -49,7 +49,7 @@ const GREY: Page = {
 /** The fonts are the last thing in the file. On a slow line the names are on the screen long before them. */
 const isRead = new Promise<unknown>(done => { document.addEventListener('DOMContentLoaded', done) })
 const ready = isRead.then(() => Promise.all([
-  loadFonts(offered.some(({ hand }) => hand)),
+  loadFonts(offered[0]?.letters),
   ...Object.entries(inside).map(async ([name, { data, inks = {}, ...picture }]) => {
     const loaded = data ? await loadMade(blobFrom(data)) : { image: draw(GREY, pictures, { scale: picture.w / GREY.w }), file: new Blob() }
     const inked = await Promise.all(Object.entries(inks).map(async ([ink, one]) => [ink, await loadMade(blobFrom(one.data))] as const))
@@ -509,7 +509,7 @@ function myGreeting(mine: Mine): HTMLElement {
   mine.shape ??= (offered.find(({ part }) => part === first) ?? offered[0]!).part
   const shapes = offered.map(({ part }) => h('label', {},
     h('input', { type: 'radio', name: 'shape', checked: part === mine.shape, onchange: () => { mine.shape = part; drawAgain() } }),
-    chosen(say(part as 'square' | 'upright'))))
+    chosen(say(part as Shape))))
   void refresh()
   return h('section', { class: 'greeting' },
     h('h2', {}, title),

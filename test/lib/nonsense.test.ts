@@ -34,7 +34,7 @@ test('nonsense in every field: each page has a place for everything, and each si
       const design = dressed(look, {
         version: VERSIONS[random(3)]!,
         day: OCCASIONS[random(5)]!,
-        hand: !random(2),
+        letters: ([undefined, 'hand', 'kufi'] as const)[random(3)],
         changes: Object.fromEntries(FIELDS.filter(() => !random(5)).map(field => [field, { hidden: true }])),
         texts: random(2) ? {} : { greetingAr: nonsense(200), headingEn: nonsense(200), afterAr: nonsense(300) },
       })

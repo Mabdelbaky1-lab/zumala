@@ -259,11 +259,11 @@ type Placing = Omit<SavedPicture, 'file'>
 const placeIn = ({ middle, zoom }: Placing): Placing => ({ ...(middle && { middle }), ...(zoom && { zoom }) })
 
 /**
- * Whatever a saved list needs before anything of it is laid out: the handwritten letters if it uses them, and its pictures.
+ * Whatever a saved list needs before anything of it is laid out: the letters that it has chosen, and its pictures.
  * One that cannot be read is left out, and the list says whose photo is missing.
  */
 export async function prepare({ office, settings }: Project, saved: ReadonlyMap<string, SavedPicture>): Promise<Pictures> {
-  if (settings.greeting.hand || settings.certificate.hand) await loadFonts(true)
+  await Promise.all([settings.greeting, settings.certificate].map(({ letters }) => letters && loadFonts(letters)))
   const loaded = await Promise.all([...saved].map(async ([name, kept]) => {
     const picture = await (name === office.logo ? loadLogo : loadPicture)(kept.file, true).catch(() => undefined)
     return picture && ([name, { ...picture, ...placeIn(kept) }] as const)

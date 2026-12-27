@@ -1,5 +1,6 @@
 // The only file of the library that needs a browser: it measures text, loads pictures, draws, copies and saves.
 import { fontAt, paint, PLAIN, SET_AT, takeFont, type Pen } from './canvas.ts'
+import type { Letters } from './design.ts'
 import type { Kit } from './layout.ts'
 import { oneColour, readLogo, type Logo, type Pixels } from './logo.ts'
 import type { ImageItem, Page } from './page.ts'
@@ -19,9 +20,9 @@ export type Loaded = {
 }
 export type Pictures = Map<string, Loaded>
 
-/** A measure is only right once both alphabets are loaded. Call this before the first layout. hand: with the handwritten letters. */
-export async function loadFonts(hand = false): Promise<void> {
-  await Promise.all(cutsOf(hand).map(({ family, weight }) => document.fonts.load(fontAt(family, weight), 'هدى Huda 0123')))
+/** A measure is only right once both alphabets are loaded. Call this before the first layout. letters: with these ones, too. */
+export async function loadFonts(letters?: Letters): Promise<void> {
+  await Promise.all(cutsOf(letters).map(({ family, weight }) => document.fonts.load(fontAt(family, weight), 'هدى Huda 0123')))
 }
 
 /** Measures on a canvas. Widths grow evenly with the size, so every text is measured once and remembered. */

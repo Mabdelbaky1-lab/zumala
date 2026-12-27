@@ -2,7 +2,7 @@
 // It needs no server and no internet, so it can lie in a shared folder or on the web pages of the office.
 import { browserKit, dataAddress, pictureForMail, pngFrom, type Loaded, type Pictures } from './browser.ts'
 import { painted, palette, readable, threads, type Palette } from './colour.ts'
-import { fieldsIn, type Design } from './design.ts'
+import { fieldsIn, type Design, type Shape } from './design.ts'
 import { isWebFolder, oneByOne, pagesOf, signaturesOf, type Job } from './handover.ts'
 import { html, jsonForScript, type Html } from './html.ts'
 import type { Picture } from './layout.ts'
@@ -22,7 +22,7 @@ export type Handout = {
   people: Person[]                    // names and what else is printed. Never a photo or a staff number.
   signature?: Design
   greetings: Design[]
-  shape?: 'square' | 'upright'        // of the greeting that is shown first
+  shape?: Shape                       // of the greeting that is shown first
   until?: Day                         // after this day the greeting is not shown any more
   mobiles: boolean                    // the mobile numbers are in the file
   ask?: Person                        // who answers questions
@@ -45,7 +45,7 @@ export type EveryoneOptions = {
   ask?: string                        // the e-mail address for questions
   until?: Day                         // see offeredUntil()
   fonts?: Font[]
-  shape?: 'square' | 'upright'        // the greeting that is shown first. Everyone finds both.
+  shape?: Shape                       // the greeting that is shown first. Everyone finds the others, too.
 }
 
 export async function everyonePage(
