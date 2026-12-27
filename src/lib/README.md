@@ -340,7 +340,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 
 | Kind | Looks | Size |
 | --- | --- | --- |
-| Signature | Weave (السدو), Axis (المحور), Letter (الحرف) | 440 px wide |
+| Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف) | 440 px wide |
 | Staff card, front and back | Weave, Axis, Letter | 53.98 × 85.6 mm; Axis lies on its side |
 | Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080 and 1080 × 1920 px, for five occasions |
 | Certificate | Weave, Axis | A4 landscape |
