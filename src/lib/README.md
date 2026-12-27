@@ -255,6 +255,7 @@ A colour picked by hand that cannot be read where it stands becomes a little dar
 | `writeXlsx(rows, { sheet = 'Staff', rtl = false }): Promise<Uint8Array>` | The corrected list as an Excel file. Every cell is text, so nothing can become a formula. |
 | `saveProject(project, pictures): Promise<Blob>`, `openProject(bytes): Promise<{ project, pictures }>`, `isProject(bytes): boolean` | The file "for next time" (`.zumala`): a ZIP with readable JSON and the pictures. After opening, send each picture through `loadPicture(file, true)` or `loadLogo(file, true)` and put `middle` and `zoom` back. |
 | `givenNow({ people, office, designs }, pieces, given?, day?): Given` | What to remember after a download. Pieces that did not go out keep what was remembered. |
+| `givenTo(people, given): Given \| undefined` | The same without those who have left the list. What is saved goes through it. |
 | `newSince({ people, office, designs }, given): Record<Piece, ids[]>` | Who needs which piece again: everyone after another look, logo or occasion, else only those for whom something changed that stands on this piece. |
 | `changedSince(people, then): { person, what }[]`, `lookMarks(designs, office)` | Who is new or changed, for example since `given.card.people`; in words `changedIn(what)`. One mark for the look of each piece. |
 | `PRINT_DPI` | 600 for cards, 300 for certificates, 200 for posters. A poster on A1 is a little coarser, because no iPhone can draw more points. |

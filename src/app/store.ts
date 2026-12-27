@@ -1,7 +1,7 @@
 // What the page knows: the list, the office, the look, the pictures, and what is worked out from them.
 // It knows nothing of the page itself. Whoever shows something reads it here, and is told when it changes.
 import {
-  browserKit, checkPeople, designsOf, detailsFor, fieldsIn, forPerson, layout, ListError, loadFonts, loadLogo, loadPicture, occasionOf,
+  browserKit, checkPeople, designsOf, detailsFor, fieldsIn, forPerson, givenTo, layout, ListError, loadFonts, loadLogo, loadPicture, occasionOf,
   pause, SAMPLE_FIRST, SAMPLE_OFFICE, SAMPLE_PEOPLE, START, today,
   type Both, type Design, type Given, type Kit, type Loaded, type Office, type Page, type Person, type Pictures, type Problem,
   type Project, type SavedPicture,
@@ -235,7 +235,7 @@ export function createStore(
       news('pictures')
     },
     toSave() {
-      const { sample, ...project } = doc, used = new Set([doc.office.logo, ...doc.people.map(({ photo }) => photo)])
+      const { sample, ...project } = withGiven(doc, givenTo(doc.people, doc.given)), used = new Set([doc.office.logo, ...doc.people.map(({ photo }) => photo)])
       const saved = [...pictures].filter(([name]) => used.has(name))
         .map(([name, picture]) => [name, { file: picture.file, ...placeIn(picture) }] as const)
       return { project: { ...project, ...(sample && { sample }) }, pictures: new Map(saved) }

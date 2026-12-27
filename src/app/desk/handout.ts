@@ -1,7 +1,7 @@
 // "Ready to hand out": what goes into the download, for whom it is, and how large it will be. After the first download it begins with
 // the question whether only the new things are needed.
 import {
-  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, making, nameOf, offeredUntil, piecesIn, sizesOf, ticked, written,
+  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, givenTo, making, nameOf, offeredUntil, piecesIn, sizesOf, ticked, written,
   type Contents, type Design, type Entry, type Job, type Person, type Piece,
 } from '../../lib/index.ts'
 import { both, choice, fill, h, icon, note, words, type Inside } from '../dom.ts'
@@ -236,10 +236,10 @@ function whoIsNew({ bench: { store }, news, lang }: Context, piece: Piece): Insi
 }
 
 function printed(context: Context): HTMLElement[] {
-  const { bench: { store }, news, lang } = context, { people, settings, given } = store.doc, t = words().sheets.handout
+  const { bench: { store }, news, lang } = context, { people, settings } = store.doc, t = words().sheets.handout
   const { w, h: high } = store.designs().find(({ kind }) => kind === 'card')!, round = (n: number): number => Math.round(n * 10) / 10
   const cards = news ? news.card.length : people.length, greetings = news ? news.greeting.length : people.length
-  const folders = news ? foldersFor(news).length : people.length
+  const folders = news ? foldersFor(news).length : people.length, given = givenTo(people, store.doc.given)
   const last = (piece: Piece): Inside => given?.[piece] && hint(t.last(written(given[piece].day, lang)))
   const isTooMuch = innerWidth < 700 && people.length > 100
   return [

@@ -1,7 +1,7 @@
 // What goes into the download, as plain data: what is ticked at the start, and what somebody has made of it. Nothing here draws, so all of
 // it is tested without a browser.
 import {
-  givenNow, missingFact, newSince, occasionOf, offeredUntil, POSTER_FROM, saveProject, ticked,
+  givenNow, givenTo, missingFact, newSince, occasionOf, offeredUntil, POSTER_FROM, saveProject, ticked,
   type Contents, type EveryoneParts, type Font, type Given, type Job, type Person, type Piece, type SavedPicture,
 } from '../../lib/index.ts'
 import type { Doc } from '../contract.ts'
@@ -17,7 +17,10 @@ export type Ticks = {
   onlyNew: boolean
 }
 
-export const freshOf = (job: Pick<Job, 'people' | 'office' | 'designs'>, given?: Given): Fresh | undefined => given && newSince(job, given)
+export function freshOf(job: Pick<Job, 'people' | 'office' | 'designs'>, given?: Given): Fresh | undefined {
+  const last = givenTo(job.people, given)
+  return last && newSince(job, last)
+}
 /** A folder holds all three pieces, so it is made again for whoever needs one of them. */
 export const foldersFor = ({ signature, card, greeting }: Fresh): string[] => [...new Set([...signature, ...card, ...greeting])]
 
@@ -63,4 +66,4 @@ export function contentsOf(
 export const projectAfter = (
   { sample, ...doc }: Doc, pictures: ReadonlyMap<string, SavedPicture>, job: Job, pieces: readonly Piece[],
 ): Promise<Blob> =>
-  saveProject({ ...doc, ...(sample && { sample }), given: givenNow(job, pieces, doc.given) }, pictures)
+  saveProject({ ...doc, ...(sample && { sample }), given: givenTo(doc.people, givenNow(job, pieces, doc.given)) }, pictures)

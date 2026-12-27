@@ -136,6 +136,17 @@ export function givenNow({ people, office, designs }: Now, pieces: readonly Piec
 }
 
 /**
+ * The same without those who have left the list. Whatever is saved goes through here: nobody may find a name in a file that is not in
+ * its list any more. Nothing when none of these people is left, as after the list of another company.
+ */
+export function givenTo(people: Person[], given: Given = {}): Given | undefined {
+  const here = new Set(people.map(({ id }) => id))
+  const left = Object.entries(given).map(([piece, last]) => [piece, { ...last, people: last.people.filter(({ id }) => here.has(id)) }] as const)
+    .filter(([, last]) => last.people.length)
+  return left.length ? Object.fromEntries(left) : undefined
+}
+
+/**
  * Who needs which piece again: everybody when it never went out or looks different now, else those who are new or for whom
  * something on it has changed.
  */

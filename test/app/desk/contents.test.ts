@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Doc } from '../../../src/app/contract.ts'
-import { contentsOf, firstTicks, foldersFor, freshOf, type Fresh } from '../../../src/app/desk/contents.ts'
-import { designsOf, givenNow, piecesIn, type Contents, type Settings } from '../../../src/lib/index.ts'
+import { contentsOf, firstTicks, foldersFor, freshOf, projectAfter, type Fresh } from '../../../src/app/desk/contents.ts'
+import { designsOf, givenNow, openProject, piecesIn, type Contents, type Job, type Settings } from '../../../src/lib/index.ts'
 import { SAMPLE } from '../sample.ts'
 
 const DAY = '2026-12-24', staff = { parts: { script: '', style: '' }, fonts: [] }, save = async (): Promise<Blob> => new Blob()
@@ -33,6 +33,13 @@ test('after it only what is new is offered: one new colleague, one new job title
   assert.deepEqual([contents.cards?.only, contents.greetings?.only, contents.folders?.only], [['p2', 'p900'], ['p2', 'p900'], ['p2', 'p900']])
   const all = make(doc, fresh, { onlyNew: false, folders: true })
   assert.deepEqual([all.cards?.only, all.greetings?.only, all.folders?.only], [undefined, undefined, undefined])
+})
+
+test('the list of another company begins as if nothing had gone out, and its file knows nobody of the old one', async () => {
+  const first = after(SAMPLE, make(SAMPLE)), doc = { ...first, people: [AMAL] }
+  assert.equal(freshOf(jobOf(doc), doc.given), undefined)
+  const saved = await openProject(new Uint8Array(await (await projectAfter(doc, new Map(), jobOf(doc) as Job, ['card'])).arrayBuffer()))
+  assert.deepEqual(Object.entries(saved.project.given!).map(([piece, { people }]) => [piece, ...people.map(({ id }) => id)]), [['card', 'p900']])
 })
 
 test('another occasion is new for everybody, and nobody prints a card for it', () => {

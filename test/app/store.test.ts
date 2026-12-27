@@ -419,6 +419,21 @@ test('what is saved and opened again is the same', async () => {
   assert.deepEqual(other.doc, { ...OWN, given }, 'a file that was opened by mistake is one step back, with what went out of this office')
 })
 
+test('nobody who has left the list is saved with it, and a step back still knows everything', () => {
+  const store = opened(OWN)
+  store.change({ given: givenNow({ ...store.doc, designs: store.designs() }, ['signature', 'card']) })
+  later()
+  store.change({ people: OWN.people.slice(1) })
+  const { given } = store.toSave().project
+  assert.deepEqual(given!.card!.people.map(({ id }) => id), ['p2', 'p3'])
+  assert.ok(!JSON.stringify(store.toSave().project).includes('Dana'))
+  store.undo()
+  assert.deepEqual(newSince({ ...store.doc, designs: store.designs() }, store.doc.given!).card, [], 'she has her card already')
+  later()
+  store.change({ people: [{ id: 'p77', nameEn: 'Sara Al-Own' }] })
+  assert.equal(store.toSave().project.given, undefined, 'the list of another company')
+})
+
 test('a picture in a saved file that cannot be read is left out, and the list says so', async () => {
   const store = opened(OWN)
   const people = [{ id: 'p1', nameEn: 'Dana', photo: 'photo-1' }, { id: 'p2', nameEn: 'Mona', photo: 'photo-2' }]

@@ -12,7 +12,7 @@ import { changedIn, hiddenRows, making, mendedIn, messageForAll, tidied } from '
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { messageFor, signatureOf, type Signature } from '../../src/lib/signature.ts'
 import {
-  byName, changedSince, find, givenNow, newId, newSince, nextNumber, PIECES, takeOver, tidyCount, webFrom,
+  byName, changedSince, find, givenNow, givenTo, newId, newSince, nextNumber, PIECES, takeOver, tidyCount, webFrom, type Given,
 } from '../../src/lib/staff.ts'
 import { paper } from './kit.ts'
 
@@ -247,6 +247,15 @@ test('since the last download: who needs which piece again', () => {
     'whoever has no card yet is not forgotten because of a greeting')
   assert.deepEqual([later.card!.day, later.greeting!.day], [DAY, '2027-03-01'])
   assert.deepEqual(newSince(march, {}).card.length, 31, 'what never went out is new for everybody')
+})
+
+test('what went out is only remembered for whoever is still in the list', () => {
+  const [huda, ziad] = SAMPLE_PEOPLE as [Person, Person], then = [huda, ziad]
+  const given: Given = { card: { day: DAY, people: then, look: 1 }, greeting: { day: DAY, people: [ziad], look: 2 } }
+  assert.deepEqual(givenTo(then, given), given)
+  assert.deepEqual(givenTo([{ ...huda, nameEn: 'Huda Hill' }], given), { card: { day: DAY, people: [huda], look: 1 } })
+  assert.equal(givenTo([{ id: 'p99', nameEn: 'Sara Al-Own' }], given), undefined, 'the list of another company knows nothing of this one')
+  assert.equal(givenTo(then), undefined)
 })
 
 // ---- to the people
