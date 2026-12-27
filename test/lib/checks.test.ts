@@ -649,7 +649,7 @@ test('every remark is a full sentence in both languages', () => {
     'الجوال تنقصه خانة', 'الجوال تنقصه خانتان', 'الجوال تنقصه 3 خانات', 'الجوال تنقصه 11 خانة',
   ])
   assert.deepEqual([1, 2].map(n => label('phone.short', n).en), ['One digit short', '2 digits short'])
-  assert.deepEqual([1, 2].map(n => label('phone.long', n).ar), ['في الجوال رقم زائد', 'في الجوال رقمان زائدان'])
+  assert.deepEqual([1, 2].map(n => label('phone.long', n).ar), ['في الجوال خانة زائدة', 'في الجوال خانتان زائدتان'])
   assert.deepEqual(
     [label('phone.short', 1, 'phone').ar, label('phone.letter', 1, 'phone').ar],
     ['الهاتف تنقصه خانة', 'في الهاتف حرف'],

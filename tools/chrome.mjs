@@ -110,18 +110,20 @@ export async function chrome() {
      * Opens a page and waits until it is loaded. first: code that runs before anything on the page.
      * lang and zone: the language and the time zone of the browser. visitor: somebody else at the same computer.
      * behind: nobody looks at it yet, as when a link is opened behind the page that this visitor is reading.
+     * questions: what the browser has asked in a window of its own, such as whether somebody wants to leave. The answer is always yes.
      * log: everything that went wrong or was written to the console. asked: every address that the page has asked for.
      */
     async page(address, { w = 1200, h = 900, scale = 1, mobile = false, first = '', lang, zone, visitor, behind = false } = {}) {
       const browserContextId = await known(visitor)
       const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, background: behind })
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
-      const tell = (method, params) => send(method, params, sessionId), log = [], asked = []
+      const tell = (method, params) => send(method, params, sessionId), log = [], asked = [], questions = []
       let loaded = () => {}
       on('Runtime.consoleAPICalled', ({ args }) => log.push(args.map(a => a.value ?? a.description).join(' ')), sessionId)
       on('Runtime.exceptionThrown', ({ exceptionDetails: e }) => log.push(e.exception?.description ?? e.text), sessionId)
       on('Log.entryAdded', ({ entry }) => log.push(entry.text), sessionId) // also what the security rule of the page has stopped
       on('Network.requestWillBeSent', ({ request }) => asked.push(request.url), sessionId)
+      on('Page.javascriptDialogOpening', ({ type }) => { questions.push(type); void tell('Page.handleJavaScriptDialog', { accept: true }) }, sessionId)
       on('Page.loadEventFired', () => loaded(), sessionId)
       for (const part of ['Page', 'Runtime', 'Network', 'Log']) await tell(`${part}.enable`)
       const size = (width, height, deviceScaleFactor = 1) =>
@@ -185,7 +187,7 @@ export async function chrome() {
         throw new Error(`Nothing lies in front of ${address}: this visitor needs another page first`)
       }
       return {
-        log, asked, size, run, tell,
+        log, asked, questions, size, run, tell,
         goto: url => load('Page.navigate', { url }),
         reload: () => load('Page.reload', {}),
         close: () => send('Target.closeTarget', { targetId }),

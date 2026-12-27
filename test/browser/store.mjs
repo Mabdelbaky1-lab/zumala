@@ -264,7 +264,8 @@ await onStage(async ({ open }) => {
   await page.run('zumala.store.undo()')
   for (const [key, held, people] of [
     ['z', { ctrl: true, alt: true }, 29], ['z', { ctrl: true }, 30], ['z', { ctrl: true, shift: true }, 29], ['z', { meta: true }, 30],
-    ['z', { meta: true, shift: true }, 29], ['z', {}, 29], ['y', { ctrl: true }, 29],
+    ['z', { meta: true, shift: true }, 29], ['z', {}, 29],
+    ['z', { ctrl: true }, 30], ['y', { ctrl: true }, 29],
   ]) {
     await page.key(key, held)
     assert.equal(await page.run(count), people, `${JSON.stringify(held)} ${key}`)

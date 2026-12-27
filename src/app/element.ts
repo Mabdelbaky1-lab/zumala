@@ -83,6 +83,8 @@ const left: (() => void)[] = []
 let isPressed: boolean | undefined
 const PRESS = 1000 // ms. The end of a press can be missed, when it lies outside of the window.
 const settle = (): void => { for (const act of left.splice(0)) act() }
+/** As soon as this event is over, and sooner than a clock would do it. */
+let soon: MessagePort | undefined
 /** Somebody goes to another window in the middle of a word. No field says so, and the other window may show the same list. */
 function sayAll(): void {
   settle()
@@ -95,12 +97,16 @@ function sayAll(): void {
 
 function whenLeft(act: () => void): void {
   left.push(act)
-  setTimeout(settle, isPressed ? PRESS : 0)
+  if (isPressed) setTimeout(settle, PRESS)
+  else soon!.postMessage(0)
 }
 function watchPresses(): void {
   isPressed = false
+  const { port1, port2 } = new MessageChannel()
+  port1.onmessage = () => { if (!isPressed) settle() } // else the end of the press does it
+  soon = port2
   addEventListener('pointerdown', () => { isPressed = true }, true)
-  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { isPressed = false; setTimeout(settle) }, true)
+  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { isPressed = false; port2.postMessage(0) }, true)
   for (const deed of ['click', 'submit']) addEventListener(deed, settle, true)
   addEventListener('blur', ({ target }) => { if (target === window) sayAll() })
 }

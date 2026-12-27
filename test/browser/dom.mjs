@@ -112,6 +112,7 @@ await onStage(async ({ open }) => {
   await page.key('End')
   await page.type('!')
   await page.key('Tab')
+  await wait(50) // much less than the moment that somebody who types is given
   assert.deepEqual(await page.run(`[told.splice(0), ${focus}]`), [[[3, 'Huda Al-Warraq!']], 'go'], 'whoever leaves the field does not wait')
   await wait(500)
   assert.deepEqual(await page.run('told'), [], 'and it is told once')
