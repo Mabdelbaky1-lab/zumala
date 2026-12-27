@@ -58,7 +58,7 @@ A program goes the whole way in both languages: it removes the two samples, fixe
 <!-- tested -->
 | Browser | Version | System | Date | Result |
 | --- | --- | --- | --- | --- |
-| Chrome | 159 | macOS 27.3 | 26 December 2026 | Passed |
+| Chrome | 159 | macOS 27.3 | 27 December 2026 | Passed |
 | Edge | 159 | Windows Server 2025 | 26 December 2026 | Passed |
 | Firefox | 162 | Ubuntu 26.04 | 26 December 2026 | Passed |
 | Safari | 27.2 | macOS 26.7.3 | 26 December 2026 | Passed |

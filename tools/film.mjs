@@ -110,7 +110,7 @@ async function film(openTwo, open, lang) {
   // ---- A colleague finds the own name, copies the signature, and has the greeting beside it
   const office = await open({ lang, ...WINDOW }), saving = office.file(60)
   await office.play(({ desk }) => desk.handOut())
-  await office.run('new Promise(done => setTimeout(done, 400))') // the sizes come a moment later and push the button down
+  await office.until(`document.querySelectorAll('.d-size').length > 4`) // they come a moment later and push the button down
   await office.click(at('see'))
   const { name, data } = await saving
   await office.close()
