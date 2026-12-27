@@ -59,7 +59,8 @@ function factField(store: Store, fact: Exclude<Fact, 'hours'>, side: Lang): HTML
     c[LABELS[fact][side]],
     isReason && h('small', given, c.reasonStart[side]),
     h('input', {
-      ...given, class: 'input', maxlength: LONGEST_WORDS, 'data-key': `certificate-${fact}-${side}`, 'aria-describedby': fact !== 'course' && `m-${fact}-hint`,
+      ...given, class: 'input', maxlength: LONGEST_WORDS, 'data-key': `certificate-${fact}-${side}`,
+      'aria-describedby': fact !== 'course' && `m-${fact}-hint`,
       placeholder: isReason && c.reasonLike[side], value: store.doc.settings.certificate.facts[side][fact] ?? '',
       ontext: text => store.change({ settings: withFact(store.doc.settings, fact, text, side) }),
     }))

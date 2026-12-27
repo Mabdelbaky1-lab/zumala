@@ -1,7 +1,8 @@
 // "Ready to hand out": what goes into the download, for whom it is, and how large it will be. After the first download it begins with
 // the question whether only the new things are needed.
 import {
-  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, givenTo, leadsToPhotos, making, nameOf, offeredUntil, phonesLeftOut, piecesIn, sizesOf, ticked, written,
+  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, givenTo, leadsToPhotos, making,
+  nameOf, offeredUntil, phonesLeftOut, piecesIn, sizesOf, ticked, written,
   type Contents, type Design, type Entry, type Job, type Person, type Piece,
 } from '../../lib/index.ts'
 import { both, choice, fill, h, icon, note, words, type Inside } from '../dom.ts'

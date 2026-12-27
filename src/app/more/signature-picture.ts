@@ -43,7 +43,8 @@ function forTheWeb(store: Store, chosen: 'logo' | 'photo'): (HTMLElement | false
     }, t.slips.look.choose),
     h('p', { class: 'hint' }, s.folderWhy),
     h('label', { class: 'field' }, s.folder, h('input', {
-      class: 'input', maxlength: LONGEST_DETAIL, inputmode: 'url', dir: 'ltr', placeholder: SECURE, autocomplete: 'off', spellcheck: 'false', value: typed,
+      class: 'input', maxlength: LONGEST_DETAIL, inputmode: 'url', dir: 'ltr', placeholder: SECURE, autocomplete: 'off',
+      spellcheck: 'false', value: typed,
       'data-key': 'signature-folder', 'aria-invalid': wrong, 'aria-describedby': 'm-folder',
       ontext: text => store.change({ office: { ...store.doc.office, pictureFolder: text.trim() || undefined } }),
     })),

@@ -235,7 +235,8 @@ export function createStore(
       news('pictures')
     },
     toSave() {
-      const { sample, ...project } = withGiven(doc, givenTo(doc.people, doc.given)), used = new Set([doc.office.logo, ...doc.people.map(({ photo }) => photo)])
+      const { sample, ...project } = withGiven(doc, givenTo(doc.people, doc.given))
+      const used = new Set([doc.office.logo, ...doc.people.map(({ photo }) => photo)])
       const saved = [...pictures].filter(([name]) => used.has(name))
         .map(([name, picture]) => [name, { file: picture.file, ...placeIn(picture) }] as const)
       return { project: { ...project, ...(sample && { sample }) }, pictures: new Map(saved) }

@@ -155,7 +155,10 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     },
   })
   const count = columns.length
-  const beside = [h('label', { class: 'f-check' }, heading, c.headingRow(headingRow)), more > 0 && h('span', { class: 'hint f-far' }, c.more(more))]
+  const beside = [
+    h('label', { class: 'f-check' }, heading, c.headingRow(headingRow)),
+    more > 0 && h('span', { class: 'hint f-far' }, c.more(more)),
+  ]
   const roomy = matchMedia(ROOMY).matches // else the two buttons stand alone at the foot of the window, always in sight
   return [
     h('div', { class: 'f-intro pad' },

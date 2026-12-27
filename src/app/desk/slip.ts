@@ -28,7 +28,9 @@ export const ticks = (...inside: Inside[]): HTMLElement => h('div', { class: 'ti
 /** A field for words in one of the two languages. more: what else the field gets, for example ontext. */
 export const field = (key: string, label: string, lang: Lang, value: string, more = {}, ...below: Inside[]): HTMLElement =>
   h('label', { class: 'field' }, label,
-    h('input', { class: 'input', 'data-key': key, lang, dir: lang === 'ar' ? 'rtl' : 'ltr', value, maxlength: LONGEST_DETAIL, ...more }), ...below)
+    h('input', {
+      class: 'input', 'data-key': key, lang, dir: lang === 'ar' ? 'rtl' : 'ltr', value, maxlength: LONGEST_DETAIL, ...more,
+    }), ...below)
 
 /** For words that have usual ones. An empty field brings these back, but not while somebody has only just taken out the old ones. */
 export const usually = ({ redraw }: Bench, say: (text: string) => void) => ({

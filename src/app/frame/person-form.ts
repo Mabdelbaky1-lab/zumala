@@ -42,7 +42,8 @@ export function personForm(draft: Omit<Person, 'id'>, store: Store, act: FormAct
   function field(name: Field): HTMLInputElement {
     const mode = { mobile: 'tel', phone: 'tel', ext: 'numeric', email: 'email' }[name as string]
     const input = h('input', {
-      class: 'input', maxlength: LONGEST_DETAIL, dir: dirOf(name), value: draft[name] ?? '', 'data-key': `form-${name}`, autocomplete: 'off', spellcheck: 'false',
+      class: 'input', maxlength: LONGEST_DETAIL, dir: dirOf(name), value: draft[name] ?? '', 'data-key': `form-${name}`,
+      autocomplete: 'off', spellcheck: 'false',
       inputmode: mode, lang: /Ar$/.test(name) ? 'ar' : undefined,
       oninput: () => {
         draft[name] = input.value

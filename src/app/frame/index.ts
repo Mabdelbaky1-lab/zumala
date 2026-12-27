@@ -184,7 +184,8 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     if (changed) store.change({ people }, both(t => t.notes.fixed))
     // Whoever leaves a mistake as it is goes on: to the ones after it, and then to the next person. Else two mistakes of one person would
     // lead to each other for ever.
-    const more = left.find((one, i) => one.person === id && one.sure && one !== same && (changed || i > at)), next = more ?? nextToFix(left, people, id)
+    const more = left.find((one, i) => one.person === id && one.sure && one !== same && (changed || i > at))
+    const next = more ?? nextToFix(left, people, id)
     if (next && (changed || more || next.person !== id)) goTo(next, left)
     else shut()
   }
@@ -225,7 +226,8 @@ export const mountFrame: MountFrame = (paper, store, others) => {
    * the form stays as the list has it now, because another tab may have changed it in the meantime.
    */
   function withForm({ person: id, draft, before }: Open & { does: 'edit' }): Person[] {
-    const now = tidyForm(draft, id), then = JSON.parse(before) as Omit<Person, 'id'>, isTouched = (key: keyof typeof then): boolean => draft[key] !== then[key]
+    const now = tidyForm(draft, id), then = JSON.parse(before) as Omit<Person, 'id'>
+    const isTouched = (key: keyof typeof then): boolean => draft[key] !== then[key]
     const people = withFix(store.doc.people, FIELDS.filter(isTouched).map(field => ({ person: id, field, value: now[field] ?? '' })))
     return people.map(person => {
       if (person.id !== id) return person
