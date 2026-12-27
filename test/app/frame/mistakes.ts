@@ -208,7 +208,7 @@ export const MISTAKES: Mistake[] = [
   },
   {
     code: 'phone.short', spoil: p => { p[3]!.mobile = '+966 00 123 456' }, person: 'p4', field: 'mobile',
-    note: ['One digit short', 'الجوال تنقصه خانة'],
+    note: ['One digit short', 'الجوال ناقص خانة'],
     title: ['This mobile number is one digit short.', 'رقم الجوال هذا تنقصه خانة.'],
     help: ['A Saudi mobile number has 9 digits after +966. This one has 8.', 'بعد +966 تأتي 9 خانات، وهنا 8 فقط.'],
     fields: { 'p4 mobile': '+966 00 123 456' }, keep: NUMBER_RIGHT,
@@ -219,7 +219,7 @@ export const MISTAKES: Mistake[] = [
   },
   {
     code: 'phone.short', spoil: p => { p[3]!.mobile = '+966 00 123 45' }, person: 'p4', field: 'mobile',
-    note: ['2 digits short', 'الجوال تنقصه خانتان'],
+    note: ['2 digits short', 'الجوال ناقص خانتين'],
     title: ['This mobile number is 2 digits short.', 'رقم الجوال هذا تنقصه خانتان.'],
     help: ['A Saudi mobile number has 9 digits after +966. This one has 7.', 'بعد +966 تأتي 9 خانات، وهنا 7 فقط.'],
     fields: { 'p4 mobile': '+966 00 123 45' }, keep: NUMBER_RIGHT,

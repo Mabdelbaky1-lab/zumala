@@ -117,7 +117,7 @@ const NOT_CUT = both(
   'Make the column wider in Excel and copy the list again, or open the .xlsx file itself here.')
 const useInstead = (value = ''): Both => both(`استخدام ${inOnePiece(value)}`, `Use ${value}`)
 
-/** «الجوال تنقصه خانة»: the row shows two numbers, so the words say which one is meant. A digit is «خانة», and «رقم» the whole number. */
+/** «الجوال ناقص خانة»: the row shows two numbers, so the words say which one is meant. A digit is «خانة», and «رقم» the whole number. */
 const inRow = (field: Problem['field']): string => (field === 'phone' ? 'الهاتف' : 'الجوال')
 const inBox = (field: Problem['field']): Both =>
   (field === 'phone' ? both('رقم الهاتف هذا', 'This phone number') : both('رقم الجوال هذا', 'This mobile number'))
@@ -219,7 +219,7 @@ const SENTENCES: Record<Code, (values: Values) => Said> = {
   'phone.short': problem => {
     const by = shorter(problem.count), it = inBox(problem.field)
     return {
-      label: both(`${inRow(problem.field)} ${by.ar}`, upper(by.en)),
+      label: both(`${inRow(problem.field)} ${count(problem.count ?? 1, 'ناقص خانة', 'ناقص خانتين', 'ناقص # خانات', 'ناقص # خانة')}`, upper(by.en)),
       reason: both(`${it.ar} ${by.ar}.`, `${it.en} is ${by.en}.`),
       ...needed(problem),
       keep: NUMBER_AS_IS,
@@ -480,7 +480,7 @@ const FOR_ALL: Partial<Record<Code, (values: Values) => Omit<Said, 'label'>>> = 
   }),
 }
 
-/** The heading of a remark about many, with their number behind it. «الجوال تنقصه خانة: 30» would say that place 30 is missing. */
+/** The heading of a remark about many, with their number behind it. «الجوال ناقص خانة: 30» would say that place 30 is missing. */
 const HEADINGS: Partial<Record<Code, Both>> = {
   'name.ar.letters': both('أسماء ليست بأحرف عربية', 'Names not in Arabic letters'),
   'name.en.letters': both('أسماء ليست بأحرف إنجليزية', 'Names not in English letters'),

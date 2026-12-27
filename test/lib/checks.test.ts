@@ -646,13 +646,13 @@ test('every remark is a full sentence in both languages', () => {
   }
   const label = (code: Code, count: number, field: Field = 'mobile') => sentence({ code, person: 'p1', field, sure: true, count }).label
   assert.deepEqual([1, 2, 3, 11].map(n => label('phone.short', n).ar), [
-    'الجوال تنقصه خانة', 'الجوال تنقصه خانتان', 'الجوال تنقصه 3 خانات', 'الجوال تنقصه 11 خانة',
+    'الجوال ناقص خانة', 'الجوال ناقص خانتين', 'الجوال ناقص 3 خانات', 'الجوال ناقص 11 خانة',
   ])
   assert.deepEqual([1, 2].map(n => label('phone.short', n).en), ['One digit short', '2 digits short'])
   assert.deepEqual([1, 2].map(n => label('phone.long', n).ar), ['في الجوال خانة زائدة', 'في الجوال خانتان زائدتان'])
   assert.deepEqual(
     [label('phone.short', 1, 'phone').ar, label('phone.letter', 1, 'phone').ar],
-    ['الهاتف تنقصه خانة', 'في الهاتف حرف'],
+    ['الهاتف ناقص خانة', 'في الهاتف حرف'],
     'the row shows two numbers, so the note says which one it means')
   const same = (...others: string[]) =>
     sentence({ code: 'number.twice', person: 'p1', field: 'number', value: '0101', sure: true, others }).reason
