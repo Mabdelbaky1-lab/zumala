@@ -554,8 +554,15 @@ await onStage(async ({ open }) => {
     await page.close()
   }
 })
-// ---- a long name of an office ends before the number of mistakes
+// ---- a long name of an office ends before the number of mistakes, and a usual one has its room, also on the narrowest paper
 await onStage(async ({ open }) => {
+  for (const lang of ['en', 'ar']) {
+    const page = await open({ lang, w: 1280, h: 800 })
+    await page.play(({ store }) => store.show({ tab: 'card' }))
+    await page.until(`document.querySelector('[data-size=slim] .f-fix')`)
+    assert.ok(await page.run(`(name => name.scrollWidth <= Math.ceil(name.getBoundingClientRect().width))(document.querySelector('.f-head h2 > span'))`), lang)
+    await page.close()
+  }
   for (const [lang, name] of [['en', 'Nakhla Clinic for Physiotherapy and Rehabilitation'], ['ar', 'عيادة نخلة للعلاج الطبيعي وإعادة التأهيل']]) {
     const page = await open({ lang, w: 390, h: 844, mobile: true })
     await page.play(({ store }, name) => store.change({ office: { ...store.doc.office, officeAr: name, officeEn: name } }), name)
