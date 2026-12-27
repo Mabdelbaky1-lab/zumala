@@ -24,7 +24,13 @@ Letters are joined, names and numbers stand in the right order, and both languag
 
 <img src="docs/pictures/greetings-en.png" width="960" alt="Thirty Ramadan greetings beside each other, each with another name and another band.">
 
-For Ramadan, Founding Day, both Eids and National Day, in four looks, square or upright for Status. In the first look, and on the cards too, every name is woven into a band of its own: each letter has a sign, and all the signs are our own drawings, inspired by Sadu weaving.
+For Ramadan, Founding Day, both Eids and National Day, in four looks and three sizes: square, for a chat, and upright for Status. The large words can also be handwritten or Kufi. In the first look, and on the cards in the style Weave, every name is woven into a band of its own: each letter has a sign, and all the signs are our own drawings, inspired by Sadu weaving.
+
+## New in version 1.1
+
+<img src="docs/pictures/styles-en.png" width="960" alt="A staff card lying down, front and back, with a code to scan on its back. Beside it seven styles to choose from.">
+
+Seven styles instead of three, for signatures and cards, four of them without a woven band. Every card upright or wide, with a code on its back for your website or for the contact of its owner. Greetings for a chat, and Kufi letters.
 
 ## In four steps
 
@@ -71,6 +77,7 @@ Chrome ran on our own Mac, the other three on machines of GitHub. `npm run finis
 - **Mail programs.** Nobody has looked at a signature in a real one. It is built to the rules of Outlook, Gmail and Apple Mail.
 - **The dark preview** is a simulation. Each program darkens in its own way.
 - **Print.** The file is RGB, its pages are pictures of 600 dots per inch, and the smallest letters are 1.6 mm. No print shop has seen it.
+- **Codes.** Every code on a card is read back from the finished picture by two programs. No phone has scanned a printed one yet.
 - **Dates.** Ramadan and both Eids are calculated. The sighting of the moon decides, and a date can move by a day.
 - **Attachments.** Some mail systems stop `.html` files. From a cloud folder, colleagues may have to download the staff page first.
 - **Memory.** The files need up to about 1 GB while they are made. On a phone that can be too much.
@@ -83,7 +90,7 @@ Chrome ran on our own Mac, the other three on machines of GitHub. `npm run finis
 
 ## For the print shop
 
-Cards of 53.98 × 85.60 mm, with 3 mm extra on every side, front and back in turn, 600 dots per inch, RGB. Ask for one printed card first. For a card printer in the office there is the exact size without the extra edge.
+Cards of 53.98 × 85.60 mm, upright or wide, with 3 mm extra on every side, front and back in turn, 600 dots per inch, RGB. Ask for one printed card first. For a card printer in the office there is the exact size without the extra edge.
 
 ## For developers
 
@@ -103,10 +110,6 @@ node tools/report.mjs    writes the browsers that were tried here into the table
 - **A look is data.** It says once where everything stands. The screen, the picture, the PDF and the mail only draw that, so they cannot differ.
 - **How the Arabic is checked.** `npm run agree` sets every line a second time, as normal text of a page, and compares the ink of the two.
 - On a server of your own the page needs `https`. Without it, browsers allow no work without the internet, and the staff page cannot be made.
-
-## What comes next
-
-Version 1.1: cards upright or wide, a code to scan on the back, a third size for greetings, four more styles and Kufi letters.
 
 ## Licence
 

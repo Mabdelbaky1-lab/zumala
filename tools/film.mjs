@@ -1,5 +1,5 @@
 // Makes the pictures of both READMEs from the real page, on the day of the design: the moving picture, the still one in its place for
-// people who asked their computer for less motion, and one picture for each of the three features.
+// people who asked their computer for less motion, and one picture for each feature.
 //   npm run pictures
 import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { EVERYONE as SAY } from '../src/lib/say.ts'
@@ -155,6 +155,11 @@ await onStage(({ open: openTwo }) => onStage(async ({ open }) => {
     await shoot('download', { sheet: 'handout' })
     await shoot('arabic', { tab: 'card', person: 'p4' })
     await shoot('greetings', { tab: 'greeting', together: true })
+    await page.play(({ store }) => {
+      const { settings } = store.doc
+      store.change({ settings: { ...settings, signature: { look: 'lines' }, card: { look: 'lines', format: 'wide', code: 'web' } } })
+    })
+    await shoot('styles', { tab: 'card', person: 'p4', together: false })
     await page.close()
   }
 }), { two: true })

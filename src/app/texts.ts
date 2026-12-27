@@ -583,7 +583,7 @@ const en = {
       dates: 'Ramadan and both Eids follow the Umm al-Qura calendar. The sighting of the moon decides.',
       fonts: 'Fonts: Readex Pro, Alyamama, Aref Ruqaa and Reem Kufi, all under the SIL Open Font License.',
       tools: 'AI tools helped in the process.',
-      version: 'Version 1.0',
+      version: 'Version 1.1',
       by: '© 2026 Mohamed Abdelbaky',
     },
     remove: {
@@ -1159,7 +1159,7 @@ const ar: Texts = {
       dates: 'مواعيد رمضان والعيدين بحسب تقويم أم القرى، والعبرة برؤية الهلال.',
       fonts: 'الخطوط: Readex Pro وAlyamama وAref Ruqaa وReem Kufi، وكلها برخصة SIL Open Font License.',
       tools: 'ساعدت أدوات الذكاء الاصطناعي في إنجاز هذا العمل.',
-      version: 'الإصدار 1.0',
+      version: 'الإصدار 1.1',
       by: '© 2026 Mohamed Abdelbaky',
     },
     remove: {
