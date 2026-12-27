@@ -773,6 +773,15 @@ const CHAPTERS = {
     await page.click(keyed('cell-p7'))
     await settled(page)
     assert.deepEqual(await page.run('[zumala.store.view.person, zumala.store.view.together]'), ['p7', false])
+    // A picture that is a point narrower than its place leaves a pale line beside a dark greeting
+    for (const [w, h] of [[390, 844], [820, 1180], [1440, 900]]) {
+      const other = await open({ w, h, mobile: w < 1280 })
+      await show(other, { place: 'results', tab: 'greeting', together: true })
+      await other.until(`document.querySelector('.d-small canvas')`)
+      const [place, picture] = await other.run(`(e => [e.parentElement, e].map(one => one.getBoundingClientRect().width))(document.querySelector('.d-small canvas'))`)
+      assert.ok(Math.abs(place - picture) < 0.1, `${w} px: the picture is ${picture} px wide, and its place ${place}`)
+      await other.close()
+    }
     // the tabs are one stop, and the arrows turn around in Arabic
     for (const [lang, key] of [['en', 'ArrowRight'], ['ar', 'ArrowLeft']]) {
       await show(page, { lang, tab: 'all' })

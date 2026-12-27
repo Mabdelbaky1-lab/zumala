@@ -62,8 +62,9 @@ const IN_A_ROW: Record<Screen, Record<Exclude<Kind, 'poster'>, number>> = {
   tablet: { signature: 2, card: 5, greeting: 5, certificate: 3 },
   desk: { signature: 2, card: 6, greeting: 6, certificate: 3 },
 }
+/** The same numbers as .d-grid in desk.css: a picture that is narrower than its place shows a pale line beside it. */
 const BESIDE: Record<Screen, { gap: number; edge: number }> = {
-  phone: { gap: 14, edge: 0 }, tablet: { gap: 18, edge: 0 }, desk: { gap: 14, edge: 6 },
+  phone: { gap: 12, edge: 0 }, tablet: { gap: 14, edge: 6 }, desk: { gap: 14, edge: 6 },
 }
 /** All at once: n beside each other, each so wide. */
 export function smallIn(screen: Screen, width: number, kind: Exclude<Kind, 'poster'>): { n: number; w: number } {
