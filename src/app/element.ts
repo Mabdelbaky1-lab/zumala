@@ -90,7 +90,11 @@ function hear(this: Element, event: Event): void {
 const left: (() => void)[] = []
 let isPressed: boolean | undefined
 const PRESS = 1000 // ms. The end of a press can be missed, when it lies outside of the window.
-const settle = (): void => { for (const act of left.splice(0)) act() }
+let late: number | undefined
+const settle = (): void => {
+  clearTimeout(late) // else it would end in the middle of the next press
+  for (const act of left.splice(0)) act()
+}
 /** As soon as this event is over, and sooner than a clock would do it. */
 let soon: MessagePort | undefined
 /** Somebody goes to another window in the middle of a word. No field says so, and the other window may show the same list. */
@@ -105,7 +109,10 @@ function sayAll(): void {
 
 function whenLeft(act: () => void): void {
   left.push(act)
-  if (isPressed) setTimeout(settle, PRESS)
+  if (isPressed) {
+    clearTimeout(late)
+    late = setTimeout(settle, PRESS)
+  }
   else soon!.postMessage(0)
 }
 function watchPresses(): void {

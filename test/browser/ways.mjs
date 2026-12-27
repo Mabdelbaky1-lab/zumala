@@ -262,6 +262,25 @@ const chapters = {
       await page.click(at('tab-greeting'))
       assert.deepEqual([...await view(page, 'tab'), await page.run(`zumala.store.doc.office.${one}`)], ['greeting', 'Pressed'])
 
+      // Two words and two presses, one soon after the other: the clock of the first press does not end in the middle of the second.
+      // Safari would forget the second one, because the button under it is drawn anew.
+      for (const [word, tab] of [['First', 'card'], ['Second', 'greeting']]) {
+        await page.play(({ store }) => store.show({ slip: 'look' }))
+        await page.run(`${at(one)}.focus(), ${at(one)}.select(), 1`)
+        await page.type(word)
+        const { x, y } = await page.run(`(({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 }))(${at(`tab-${tab}`)}.getBoundingClientRect())`)
+        const mouse = type => page.tell('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 })
+        await page.run(`addEventListener('pointerdown', () => { ${word} = performance.now() }, { once: true }), 1`)
+        await mouse('mousePressed')
+        if (word === 'Second') {
+          await page.until('performance.now() > First + 1050')
+          assert.deepEqual(await page.run(`[performance.now() < Second + 950, zumala.store.doc.office.${one}]`), [true, 'First'], 'nothing is drawn anew under a press')
+        }
+        await mouse('mouseReleased')
+        await wait(200)
+        assert.deepEqual([...await view(page, 'tab'), await page.run(`zumala.store.doc.office.${one}`)], [tab, word])
+      }
+
       // The same with a choice and with a tick
       await page.play(({ store }) => store.show({ slip: 'look' }))
       for (const [i, [act, isDone]] of [
