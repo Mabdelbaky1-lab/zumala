@@ -64,6 +64,8 @@ const seen = `[...document.querySelectorAll('body *')]
   .filter(e => e.checkVisibility() && !e.children.length && e.textContent.trim())
   .map(e => [e.closest('[lang]').lang, e.textContent.trim()])`
 
+/** Whom these tests open, a part of a name that several people have, and a name that nobody has. */
+const SAMPLE = { en: ['Huda Al-Warraq', 'al-k', 'Suad'], ar: ['هدى الوراق', 'هد', 'سعاد'] }
 const samePicture = (a, b) => Buffer.from(readPng(a).pixels).equals(Buffer.from(readPng(b).pixels))
 const SHOTS = new URL('../../dist-shots/', import.meta.url)
 
@@ -462,7 +464,48 @@ try {
   const upright = await open((await make({ shape: 'upright' })).file)
   await upright.own('Huda Al-Warraq')
   assert.deepEqual(await upright.run(`[${picture}.naturalHeight, ...${shapes}]`), [1920, false, true])
+  assert.ok(await upright.run(reads(SAY.shapeNote.en)))
   await upright.close()
+
+  // ---- The size for a chat is offered only by an office that has chosen it, and then there are three
+
+  const conversation = await make({ shape: 'chat', inMail: [] })
+  for (const lang of ['en', 'ar']) {
+    const page = await open(conversation.file, { lang, h: 980, scale: 1.5 }), [huda] = SAMPLE[lang]
+    const high = async h => { await page.until(`${picture}.naturalHeight === ${h}`); return page.run(shapes) }
+    await page.own(huda)
+    assert.deepEqual(await high(1350), [false, true, false], 'the one that the office has chosen is shown first')
+    assert.deepEqual(
+      await page.run(`[...document.querySelectorAll('.shapes label')].map(label => label.textContent)`),
+      [SAY.square[lang], SAY.chat[lang], SAY.upright[lang]])
+    assert.ok(await page.run(reads(SAY.allShapesNote[lang])) && !await page.run(reads(SAY.shapeNote[lang])))
+    await page.shot(`three-sizes-${lang}`)
+    const file = page.file()
+    await page.click(button(SAY.save[lang]))
+    assert.ok(samePicture((await file).data, Buffer.from(conversation.greeting, 'base64')), 'a colleague gets what the office has seen')
+    const [onward, backward] = lang === 'en' ? ['ArrowRight', 'ArrowLeft'] : ['ArrowLeft', 'ArrowRight']
+    await page.run(`document.querySelector('[name=shape]:checked').focus()`)
+    await page.key(onward)
+    assert.deepEqual(await high(1920), [false, false, true], 'the keys go the way in which the words are read')
+    await page.key(backward)
+    await page.key(backward)
+    assert.deepEqual(await high(1080), [true, false, false])
+    await page.close()
+
+    for (const [w, h] of [[390, 844], [320, 640]]) {
+      const phone = await open(conversation.file, { ...PHONE, w, h, scale: 2, lang, first: SHARING })
+      await phone.own(huda)
+      const areas = await phone.run(`[...document.querySelectorAll('.shapes label')].map(label => {
+        const { width, height } = label.getBoundingClientRect()
+        return [width, height]
+      })`)
+      assert.ok(areas.length === 3 && areas.every(area => area.every(side => side >= 44)), `a finger hits each of them: ${areas}`)
+      await phone.run(`document.querySelector('.shapes').scrollIntoView({ behavior: 'instant', block: 'center' })`)
+      await phone.shot(`three-sizes-phone-${w}-${lang}`)
+      await phone.close()
+    }
+  }
+  console.log('Three sizes when the office has chosen the one for a chat, two otherwise.')
 
   // ---- Two people with the same name and the same job: the address says who is who
 
@@ -560,7 +603,7 @@ try {
 
   const withLogo = await make({ inMail: ['logo'] })
   for (const lang of ['en', 'ar']) {
-    const [huda, part, none] = lang === 'en' ? ['Huda Al-Warraq', 'al-k', 'Suad'] : ['هدى الوراق', 'هد', 'سعاد']
+    const [huda, part, none] = SAMPLE[lang]
     const big = await open(usual.file, { lang, scale: 1.5 }), told = name => big.shot(`${name}-${lang}`)
     await told('find')
     await big.write(search, none)

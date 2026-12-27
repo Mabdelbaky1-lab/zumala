@@ -19,13 +19,14 @@ const STRANGER = {
   number: '=1+1',
 }
 const ALWAYS = [
-  'التهنئة - طولية.png', 'التهنئة - مربعة.png', 'التوقيع.htm', 'التوقيع.txt', 'الشهادة.png', 'بطاقة الموظف - الظهر.png',
+  'التهنئة - طولية.png', 'التهنئة - للمحادثة.png', 'التهنئة - مربعة.png', 'التوقيع.htm', 'التوقيع.txt', 'الشهادة.png', 'بطاقة الموظف - الظهر.png',
   'بطاقة الموظف - الوجه.png', 'جهة الاتصال.vcf',
 ]
 // Width, height and dots per metre: 53.98 x 85.60 mm at 600 dots per inch, and A4 at 300. Without the 3 mm that a print shop cuts away.
 const CARD = [1275, 2022, 23622]
 const SIZES = {
   'التهنئة - مربعة': [1080, 1080],
+  'التهنئة - للمحادثة': [1080, 1350],
   'التهنئة - طولية': [1080, 1920],
   'بطاقة الموظف - الوجه': CARD,
   'بطاقة الموظف - الظهر': CARD,
@@ -78,7 +79,7 @@ const NAMES = {
     handOver: '5 To hand over/Certificates.pdf',
     piece: [
       'Signature.htm', 'Signature.txt', 'Staff card - front.png', 'Staff card - back.png', 'Greeting - square.png',
-      'Greeting - upright.png',
+      'Greeting - chat.png', 'Greeting - upright.png',
     ],
     certificate: 'Certificate.png',
     contact: 'Contact.vcf',
@@ -147,9 +148,9 @@ try {
       'every front under the name of the person, and the back once')
     for (const name of fronts.names) assert.deepEqual(sizeOf(readPng(Buffer.from(await fronts.read(name)))), CARD, name)
 
-    assert.deepEqual(openZip(greetings).names.slice(0, 5), [
-      '0102 Huda Al-Warraq هدى الوراق, رمضان - مربعة.png', '0102 Huda Al-Warraq هدى الوراق, رمضان - طولية.png',
-      '0999 Huda Al-Warraq هدى الوراق, رمضان - مربعة.png', '0999 Huda Al-Warraq هدى الوراق, رمضان - طولية.png',
+    assert.deepEqual(openZip(greetings).names.slice(0, 7), [
+      ...['0102', '0999'].flatMap(number =>
+        ['مربعة', 'للمحادثة', 'طولية'].map(shape => `${number} Huda Al-Warraq هدى الوراق, رمضان - ${shape}.png`)),
       '0109 Shafiq Mondal, رمضان - مربعة.png',
     ])
     const names = openZip(pictures).names // also without an address: then the office learns which files to put there
@@ -216,10 +217,14 @@ try {
   const [[wide, high], ...more] = await pagesIn(zip, '2 للمطبعة/لوحة الفريق.pdf')
   assert.ok(!more.length && Math.abs(wide - 297) < 0.1 && high <= 420.1, `the poster is one sheet of A3: ${wide} x ${high} mm`)
 
-  const some = openZip(bytesOf((await office.run("proof.everything(8, 'en', [2, 5])")).zip))
+  const some = openZip(bytesOf((await office.run("proof.everything(8, 'en', [2, 5], 'chat')")).zip))
   const two = ['0103 Majed Al-Khayyat ماجد الخياط', '0106 Maha Al-Nahhas مها النحاس']
   assert.deepEqual(some.names, everyFile('en', two, 0), 'only the people who are new')
   assert.equal((await pagesIn(some, '2 For the print shop/Staff cards.pdf')).length, 4, 'a front and a back for each of them')
+  for (const name of two) {
+    const sent = readPng(Buffer.from(await some.read(`3 For WhatsApp/${name}, Ramadan.png`)))
+    assert.deepEqual([sent.w, sent.h], [1080, 1350], 'only the size that the office has chosen is sent on, so its name needs no word for it')
+  }
   const within = Math.ceil(100 * Math.max(...begun.map(wrongBy)))
   console.log(`Everything in one ZIP: ${zip.names.length} files in 6 folders, sizes foretold within ${within} %, progress and stop work.`)
 

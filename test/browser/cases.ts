@@ -95,6 +95,10 @@ function pieces(): Case[] {
       add(design, next(), turn % 4 ? OFFICE : noLogo)
     }
   }
+  // The large words of every day in all three kinds of letters, so that each of them also stands on the sheets of letters
+  for (const day of OCCASIONS) for (const letters of [undefined, 'hand', 'kufi']) {
+    for (const design of every('greeting', { day, letters })) if (design.id === 'words' && design.part === 'chat') add(design, ordinary)
+  }
   const list = [...here.people, ...difficult], people = difficult.map(({ id }) => id)
   for (const kind of ['thanks', 'attended', 'finished'] as const) {
     const settings = { kind, facts: FACTS, signer: 'p1', date: '2026-12-23', people, letters: { thanks: undefined, attended: 'hand', finished: 'kufi' }[kind] }

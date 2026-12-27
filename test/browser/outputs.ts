@@ -3,7 +3,7 @@
 import { draw, loadPicture, pngOf } from '../../src/lib/browser.ts'
 import { checkPeople } from '../../src/lib/checks.ts'
 import { contactCard } from '../../src/lib/contact.ts'
-import type { Design, Letters } from '../../src/lib/design.ts'
+import type { Design, Letters, Shape } from '../../src/lib/design.ts'
 import { everyonePage, type EveryoneOptions, type EveryoneParts, type Font } from '../../src/lib/everyone.ts'
 import {
   cardsZip, contactsFile, foldersZip, greetingsZip, pagesOf, printPdf, signaturesOf, webPicturesZip, type Job,
@@ -21,18 +21,10 @@ import { base64 } from './witness.ts'
 const PARTS = (window as unknown as { PARTS: EveryoneParts }).PARTS
 const officeFor = (web: boolean): Office => { const { pictureFolder: _folder, ...without } = OFFICE; return web ? OFFICE : without }
 
-/**
- * Everything that can be made for these people, with both shapes of the greeting. inMail: the pictures in the signature. At the start
- * it has none.
- */
+/** Everything that can be made for these people. inMail: the pictures in the signature. At the start it has none. */
 function designs(people: Person[], more: Partial<Settings> = {}, inMail: ('photo' | 'logo')[] = ['photo', 'logo']): Design[] {
   const changes = onEvery('signature', Object.fromEntries(inMail.map(id => [id, { hidden: false }])))
-  return (['square', 'upright'] as const).flatMap((shape, i) =>
-    designsOf(
-      { ...START, changes, greeting: { ...START.greeting, shape }, ...more },
-      OFFICE,
-      people,
-      DAY).filter(({ kind, part }) => (kind === 'greeting' ? part === shape : !i)))
+  return designsOf({ ...START, changes, ...more }, OFFICE, people, DAY)
 }
 
 /** The fonts as files, for the page that carries its own. */
@@ -61,12 +53,12 @@ type Wanted = Partial<EveryoneOptions> & {
 }
 
 /** The page for everyone, the list that it was made from, and what the office itself would hand to the second person of this list. */
-export async function everyone({ web = false, count, stranger, changes = {}, inMail, letters, ...options }: Wanted = {}) {
+export async function everyone({ web = false, count, stranger, changes = {}, inMail, letters, shape = 'square', ...options }: Wanted = {}) {
   const list = here.people.slice(0, count).map(person => ({ ...person, ...changes[person.id] }))
   if (stranger) list.push({ ...stranger, id: 'stranger' })
-  const huda = list[1]!, all = jobFor(list, designs(list, { greeting: { ...START.greeting, letters } }, inMail), officeFor(web))
-  const blob = await everyonePage(all, PARTS, { colour: START.colour, ask: 'reem@example.com', fonts: await fontFiles(), ...options })
-  const greeting = pagesOf(huda, all).find(({ design }) => design.part === 'square')!
+  const huda = list[1]!, all = jobFor(list, designs(list, { greeting: { ...START.greeting, letters, shape } }, inMail), officeFor(web))
+  const blob = await everyonePage(all, PARTS, { colour: START.colour, ask: 'reem@example.com', fonts: await fontFiles(), shape, ...options })
+  const greeting = pagesOf(huda, all).find(({ design }) => design.part === shape)!
   const { mobile: _mobile, ...without } = huda, signatures = await signaturesOf(all, web ? 'web' : 'none')
   return {
     file: await base64(blob),
@@ -78,10 +70,15 @@ export async function everyone({ web = false, count, stranger, changes = {}, inM
   }
 }
 
-/** Two ordinary people, one without an Arabic name, the one with long details, and one whose details try to be code. */
+/**
+ * Two ordinary people, one without an Arabic name, the one with long details, and one whose details try to be code. Their office has
+ * chosen the size for a chat, so there are all three.
+ */
 export async function folders(web: boolean, stranger: Partial<Person>): Promise<string[]> {
   const list = [person('p2'), { ...person('p2'), id: 'again', number: '0999' }, person('p9'), LONG, { ...stranger, id: 'stranger' }]
-  const all = jobFor(list, designs(list, { certificate: { ...START.certificate, people: list.map(({ id }) => id) } }), officeFor(web))
+  const all = jobFor(list, designs(list, {
+    greeting: { ...START.greeting, shape: 'chat' }, certificate: { ...START.certificate, people: list.map(({ id }) => id) },
+  }), officeFor(web))
   return Promise.all([
     await foldersZip(all),
     await cardsZip(all),
@@ -93,11 +90,13 @@ export async function folders(web: boolean, stranger: Partial<Person>): Promise<
 
 /**
  * The one ZIP with every entry, for the first people of the list. Two of them get a certificate. some: only these get a card, a
- * greeting and a folder, by their place in the list.
+ * greeting and a folder, by their place in the list. shape: of the greeting.
  */
-export async function everything(count: number, language: Lang, some: number[] = []) {
+export async function everything(count: number, language: Lang, some: number[] = [], shape: Shape = 'square') {
   const list = here.people.slice(0, count)
-  const settings: Settings = { ...START, certificate: { ...START.certificate, people: list.slice(0, 2).map(({ id }) => id) } }
+  const settings: Settings = {
+    ...START, greeting: { ...START.greeting, shape }, certificate: { ...START.certificate, people: list.slice(0, 2).map(({ id }) => id) },
+  }
   const steps: object[] = []
   const begun: Entry[] = []
   const all: Job = { ...jobFor(list, designsOf(settings, OFFICE, list, DAY)), language, progress: step => { steps.push(step) } }
@@ -106,7 +105,7 @@ export async function everything(count: number, language: Lang, some: number[] =
     page: { parts: PARTS, colour: START.colour },
     cards: only,
     poster: true,
-    greetings: { shape: START.greeting.shape, ...only },
+    greetings: { shape, ...only },
     folders: only,
     certificates: true,
     project: () => saveProject({ people: list, office: OFFICE, settings: START }, here.pictures), contacts: true, list: true,

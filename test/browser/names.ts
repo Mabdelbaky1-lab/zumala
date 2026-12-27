@@ -6,7 +6,7 @@ import { detailsFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { mainSheet, openText } from '../../src/lib/list.ts'
 import { OCCASIONS } from '../../src/lib/occasions.ts'
-import { isGround, meet, SAFE, type Box, type Line, type Page, type TextItem } from '../../src/lib/page.ts'
+import { isGround, meet, SAFE, shapeOf, type Box, type Line, type Page, type TextItem } from '../../src/lib/page.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import type { Person } from '../../src/lib/person.ts'
 import { withoutMarks } from '../../src/lib/text.ts'
@@ -105,8 +105,8 @@ type Letters = Line & Pick<TextItem, 'font' | 'weight' | 'size'> & { ink: Box }
 
 function remarksOn(page: Page): string[] {
   const found = new Set<string>(), edge = SAFE[page.kind]
-  // A phone covers the ends of an upright picture
-  const phone = page.kind === 'greeting' && page.h > page.w
+  // A phone covers the ends of an upright picture. One for a chat is seen as it is.
+  const phone = page.kind === 'greeting' && shapeOf(page) === 'upright'
   const [top, bottom] = phone ? [250, 270] : [edge, edge]
   const free = { x: edge, y: top, w: page.w - 2 * edge, h: page.h - top - bottom }
   const words = page.items

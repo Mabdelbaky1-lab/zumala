@@ -515,7 +515,7 @@ function myGreeting(mine: Mine): HTMLElement {
     h('h2', {}, title),
     h('div', { class: 'picture' }, picture),
     shapes.length > 1 && h('div', { class: 'shapes', role: 'radiogroup', 'aria-label': say('shape') }, ...shapes),
-    shapes.length > 1 && h('p', { class: 'hint' }, say('shapeNote')),
+    shapes.length > 1 && h('p', { class: 'hint' }, say(shapes.length > 2 ? 'allShapesNote' : 'shapeNote')),
     h('div', { class: 'acts' }, ...(isTouched.matches ? acts.toReversed() : acts)),
     told)
 }
