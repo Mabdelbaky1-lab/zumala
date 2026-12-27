@@ -8,6 +8,7 @@ import { mainSheet, openList } from '../../src/lib/list.ts'
 import { packageZip, piecesIn, sizesOf, type Contents } from '../../src/lib/package.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import { FIELDS, type Person } from '../../src/lib/person.ts'
+import { posterSize } from '../../src/lib/poster.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import type { Lang } from '../../src/lib/text.ts'
@@ -73,11 +74,16 @@ test('how large they will be is known before', async () => {
   assert.deepEqual(Object.values(sizes), await Promise.all(zip.names.map(async name => (await zip.read(name))!.length)))
 })
 
-test('the size of the poster is known without a poster, and grows with the team', async () => {
-  const crowd = (n: number) => Array.from({ length: n }, (_, i): Person => ({ id: `p${i + 1}`, nameEn: `Huda ${i}` }))
-  for (const [n, kb] of [[3, 179], [30, 858], [47, 1322], [48, 1793], [75, 2959], [76, 3272], [115, 4557], [200, 9536], [500, 23846]] as const) {
-    const { poster } = await sizesOf({ ...job('en', crowd(n)), kit: undefined as never }, { poster: true })
-    assert.ok(Math.abs(poster! / 1000 / kb - 1) < 0.05, `${n}: ${poster}`)
+test('the size of the poster is known without a poster, and grows with the team', () => {
+  const crowd = (n: number) => Array.from({ length: n }, (_, i) => ({ nameEn: `Huda ${i}` }))
+  for (const [n, chrome, safari] of [
+    [3, 179, 110], [30, 858, 614], [47, 1322, 962], [48, 1793, 1342], [75, 2959, 2126], [76, 3272, 2389], [115, 4557, 3412],
+    [200, 9536, 6763], [500, 23846, 16892],
+  ] as const) {
+    for (const [kb, packed] of [[chrome, false], [safari, true]] as const) {
+      const size = posterSize(crowd(n), packed)
+      assert.ok(Math.abs(size / 1000 / kb - 1) < 0.05, `${n}, ${packed}: ${size}`)
+    }
   }
 })
 

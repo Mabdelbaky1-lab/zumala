@@ -237,6 +237,10 @@ export async function pagePdf(pages: Page | Page[], pictures: Pictures, title: s
   return pdf.finish()
 }
 
+/** Safari saves every picture with transparency, which a PDF cannot take over. So we pack its points, and the file has another size. */
+export const packsItself = async (): Promise<boolean> =>
+  !pixelsOf(await pngOf({ kind: 'poster', unit: 'mm', w: 1, h: 1, bleed: 0, items: [] }, new Map()))
+
 async function printPicture(page: Page, pictures: Pictures, dpi: number, bleed: number): Promise<Uint8Array | RawPicture> {
   const png = await pngOf(page, pictures, { dpi, bleed })
   if (pixelsOf(png)) return png

@@ -25,11 +25,12 @@ export function teamSheets(people: Named[]): { paper: 'A3' | 'A2' | 'A1'; looks:
   return { paper, looks: Array.from({ length: sheets }, (_, i) => teamCloth(people.slice(from(i), from(i + 1)), w, h)) }
 }
 
-// KB of one sheet of each paper, and how many more every row brings. Measured with 3 to 500 people.
+// KB of one sheet of each paper, and how many more every row brings. Measured with 3 to 500 people, in Chrome and in the engine of Safari.
 const WEIGHS = { A3: [100, 26], A2: [-280, 43.2], A1: [-1080, 57.3] } as const
-/** About how many bytes the poster will have. To make one only for this would hold up the page for a second. */
-export function posterSize(people: Named[]): number {
-  const { paper, looks: { length } } = teamSheets(people), [sheet, row] = WEIGHS[paper]
+const PACKED_BY_US = { A3: [52, 19.4], A2: [-55, 29], A1: [-640, 39.8] } as const
+/** About how many bytes the poster will have. To make one only for this would hold up the page for a second. packed: see packsItself(). */
+export function posterSize(people: Named[], packed: boolean): number {
+  const { paper, looks: { length } } = teamSheets(people), [sheet, row] = (packed ? PACKED_BY_US : WEIGHS)[paper]
   return Math.round((sheet * length + row * people.length) * 1000)
 }
 

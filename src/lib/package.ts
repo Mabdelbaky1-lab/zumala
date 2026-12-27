@@ -3,7 +3,7 @@
 import type { Shape } from './design.ts'
 import { everyonePage, type EveryoneOptions, type EveryoneParts } from './everyone.ts'
 import { fileName } from './files.ts'
-import { contactsFile, folderFiles, greetingFiles, isShared, posterPdf, printPdf, type Job, type Step } from './handover.ts'
+import { contactsFile, folderFiles, greetingFiles, isShared, packsItself, posterPdf, printPdf, type Job, type Step } from './handover.ts'
 import { today, type Day } from './occasions.ts'
 import { rowsOf } from './people.ts'
 import { FIELDS, type Field, type Office, type Person } from './person.ts'
@@ -168,7 +168,7 @@ export async function sizesOf(job: Job, contents: Contents): Promise<Partial<Rec
       return size
     }
     if (entry === 'poster') {
-      out.poster = posterSize(job.people)
+      out.poster = posterSize(job.people, await packsItself())
       continue
     }
     if (!FOR_EACH.includes(entry)) {
