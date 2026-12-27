@@ -83,7 +83,8 @@ const ofOffice = (id: string, draw: 'band' | 'lines', at: At, more = {}): Layer[
 ]
 const weaveBack: Look = { id: 'weave', kind: 'card', part: 'back', w: SHORT, h: LONG, layers: [
   shape('ground', '', full(SHORT, LONG), 'cream'),
-  ...[-3, 8.4, 19.8].flatMap(y => ofOffice('cloth', 'band', [-3, y, SHORT + 6, 11.4], { cap: true })),
+  // A little of each one lies under the next, so the light ground never shines through where they meet
+  ...[-3, 8.3, 19.6].flatMap(y => ofOffice('cloth', 'band', [-3, y, SHORT + 6, 11.6], { cap: true })),
   ...found('both', [4.5, 36, 44.98, 0], 'ar', 'ink', 'soft'),
   shape('rule', 'both officeAr', [4.5, 58.2, 44.98, 0.2], 'line'),
   ...found('both', [4.5, 61.6, 44.98, 0], 'en', 'ink', 'soft', 0.94),
