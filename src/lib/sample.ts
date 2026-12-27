@@ -14,14 +14,14 @@ const SAMPLE_LOGO = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height=
   + '<path d="M8 4H56L62 24C62 28 59 30.5 56 30.5S50 28 50 24C50 28 47 30.5 44 30.5S38 28 38 24C38 28 35 30.5 32 30.5'
   + 'S26 28 26 24C26 28 23 30.5 20 30.5S14 28 14 24C14 28 11 30.5 8 30.5S2 28 2 24Z" fill="#1c50a8"/></svg>'
 
-/** Ziad has a mistake that every list has: a digit is missing in his mobile number. */
+/** Ziad has a mistake that every list has: a digit is missing in his mobile number. As the general manager he signs the certificates. */
 export const SAMPLE_PEOPLE: Person[] = [
   {
     id: 'p1', nameAr: 'هدى الوراق', nameEn: 'Huda Al-Warraq', titleAr: 'مديرة العمليات', titleEn: 'Operations Manager', number: '0101',
     mobile: '+966 00 123 4518', email: 'huda@example.com', photo: 'huda.jpg', sample: true,
   },
   {
-    id: 'p2', nameAr: 'زياد الفران', nameEn: 'Ziad Al-Farran', titleAr: 'مدير المبيعات', titleEn: 'Sales Manager', number: '0102',
+    id: 'p2', nameAr: 'زياد الفران', nameEn: 'Ziad Al-Farran', titleAr: 'المدير العام', titleEn: 'General Manager', number: '0102',
     mobile: '+966 00 123 452', email: 'ziad@example.com', photo: 'ziad.jpg', sample: true,
   },
 ]
