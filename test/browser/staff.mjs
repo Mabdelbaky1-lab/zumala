@@ -467,6 +467,15 @@ try {
   assert.ok(await upright.run(reads(SAY.shapeNote.en)))
   await upright.close()
 
+  // ---- Nobody answers questions: then the page asks none
+
+  for (const ask of ['', 'reem@example.com']) {
+    const page = await open((await make({ ask })).file)
+    await page.own('Huda Al-Warraq')
+    assert.equal(await page.run(reads(SAY.wrong.en)), !!ask)
+    await page.close()
+  }
+
   // ---- The size for a chat is offered only by an office that has chosen it, and then there are three
 
   const conversation = await make({ shape: 'chat', inMail: [] })

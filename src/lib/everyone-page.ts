@@ -259,7 +259,11 @@ function own(mine: Mine, isNew: boolean): Inside[] {
     h('div', { class: 'two' }, steps, greeting ?? h('p', { class: 'hint' }, say('noGreeting'))),
   ]
 }
-const wrongLine = (): Inside => h('p', { class: 'hint' }, say('wrong'), ' ', askLink())
+/** Left out when nobody answers questions. */
+const wrongLine = (): Inside => {
+  const link = askLink()
+  return link && h('p', { class: 'hint' }, say('wrong'), ' ', link)
+}
 
 /** The own row, torn off the list and marked. */
 function strip(person: Person, isNew: boolean): HTMLElement {
