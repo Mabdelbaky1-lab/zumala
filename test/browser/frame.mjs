@@ -438,6 +438,8 @@ await onStage(async ({ open }) => {
     await page.key(' ')
     assert.equal(await text(page, '.f-head h2'), t.slips.certificate.brief(2))
     assert.match(await page.run(`${at('row-p3')}.ariaLabel`), new RegExp(`${t.slips.certificate.yes}$`))
+    const apart = await page.run(`(([all, nobody]) => nobody.left - all.right)([${at('tick-all')}, ${at('tick-none')}].map(one => one.getBoundingClientRect()))`)
+    assert.ok(apart >= 12, `“Everyone” and “Nobody” are two links, and not one: ${apart} px`)
     await page.click(at('tick-all'))
     assert.equal(await text(page, '.f-head h2'), t.slips.certificate.brief(30))
     await page.click(at('tick-none'))
