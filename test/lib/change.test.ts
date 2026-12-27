@@ -183,7 +183,7 @@ test('"Circle" is a circle, on every look: inside the old frame, and clear of th
       layout(
         dressed(look, { version, changes }),
         who({ photo: 'p' }),
-        paper).items.find((item): item is ImageItem => item.id === 'photo')) as [ImageItem?, ImageItem?]
+        paper).items.find((item): item is ImageItem => item.id === 'photo' && item.kind === 'image')) as [ImageItem?, ImageItem?]
     const title = `${titleOf(look)} ${version}`
     if (!was || !now) { assert.equal(was, now, title); continue }
     const { x, y, w, h } = now.box
@@ -199,7 +199,7 @@ test('"Rounded" shows four round corners on every look: the photo leaves the edg
   for (const look of PAGES) for (const version of VERSIONS) {
     const [was, now] = [{ hidden: false }, { hidden: false, corners: 0.25 }].map(photo => {
       const { items } = layout(dressed(look, { version, changes: { photo } }), who({ photo: 'p' }), paper)
-      return items.find((item): item is ImageItem => item.id === 'photo')
+      return items.find((item): item is ImageItem => item.id === 'photo' && item.kind === 'image')
     }) as [ImageItem?, ImageItem?]
     const title = `${titleOf(look)} ${version}`
     if (!was || !now) { assert.equal(was, now, title); continue }

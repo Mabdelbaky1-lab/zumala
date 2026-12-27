@@ -65,7 +65,10 @@ export type AddressOf = (picture: ImageItem) => string | undefined // where a ma
 
 export function print(cell: Cell, addressOf: AddressOf): Html {
   if (cell.rows) return table(cell.box.w, cell.rows.map(row => html`<tr>${printCell(row, addressOf)}</tr>`), cell.fill)
-  const cells = cell.columns ? withoutFeet(cell.columns).map(column => printCell(column, addressOf)) : printCell(cell, addressOf)
+  const isStrip = cell.columns?.every(({ rows, columns, item }) => !rows && !columns && (!item || item.kind === 'shape'))
+  const cells = cell.columns
+    ? withoutFeet(cell.columns).map(column => (isStrip && !column.item ? gapIn(column) : printCell(column, addressOf)))
+    : printCell(cell, addressOf)
   return table(cell.box.w, html`<tr>${cells}</tr>`, cell.columns && cell.fill)
 }
 
@@ -91,6 +94,9 @@ const table = (w: number, inner: Html | Html[], fill?: string): Html =>
 
 /** Outlook wants sizes as attributes, web mail wants them as a style. So both. */
 const sized = ({ w, h }: Box): Html => html`width="${w}" height="${h}" style="width:${w}px;height:${h}px;padding:0;`
+
+/** A gap between coloured cells leaves the height to them. An awning has eleven, and stays below 8,000 characters with them. */
+const gapIn = ({ box: { w } }: Cell): Html => html`<td width="${w}" style="width:${w}px;padding:0;font-size:1px;line-height:1px">&nbsp;</td>`
 
 function printCell(cell: Cell, addressOf: AddressOf): Html {
   const { box, item } = cell

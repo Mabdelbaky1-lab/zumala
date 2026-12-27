@@ -1,4 +1,5 @@
-// Two certificates, A4 landscape, in mm. No seal, no frame, no ribbon: the person's own band is what makes each one a single piece.
+// The certificates Weave and Axis, A4 landscape, in mm. No seal, no frame, no ribbon: the person's own band is what makes each one
+// a single piece. Those of the other styles are in styles.ts.
 import type { Layer, Look } from './design.ts'
 import { band, bySide, logo, mirrored, shape, text, type At } from './parts.ts'
 
@@ -48,39 +49,44 @@ const weave: Look = { id: 'weave', kind: 'certificate', w: W, h: H, layers: [
   ...signed('en', 174, [W - 237, 70], 'En'),
 ] }
 
+/** All words on the middle line. From y the first one stands 13.5 mm lower, and the last one ends after 175 mm. */
+export const centred = (y: number): Layer[] => [
+  logo('both logo', [W / 2 - 27, y + 13.5, 54, 17], 'center'),
+  logo('!both logo', [W / 2 - 30, y + 15, 60, 20], 'center'),
+  text('officeAr', 'ar !logo', [40, y + 17, W - 80, 12], ['$officeAr'], 'name', 7, 'ink', mid),
+  text('officeEn', 'en !logo', [40, y + 17, W - 80, 12], ['$officeEn'], 'name', 6.6, 'ink', mid),
+  text('officeAr', 'both !logo', [40, y + 13.5, W - 80, 11], ['$officeAr'], 'name', 6.6, 'ink', mid),
+  text('officeEn', 'both !logo', [40, y + 24.5, W - 80, 7], ['$officeEn'], 'name', 4.6, 'ink', mid),
+  text('headingAr', 'both', [30, y + 40, W - 60, 17], ['$headingAr'], 'poster', 14, 'brandText', mid),
+  text('headingEn', 'both', [30, y + 57, W - 60, 9], ['$headingEn'], 'name', 6.4, 'brandText', mid),
+  text('beforeAr', 'both', [30, y + 69.5, W - 60, 7], ['$beforeAr'], 'text', 4.3, 'soft', mid),
+  text('beforeEn', 'both', [30, y + 76.3, W - 60, 6], ['$beforeEn'], 'text', 3.8, 'soft', mid),
+  text('nameAr', 'both', [30, y + 86, W - 60, 20], ['$nameAr'], 'big', 14, 'ink', { ...mid, ...name }),
+  text('nameEn', 'both', [30, y + 106.8, W - 60, 11], ['$nameEn'], 'big', 8.6, 'ink', { ...mid, ...name }),
+  text('afterAr', 'both', [48, y + 120.6, W - 96, 15], ['$afterAr'], 'text', 4.3, 'soft', mid),
+  text('afterEn', 'both', [48, y + 136.4, W - 96, 13], ['$afterEn'], 'text', 3.8, 'soft', mid),
+  ...(['Ar', 'En'] as const).flatMap((L): Layer[] => {
+    const when = L.toLowerCase()
+    return [
+      text('heading' + L, when, [30, y + 44, W - 60, 25], [`$heading${L}`], 'poster', L === 'Ar' ? 20 : 19, 'brandText', mid),
+      text('before' + L, when, [30, y + 74, W - 60, 9], [`$before${L}`], 'text', 5, 'soft', mid),
+      text('name' + L, when, [30, y + 86, W - 60, 24], [`$name${L}`], 'big', 18, 'ink', { ...mid, ...name }),
+      text('after' + L, when, [52, y + 114, W - 104, 24], [`$after${L}`], 'text', 4.8, 'soft', mid),
+      shape('rule', `${when} signer${L}`, [W / 2 - 32, y + 158, 64, 0.3], 'ink'),
+      ...signed(when, y + 158, [W / 2 - 40, 80], L, { align: 'center' }),
+    ]
+  }),
+  shape('rule', 'both signerAr', [W / 2 + 12, y + 160, 64, 0.3], 'ink'),
+  ...signed('both', y + 160, [W / 2 + 12, 64], 'Ar', { align: 'center' }),
+  shape('rule', 'both signerEn', [W / 2 - 76, y + 160, 64, 0.3], 'ink'),
+  ...signed('both', y + 160, [W / 2 - 76, 64], 'En', { align: 'center' }),
+]
+
 /** 2, Axis: everything on the middle line, the band runs once through the whole sheet below. White, with calm lines. */
 const axis: Look = { id: 'axis', kind: 'certificate', w: W, h: H, layers: [
   shape('ground', '', full, 'paper'), ...band('', full, { colors: ['tint'] }, 'lines'),
   shape('edge', '', [-3, 201, W + 6, 12], 'edge'), ...band('', [-3, 184, W + 6, 26], { cap: true }),
-  logo('both logo', [W / 2 - 27, 13.5, 54, 17], 'center'),
-  logo('!both logo', [W / 2 - 30, 15, 60, 20], 'center'),
-  text('officeAr', 'ar !logo', [40, 17, W - 80, 12], ['$officeAr'], 'name', 7, 'ink', mid),
-  text('officeEn', 'en !logo', [40, 17, W - 80, 12], ['$officeEn'], 'name', 6.6, 'ink', mid),
-  text('officeAr', 'both !logo', [40, 13.5, W - 80, 11], ['$officeAr'], 'name', 6.6, 'ink', mid),
-  text('officeEn', 'both !logo', [40, 24.5, W - 80, 7], ['$officeEn'], 'name', 4.6, 'ink', mid),
-  text('headingAr', 'both', [30, 40, W - 60, 17], ['$headingAr'], 'poster', 14, 'brandText', mid),
-  text('headingEn', 'both', [30, 57, W - 60, 9], ['$headingEn'], 'name', 6.4, 'brandText', mid),
-  text('beforeAr', 'both', [30, 69.5, W - 60, 7], ['$beforeAr'], 'text', 4.3, 'soft', mid),
-  text('beforeEn', 'both', [30, 76.3, W - 60, 6], ['$beforeEn'], 'text', 3.8, 'soft', mid),
-  text('nameAr', 'both', [30, 86, W - 60, 20], ['$nameAr'], 'big', 14, 'ink', { ...mid, ...name }),
-  text('nameEn', 'both', [30, 106.8, W - 60, 11], ['$nameEn'], 'big', 8.6, 'ink', { ...mid, ...name }),
-  text('afterAr', 'both', [48, 120.6, W - 96, 15], ['$afterAr'], 'text', 4.3, 'soft', mid),
-  text('afterEn', 'both', [48, 136.4, W - 96, 13], ['$afterEn'], 'text', 3.8, 'soft', mid),
-  ...(['Ar', 'En'] as const).flatMap((L): Layer[] => {
-    const when = L.toLowerCase()
-    return [
-      text('heading' + L, when, [30, 44, W - 60, 25], [`$heading${L}`], 'poster', L === 'Ar' ? 20 : 19, 'brandText', mid),
-      text('before' + L, when, [30, 74, W - 60, 9], [`$before${L}`], 'text', 5, 'soft', mid),
-      text('name' + L, when, [30, 86, W - 60, 24], [`$name${L}`], 'big', 18, 'ink', { ...mid, ...name }),
-      text('after' + L, when, [52, 114, W - 104, 24], [`$after${L}`], 'text', 4.8, 'soft', mid),
-      shape('rule', `${when} signer${L}`, [W / 2 - 32, 158, 64, 0.3], 'ink'),
-      ...signed(when, 158, [W / 2 - 40, 80], L, { align: 'center' }),
-    ]
-  }),
-  shape('rule', 'both signerAr', [W / 2 + 12, 160, 64, 0.3], 'ink'),
-  ...signed('both', 160, [W / 2 + 12, 64], 'Ar', { align: 'center' }),
-  shape('rule', 'both signerEn', [W / 2 - 76, 160, 64, 0.3], 'ink'),
-  ...signed('both', 160, [W / 2 - 76, 64], 'En', { align: 'center' }),
+  ...centred(0),
 ] }
 
 export const CERTIFICATES = { weave, axis }

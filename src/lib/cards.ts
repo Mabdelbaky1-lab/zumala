@@ -1,21 +1,24 @@
-// Three staff cards, front and back, in mm. The page is the cut card (85.60 x 53.98, corners 3.18); everything at the edge runs
-// 3 mm further.
+// The staff cards Weave, Axis and Letter, front and back, in mm. The page is the cut card (85.60 x 53.98, corners 3.18); everything at the
+// edge runs 3 mm further.
 // The back never names a person, so one back serves everyone and a print shop prints it once.
 import type { Colour } from './colour.ts'
 import type { Layer, Look } from './design.ts'
 import { art, band, bySide, logo, mirrored, photo, shape, text, turn, type At } from './parts.ts'
 import type { Version } from './person.ts'
 import type { Lang } from './text.ts'
+import type { Face } from './type.ts'
 
 const SHORT = 53.98, LONG = 85.6, end = { align: 'end' } as const
 /** A name: rather a little smaller than broken, and one that takes two lines keeps clear of what stands above and below. */
 const mid = { stand: 'middle', oneLine: true } as const, low = { stand: 'bottom', oneLine: true } as const
-const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
+export const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
 /** The name of the office, small and in one place: the Arabic one, or the English one on an English card and where there is no other. */
-const office = (w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end'): Layer[] => [
-  text('officeAr', `!en ${when} officeAr`, at, ['$officeAr'], 'strong', ar, ink, { align: side }),
-  text('officeEn', `both ${when} !officeAr`, at, ['$officeEn'], 'strong', en, ink, { align: side === 'end' ? 'start' : 'end' }),
-  text('officeEn', `en ${when}`, turn(w, at), ['$officeEn'], 'strong', en, ink, { align: side }),
+export const office = (
+  w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end', face: Face = 'strong', more = {},
+): Layer[] => [
+  text('officeAr', `!en ${when} officeAr`, at, ['$officeAr'], face, ar, ink, { align: side, ...more }),
+  text('officeEn', `both ${when} !officeAr`, at, ['$officeEn'], face, en, ink, { align: side === 'end' ? 'start' : 'end', ...more }),
+  text('officeEn', `en ${when}`, turn(w, at), ['$officeEn'], face, en, ink, { align: side, ...more }),
 ]
 
 // ---- 1, Weave: the name's band runs along the edge where the language begins. Upright, light.
@@ -60,7 +63,7 @@ const weaveFront: Look = { id: 'weave', kind: 'card', part: 'front', w: SHORT, h
  * "Found this card?" on any ground: the question, the request, the office, its address and telephone. Nobody can return a card
  * to an office without a name.
  */
-const found = (version: Version, at: At, lang: Lang, ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', k = 1, more = {}): Layer[] => {
+export const found = (version: Version, at: At, lang: Lang, ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', k = 1, more = {}): Layer[] => {
   const L = lang === 'ar' ? 'Ar' : 'En', [x, y, w] = at, when = `${version} office${L}`
   return [
     text('found' + L, when, [x, y, w, 4.4 * k], [`$found${L}`], 'name', 3.4 * k, ink, more),
@@ -74,9 +77,9 @@ const found = (version: Version, at: At, lang: Lang, ink: 'ink' | 'onBrand', sof
 }
 
 /** Drawn from the name of the office, and from the word for colleagues before it has one. */
-const colleagues = (id: string, draw: 'band' | 'lines', when: string, at: At, more = {}): Layer =>
+export const colleagues = (id: string, draw: 'band' | 'lines', when: string, at: At, more = {}): Layer =>
   art(id, draw, `${when} !officeAr !officeEn`, at, 'زملاء', more)
-const ofOffice = (id: string, draw: 'band' | 'lines', at: At, more = {}): Layer[] => [
+export const ofOffice = (id: string, draw: 'band' | 'lines', at: At, more = {}): Layer[] => [
   art(id, draw, 'officeAr', at, '$officeAr', more),
   art(id, draw, '!officeAr officeEn', at, '$officeEn', more),
   colleagues(id, draw, '', at, more),
