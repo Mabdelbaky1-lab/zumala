@@ -48,13 +48,13 @@ try {
   }
   console.log(`${read} codes on ${backs.length} backs, read from the picture at 300 dpi: square by square${canRead ? ' and by the browser' : '. This computer brings no reader for the browser'}.`)
 
-  // The test of the test
+  // The test of the test. A phone repairs a code that has lost one row, and so does the browser, so for that one a whole corner is gone.
   for (const [i, back] of backs.entries()) {
     for (const { squares } of await page.run(`proof.readBacks(${i}, 'row')`)) assert.equal(squares, undefined, `${back}: a row was painted over`)
     if (!canRead) continue
     for (const { browser } of await page.run(`proof.readBacks(${i}, 'corner')`)) assert.equal(browser, undefined, `${back}: a corner was painted over`)
   }
-  console.log('The same codes with a row painted over were not read.')
+  console.log(`The same codes were not read square by square with one row painted over${canRead ? ', and not by the browser with a corner painted over' : ''}.`)
 
   const own = await page.run("proof.printFile('contact')"), shared = await page.run('proof.printFile()')
   const pages = picturesIn(Buffer.from(own.file, 'base64')), once = picturesIn(Buffer.from(shared.file, 'base64'))
