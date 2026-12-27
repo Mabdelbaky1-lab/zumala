@@ -112,8 +112,8 @@ function remarksOn(page: Page): string[] {
   const words = page.items
     .filter(item => item.kind === 'text')
     .map(item => ({ item, lines: item.lines.filter(({ text }) => text.trim()).map(line => lettersOf(item, line)) }))
-  // Words may stand on the sign of a day
-  const things = page.items.filter(item => item.kind !== 'text' && item.id !== 'sign' && !isGround(page, item.box))
+  // Words may stand on quiet lines and on the sign of a day
+  const things = page.items.filter(item => item.kind !== 'text' && item.id !== 'sign' && item.id !== 'lines' && !isGround(page, item.box))
   words.forEach(({ item, lines }, n) => {
     const { id, box, size } = item, hair = 0.03 * size
     if (lines.some(({ ink }) => !within(ink, free, hair))) found.add(`${id} is too near the edge`)
@@ -125,8 +125,10 @@ function remarksOn(page: Page): string[] {
     for (const other of words.slice(n + 1)) {
       if (lines.some(a => other.lines.some(b => touch(a, b)))) found.add(`${id} touches ${other.item.id}`)
     }
-    for (const thing of things) {
-      if (lines.some(({ ink }) => meet(smaller(ink, hair), thing.box) && !(thing.kind === 'shape' && within(ink, thing.box, hair)))) {
+    for (const [i, thing] of things.entries()) {
+      // A shape that holds all the letters hides what lies below it
+      const holds = (ink: Box) => things.slice(i).some(({ kind, box }) => kind === 'shape' && within(ink, box, hair))
+      if (lines.some(({ ink }) => meet(smaller(ink, hair), thing.box) && !holds(ink))) {
         found.add(`${id} runs into ${thing.id}`)
       }
     }

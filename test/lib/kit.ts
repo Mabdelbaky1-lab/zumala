@@ -2,9 +2,9 @@
 // Nothing here needs a browser or a font. The same looks go through real browsers in test/browser.
 import { SET_AT, type Pen } from '../../src/lib/canvas.ts'
 import type { Changes } from '../../src/lib/change.ts'
-import { dress, type Choices, type Design, type Layer, type Look } from '../../src/lib/design.ts'
+import { dress, formatOf, type Choices, type Design, type Layer, type Look } from '../../src/lib/design.ts'
 import { layout, type Kit } from '../../src/lib/layout.ts'
-import { LOOKS } from '../../src/lib/looks.ts'
+import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
 import type { Box, Page, TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Office, type Person, type Version } from '../../src/lib/person.ts'
@@ -39,11 +39,15 @@ export const card = (layers: Layer[], stacks?: Look['stacks']): Design => dress(
 
 // ---- every look
 
-/** Three signatures, three cards with front and back, four greetings in two shapes, two certificates. */
-export const PAGES: Look[] = Object.values(LOOKS).flat().flatMap(({ pages }) => pages)
+/** Seven signatures, seven cards with front and back, four greetings in all their shapes, six certificates. A card also in its other format. */
+export const PAGES: Look[] = Object.values(LOOKS).flat().flatMap(({ pages, wide = [], upright = [] }) => [...pages, ...wide, ...upright])
 export const pageOf = (kind: keyof typeof LOOKS, id: string, part?: Look['part']): Look =>
   PAGES.find(page => page.kind === kind && page.id === id && (!part || page.part === part))!
-export const titleOf = ({ kind, id, part }: Look): string => [kind, id, part].filter(Boolean).join(' ')
+/** The format of a card is named only when it is not the look's own. */
+export const titleOf = ({ kind, id, part, ...size }: Look): string => {
+  const isOther = kind === 'card' && formatOf(size) !== formatOf(lookOf('card', id).pages[0]!)
+  return [kind, id, isOther && formatOf(size), part].filter(Boolean).join(' ')
+}
 export const VERSIONS: Version[] = ['both', 'ar', 'en']
 export const daysOf = ({ kind }: Look): (Occasion | undefined)[] => (kind === 'greeting' ? OCCASIONS : [undefined])
 

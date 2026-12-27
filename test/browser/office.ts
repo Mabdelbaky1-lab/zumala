@@ -3,9 +3,9 @@ import { prepare } from '../lib/examples/flow.ts'
 import { browserKit, loadFonts, type Pictures } from '../../src/lib/browser.ts'
 import { fontAt } from '../../src/lib/canvas.ts'
 import type { Changes } from '../../src/lib/change.ts'
-import type { Design } from '../../src/lib/design.ts'
+import { formatOf, type Design } from '../../src/lib/design.ts'
 import type { Job } from '../../src/lib/handover.ts'
-import { LOOKS } from '../../src/lib/looks.ts'
+import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import { rowsOf } from '../../src/lib/people.ts'
 import { FIELDS, type Field, type Office, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from '../files/thirty.ts'
@@ -60,23 +60,29 @@ export const jobFor = (people: Person[], designs: Design[], office = OFFICE): Jo
   people, office, designs, pictures: here.pictures, kit: here.kit, language: 'ar',
 })
 
-/** The same change by hand on every look of one kind. */
-export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] =>
-  Object.fromEntries(LOOKS[kind].map(({ id }) => [`${kind}.${id}${kind === 'card' ? '.front' : ''}`, changes]))
+/** The same change by hand on every look of one kind, and on both formats of a card. */
+export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] => Object.fromEntries(LOOKS[kind]
+  .flatMap(({ id }) => (kind === 'card' ? ['front', 'wide.front', 'upright.front'].map(page => `card.${id}.${page}`) : [`${kind}.${id}`]))
+  .map(key => [key, changes]))
 
+/** Every look, and a card also in the other format, if it has one. */
+const looksOf = (kind: Offering): object[] => LOOKS[kind].flatMap(({ id, wide, upright }): object[] =>
+  [{ look: id }, ...(wide ? [{ look: id, format: 'wide' }] : []), ...(upright ? [{ look: id, format: 'upright' }] : [])])
 /**
  * All looks of one kind, each with both languages, in Arabic and in English. more: other settings for this kind. people: the
  * list, because only somebody who stands in it gets a certificate.
  */
 export function every(kind: Offering, more: object = {}, changes: Settings['changes'] = {}, people = here.people): Design[] {
-  return (['both', 'ar', 'en'] as const).flatMap(version => LOOKS[kind].flatMap(({ id }) =>
+  return (['both', 'ar', 'en'] as const).flatMap(version => looksOf(kind).flatMap(look =>
     designsOf(
       // A greeting is made in the size for a chat only when that is chosen, and then in all three
-      { ...START, changes, [kind]: { ...START[kind], look: id, version, ...(kind === 'greeting' && { shape: 'chat' }), ...more } },
+      { ...START, changes, [kind]: { ...START[kind], ...look, version, ...(kind === 'greeting' && { shape: 'chat' }), ...more } },
       OFFICE,
       people,
       DAY).filter(design => design.kind === kind)))
 }
 /** What a design is called in the answers of a test. */
-export const titleOf = ({ kind, id, part, day, version, letters }: Design): string =>
-  [kind, id, part, day, version, letters].filter(Boolean).join(' ')
+export const titleOf = ({ kind, id, part, day, version, letters, ...size }: Design): string => {
+  const isOther = kind === 'card' && formatOf(size) !== formatOf(lookOf('card', id).pages[0]!)
+  return [kind, id, isOther && formatOf(size), part, day, version, letters].filter(Boolean).join(' ')
+}

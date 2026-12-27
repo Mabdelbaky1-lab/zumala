@@ -1,11 +1,11 @@
 // layout(design, details, kit) -> Page. Same input, same numbers. Every decision about place and size is made here, once.
 import { linesOn, logoOn, type Colour } from './colour.ts'
 import { contactCard } from './contact.ts'
-import { holds, type Design, type Kind, type Layer, type Phrase, type Words } from './design.ts'
+import { holds, type Design, type Kind, type Layer, type Phrase, type Rim, type Words } from './design.ts'
 import { marksFor, strip } from './draw.ts'
 import { groupBy } from './groups.ts'
 import { linkFor } from './html.ts'
-import { SAFE, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
+import { SAFE, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type ShapeItem, type TextItem } from './page.ts'
 import { versionFor, type Detail, type Details, type Version } from './person.ts'
 import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
@@ -83,6 +83,7 @@ export function layout(design: Design, who: Details, kit: Kit): Page {
     if (all[from] && !(kit.picture(all[from]) && layers.some(layer => layer.kind === 'picture' && layer.from === from && !layer.hidden))) {
       all[from] = ''
     }
+  if (layers.some(({ id, hidden }) => id === 'number' && hidden)) all.number = '' // so the words beside it do not stand there alone
 
   const context: Context = {
     design, version, who, all, kit, mail, bleed,
@@ -126,7 +127,7 @@ function fillIn(placed: Placed, context: Context): Item[] {
   const { layer, now } = placed, { design, all, mail, paint } = context
   switch (layer.kind) {
     case 'shape':
-      return [{
+      return [...rimOf(layer, now, paint), {
         kind: 'shape',
         id: layer.id,
         box: now,
@@ -137,7 +138,7 @@ function fillIn(placed: Placed, context: Context): Item[] {
     case 'picture': return setPicture(placed, context)
     case 'code': {
       const text = layer.holds === 'contact' ? contactCard(context.who) : fill(layer.holds, all)
-      return text ? setCode(layer, text, now, context) : []
+      return text ? [...rimOf(layer, now, paint), ...setCode(layer, text, now, context)] : []
     }
     case 'text': {
       const text = fill(layer.words, all)
@@ -164,6 +165,12 @@ function fillIn(placed: Placed, context: Context): Item[] {
       return [drawing(layer.id, now, layer.radius ?? 0, 1, () => marksFor(layer, now, of, colours, design.colours, design.day))]
     }
   }
+}
+
+function rimOf({ id, rim, ...layer }: Layer & { rim?: Rim }, { x, y, w, h }: Box, paint: Context['paint']): ShapeItem[] {
+  if (!rim) return []
+  const { by, fill } = rim, radius = ('radius' in layer ? layer.radius ?? 0 : 0) + by
+  return [{ kind: 'shape', id, box: { x: x - by, y: y - by, w: w + 2 * by, h: h + 2 * by }, fill: paint(fill), radius }]
 }
 
 /** The outlines are made when somebody asks for them, and then kept. */
@@ -200,7 +207,7 @@ function setPicture(placed: Placed, { design, version, all, kit, mail, paint }: 
   }
   if (!layer.whole) {
     placed.photo = picture
-    return [{ ...image, box: now, crop: cover(picture, now) }]
+    return [...rimOf(layer, now, paint), { ...image, box: now, crop: cover(picture, now) }]
   }
   // A logo is never cropped: its frame shrinks to the shape of the picture.
   const air = plate ? was.h * 0.12 : 0, whole = mail ? Math.round : (n: number) => n

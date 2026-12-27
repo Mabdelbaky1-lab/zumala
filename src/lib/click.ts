@@ -45,7 +45,7 @@ export function offers({ kind, layers }: Pick<Look, 'kind' | 'layers'>, id: stri
   const layer = layers.find(layer => layer.id === id)
   if (!layer) return []
   const moves: Offer[] = kind === 'signature' ? ['size'] : ['size', 'place'] // in a signature the parts push each other, and nothing floats
-  if (id === 'ground' || id === 'plate') return ['colour']
+  if (['ground', 'plate', 'roof'].includes(id)) return ['colour'] // words stand on them that nobody could read without them
   switch (layer.kind) {
     case 'text': return [...moves, 'colour', saidOnce(layer.words) ? 'words' : 'list', 'off']
     case 'picture': return [...moves, ...(layer.from === 'logo' ? ['colour' as const] : []), 'off']

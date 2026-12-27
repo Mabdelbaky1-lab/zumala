@@ -76,7 +76,6 @@ const PARTS: Record<string, Both> = {
   codePlate: both('خلفية الرمز', 'Background of the code'),
   roof: both('المساحة الملوّنة', 'Field of colour'),
   hem: both('حافة المظلة', 'Edge of the awning'),
-  frame: both('إطار الصورة', 'Frame of the photo'),
   letterGround: both('خلفية الحرف', 'Background of the letter'),
   numberWord: both('الكلمة بجانب الرقم', 'Words beside the number'),
   found: both('سؤال من يجد البطاقة', 'Question to the finder'),
