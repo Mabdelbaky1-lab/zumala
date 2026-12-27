@@ -518,6 +518,14 @@ test('a whole sentence as a greeting keeps clear of the English below it', () =>
   }
 })
 
+test('in the look Words for a chat the English keeps clear of large Arabic letters above it, whatever the day', () => {
+  for (const day of OCCASIONS) for (const letters of LETTERS) {
+    const page = layout(dressed(pageOf('greeting', 'words', 'chat'), { day, letters }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper)
+    const [ar, en] = ['greetingAr', 'greetingEn'].map(id => textsOf(page).find(text => text.id === id)!) as [TextItem, TextItem]
+    assert.ok(en.box.y - ar.box.y - ar.box.h >= 0.3 * en.full, `${day}, ${letters}: ${en.box.y - ar.box.y - ar.box.h}`)
+  }
+})
+
 test('whatever an office types as its greeting, no line runs into another, and what is too small for a phone is reported', () => {
   const ar = 'تتقدم غيمة للمظلات بأحر التهاني والتبريكات إلى جميع الزملاء والعملاء الكرام بمناسبة حلول عيد الفطر المبارك أعاده الله علينا وعليكم بالخير'.split(' ')
   const en = 'Ghaima Shades sends its warmest congratulations to all colleagues, customers and friends on the happy occasion of Eid al-Fitr and wishes everyone health and joy'.split(' ')

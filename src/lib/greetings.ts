@@ -103,13 +103,13 @@ const scene = (h: number, sky: number, floor: number): Look => ({ id: 'scene', .
   ...foot(h, ['deep', 'edge', 'spark']),
 ] })
 
-/** Words: nothing but the greeting, as large as it goes, and one small sign of the day. */
-const words = (h: number, top: number, room: number, floor: number): Look => ({ id: 'words', ...page(h), layers: [
+/** Words: nothing but the greeting, as large as it goes, and one small sign of the day. apart: more room between the two languages. */
+const words = (h: number, top: number, room: number, floor: number, apart = 0): Look => ({ id: 'words', ...page(h), layers: [
   shape('ground', '', [0, 0, 1080, h], 'brand'),
   art('sign', 'sign', '!en', [64, top, 150, 150], '', { colors: ['spark', 'brand'] }),
   art('sign', 'sign', 'en', [866, top, 150, 150], '', { colors: ['spark', 'brand'] }),
   text('greetingAr', 'both', [58, top + 150, 964, room * 0.62], ['$greetingAr'], 'poster', 250, 'onBrand', large),
-  text('greetingEn', 'both', [64, top + 150 + room * 0.63, 952, room * 0.28], ['$greetingEn'], 'poster', 118, 'onBrand', large),
+  text('greetingEn', 'both', [64, top + 150 + room * 0.63 + apart, 952, room * 0.28], ['$greetingEn'], 'poster', 118, 'onBrand', large),
   text('greetingAr', 'ar', [58, top + 176, 964, room * 0.82], ['$greetingAr'], 'poster', 286, 'onBrand', large),
   text('greetingEn', 'en', [64, top + 164, 952, room * 0.84], ['$greetingEn'], 'poster', 250, 'onBrand', large),
   ...on('onBrand', 'softBrand', sender(h, floor)), ...foot(h, ['brand', 'brandLine', 'spark']),
@@ -119,5 +119,5 @@ export const GREETINGS = {
   cloth: { square: cloth(1080, 470, FOOT.square, 1), chat: cloth(1350, 660, FOOT.chat, 1.08), upright: cloth(1920, 940, FOOT.upright, 1.2) },
   picture: { square: drawing(1080, FOOT.square), chat: drawing(1350, FOOT.chat), upright: drawing(1920, FOOT.upright) },
   scene: { square: scene(1080, 402, FOOT.square), chat: scene(1350, 520, FOOT.chat), upright: scene(1920, 800, FOOT.upright) },
-  words: { square: words(1080, 72, 640, FOOT.square), chat: words(1350, 96, 850, FOOT.chat), upright: words(1920, 260, 1040, FOOT.upright) },
+  words: { square: words(1080, 72, 640, FOOT.square), chat: words(1350, 96, 850, FOOT.chat, 32), upright: words(1920, 260, 1040, FOOT.upright) },
 }

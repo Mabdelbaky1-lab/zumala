@@ -346,19 +346,19 @@ greeting words square, national, en: greetingEn 64 474.72 158.33 x2 | nameEn 192
 greeting words square, founding, both: greetingAr 81.5 464.86 171 | greetingEn 64 758.93 98.33 | nameAr 669.4 947.46 43.72 | titleAr 706.56 995 25.92 | nameEn 64 941.04 39 | titleEn 64 995 24 | sign #6667944c
 greeting words square, founding, ar: greetingAr 65.62 555.61 173.89 | nameAr 660 968.02 45.6 | titleAr 668.76 1017 31.32 | sign #6667944c
 greeting words square, founding, en: greetingEn 64 496.67 191.67 x2 | nameEn 192 968.33 45.83 | titleEn 192 1017 29 | sign #551c6a1e
-greeting words chat, ramadan, both: greetingAr 81.5 478.56 171 x2 | greetingEn 64 941.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #4d96b4c
+greeting words chat, ramadan, both: greetingAr 81.5 478.56 171 x2 | greetingEn 64 973.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #4d96b4c
 greeting words chat, ramadan, ar: greetingAr 65.62 561.38 173.89 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #4d96b4c
 greeting words chat, ramadan, en: greetingEn 64 600 250 x2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #ce552730
-greeting words chat, fitr, both: greetingAr 81.5 553.96 171 | greetingEn 64 941.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #956b0248
+greeting words chat, fitr, both: greetingAr 81.5 553.96 171 | greetingEn 64 973.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #956b0248
 greeting words chat, fitr, ar: greetingAr 451.43 582.39 228.23 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #956b0248
 greeting words chat, fitr, en: greetingEn 64 600 250 x2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #7da45fd1
-greeting words chat, adha, both: greetingAr 72 558.9 190 | greetingEn 64 930 98.33 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #ac1a3fab
+greeting words chat, adha, both: greetingAr 72 558.9 190 | greetingEn 64 962 98.33 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #ac1a3fab
 greeting words chat, adha, ar: greetingAr 565.54 582.39 228.23 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #ac1a3fab
 greeting words chat, adha, en: greetingEn 64 515 187.5 x3 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #65dc46b7
-greeting words chat, national, both: greetingAr 509 478.56 171 x2 | greetingEn 64 931.77 104.23 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #8c665684
+greeting words chat, national, both: greetingAr 509 478.56 171 x2 | greetingEn 64 963.77 104.23 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #8c665684
 greeting words chat, national, ar: greetingAr 500.34 561.38 173.89 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #8c665684
 greeting words chat, national, en: greetingEn 64 515 187.5 x3 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #5d98013a
-greeting words chat, founding, both: greetingAr 81.5 553.96 171 | greetingEn 64 941.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #7d3804a9
+greeting words chat, founding, both: greetingAr 81.5 553.96 171 | greetingEn 64 973.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #7d3804a9
 greeting words chat, founding, ar: greetingAr 679.66 582.39 228.23 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #7d3804a9
 greeting words chat, founding, en: greetingEn 64 583 237.5 x2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #d9c2f621
 greeting words upright, ramadan, both: greetingAr 81.5 674.26 171 x2 | greetingEn 64 1246.2 118 | nameAr 669.4 1546.46 43.72 | titleAr 706.56 1594 25.92 | nameEn 64 1540.04 39 | titleEn 64 1594 24 | sign #94503811 | band #45ee9fa0
