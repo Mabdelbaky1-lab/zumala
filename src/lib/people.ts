@@ -22,6 +22,11 @@ const nameIn = (cell: string): string => cell.replace(COUNTED, '').replace(STRET
 const addressIn = (cell: string): string =>
   cell.replace(/^[^<]*<([^<>\s]+@[^<>\s]+)>[^<]*$/, '$1').replace(/^\s*mailto:/i, '').replace(/[;,،\s]+$/, '')
 
+/** "Total Quality" is a department. A sum has nobody's name or address beside it, only "64" or "64 employees". */
+const isSomebody = ({ nameAr, nameEn, email = '', mobile = '', phone = '' }: Partial<Record<Field, string>>): boolean =>
+  [nameAr, nameEn].some(name => name && !/\p{N}/u.test(name) && !TOTAL.test(fold(name)))
+  || email.includes('@') || [mobile, phone].some(number => (number.match(/\p{N}/gu) ?? []).length > 6)
+
 export function takePeople(rows: string[][], { firstRow, columns }: Reading): Taken {
   const people: Person[] = [], leftOut: LeftOut[] = []
   const headings = columns.map(column => fold(column.heading))
@@ -32,7 +37,7 @@ export function takePeople(rows: string[][], { firstRow, columns }: Reading): Ta
       return void leftOut.push({ row, why: 'heading-again' })
     }
     const person = read(cells)
-    if (TOTAL.test(fold(cells.find(cell => cell.trim())!))) leftOut.push({ row, why: 'total' })
+    if (TOTAL.test(fold(cells.find(cell => cell.trim())!)) && !isSomebody(person)) leftOut.push({ row, why: 'total' })
     else if (!person.nameAr && !person.nameEn && !person.email && !person.number && !person.mobile) leftOut.push({ row, why: 'no-name' })
     else if (standsAlone(cells, person)) leftOut.push({ row, why: 'no-person' })
     else people.push({ id: `p${people.length + 1}`, ...person })
