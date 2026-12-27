@@ -10,10 +10,10 @@ const isAway = ({ place, paper, sheet }: View): boolean => place !== 'list' || p
 
 /** One step in the history of the browser stands for all of it. */
 export function watchWayBack(store: Store): void {
-  const roomy = matchMedia(ROOMY)
-  let hasStep = history.state === AWAY, isLeaving = false, address = location.search // the page was loaded again in the middle
+  const roomy = matchMedia(ROOMY), addressNow = (): string => location.pathname + location.search + location.hash
+  let hasStep = history.state === AWAY, isLeaving = false, address = addressNow() // the page was loaded again in the middle
   const look = (): void => {
-    address = location.search
+    address = addressNow()
     const away = isAway(store.view) && !roomy.matches
     if (isLeaving || away === hasStep) return
     hasStep = away
@@ -24,20 +24,24 @@ export function watchWayBack(store: Store): void {
     }
   }
   addEventListener('popstate', () => {
-    if (address !== location.search) history.replaceState(history.state, '', address || location.pathname) // the language has changed since
+    const before = new URL(address, location.href), had = hasStep
     if (isLeaving) {
       isLeaving = false
+      history.replaceState(history.state, '', address) // the place before this one still had the old language, or the name of a band
       return look() // somebody may have gone away again in the meantime
     }
-    const had = hasStep, { sheet, place } = store.view
     hasStep = history.state === AWAY
-    if (!had || hasStep || !isAway(store.view)) return // another address of the letters says so, too
+    if (location.hash && location.hash !== before.hash) return look() // no way back: somebody has asked for another band
+    if (location.search !== before.search) history.replaceState(history.state, '', before.search || location.pathname)
+    const { sheet, place } = store.view
+    if (!had || hasStep || !isAway(store.view)) return
     // A small window lies over a place: first it goes, and then the place.
     if (sheet && place !== 'download') store.show({ sheet: undefined })
     else store.show({ place: 'list', paper: 'list' })
     look()
   })
   store.on('view', look)
+  look()
 }
 
 const reasons = new Set<string>()

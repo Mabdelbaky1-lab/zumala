@@ -107,7 +107,9 @@ function watchPresses(): void {
   soon = port2
   addEventListener('pointerdown', () => { isPressed = true }, true)
   for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { isPressed = false; port2.postMessage(0) }, true)
-  for (const deed of ['click', 'submit']) addEventListener(deed, settle, true)
+  // A choice is already made when its click is heard, and a drawing would take it back. So there the text comes a moment after it.
+  addEventListener('click', ({ target }) => { if (!(target as Element).closest?.('label, input, select, summary')) settle() }, true)
+  addEventListener('submit', settle, true)
   addEventListener('blur', ({ target }) => { if (target === window) sayAll() })
 }
 

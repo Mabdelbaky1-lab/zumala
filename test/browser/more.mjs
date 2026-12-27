@@ -15,6 +15,7 @@ async function write(page, key, text) {
   await page.run(`${at(key)}.select()`)
   await page.type(text)
   await page.key('Tab')
+  await page.run('new Promise(done => setTimeout(done, 20))') // the focus arrives first, and then it is told
 }
 /** What stands on the piece of the shown person now: the id of a part → its words. */
 const printed = (page, kind) => page.play(({ store }, kind) => {

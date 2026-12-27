@@ -106,6 +106,9 @@ const chapters = {
     await sent.run(`location.hash = 'letters=Reem', 1`)
     await wait(120)
     assert.deepEqual([...await view(sent, 'sheet'), await sent.run(`${at('letters-name')}.value`)], ['letters', 'Reem'])
+    await sent.click(at('letters-close'))
+    await wait(200)
+    assert.deepEqual([...await view(sent, 'sheet', 'place'), await sent.run('location.hash')], [null, 'list', ''], 'closed is closed')
     await sent.close()
 
     // On a wide screen everything lies side by side, and the history has nothing of it
@@ -258,6 +261,22 @@ const chapters = {
       await wait(100)
       await page.click(at('tab-greeting'))
       assert.deepEqual([...await view(page, 'tab'), await page.run(`zumala.store.doc.office.${one}`)], ['greeting', 'Pressed'])
+
+      // The same with a choice and with a tick
+      await page.play(({ store }) => store.show({ slip: 'look' }))
+      for (const [i, [act, isDone]] of [
+        [`document.querySelector('[data-key="d-look-axis"]')`, `zumala.store.doc.settings.card.look === 'axis'`],
+        [`document.querySelector('[data-key="details"]')`, `document.querySelector('.d-slip details').open`],
+        [`document.querySelector('[data-key="colour-#1d6b57"]')`, `zumala.store.doc.settings.colour === '#1d6b57'`],
+      ].entries()) {
+        await page.run(`${at(one)}.focus(), ${at(one)}.select(), 1`)
+        await page.type(`Chosen ${i}`)
+        await wait(100)
+        const { x, y } = await page.run(`(e => { e.scrollIntoView({ block: 'center' }); const { x, y, width, height } = e.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 } })(${act})`)
+        for (const type of ['mousePressed', 'mouseReleased']) { await page.tell('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); await wait(60) }
+        await page.until(`${isDone} && zumala.store.doc.office.${one} === 'Chosen ${i}'`, 3)
+      }
+      await page.play(({ store }) => store.show({ tab: 'greeting' }))
 
       // The words of a greeting, the second line of it, and back with an emptied field
       const words = `words-greeting${lang === 'ar' ? 'Ar' : 'En'}`

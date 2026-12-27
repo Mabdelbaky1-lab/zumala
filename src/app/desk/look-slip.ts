@@ -33,11 +33,9 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
     h('div', { class: 'group' },
       h('h3', {}, t.company),
       ...inOrder(lang, officeField(bench, 'officeAr', t.nameAr, 'ar'), officeField(bench, 'officeEn', t.nameEn, 'en')),
-      h('details', {
-        open: unfolded.has(DETAILS),
-        ontoggle: event => { if ((event.currentTarget as HTMLDetailsElement).open) unfolded.add(DETAILS); else unfolded.delete(DETAILS) },
-      },
-        h('summary', { 'data-key': 'details' }, icon('next'), t.details),
+      h('details', { open: unfolded.has(DETAILS) },
+        // Noted with the press and not when it has opened: a drawing may come in between
+        h('summary', { 'data-key': 'details', onclick: () => { if (!unfolded.delete(DETAILS)) unfolded.add(DETAILS) } }, icon('next'), t.details),
         h('div', { class: 'd-stack' },
           officeField(bench, 'web', t.web, 'en', office.web && office.web === webFrom(people) && h('small', {}, t.webNote)),
           officeField(bench, 'officePhone', t.phone, 'en'),
