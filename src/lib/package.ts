@@ -71,6 +71,7 @@ function makings(
 ): Making[] {
   const names = FILE_NAMES[language]
   const count = (only?: string[]) => chosen(people, only).length
+  const shapes = designs.filter(({ kind }) => kind === 'greeting').length
   const certified = count(designs.find(({ kind }) => kind === 'certificate')?.only ?? [])
   const one = (name: string, make: (job: Job) => FileOut['data'] | Promise<FileOut['data']>) =>
     async function* (job: Job): AsyncGenerator<FileOut> { yield { name, data: await make(job) } }
@@ -96,13 +97,13 @@ function makings(
     greetings && count(greetings.only) && {
       entry: 'greetings',
       folder: names.forChat,
-      weight: count(greetings.only) * (greetings.shape ? 16 : 33),
+      weight: count(greetings.only) * 16 * (greetings.shape ? 1 : shapes),
       files: (job: Job) => greetingFiles({ ...job, people: chosen(job.people, greetings.only) }, greetings.shape),
     },
     folders && count(folders.only) && {
       entry: 'folders',
       folder: names.forOne,
-      weight: count(folders.only) * 73,
+      weight: count(folders.only) * (41 + 16 * shapes),
       files: (job: Job) => folderFiles({ ...job, people: chosen(job.people, folders.only) }),
     },
     certificates && certified && {

@@ -162,7 +162,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | --- | --- |
 | `LOOKS: { signature, card, greeting, certificate }` | Lists of `{ id, name: { ar, en }, pages: Look[] }`, in the order in which they are offered. |
 | `START: Settings` | How the page looks in its first second. |
-| `designsOf(settings, office, people, from = today()): Design[]` | Everything that is made for an office: signature, card front, card back, greeting square, greeting upright, certificate. |
+| `designsOf(settings, office, people, from = today()): Design[]` | Everything that is made for an office: signature, card front, card back, greeting square, greeting upright, certificate. When the office has chosen the greeting for a chat, it stands between the other two. |
 | `occasionOf(settings, from = today()): Coming` | `{ day, date, inDays, expected }`: the chosen occasion, or the next one. |
 | `changeParts(settings, design, ids, change?): Settings` | One change that holds for everybody. Without a change these parts are as designed again. |
 | `changeOf(settings, design, id): Change \| undefined` | What was changed by hand on this part. |
@@ -346,7 +346,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | --- | --- | --- |
 | Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف) | 440 px wide |
 | Staff card, front and back | Weave, Axis, Letter | 53.98 × 85.6 mm; Axis lies on its side |
-| Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080 and 1080 × 1920 px, for five occasions |
+| Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080, 1080 × 1350 (for a chat) and 1080 × 1920 px, for five occasions |
 | Certificate | Weave, Axis | A4 landscape |
 | Poster of the team | one | A3, A2 or A1, as high as the team needs |
 
@@ -388,7 +388,7 @@ text('nameAr', 'both', [4.5, 51, 44.98, 9.6], ['$nameAr'], 'name', 6, 'onBrand',
 - **`when`** holds words that must all be true: `both`, `ar`, `en` are the languages of the page, `photo`, `logo`, `mobile` and every other detail mean "there is one", `!photo` means "there is none". One list of layers serves every case. Missing details leave no gap.
 - **Sizes** are English sizes. Arabic takes its own from the type table, on the same first baseline. Signatures and greetings are in px, cards and certificates in mm. Backgrounds of cards begin at -3 and end 3 mm outside.
 - **Colours** are names from the palette (`brand`, `ink`, `spark` …) or a hex value.
-- **`sky: 'scene'` or `'picture'`**: these words stand in the free part of the drawing of the day. It is somewhere else every day, so the drawing says where (`lift` and `roomAt` in `scene.ts`, `SPOT` in `picture.ts`).
+- **`sky: 'scene'` or `'picture'`**: these words stand in the free part of the drawing of the day. It is somewhere else every day, so the drawing says where (`lift`, `drop` and `roomAt` in `scene.ts`, `SPOT` in `picture.ts`).
 - **`align: 'start'`** is the side where the language of this text begins. The field decides about it (`titleAr` begins at the right), the letters in it decide about their own order.
 - **A text that is too long** takes the lines that fit into its box and gets smaller only as much as it must. `min` is the smallest share of the size that still looks right (0.6 when it is left out). Nothing gets smaller than 1.6 mm on paper or 8 px, and nothing is ever cut: what still does not fit has `fit: 'too long'`, which is a remark. `oneLine: true`: down to 66 % rather smaller than broken; a number is another share.
 - **A name on a card or a greeting** has a size that is easy to read: 2.6 mm and 22 px in English, 14 % more in Arabic. Down to that size it may shrink, in one line as long as the letters stay clearly larger, then on two lines, or on three where there is room. Below it `fit` is `too long`.

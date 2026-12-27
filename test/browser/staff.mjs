@@ -490,6 +490,14 @@ try {
     await page.key(backward)
     await page.key(backward)
     assert.deepEqual(await high(1080), [true, false, false])
+    for (const [i, height] of [1080, 1350, 1920].entries()) {
+      await page.click(`document.querySelectorAll('[name=shape]')[${i}]`)
+      await high(height)
+      const file = page.file()
+      await page.click(button(SAY.save[lang]))
+      assert.equal(readPng((await file).data).h, height, 'what is saved is what is seen')
+    }
+    assert.deepEqual(page.log, [])
     await page.close()
 
     for (const [w, h] of [[390, 844], [320, 640]]) {
