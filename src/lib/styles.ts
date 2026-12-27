@@ -121,7 +121,7 @@ function wideFront(style: Style): Look {
 const CODE = 26
 const codeAt = (x: number, y: number, rim?: Rim): Layer[] => {
   const code = { id: 'code', kind: 'code', box: { x, y, w: CODE, h: CODE }, color: '#000000', ...(rim && { rim }) } as const
-  return [{ ...code, when: 'codeWeb', holds: ['https://', { field: 'web' }] }, { ...code, when: 'codeContact', holds: 'contact' }]
+  return [{ ...code, when: 'codeWeb', holds: [{ field: 'web' }] }, { ...code, when: 'codeContact', holds: 'contact' }]
 }
 /** Who gets a lost card back. The telephone stands on the field, once for both languages. */
 const request = (version: Version, [x, y, w]: [x: number, y: number, w: number], lang: 'ar' | 'en', k: number): Layer[] =>

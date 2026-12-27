@@ -9,6 +9,7 @@ import { layout } from '../../src/lib/layout.ts'
 import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import type { Box, Page } from '../../src/lib/page.ts'
 import { detailsOf, type Details, type Version } from '../../src/lib/person.ts'
+import { qr } from '../../src/lib/qr.ts'
 import { touching } from '../../src/lib/seen.ts'
 import { designsOf, START } from '../../src/lib/settings.ts'
 import { signatureOf } from '../../src/lib/signature.ts'
@@ -146,6 +147,15 @@ test('a code on the back stands in a box of 26 mm, black on white, and everythin
       assert.deepEqual(touching(page), [], title)
       assert.ok(textsOf(page).some(({ id }) => id === 'officePhone'), title)
     }
+  }
+})
+
+test('the code for the website holds its address and nothing else, however the office has typed it', () => {
+  const back = dressed(cardsOf('quiet', 'back')[0]!, { code: 'web' })
+  for (const web of ['example.com', 'https://example.com']) {
+    const code = layout(back, withCode(detailsOf({ id: '' }, { ...SAMPLE_OFFICE, web }), 'web'), paper).items.find(({ kind }) => kind === 'code')
+    assert.ok(code?.kind === 'code')
+    assert.deepEqual(code.cells, qr('https://example.com'), web)
   }
 })
 

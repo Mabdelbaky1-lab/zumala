@@ -11,7 +11,7 @@ import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
 import { lift, roomAt } from './scene.ts'
 import { groundOf, legible } from './seen.ts'
-import { anchor, dirOf, hangs, hasArabic, wrap } from './text.ts'
+import { anchor, dirOf, hangs, hasArabic, withoutMarks, wrap } from './text.ts'
 import { FACES } from './type.ts'
 
 /**
@@ -137,7 +137,7 @@ function fillIn(placed: Placed, context: Context): Item[] {
       }]
     case 'picture': return setPicture(placed, context)
     case 'code': {
-      const text = layer.holds === 'contact' ? contactCard(context.who) : fill(layer.holds, all)
+      const text = layer.holds === 'contact' ? contactCard(context.who) : addressIn(fill(layer.holds, all))
       return text ? [...rimOf(layer, now, paint), ...setCode(layer, text, now, context)] : []
     }
     case 'text': {
@@ -166,6 +166,9 @@ function fillIn(placed: Placed, context: Context): Item[] {
     }
   }
 }
+
+/** For a phone that scans it: a whole address, without the marks that only help to print it. */
+const addressIn = (text: string): string => linkFor(text) ?? withoutMarks(text)
 
 function rimOf({ id, rim, ...layer }: Layer & { rim?: Rim }, { x, y, w, h }: Box, paint: Context['paint']): ShapeItem[] {
   if (!rim) return []
