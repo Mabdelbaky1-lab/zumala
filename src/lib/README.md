@@ -579,7 +579,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 - The whole way through the page passed in Chrome, Edge on Windows, Firefox on Linux and Safari on a Mac, see "What was tested" in the [README](../../README.md). A real phone was not tried. By the tables of MDN the library needs Chrome or Edge 110, Firefox 115 or Safari 16.4, and the page for everyone runs from Safari 16.0 on. All files were also made in Chrome with the newer functions taken away.
 - No file saved by Excel itself was opened. The tests build their .xlsx files by the rules of the format.
 - No print shop has seen a PDF, and no card was printed. It is RGB, not CMYK, and the text is part of a picture (600 dpi for cards, 300 dpi for certificates). Letters of 1.6 mm and the thin threads of the bands need one test print.
-- No phone has read a QR code from a printed card yet, only from the finished pictures. An Arabic contact with a very long name and job title needs squares of 0.25 mm, which is too fine. The page says so, and a shorter form of the name helps.
+- No phone has read a QR code from a printed card yet, only from the finished pictures. An Arabic contact of more than 425 bytes, with a very long name and a very long job title, needs squares of 0.25 mm, which is too fine. The page says so, and a shorter form of the name helps.
 - The Arabic was not read by a native reader yet. One should read all of it once, best somebody from an office in Riyadh.
 - The logo reader was tested with drawn logos and one photo of a sign. A soft shadow or a colour gradient behind a logo is the hard case.
 - A preview inside a mail or chat app may not run the page for everyone. Then it shows a line that says so.

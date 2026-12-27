@@ -10,11 +10,7 @@ export const safe = (text: string): string =>
 /** A web address as a phone opens it: without the marks for its order in a line. One that was typed with its beginning keeps that one. */
 export const addressIn = (text: string): string => withoutMarks(text).replace(/^https:\/\/(?=https?:\/\/)/i, '')
 
-/**
- * Short on purpose: every letter makes the squares of the code smaller, and Arabic letters count twice.
- * Whoever has no name in the wanted language is there with the other one. Nobody is left out of the phone book.
- * web: the address of the office, for a card.
- */
+/** Whoever has no name in the wanted language is there with the other one. Nobody is left out of the phone book. */
 export function contactCard(who: Details, wanted: Lang = 'en', web = ''): string {
   const [name, title, office, first, rest] = who.nameAr && (wanted === 'ar' || !who.nameEn)
     ? [who.nameAr, who.titleAr, who.officeAr, who.firstAr, who.restAr]
@@ -36,3 +32,9 @@ export function contactCard(who: Details, wanted: Lang = 'en', web = ''): string
     '',
   ].join('\r\n')
 }
+/**
+ * The same for the code on a card, with the web address of the office. Every letter makes the squares of a code smaller, and Arabic letters
+ * count twice, so its lines end with one sign and not with two.
+ */
+export const contactInCode = (who: Details, wanted: Lang): string =>
+  contactCard(who, wanted, who.web).trimEnd().replaceAll('\r\n', '\n')

@@ -1,6 +1,6 @@
 // The codes on the backs of the cards, read from the finished picture: once square by square, and once by the reader of the browser.
 import { pngOf } from '../../src/lib/browser.ts'
-import { contactCard } from '../../src/lib/contact.ts'
+import { contactInCode } from '../../src/lib/contact.ts'
 import type { QrCode } from '../../src/lib/design.ts'
 import { cardsZip, detailsFor, pagesOf, printPdf, type Job } from '../../src/lib/handover.ts'
 import { sizesOf } from '../../src/lib/package.ts'
@@ -33,7 +33,7 @@ export async function readBacks(index: number, damage: Damage = 'none') {
     const seen = await lookAt(page, code, damage)
     return {
       person: person.nameEn!, step: code.step, ...seen,
-      wanted: design.code === 'web' ? wanted : contactCard(who, design.version === 'ar' ? 'ar' : 'en', OFFICE.web),
+      wanted: design.code === 'web' ? wanted : contactInCode(who, design.version === 'ar' ? 'ar' : 'en'),
     }
   }))
 }
@@ -66,7 +66,7 @@ export async function printFile(code?: QrCode) {
   const file = await printPdf(job), backs = people.map(person => pagesOf(person, job).find(({ design }) => design.part === 'back')!.page)
   return {
     file: await base64(file), size: file.size, said: (await sizesOf(job, { cards: {} })).cards!, fronts,
-    contacts: people.map(person => contactCard(detailsFor(person, { kind: 'card' }, OFFICE), 'en', OFFICE.web)),
+    contacts: people.map(person => contactInCode(detailsFor(person, { kind: 'card' }, OFFICE), 'en')),
     codes: backs.map(({ items, bleed }) => {
       const code = items.find(item => item.kind === 'code')
       return code && { x: code.box.x + bleed, y: code.box.y + bleed, step: code.step, across: code.cells.length }

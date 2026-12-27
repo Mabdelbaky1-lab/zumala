@@ -1,6 +1,6 @@
 // layout(design, details, kit) -> Page. Same input, same numbers. Every decision about place and size is made here, once.
 import { linesOn, logoOn, type Colour } from './colour.ts'
-import { addressIn, contactCard } from './contact.ts'
+import { addressIn, contactInCode } from './contact.ts'
 import { holds, type Design, type Kind, type Layer, type Phrase, type Rim, type Words } from './design.ts'
 import { marksFor, strip } from './draw.ts'
 import { groupBy } from './groups.ts'
@@ -141,7 +141,7 @@ function fillIn(placed: Placed, context: Context): Item[] {
     case 'picture': return setPicture(placed, context)
     case 'code': {
       const { who } = context, lang = versionFor(who, design.version) === 'ar' ? 'ar' : 'en'
-      const text = layer.holds === 'contact' ? contactCard(who, lang, who.web) : addressIn(fill(layer.holds, all))
+      const text = layer.holds === 'contact' ? contactInCode(who, lang) : addressIn(fill(layer.holds, all))
       return text ? [...rimOf(layer, now, paint), ...setCode(layer, text, now, context)] : []
     }
     case 'text': {

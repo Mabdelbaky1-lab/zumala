@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { checkPage } from '../../src/lib/checks.ts'
-import { contactCard } from '../../src/lib/contact.ts'
+import { contactInCode } from '../../src/lib/contact.ts'
 import type { Format, QrCode } from '../../src/lib/design.ts'
 import { pagesOf } from '../../src/lib/handover.ts'
 import { LOOKS } from '../../src/lib/looks.ts'
@@ -38,7 +38,7 @@ function backOf(card: Card, person: Person = HUDA, office = OFFICE, more: Partia
 }
 const codeOn = (page: Page): CodeItem | undefined => page.items.find(item => item.kind === 'code')
 const read = (page: Page): string | undefined => readCode(codeOn(page)?.cells ?? [])
-const linesIn = (contact = ''): string[] => contact.split('\r\n')
+const linesIn = (contact = ''): string[] => contact.split('\n')
 
 test('the web address of the office is read back from every back, in every language, and is the same for everybody', () => {
   for (const back of BACKS) for (const version of VERSIONS) {
@@ -49,9 +49,10 @@ test('the web address of the office is read back from every back, in every langu
 })
 
 test('the contact of everybody is read back from every back, and no square is too fine for print', () => {
-  for (const back of BACKS) for (const person of [...SAMPLE_PEOPLE, LONGEST]) {
-    const page = backOf({ ...back, code: 'contact' }, person), title = `${titleOf(back)}: ${person.nameEn}`
-    assert.equal(read(page), contactCard(detailsOf(person, OFFICE), 'en', 'example.com'), title)
+  const everybody = VERSIONS.flatMap(version => [...SAMPLE_PEOPLE, ...(version === 'ar' ? [] : [LONGEST])].map(person => ({ version, person })))
+  for (const back of BACKS) for (const { version, person } of everybody) {
+    const card = { ...back, version, code: 'contact' } as const, page = backOf(card, person), title = `${titleOf(card)}: ${person.nameEn}`
+    assert.equal(read(page), contactInCode(detailsOf(person, OFFICE), version === 'ar' ? 'ar' : 'en'), title)
     assert.ok(codeOn(page)!.step >= FINEST, `${title}: ${codeOn(page)!.step} mm`)
     assert.ok(!checkPage(page, person.id).some(({ code }) => code === 'code.small'), title)
   }
@@ -68,7 +69,7 @@ test('a code with one row of squares painted over is not read, so the two tests 
 
 test('a contact holds all that a phone can keep, in the language of the card', () => {
   const contact = (version: Version, person = HUDA) => linesIn(read(backOf({ look: 'axis', format: 'wide', version, code: 'contact' }, person)))
-  const rest = ['TEL;TYPE=CELL:+966001234518', 'TEL;TYPE=WORK:+966001234500', 'EMAIL:huda@example.com', 'URL:https://example.com', 'END:VCARD', '']
+  const rest = ['TEL;TYPE=CELL:+966001234518', 'TEL;TYPE=WORK:+966001234500', 'EMAIL:huda@example.com', 'URL:https://example.com', 'END:VCARD']
   const person = { ...HUDA, phone: '+966 00 123 4500' }
   const english = ['BEGIN:VCARD', 'VERSION:3.0', 'N:Al-Warraq;Huda', 'FN:Huda Al-Warraq', 'ORG:Ghaima Shades', `TITLE:${HUDA.titleEn}`, ...rest]
   assert.deepEqual(contact('both', person), english)
@@ -114,9 +115,8 @@ test('a contact that asks for finer squares than a printer can show is said', ()
   assert.deepEqual(checkPage(page).map(({ code, field, sure }) => ({ code, field, sure })), [{ code: 'code.small', field: 'card', sure: false }])
 })
 
-test('the one contact of the office that is too fine in Arabic is fine again with the shorter form of the name that is offered', () => {
+test('a contact in Arabic that is too fine for print is fine again with the shorter form of the name that is offered', () => {
   const card: Card = { look: 'weave', format: 'upright', version: 'ar', code: 'contact' }
-  const tooFine = SAMPLE_PEOPLE.filter(person => codeOn(backOf(card, person))!.step < FINEST)
-  assert.deepEqual(tooFine.map(({ number }) => number), ['0129'])
-  assert.ok(codeOn(backOf(card, { ...tooFine[0]!, short: { nameAr: shortName(tooFine[0]!.nameAr!) } }))!.step >= FINEST)
+  assert.ok(codeOn(backOf(card, LONGEST))!.step < FINEST)
+  assert.ok(codeOn(backOf(card, { ...LONGEST, short: { nameAr: shortName(LONGEST.nameAr!) } }))!.step >= FINEST)
 })
