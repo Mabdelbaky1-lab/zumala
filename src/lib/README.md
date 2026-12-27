@@ -529,29 +529,29 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 
 ## 14. What is proven
 
-Seen on 25 December 2026 on one Mac (Apple M5, macOS 27.3, Node 26.13, Chrome 159), which was busy with other work. **A check that cannot fail proves nothing**, so each one also has to find mistakes that were made on purpose.
+Seen on 27 December 2026 on one Mac (Apple M5, macOS 27.3, Node 26.13, Chrome 159), which was busy with other work. **A check that cannot fail proves nothing**, so each one also has to find mistakes that were made on purpose.
 
 **The Arabic, `npm run agree`.** We set every line ourselves. The text engine of the browser then sets the same line a second time, as normal text of a page, and the two are compared by their ink: signatures, cards, greetings, certificates and the poster, in all looks, in Arabic, in English and in both. A line may stand one pixel beside its place and has to be 0.95 of 1 alike. Words with joined letters are also compared letter by letter.
 
 | What people get | Lines compared | Moved by at most, Chrome 159 | Moved by at most, Safari's engine |
 | --- | --- | --- | --- |
-| On the screen | 3,012 | 0.0 px | 1.0 px |
-| Mail (HTML of the signatures) | 1,471 | 1.0 px | 1.0 px |
-| Pictures (PNG) | 1,541 | 1.0 px | 1.0 px |
-| PDF against the picture | 99 pages | the same pixels | the same pixels |
-| Joined letters | 580 words | at most 0.77 % of the ink differs | at most 1.79 % |
+| On the screen | 8,127 | 0.0 px | 1.0 px |
+| Mail (HTML of the signatures) | 3,307 | 1.0 px | 1.0 px |
+| Pictures (PNG) | 4,820 | 1.0 px | 1.0 px |
+| PDF against the picture | 494 pages | the same pixels | the same pixels |
+| Joined letters | 623 words | at most 0.77 % of the ink differs | at most 1.79 % |
 
-Made on purpose: letters that are not joined, in 259 words, and phone numbers without their direction marks, in 13 lines. All were found. It takes about 90 seconds.
+Made on purpose: letters that are not joined, in 285 words, and phone numbers without their direction marks, in 13 lines. All were found. It takes about five minutes.
 
-**The names, `npm run names`.** 200 invented names of two to four parts, built the way names are in an office in Riyadh, in every look, in Arabic, in English and in both, for five occasions, with and without a photo: 105,600 pages in about a minute. No letter leaves its place, no two parts touch, and every name is large enough to be read, but for eight names on the narrow card Weave with two languages (seven when there is no photo, one beside a photo). The page says so about each of them, and offers a shorter form.
+**The names, `npm run names`.** 200 invented names of two to four parts, built the way names are in an office in Riyadh, in every look, in Arabic, in English and in both, for five occasions, with and without a photo: 252,000 pages in about two minutes. No letter leaves its place, no two parts touch, and every name is large enough to be read, but for nine names on the card Weave with two languages (upright seven when there is no photo and one beside a photo, wide one beside a photo). The page says so about each of them, and offers a shorter form.
 
 **The codes, `node test/browser/codes.mjs`.** The code on every back, in both formats and with both contents, for 30 people and one with very long details: read from the finished picture at 300 dots per inch, square by square with a reader that knows nothing of ours, and by the reader of the browser, where the computer has one. With a row of squares painted over the first one reads nothing. The print file with contacts has the back of each person behind the front.
 
-**Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. A photo from a phone loses the note of the place where it was taken. The same check finds 209 places when one rule after the other is taken away.
+**Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. A photo from a phone loses the note of the place where it was taken. The same check finds 222 places when one rule after the other is taken away.
 
-**Words, `npm run words`.** About 7,800 texts in the program, everything that the page shows, 2,392 texts on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
+**Words, `npm run words`.** About 12,400 texts in the program, everything that the page shows, 6,572 texts on finished pieces and 198 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
 
-**The files, `node test/browser/folders.mjs`.** Everything for five difficult people is there, in the right size, under names that Windows and macOS accept, in Chrome and in the engine of Safari. The sizes that are told before the download are right within 12 %. Seven logos lose their white box and their margin, and keep their colours. The programs of macOS open the ZIP, the PDF (cards of 53.98 × 85.60 mm with 3 mm around them), the pictures and the Excel file, and Python reads the ZIP too.
+**The files, `node test/browser/folders.mjs`.** Everything for five difficult people is there, in the right size, under names that Windows and macOS accept, in Chrome and in the engine of Safari. The sizes that are told before the download are right within 13 %, also where Safari packs its pictures in its own way. Seven logos lose their white box and their margin, and keep their colours. The programs of macOS open the ZIP, the PDF (cards of 53.98 × 85.60 mm with 3 mm around them), the pictures and the Excel file, and Python reads the ZIP too.
 
 **The page for everyone, `node test/browser/staff.mjs`.** A name is found in both languages and in other spellings, the copied signature is the one of the office letter by letter, the saved greeting pixel by pixel. After the last day the greeting is gone. The page asks nobody for anything, and the browser stops it when it is made to try. With the functions of an iPhone of 2022 it is the same page, and an older one gets a sentence.
 
@@ -561,15 +561,15 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 | | 30 people | 200 people |
 | --- | --- | --- |
-| Layout and all checks | 0.02 s | 0.14 s |
+| Layout and all checks | 0.03 s | 0.15 s |
 | One greeting as a picture | 0.02 s, 93 KB | 0.01 s |
-| Page for everyone, without its fonts | 0.54 s, 314 KB | 0.61 s, 373 KB |
+| Page for everyone, without its fonts | 0.54 s, 386 KB | 0.58 s, 445 KB |
 | Greetings, two each | 1.0 s, 6.0 MB | 6.7 s, 39.8 MB |
-| Cards for the print shop | 0.8 s, 12.4 MB | 5.2 s, 80.6 MB |
-| Folder for each person | 3.6 s, 33.2 MB | 21.9 s, 220 MB |
-| Everything in one ZIP | 1.4 s, 17.3 MB | 9.1 s, 106 MB |
-| Longest moment without an answer | 0.03 s | 0.14 s, while everybody is checked at once |
-| Most memory | 953 MB | 949 MB |
+| Cards for the print shop | 0.8 s, 12.6 MB | 5.3 s, 82.4 MB |
+| Folder for each person | 4.2 s, 34.3 MB | 23.7 s, 228 MB |
+| Everything in one ZIP | 1.4 s, 17.7 MB | 9.1 s, 108 MB |
+| Longest moment without an answer | 0.03 s | 0.15 s, while everybody is checked at once |
+| Most memory | 765 MB | 816 MB |
 
 The first look at the sample, with its fonts, its pictures and all checks, is ready after 0.7 s.
 

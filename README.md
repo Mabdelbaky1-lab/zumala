@@ -30,7 +30,7 @@ For Ramadan, Founding Day, both Eids and National Day, in four looks and three s
 
 <img src="docs/pictures/styles-en.png" width="960" alt="A staff card lying down, front and back, with a code to scan on its back. Beside it seven styles to choose from.">
 
-Seven styles instead of three, for signatures and cards, four of them without a woven band. Every card upright or wide, with a code on its back for your website or for the contact of its owner. Greetings for a chat, and Kufi letters.
+Seven styles instead of three, for signatures and cards, four of them calm, without a band. Every card upright or wide, with a code on its back for your website or for the contact of its owner. Greetings for a chat, and Kufi letters.
 
 ## In four steps
 
