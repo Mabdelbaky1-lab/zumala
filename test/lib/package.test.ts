@@ -73,6 +73,14 @@ test('how large they will be is known before', async () => {
   assert.deepEqual(Object.values(sizes), await Promise.all(zip.names.map(async name => (await zip.read(name))!.length)))
 })
 
+test('the size of the poster is known without a poster, and grows with the team', async () => {
+  const crowd = (n: number) => Array.from({ length: n }, (_, i): Person => ({ id: `p${i + 1}`, nameEn: `Huda ${i}` }))
+  for (const [n, kb] of [[3, 179], [30, 858], [47, 1322], [48, 1793], [75, 2959], [76, 3272], [115, 4557], [200, 9536], [500, 23846]] as const) {
+    const { poster } = await sizesOf({ ...job('en', crowd(n)), kit: undefined as never }, { poster: true })
+    assert.ok(Math.abs(poster! / 1000 / kb - 1) < 0.05, `${n}: ${poster}`)
+  }
+})
+
 test('there is no file of certificates when nobody of these people was ticked', async () => {
   const designs = designsOf({ ...START, certificate: { ...START.certificate, people: ['p2'] } }, SAMPLE_OFFICE, SAMPLE_PEOPLE)
   const others = { ...job('en', SAMPLE_PEOPLE.filter(({ id }) => id !== 'p2')), designs }, contents = { certificates: true, list: true }

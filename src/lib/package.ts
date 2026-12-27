@@ -7,7 +7,7 @@ import { contactsFile, folderFiles, greetingFiles, posterPdf, printPdf, type Job
 import { today, type Day } from './occasions.ts'
 import { rowsOf } from './people.ts'
 import { FIELDS, type Field, type Office, type Person } from './person.ts'
-import { POSTER_FROM } from './poster.ts'
+import { POSTER_FROM, posterSize } from './poster.ts'
 import { FIELD_NAMES, FILE_NAMES } from './say.ts'
 import type { Piece } from './staff.ts'
 import type { Lang } from './text.ts'
@@ -148,7 +148,7 @@ type Known = { photo: number; size: number }
 const between = (a: Known, b: Known, photo: number): number =>
   (b.photo > a.photo ? a.size + ((b.size - a.size) * (photo - a.photo)) / (b.photo - a.photo) : (a.size + b.size) / 2)
 
-/** These are made for three people only, to know how large they will be for all. Everything else is one file and quickly made. */
+/** These are made for three people only, to know how large they will be for all. The poster is known, and all others are quickly made. */
 const FOR_EACH: Entry[] = ['cards', 'greetings', 'folders', 'certificates']
 /**
  * About how many bytes each entry will have, so that nobody has to wait for all of them. Three pieces are really made: for
@@ -165,6 +165,10 @@ export async function sizesOf(job: Job, contents: Contents): Promise<Partial<Rec
       let size = 0
       for await (const { data } of files({ ...job, people, designs, progress: undefined })) size += new Blob([data as BlobPart]).size
       return size
+    }
+    if (entry === 'poster') {
+      out.poster = posterSize(job.people)
+      continue
     }
     if (!FOR_EACH.includes(entry)) {
       out[entry] = await sizeFor(job.people)

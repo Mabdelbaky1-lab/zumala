@@ -102,11 +102,14 @@ await onStage(async ({ open, files, server }) => {
   for (const [people, folders, most] of [[30, true, 10], [200, false, 20], [200, true, 60]]) {
     const office = await open()
     if (people !== 30) await crowd(office, people)
-    await office.play(({ desk }) => desk.handOut())
-    await office.until(`document.querySelector('[data-key=go]')`)
+    await office.run(WATCH)
+    const opening = await silence(office, async () => {
+      await office.play(({ desk }) => desk.handOut())
+      await office.until(`document.querySelectorAll('.d-size').length > 4`, 30) // how large everything will be is made out behind it
+    })
+    note(`The sheet for ${people} opens, and the page did not answer for`, Math.round(opening), 100, 'ms')
     if (folders) await office.click(`document.querySelector('[data-key=give-folders]')`)
     await office.run('new Promise(done => setTimeout(done, 800))')
-    await office.run(WATCH)
     let took = 0
     const still = await silence(office, async () => {
       const file = office.file(), from = performance.now()
