@@ -3,6 +3,7 @@ import type { Change, Changes } from './change.ts'
 import { ROLES, type Colour } from './colour.ts'
 import { PHRASES, type Letters, type Phrases } from './design.ts'
 import { ListError } from './list-error.ts'
+import { LOOKS } from './looks.ts'
 import { isDay, OCCASIONS, type Occasion } from './occasions.ts'
 import { FIELDS, OFFICE_FIELDS, type Office, type Person } from './person.ts'
 import { PLANS, type Country } from './phone.ts'
@@ -138,8 +139,16 @@ function readSettings(raw: Known): Settings {
       ...lettersIn(certificate),
     },
     texts: named(raw.texts, own => pick(own, phrases, LONGEST_WORDS) as Phrases),
-    changes: named(raw.changes, (parts): Changes => named(parts, readChange)),
+    changes: pictureInAll(signature.look, named(raw.changes, (parts): Changes => named(parts, readChange))),
   }
+}
+
+/** A logo or a photo is switched on for the signature in every style at once. Version 1.0 knew three, so the others take it over here. */
+function pictureInAll(look: string, changes: Settings['changes']): Settings['changes'] {
+  const shown = Object.entries(changes[`signature.${look}`] ?? {}).flatMap(([id, { hidden, corners }]) =>
+    ((id === 'logo' || id === 'photo') && hidden === false ? [[id, { hidden, ...(corners !== undefined && { corners }) }] as const] : []))
+  if (!shown.length) return changes
+  return { ...Object.fromEntries(LOOKS.signature.map(({ id }) => [`signature.${id}`, Object.fromEntries(shown)])), ...changes }
 }
 
 function readChange({ dx, dy, scale, color, hidden, corners, oneLine }: Known): Change {

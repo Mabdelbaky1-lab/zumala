@@ -6,7 +6,7 @@ import type { Letters } from './design.ts'
 const NAMES = 'Alyamama, Tahoma, Arial, sans-serif'
 const TEXT = 'Readex Pro, Tahoma, Arial, sans-serif'
 const HAND = 'Aref Ruqaa, Tahoma, Arial, sans-serif'
-const KUFI = 'Reem Kufi, Tahoma, Arial, sans-serif'
+const KUFI = 'Reem Kufi, Alyamama, Tahoma, Arial, sans-serif' // it has no ş and no ğ
 const MAIL = 'Tahoma,Arial,sans-serif' // what every computer has: a mail brings no fonts along, and Gmail counts its letters
 
 /**

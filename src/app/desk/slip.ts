@@ -120,8 +120,12 @@ export function versions(name: string, label: string, chosen: Version, act: (ver
 const showing = (design: Design, details: readonly string[]): ReturnType<typeof partsIn> =>
   partsIn({ ...design, layers: design.layers.filter(({ id }) => details.includes(id) || details.includes(id.replace(/(Ar|En)$/, ''))) })
 
-/** Shows or hides parts for everybody. A part that the look itself shows or hides like this keeps no change. */
+/**
+ * Shows or hides parts for everybody. A part that the look itself shows or hides like this keeps no change. A code that is hidden is simply
+ * not chosen any more: else the other parts would go on making room for it.
+ */
 export function showParts(store: Store, design: Design, ids: string[], on: boolean): void {
+  if (ids.includes('code')) return changeSettings(store, { card: { ...store.doc.settings.card, code: undefined } })
   const { settings, office, people } = store.doc
   const isOff = (now: Settings, id: string): boolean => {
     const same = designsOf(now, office, people).find(({ kind, part }) => kind === design.kind && part === design.part)!

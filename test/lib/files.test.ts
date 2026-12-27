@@ -340,6 +340,20 @@ test('the switch "Handwritten letters" of version 1.0 becomes the letters of tod
   assert.deepEqual(await lettersOf({ letters: 'hand' }), ['hand', 'hand'])
 })
 
+test('a photo in the signature that version 1.0 has saved for its three styles is there in the four new ones, too', async () => {
+  const changesOf = async (changes: object) => (await open({ format: 1, settings: { signature: { look: 'axis' }, changes } })).project.settings.changes
+  const photo = { hidden: false, corners: 0.5 }, title = { hidden: true }
+  const old = { 'signature.weave': { photo }, 'signature.axis': { title, photo }, 'signature.letter': { photo } }
+  const all = await changesOf(old)
+  assert.deepEqual(all, {
+    ...old, ...Object.fromEntries(['awning', 'lines', 'band', 'quiet'].map(id => [`signature.${id}`, { photo }])),
+  }, 'and nothing else that was changed on one of them')
+  const none = { 'signature.axis': { title, logo: { scale: 1.2 } } }
+  assert.deepEqual(await changesOf(none), none, 'without a picture nothing is added')
+  const chosen = { ...all, 'signature.band': { logo: { hidden: false } } }
+  assert.deepEqual(await changesOf(chosen), chosen, 'what somebody has chosen since then stays')
+})
+
 test('a project file that cannot be opened says why', async () => {
   const why = (promise: Promise<unknown>) => promise.then(() => 'opened', error => (error as ListError).trouble)
   assert.equal(await why(open('{')), 'broken')
