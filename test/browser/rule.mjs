@@ -2,6 +2,7 @@
 // The page asks nobody for anything anyway. This holds also when there is a mistake in it, or a name in a list that wants to be code.
 //   node test/browser/rule.mjs
 import assert from 'node:assert/strict'
+import { createSocket } from 'node:dgram'
 import { createServer } from 'node:http'
 import { onStage } from './stage.mjs'
 
@@ -77,7 +78,30 @@ const WAYS_IN = {
   base: ['base-uri', `{ ${add('base', '{ href: there }')}; if (document.baseURI.includes(there)) broken('base') }`],
 }
 
-await onStage(async ({ open }) => {
+/**
+ * What no rule in a page can stop, so the texts of the page do not promise it: a picture from the server of the page itself, the way to
+ * another page, and a call. The program does none of this. If one of them is stopped one day, the texts may promise more.
+ */
+async function knownLimits(open, server, site) {
+  const page = await open(), socket = createSocket('udp4'), called = new Promise(done => socket.once('message', () => done(true)))
+  await new Promise(done => socket.bind(0, '127.0.0.1', done))
+  try {
+    await page.run(`new Image().src = './picture.png?name', 1`)
+    await page.run(`(async () => {
+      call = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:${socket.address().port}' }] })
+      call.createDataChannel('x')
+      await call.setLocalDescription(await call.createOffer())
+    })()`)
+    assert.ok(await Promise.race([called, new Promise(done => setTimeout(done, 5000, false))]), 'a call')
+    await page.run(`setTimeout(() => { location.href = location.protocol + '${site.address}way' }), 1`)
+    for (let i = 0; i < 100 && !site.asked.includes('way'); i++) await new Promise(done => setTimeout(done, 50))
+    assert.ok(site.asked.includes('way'), 'the way to another page')
+    assert.ok(server.asked.some(path => path.endsWith('/picture.png')), 'a picture')
+  } finally { socket.close() }
+  for (const list of [page.log, page.asked]) list.length = 0
+}
+
+await onStage(async ({ open, server }) => {
   const site = await otherSite(), page = await open(), ways = Object.entries({ ...WAYS_OUT, ...WAYS_IN })
   const prepare = `window.there = '${site.address}', window.isBroken = [], window.broken = name => isBroken.push(name), 1`
   /** Tries one of them as the page itself would, not as the driver, for which Chrome makes exceptions. The answer: what has stopped it. */
@@ -115,6 +139,7 @@ await onStage(async ({ open }) => {
       [Object.keys(WAYS_IN).sort(), Object.keys(WAYS_OUT).sort()],
     )
     for (const list of [free.log, free.asked, page.asked]) list.length = 0 // the tries themselves are not a mistake of the page
+    await knownLimits(open, server, site)
   } finally { await site.close() }
-  console.log(`The browser itself stops ${ways.length} ways to send something out or to bring code in.`)
+  console.log(`The browser itself stops ${ways.length} ways to send something out or to bring code in. Three ways out are known that no rule stops.`)
 })
