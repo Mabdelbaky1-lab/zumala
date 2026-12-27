@@ -10,6 +10,7 @@ import { LOOKS } from '../../src/lib/looks.ts'
 import { FINEST, type CodeItem, type Page } from '../../src/lib/page.ts'
 import { detailsOf, type Office, type Person, type Version } from '../../src/lib/person.ts'
 import { designsOf, START, type Settings } from '../../src/lib/settings.ts'
+import { shortName } from '../../src/lib/text.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { paper, textsOf, VERSIONS } from './kit.ts'
 import { readCode } from './read-code.ts'
@@ -111,4 +112,11 @@ test('a contact that asks for finer squares than a printer can show is said', ()
   const page = backOf({ look: 'letter', format: 'upright', code: 'contact' }, { ...LONGEST, titleEn: 'Assistant '.repeat(28) })
   assert.ok(codeOn(page)!.step < FINEST)
   assert.deepEqual(checkPage(page).map(({ code, field, sure }) => ({ code, field, sure })), [{ code: 'code.small', field: 'card', sure: false }])
+})
+
+test('the one contact of the office that is too fine in Arabic is fine again with the shorter form of the name that is offered', () => {
+  const card: Card = { look: 'weave', format: 'upright', version: 'ar', code: 'contact' }
+  const tooFine = SAMPLE_PEOPLE.filter(person => codeOn(backOf(card, person))!.step < FINEST)
+  assert.deepEqual(tooFine.map(({ number }) => number), ['0129'])
+  assert.ok(codeOn(backOf(card, { ...tooFine[0]!, short: { nameAr: shortName(tooFine[0]!.nameAr!) } }))!.step >= FINEST)
 })
