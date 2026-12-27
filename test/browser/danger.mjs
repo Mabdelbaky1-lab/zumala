@@ -67,7 +67,7 @@ const bytesOf = async blob => Buffer.from(await blob.arrayBuffer())
 
 // ---- the look: what of these words has become more than a text
 
-/** Runs in a window, and also looks into the frame with the preview of a signature. */
+/** Runs in a window, and also looks into the frame with the preview of a signature, and into the tree of its own that it has on the staff page. */
 const HARM = `(function all(root) {
   const harmful = 'harm, [harm], [onerror], [onload], [onmouseover], [src="x"]'
   const harmless = /^(https:|blob:|data:(image|font)\\/|tel:[+\\d]+$|mailto:[^?&]+(\\?subject=[^&]*)?$|[\\w./#?=-]+$)/
@@ -77,20 +77,26 @@ const HARM = `(function all(root) {
     ...elements.filter(e => e.matches(harmful)).map(e => 'an element: ' + e.outerHTML.slice(0, 60)),
     ...(root.defaultView && 'hacked' in root.defaultView ? ['code that ran'] : []),
     ...links.filter(link => link && !harmless.test(link)).map(link => 'a link: ' + link.slice(0, 60)),
-    ...elements.flatMap(e => (e.contentDocument ? all(e.contentDocument) : [])),
+    ...elements.flatMap(e => [e.contentDocument, e.shadowRoot].flatMap(inside => (inside ? all(inside) : []))),
   ]
 })(document)`
 
+/** Own pages of colleagues that were opened. */
+let opened = 0
 /** An HTML file, opened as somebody would. In the page for the staff every name is tried. */
 async function harmInFile(bytes, browser) {
   const page = await browser.page(await putFile('danger.html', bytes)), found = await page.run(HARM)
-  const names = `document.querySelectorAll('.people button')`
-  for (let i = await page.run(`${names}.length`); i--;) {
+  const names = `document.querySelectorAll('.names li button')`, count = await page.run(`${names}.length`)
+  const all = await page.run(`(() => { try { return JSON.parse(document.querySelector('#data')?.textContent ?? '{}').people?.length ?? 0 } catch { return -1 } })()`)
+  if (count !== all) found.push(all < 0 ? 'the data of the page has ended too early' : `${count} of ${all} people can be opened`)
+  for (let i = count; i--;) {
     await page.run(`${names}[${i}].click()`)
-    await page.until(`document.querySelector('iframe')?.style.height && document.querySelector('.picture canvas')`)
+    await page.until(`document.querySelector('.signature')?.shadowRoot.querySelector('table') && document.querySelector('.greeting img')?.naturalWidth`)
     found.push(...await page.run(HARM))
-    await page.run(`document.querySelector('main button').click()`)
+    await page.run(`document.querySelector('.back').click()`)
+    await page.until(`${names}.length`)
   }
+  opened += count
   found.push(...page.log)
   await page.close()
   return found
@@ -272,6 +278,8 @@ await onStage(async ({ open, goPublic, browser }) => {
     if (hasList) assert.ok(await shows(WORDS[0]), 'the words are there, as words')
     const { files, found } = await harmIn(page, browser, parts)
     assert.deepEqual(found, [])
+    assert.ok(opened >= WORDS.length, 'each of them was opened on the staff page')
+    opened = 0
     console.log(`${lang === 'ar' ? 'In Arabic' : 'In English'}: ${WORDS.length} strangers whose names are code, on the page and in ${
       files} files. They are only words.`)
   }
