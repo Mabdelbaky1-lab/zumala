@@ -61,6 +61,6 @@ declare module '*/tools/report.mjs' {
   export type Result = {
     what: string; version?: string; system?: string; date?: string; result: 'passed' | 'failed' | 'not tested here'
   }
-  export function tableOf(results: Result[], lang: 'ar' | 'en'): string
+  export function tableOf(results: Result[], lang: 'ar' | 'en', page?: string): string
   export function withTable(page: string, table: string): string
 }

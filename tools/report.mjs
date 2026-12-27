@@ -1,6 +1,8 @@
 // Says what was tested, and only that.
-//   node tools/report.mjs          writes the table "What was tested" into both READMEs, from the results that lie in dist-results/
-//   node tools/report.mjs --run    first runs every check of the project, one after the other, and prints how each has ended
+//   node tools/report.mjs          writes the table "What was tested" into both READMEs, from the results that lie in dist-results/. A
+//                                  browser without a new result keeps the line that stands there.
+//   node tools/report.mjs --run    runs every check of the project, one after the other, and prints how each has ended. It leaves the
+//                                  table alone, because on another computer it would forget what was tested before.
 //   node tools/report.mjs --run agree names    only these
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -32,11 +34,13 @@ const MONTHS = { en: 'en-GB', ar: 'ar-EG-u-nu-latn' } // the months as they are 
 const dayOf = (date, lang) =>
   new Intl.DateTimeFormat(MONTHS[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(date))
 
-/** One line for each browser. The newest result counts, and a browser without one was not tested. */
-export function tableOf(results, lang) {
+/** One line for each browser. The newest result counts. A browser without one keeps its line in the page, or was not tested. */
+export function tableOf(results, lang, page = '') {
   const { head, ...words } = WORDS[lang], row = cells => `| ${cells.join(' | ')} |`
   const lines = Object.entries(BROWSERS).map(([what, name]) => {
     const [last] = results.filter(one => one.what === what && one.date).sort((a, b) => b.date.localeCompare(a.date))
+    const known = page.split('\n').find(line => line.startsWith(`| ${name} |`))
+    if (!last && known) return known
     const { version = '', system = '', date, result = 'not tested here' } = last ?? {}
     return row([name, version, system, date ? dayOf(date, lang) : '', words[result]])
   })
@@ -79,11 +83,14 @@ function runAll(names) {
 
 if (import.meta.main) {
   const [run, ...names] = process.argv.slice(2)
-  if (run === '--run' && !runAll(names)) process.exitCode = 1
+  if (run === '--run') process.exit(runAll(names) ? 0 : 1)
   const results = await kept()
   for (const [name, lang] of [['README.md', 'en'], ['README.ar.md', 'ar']]) {
     const file = new URL(name, PROJECT)
     if (!existsSync(file)) console.log(`${name} does not exist yet, so nothing was written into it`)
-    else await writeFile(file, withTable(await readFile(file, 'utf8'), tableOf(results, lang)))
+    else {
+      const page = await readFile(file, 'utf8')
+      await writeFile(file, withTable(page, tableOf(results, lang, page)))
+    }
   }
 }
