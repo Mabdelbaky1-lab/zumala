@@ -2,7 +2,7 @@
 
 One list of names goes in. Everyone's e-mail signature, staff card, greeting card and certificate come out, correct in Arabic and in English.
 
-TypeScript for the browser and for Node, without any package: 61 files, about 9,200 lines. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
+TypeScript for the browser and for Node, without any package: 61 files. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
 ```
 npm test                 the unit tests of the library, about 300, and those of the page: about 45 seconds, no browser needed
@@ -563,7 +563,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 ## 15. What is not proven
 
 - No real mail program has shown a signature yet. Say "built to the rules of", never "works in".
-- Firefox, Edge, Windows, Linux and a real phone were not tried. By the tables of MDN the library needs Chrome or Edge 110, Firefox 115 or Safari 16.4, and the page for everyone runs from Safari 16.0 on. All files were also made in Chrome with the newer functions taken away.
+- The whole way through the page passed in Chrome, Edge on Windows, Firefox on Linux and Safari on a Mac, see "What was tested" in the [README](../../README.md). A real phone was not tried. By the tables of MDN the library needs Chrome or Edge 110, Firefox 115 or Safari 16.4, and the page for everyone runs from Safari 16.0 on. All files were also made in Chrome with the newer functions taken away.
 - No file saved by Excel itself was opened. The tests build their .xlsx files by the rules of the format.
 - No print shop has seen a PDF, and no card was printed. It is RGB, not CMYK, and the text is part of a picture (600 dpi for cards, 300 dpi for certificates). Letters of 1.6 mm and the thin threads of the bands need one test print.
 - The Arabic was not read by a native reader yet. One should read all of it once, best somebody from an office in Riyadh.
@@ -572,7 +572,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 - Making the files takes up to 1 GB of memory, for 30 people as for 200. That may be too much for a phone. There offer the page for everyone and single pictures.
 - On the narrow card Weave with two languages, 8 of 200 long names get letters that are hard to read, and the page says so. Four names have a line there that ends with "bin" when there is no photo.
 - An Arabic job title of more than about 45 letters gets too small on the two-language card Weave. From about 55 letters on it also gets too small on Letter, and comes close to the staff number on Axis. The page says so, and the office has to shorten it.
-- The invented company names (Ghaima Shades, and two more in the tests) were searched only once. Search again before the page goes public.
+- The invented company names (Ghaima Shades, and two more in the tests) were searched only once, before the page went public. Search again when a name is changed.
 
 ## 16. The files
 

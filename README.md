@@ -95,10 +95,11 @@ npm run build       writes the page into dist/
 npm run serve       shows it at http://localhost:4720/zumala/
 npm test            the tests that need no browser
 npm run finished    all 15 checks, with one table at the end. It also draws the pictures of this page again
+node tools/report.mjs    writes the browsers that were tried here into the table above
 ```
 
 - `src/lib` makes the pieces and knows nothing about the screen. [Its guide](src/lib/README.md) explains every call.
-- `src/app` is the page: `frame` is the list, `desk` the results, `more` the certificates and the photo.
+- `src/app` is the page: `frame` is the list, `desk` the results, `more` the certificates and the photo. [Its guide](src/app/README.md) says why there is no framework, what two windows do, and how a version is taken back.
 - **A look is data.** It says once where everything stands. The screen, the picture, the PDF and the mail only draw that, so they cannot differ.
 - **How the Arabic is checked.** `npm run agree` sets every line a second time, as normal text of a page, and compares the ink of the two.
 - On a server of your own the page needs `https`. Without it, browsers allow no work without the internet, and the staff page cannot be made.
