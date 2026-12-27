@@ -28,7 +28,6 @@ export function greetingSlip(bench: Bench, person: Person): Inside[] {
     occasions(bench, person, set),
     tiles('d-greeting', t.look, 'four', looks, design.id, look => set({ look })),
     phrases(bench, design.version, design.layers),
-    lettersChoice('d-letters', greeting.letters, letters => set({ letters })),
     ...remarks(store, ['words.long', 'parts.touch'], 'greeting'),
     h('div', { class: 'group' },
       choice('d-colours', t.colours, [['ours', t.ours], ['day', t.ofTheDay]], isOfTheDay ? 'day' : 'ours',
@@ -38,6 +37,7 @@ export function greetingSlip(bench: Bench, person: Person): Inside[] {
       choice('d-shape', t.shape, [['square', t.shapes.square], ['chat', t.shapes.chat], ['upright', t.shapes.upright]], greeting.shape,
         shape => set({ shape })),
       hint(t.shapeNote)),
+    lettersChoice('d-letters', greeting.letters, letters => set({ letters })),
     languages(store, 'greeting', t.namesIn),
     hiddenLink(store, [design]),
   ]

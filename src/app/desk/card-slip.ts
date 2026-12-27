@@ -19,7 +19,7 @@ export function cardSlip(bench: Bench, person: Person): Inside[] {
     }), h('b', {}, name), h('small', {}, note))
   return [
     title(t.h, store.view.together ? t.togetherTip : t.tip),
-    styles(bench, person, hint(t.alsoSignature)),
+    styles(bench, person, t.alsoSignature),
     choice<Format>('d-format', t.format, [['upright', t.formats.upright], ['wide', t.formats.wide]],
       front.w > front.h ? 'wide' : 'upright', format => set({ format })),
     group(t.shown, ticks(...partTicks(store, front, FRONT.map((details, i) => [details, t.items[i]!])))),

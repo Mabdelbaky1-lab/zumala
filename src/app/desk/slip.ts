@@ -88,9 +88,9 @@ export function wouldBe(
 
 /**
  * The seven styles. Each one holds for the signature and for the card, so both slips that offer it say the same. A card can lie down or
- * stand, and the small pictures turn with it. On a phone they are one row that is pushed sideways.
+ * stand, and the small pictures turn with it. On a phone they are one row that is pushed sideways. more: what else is to be said about them.
  */
-export function styles(bench: Bench, person: Person, ...below: Inside[]): HTMLElement {
+export function styles(bench: Bench, person: Person, more = ''): HTMLElement {
   const { store } = bench, { settings } = store.doc, { card } = settings, t = words().slips.look
   const room = screenOf(innerWidth) === 'phone' ? { w: 82, h: 104 } : { w: 56, h: 72 }
   const looks = LOOKS.card.map(({ id, name }) => {
@@ -99,7 +99,7 @@ export function styles(bench: Bench, person: Person, ...below: Inside[]): HTMLEl
   })
   const choose = (look: string): void =>
     changeSettings(store, { signature: { ...store.doc.settings.signature, look }, card: { ...store.doc.settings.card, look } })
-  return tiles('d-look', t.style, 'd-styles', looks, card.look, choose, hint(t.notes[card.look as keyof typeof t.notes] ?? ''), ...below)
+  return tiles('d-look', t.style, 'd-styles', looks, card.look, choose, hint(t.notes[card.look as keyof typeof t.notes], ' ', more))
 }
 
 export const changeSettings = (store: Store, next: Partial<Settings>): void =>

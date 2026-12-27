@@ -22,7 +22,6 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
       ofLogo(store).length === 2 && hint(t.fromLogo),
       hint(whiteOn(contrast('#ffffff', settings.colour))[lang]),
       second(bench)),
-    styles(bench, person),
     h('div', { class: 'group' },
       h('h3', {}, t.company),
       ...inOrder(lang, officeField(bench, 'officeAr', t.nameAr, 'ar'), officeField(bench, 'officeEn', t.nameEn, 'en')),
@@ -34,6 +33,7 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
           officeField(bench, 'web', t.web, 'en', office.web && office.web === webFrom(people) && h('small', {}, t.webNote)),
           officeField(bench, 'officePhone', t.phone, 'en'),
           ...inOrder(lang, officeField(bench, 'addressAr', t.addrAr, 'ar'), officeField(bench, 'addressEn', t.addrEn, 'en'))))),
+    styles(bench, person),
   ]
 }
 
