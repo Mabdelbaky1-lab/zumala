@@ -35,7 +35,10 @@ const set = (store: Store, next: Partial<Settings['certificate']>): void => {
 
 // ---- What stands on it
 
-/** Each fact in both languages, that of the page first. The hours are a number, so one field is enough, and the date stands beside it. */
+/**
+ * Each fact in both languages, that of the page first. The hours are a number, so one field is enough, and the date stands beside it.
+ * Thanks are printed without a day, so there it is not asked for.
+ */
 function factsAndDate(store: Store): (HTMLElement | false)[] {
   const { doc: { settings: { certificate: { kind } } }, view: { lang } } = store, c = words().slips.certificate
   const sides: Lang[] = lang === 'ar' ? ['ar', 'en'] : ['en', 'ar'], asked = askedFor(kind)
@@ -49,7 +52,7 @@ function factsAndDate(store: Store): (HTMLElement | false)[] {
       h('div', { class: 'm-hours' }, hoursField(store), dateField(store)),
       h('p', { class: 'hint', id: 'm-hours-hint' }, `${c.hours}: ${c.empty}`),
     ]
-    : [...inWords, dateField(store)]
+    : inWords
 }
 
 const LABELS = {

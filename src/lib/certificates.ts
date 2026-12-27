@@ -11,7 +11,7 @@ const end = { align: 'end' } as const
 const mid = { align: 'center', stand: 'middle' } as const
 const name = { min: 0.35 } as const
 const full: At = [-3, -3, W + 6, H + 6]
-/** Who signs and when: a line to sign on, the name, the job title, and the date on the other side. */
+/** Who signs: a line to sign on, the name and the job title. */
 const signed = (when: string, y: number, at: [x: number, w: number], lang: 'Ar' | 'En', more = {}): Layer[] => [
   text('signer' + lang, `${when} signer${lang}`, [at[0], y + 3, at[1], 6], [`$signer${lang}`], 'strong', 4, 'ink', more),
   text('signerTitle' + lang, `${when} signer${lang}`, [at[0], y + 9.4, at[1], 5.4], [`$signerTitle${lang}`], 'text', 3.4, 'soft', more),

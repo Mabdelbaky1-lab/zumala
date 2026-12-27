@@ -57,6 +57,7 @@ await onStage(async ({ open }) => {
     await page.shot(`46-certificate-course-${lang}`)
     await page.click(slip(c.kinds.thanks))
     assert.match((await printed(page, 'certificate')).afterAr, /في افتتاح الفرع الجديد/, 'what was typed for another kind is still there')
+    assert.equal(await page.run(`!${at('certificate-date')}`), true, 'no day is printed when somebody is thanked, so nobody is asked for one')
     await page.click(slip(c.kinds.finished))
 
     // Who signs, on which day, in which style and in which languages
