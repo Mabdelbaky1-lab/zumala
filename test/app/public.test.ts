@@ -174,6 +174,10 @@ test('report.mjs writes what was tested in both languages, and never calls somet
   const page = 'Before\n<!-- tested -->\nold\n<!-- /tested -->\nAfter\n'
   assert.equal(withTable(page, 'new'), 'Before\n<!-- tested -->\nnew\n<!-- /tested -->\nAfter\n')
   assert.throws(() => withTable('no marks', 'new'), /tested/)
+  // On a computer that has tried one browser only, the lines of the others stay as they are
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8'), tried = tableOf([results[0]!], 'en', readme).split('\n')
+  assert.deepEqual(tried.filter(line => !readme.includes(line)).length, 1)
+  assert.deepEqual(tableOf([], 'en', readme).split('\n').slice(2), readme.match(/^\| (Chrome|Edge|Firefox|Safari) \|.*$/gm))
 })
 
 test('the workflow names every action by the fingerprint of its commit, and publishes only what has passed', () => {
@@ -182,6 +186,7 @@ test('the workflow names every action by the fingerprint of its commit, and publ
   assert.ok(actions.length >= 9)
   assert.deepEqual(actions.filter(action => !/^uses: actions\/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(action)), [])
   assert.match(workflow, /\n  publish:\n    needs: \[check, browsers\]\n/)
+  assert.match(workflow, /\nconcurrency:\n  group: .*github\.ref.*\n  cancel-in-progress: true\n/, 'an older run never goes public after a newer one')
   assert.match(workflow, /if: .*refs\/heads\/main.*repository\.private == false/)
   const { scripts } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as { scripts: object }
   assert.deepEqual([...workflow.matchAll(/npm run (\w+)/g)].map(([, name]) => name!).filter(name => !(name in scripts)), [])

@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A newer push ends the run before it. Else the older one could be the last to finish, and its page would go public over the newer one.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check: # side by side
     strategy:
