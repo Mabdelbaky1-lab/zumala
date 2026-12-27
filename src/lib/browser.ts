@@ -92,7 +92,8 @@ export function draw(
   pen.fillRect(0, 0, canvas.width, canvas.height)
   paint(page, pen as Pen<CanvasImageSource>, { scale, bleed, picture: (name, ink) => pictureOf(pictures, name, ink)?.image })
   // Most pages end in the middle of a pixel. It would stay half white, a light line beside a dark card, so it takes the colour
-  // of its neighbour.
+  // of its neighbour. In a signature the letters stand at the edge, and they would get longer.
+  if (page.kind === 'signature') return canvas
   if (canvas.width > w) pen.drawImage(canvas, canvas.width - 2, 0, 1, canvas.height, canvas.width - 1, 0, 1, canvas.height)
   if (canvas.height > h) pen.drawImage(canvas, 0, canvas.height - 2, canvas.width, 1, 0, canvas.height - 1, canvas.width, 1)
   return canvas
