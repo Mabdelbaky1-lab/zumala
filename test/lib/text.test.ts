@@ -28,6 +28,25 @@ test('عبد الرحمن is one first name, and "Dr." belongs to the name but i
   }
 })
 
+test('صلاح الدين is one name in two words, at the beginning and at the end of a name', () => {
+  for (const first of [
+    'صلاح الدين', 'نور الدين', 'علاء الدين', 'سيف الإسلام', 'جاد الله', 'نور الهدى', 'زين العابدين', 'فاطمة الزهراء', 'سيف الرحمن', 'ضياء الحق',
+    'Salah Al-Din', 'Salah El Din', 'Noor Eldin', 'Nour Al Deen', 'Saif Al-Islam', 'Gad Allah', 'Nour El-Hoda', 'Zain Al-Abidin', 'Salah Uddin',
+    'SALAH ALDIN', 'Alaa El-Deen', 'د. صلاح الدين', 'Eng. Alaa Eldin', 'Zia ud Din',
+  ]) {
+    const isArabic = /[ء-ي]/.test(first), [father, family] = isArabic ? ['محمد', 'الحربي'] : ['Mohammed', 'Al-Harbi']
+    assert.deepEqual(splitName(`${first} ${family}`), { first, rest: family })
+    assert.equal(shortName(`${first} ${father} ${family}`), `${first} ${family}`)
+    assert.equal(splitName(first).rest, '', first)
+    const half = bare(first)
+    assert.equal(shortName(`${father} ${father} ${half}`), `${father} ${half}`)
+    assert.equal(shortName(`${father} ${half}`), `${father} ${half}`)
+  }
+  for (const [name, first] of [['Ahmed Din', 'Ahmed'], ['Rafiqul Islam', 'Rafiqul'], ['هدى الدباغ', 'هدى'], ['Edin Hill', 'Edin'], ['Sara Al-Dinar', 'Sara']]) {
+    assert.equal(splitName(name!).first, first)
+  }
+})
+
 test('a title stays with the first name, however it is typed, and a name that only looks like a title stays a name', () => {
   for (const title of [
     'المهندس ', 'المهندسة ', 'مهندس / ', 'الدكتور/', 'الأستاذ الدكتور ', 'م.', 'م / ', 'م ', 'د/ ', 'أ. د. ', 'أ.د/ ', 'ا.د. ',
@@ -144,6 +163,13 @@ test('no line ends with a short word that leads to the next one, unless that wou
   assert.deepEqual(by('شكر وتقدير إلى', 9), ['شكر', 'وتقدير', 'إلى'])
   assert.deepEqual(by('', 9), [''])
   assert.ok(hangs(['كل عام ووطننا في', 'عز وأمان']) && !hangs(['كل عام', 'ووطننا في']))
+})
+
+test('صلاح and الدين stay on one line, and a wish is broken as before', () => {
+  assert.deepEqual(by('محمد صلاح الدين الحربي', 16), ['محمد صلاح الدين', 'الحربي'])
+  assert.deepEqual(by('محمد خالد صلاح الدين', 14), ['محمد خالد', 'صلاح الدين'])
+  assert.deepEqual(by('Mohammed Salah Al Din', 17), ['Mohammed', 'Salah Al Din'])
+  assert.ok(hangs(['محمد صلاح', 'الدين']) && !hangs(['وتقبّل', 'الله منّا']))
 })
 
 test('بن and bin never stand at the end of a line when there is room', () => {

@@ -108,11 +108,31 @@ const OF_FAMILY = anyOf(PAIRED, CLAN, 'der|den|del|dela|della|di|da|do|dos|das|l
 const JOINED = anyOf('ur', 'ul', 'ud', 'us') // "Shafiq ur Rehman": one name in three words
 const LAST = anyOf('jr\\.?', 'sr\\.?', 'ii', 'iii', 'iv')
 
+// Words that belong to the one before: صلاح الدين and "Salah Al-Din" are one name, and nobody has the family name الدين.
+const FAITH = 'الدين|الإسلام|الاسلام|الرحمن|الهدى|الهدي|الزهراء|العابدين'
+const FAITH_EN = 'd(?:ee|i)ne?|islam|r[ae]hman|h[ou]da|zahraa?|abid(?:ee|i)n|allah|ha[kq]q?'
+const HALF = anyOf(FAITH, 'الله|الحق|الرب', `[ae]l[-’' ]?(?:${FAITH_EN})`, `(?:[ae]d-?|u[dl]-?)d(?:ee|i)ne?`, 'allah')
+const ARTICLE = anyOf('al', 'el'), HALF_ALONE = anyOf(FAITH_EN) // "Salah Al Din", in three words
+/** How many words from this one on are the second half of the name before them. */
+const halfAt = (words: string[], at: number): number =>
+  (at < 1 || at >= words.length ? 0 : HALF.test(words[at]!) ? 1
+    : ARTICLE.test(words[at]!) && HALF_ALONE.test(words[at + 1] ?? '') ? 2 : 0)
+
 /** The name that begins at this word: where the next one begins. */
 function endOf(words: string[], start: number, tied: RegExp): number {
   let end = start + 1
-  while (end < words.length && (tied.test(words[end - 1]!) || JOINED.test(words[end - 1]!) || JOINED.test(words[end]!))) end++
+  while (end < words.length) {
+    const half = halfAt(words, end)
+    if (!half && !tied.test(words[end - 1]!) && !JOINED.test(words[end - 1]!) && !JOINED.test(words[end]!)) break
+    end += half || 1
+  }
   return end
+}
+/** The family name at the end of a name: where it begins. */
+function familyIn(words: string[], first: number): number {
+  let family = words.length - (LAST.test(words.at(-1)!) ? 2 : 1)
+  while (family > first && (OF_FAMILY.test(words[family - 1]!) || halfAt(words, family))) family--
+  return family
 }
 
 /** First name and the rest. "عبد الرحمن" and "Abdul Rahman" are one first name, not two. */
@@ -131,8 +151,7 @@ export function splitName(full: string): { first: string; rest: string } {
  */
 export function shortName(full: string): string {
   const name = clean(full), title = name.match(HONOUR)?.[0] ?? '', words = name.slice(title.length).split(' '), first = endOf(words, 0, TWO)
-  let family = words.length - (LAST.test(words.at(-1)!) ? 2 : 1)
-  while (family > first && OF_FAMILY.test(words[family - 1]!)) family--
+  let family = familyIn(words, first)
   if (family > first && JOINED.test(words[family - 1]!)) family = Math.max(first, family - 2)
   if (family <= first) return name
   if (!SON_OF.test(words[family - 1]!)) return title + [...words.slice(0, first), ...words.slice(family)].join(' ')
@@ -152,19 +171,27 @@ const ROUNDING = 1e-6
 
 /**
  * Short words that lead to the next one. A careful typesetter never ends a line with «في» or "Dr.", and never parts «عبد» from
- * «الرحمن».
+ * «الرحمن», nor «صلاح» from «الدين».
  */
 const LEADS = new RegExp(`^([وف]?(في|من|إلى|على|عن|مع|لا|ما|أن|إن|أو|كل)|يا|${IN_NAMES}|[دمأ]\\.|(dr|eng|mrs?|ms|prof)\\.?)$`, 'i')
 
+/** Does this word belong to the one before? «الله» does not count, because in a wish it is no half of a name. */
+const follows = (words: string[], at: number): boolean => halfAt(words, at) > 0 && !/^(الله|allah)$/i.test(words[at]!)
+
 /** Does a line other than the last end with such a word? */
-export const hangs = (lines: string[]): boolean => lines.slice(0, -1).some(line => LEADS.test(line.slice(line.lastIndexOf(' ') + 1)))
+export const hangs = (lines: string[]): boolean =>
+  lines.slice(0, -1).some((line, i) => {
+    const last = line.slice(line.lastIndexOf(' ') + 1)
+    return LEADS.test(last) || follows([last, ...lines[i + 1]!.split(' ')], 1)
+  })
 
 /** Words that stay together, as far as there is room for them. */
 function* units(paragraph: string, width: Width, room: number): Generator<string> {
   let held: string[] = []
-  for (const word of paragraph.split(' ')) {
+  const words = paragraph.split(' ')
+  for (const [i, word] of words.entries()) {
     held.push(word)
-    if (LEADS.test(word)) continue
+    if (LEADS.test(word) || follows(words, i + 1)) continue
     while (held.length > 1 && width(held.join(' ')) > room + ROUNDING) yield held.shift()!
     yield held.join(' ')
     held = []

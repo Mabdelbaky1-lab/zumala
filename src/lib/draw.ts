@@ -5,7 +5,7 @@ import type { Occasion } from './occasions.ts'
 import type { Box, Mark } from './page.ts'
 import { picture } from './picture.ts'
 import { daySign, lines, scene } from './scene.ts'
-import { bare, hasArabic, splitName } from './text.ts'
+import { bare, hasArabic, shortName } from './text.ts'
 import { letters, weave, wovenSign, type Sign } from './weave.ts'
 
 export function marksFor(
@@ -128,10 +128,10 @@ const MOST = 24 // cells. Each of them costs about 120 of the 10,000 characters 
 /**
  * For mail programs: the band as one row of coloured table cells, one for each letter. Letters with dots are the bright
  * ones; two of them side by side differ a little. A name can be as long as it wants, the mail cannot: of a long name the first
- * and the last word are woven.
+ * name and the family name are woven.
  */
 export function strip(name: string, box: Box, colours: string[]): { box: Box; fill: string }[] {
-  const whole = bare(name), short = letters(whole).length > MOST ? `${splitName(whole).first} ${whole.split(' ').at(-1)}` : whole
+  const whole = bare(name), short = letters(whole).length > MOST ? shortName(whole) : whole
   const all = letters(short).slice(0, MOST)
   const size = (letter: string) => (letter === ' ' ? 0.7 : 'اروزدذ'.includes(letter) ? 1 : 1.7)
   const sum = all.reduce((total, letter) => total + size(letter), 0)
