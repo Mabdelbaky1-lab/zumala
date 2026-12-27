@@ -55,7 +55,7 @@ export async function everyonePage(
 ): Promise<Blob> {
   const designs = job.designs.filter(({ kind }) => kind === 'signature' || kind === 'greeting')
   const signature = designs.find(({ kind }) => kind === 'signature'), web = isWebFolder(job.office.pictureFolder)
-  const { people, office, pictures } = onlyShared(job, designs, mobiles, web && !!signature && fieldsIn([signature]).includes('photo'))
+  const { people, office, pictures } = onlyShared(job, designs, mobiles, leadsToPhotos(job))
 
   // Lays out every page once, only to see which pictures and which colours of the logo are needed.
   const asked = new Map<string, Set<string>>(), kit = browserKit(pictures)
@@ -119,6 +119,11 @@ export async function everyonePage(
 }
 
 // ---- what everybody may see
+
+/** The photos in the signatures lie in a public folder. Then the page holds their addresses, so everybody with the page can open them. */
+export const leadsToPhotos = ({ people, office, designs, pictures }: Pick<Job, 'people' | 'office' | 'designs' | 'pictures'>): boolean =>
+  isWebFolder(office.pictureFolder) && fieldsIn(designs.filter(({ kind }) => kind === 'signature')).includes('photo')
+    && people.some(({ photo = '' }) => pictures.has(photo))
 
 /** Where a mobile number stands in some lists, other than in its own column. */
 const BESIDE: readonly Field[] = ['phone', 'ext', 'titleAr', 'titleEn', 'deptAr', 'deptEn']

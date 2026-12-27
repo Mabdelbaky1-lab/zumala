@@ -1,7 +1,7 @@
 // "Ready to hand out": what goes into the download, for whom it is, and how large it will be. After the first download it begins with
 // the question whether only the new things are needed.
 import {
-  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, givenTo, making, nameOf, offeredUntil, phonesLeftOut, piecesIn, sizesOf, ticked, written,
+  changedIn, changedSince, countOf, everyonePage, fieldsIn, FILE_NAMES, givenTo, leadsToPhotos, making, nameOf, offeredUntil, phonesLeftOut, piecesIn, sizesOf, ticked, written,
   type Contents, type Design, type Entry, type Job, type Person, type Piece,
 } from '../../lib/index.ts'
 import { both, choice, fill, h, icon, note, words, type Inside } from '../dom.ts'
@@ -266,7 +266,7 @@ function certificates(context: Context): HTMLElement | false {
 }
 
 function pageEntry(context: Context, see: () => void): HTMLElement {
-  const { ticks, pick, news, bench: { store: { doc } } } = context, t = words().sheets.handout.page
+  const { ticks, pick, news, bench } = context, { doc } = bench.store, t = words().sheets.handout.page
   const left = phonesLeftOut(doc.people, doc.office).length
   const numbers = (isIn: boolean, name: string, note: string): HTMLElement => h('label', { class: 'radio' },
     h('input', {
@@ -277,7 +277,7 @@ function pageEntry(context: Context, see: () => void): HTMLElement {
   return entry(context, 'page', t.f, [t.p], news ? t.again : t.where,
     h('fieldset', { class: 'd-numbers' }, h('legend', {}, t.mobiles),
       numbers(false, t.leaveOut, left ? `${t.leaveOutNote} ${t.phonesOut(left)}` : t.leaveOutNote), numbers(true, t.putIn, t.putInNote)),
-    hint(t.never),
+    hint(leadsToPhotos(bench.store.job()) ? t.neverNumbers : t.never),
     h('div', { class: 'd-asks' },
       h('label', { class: 'field' }, t.asks, h('input', {
         class: 'input', type: 'email', dir: 'ltr', value: ticks.ask, 'data-key': 'ask', ontext: (ask: string) => pick({ ask }),
