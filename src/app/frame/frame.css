@@ -22,7 +22,7 @@
 
 /* The head of the list: its name, how many people, what is to fix */
 .f-head { display: flex; align-items: center; gap: 10px; min-height: 46px }
-[data-size=slim] .f-head:not(.f-ticks) { gap: 6px }
+[data-size=slim] .f-head:not(.f-ticks) { gap: 8px }
 .f-head h2 { display: flex; min-width: 0; font-size: 16px; line-height: 1.5 }
 .f-head h2 > span { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap }
 .f-count { color: var(--ink2); font-size: 14px; white-space: nowrap }
@@ -32,6 +32,7 @@
   display: inline-flex; flex: none; align-items: center; gap: 12px; min-height: 36px; margin-inline-start: auto;
   padding-inline: 10px 6px; white-space: nowrap
 }
+[data-size=slim] :is(.f-fix, .f-good) { padding-inline: 8px 4px }
 .f-fix { font-weight: 600 }
 .f-fix:hover > :last-child { text-decoration: underline; text-underline-offset: .22em }
 .f-fix .f-many { min-width: 14px; line-height: 1; text-align: center }
