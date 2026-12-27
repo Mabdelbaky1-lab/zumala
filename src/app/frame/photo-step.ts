@@ -3,6 +3,7 @@ import { matchPhotos, nameOf, TROUBLE, type Lang, type Person } from '../../lib/
 import type { Store } from '../contract.ts'
 import { circle, h, icon, withFile, words, type Inside } from '../dom.ts'
 import { face } from './face.ts'
+import { pathOf } from './files-in.ts'
 
 /** picture: its name in the store. */
 export type Asked = { file: string; picture: string }
@@ -25,7 +26,8 @@ export const isImage = ({ name, type }: File): boolean => type.startsWith('image
 
 /** Reads the files one after the other, so 200 of them need no more room than one, and gives each to its person. */
 export async function takePhotos(files: File[], view: PhotosView, store: Store, progress: () => void): Promise<void> {
-  const byName = new Map(files.map(file => [file.name, file])), pictures = new Map<string, string>()
+  const byName = new Map<string, File>(), pictures = new Map<string, string>()
+  for (const file of files) byName.set(freeName(pathOf(file), byName), file)
   view.reading = { done: 0, all: byName.size }
   for (const [name, file] of byName) {
     try { pictures.set(name, await store.putPicture(file, 'photo')) } catch { view.unread.push(name) }
@@ -45,6 +47,13 @@ export async function takePhotos(files: File[], view: PhotosView, store: Store, 
       return photo ? { ...person, photo } : person
     }),
   })
+}
+
+/** Two files with the same name are two photos: the second one is called "photo (2).jpg". */
+function freeName(name: string, taken: ReadonlyMap<string, File>): string {
+  let free = name
+  for (let n = 2; taken.has(free); n++) free = name.replace(/(\.[^.]*)?$/, ` (${n})$1`)
+  return free
 }
 
 /** What this browser cannot open, HEIC in most cases, by name as long as these are few. */

@@ -10,6 +10,7 @@ export type Matched = {
 /**
  * A file belongs to a person when its name is the one written in the list, the staff number, the name in either
  * language, or the first part of the e-mail address. "0101 huda.jpg" and "IMG_0101 (2).png" count as 0101, "ry0120.jpg" as RY-0120.
+ * "0101/photo.jpg" says it with its folder, when nothing else lies in there.
  */
 export function matchPhotos(files: string[], people: Person[]): Matched {
   const found = new Map<string, string>(), unsure: string[] = [], owners = new Map<string, Set<string>>()
@@ -25,13 +26,8 @@ export function matchPhotos(files: string[], people: Person[]): Matched {
   // whatever order the folder has.
   const named = (file: string) => Number(owners.has('file ' + fold(bare(file))))
   for (const file of files.toSorted((a, b) => named(b) - named(a) || a.length - b.length)) {
-    const name = bare(file)
-    const tries = [
-      'file ' + fold(name),
-      'name ' + ordered(name),
-      'name ' + ordered(name.replace(/[\d()]+/g, ' ')),
-      ...numbersIn(name).map(number => 'number ' + number),
-    ]
+    const folder = file.split(/[\\/]/).at(-2) ?? '', isAlone = files.filter(other => folderOf(other) === folderOf(file)).length === 1
+    const tries = [...triesFor(bare(file)), ...(folder && isAlone ? triesFor(clean(folder)) : [])]
     const [id] = tries.map(key => owners.get(key)).find(ids => ids?.size === 1) ?? []
     if (id && !found.has(id)) found.set(id, file)
     else unsure.push(file)
@@ -39,6 +35,14 @@ export function matchPhotos(files: string[], people: Person[]): Matched {
   return { found, unsure }
 }
 
+/** What a name may mean, the surest first. */
+const triesFor = (name: string): string[] => [
+  'file ' + fold(name),
+  'name ' + ordered(name),
+  'name ' + ordered(name.replace(/[\d()]+/g, ' ')),
+  ...numbersIn(name).map(number => 'number ' + number),
+]
+const folderOf = (file: string): string => file.replace(/[^\\/]*$/, '')
 /** Without folder and ending. */
 const bare = (file: string): string => clean(file.split(/[\\/]/).at(-1)!.replace(/\.[a-z\d]{2,5}$/i, ''))
 /** Letters and digits apart, so that RY-0120, "ry 0120" and RY0120 are the same. */

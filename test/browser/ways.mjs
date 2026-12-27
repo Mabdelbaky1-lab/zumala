@@ -142,6 +142,32 @@ const chapters = {
     await page.close()
   },
 
+  // ---- Files that come in a heap
+  async files({ open }) {
+    const photo = fileURLToPath(new URL('../files/rowena.jpg', import.meta.url)), { readFile } = await import('node:fs/promises')
+    const picture = await readFile(photo), names = ['Sara', 'Omar', 'Lina']
+    for (const [i] of names.entries()) {
+      await mkdir(join(folder, 'staff', `090${i + 1}`), { recursive: true })
+      await writeFile(join(folder, 'staff', `090${i + 1}`, 'photo.jpg'), picture)
+    }
+    await writeFile(join(folder, 'staff', 'Thumbs.db'), 'x')
+    await writeFile(join(folder, 'list.csv'), ['Name,Staff number,Mobile', ...names.map((name, i) => `${name} Al-Own,090${i + 1},052200090${i + 1}`)].join('\n'))
+    await writeFile(join(folder, 'logo.jpg'), picture)
+    const page = await open()
+    await page.drop(`document.querySelector('#paper')`, join(folder, 'logo.jpg'), join(folder, 'list.csv'))
+    await page.until(at('column-use'))
+    assert.match(await text(page, '.toast'), /^Not used: .?logo\.jpg/)
+    await page.click(at('column-use'))
+    await page.drop(`document.querySelector('#paper')`, ...names.map((_, i) => join(folder, 'staff', `090${i + 1}`)))
+    await page.until(`document.querySelector('#f-photo-count')?.innerText === ${JSON.stringify(TEXTS.en.photos.matched(3, 3))}`)
+    assert.ok(await page.play(({ store }) => new Set(store.doc.people.map(({ photo }) => photo)).size === 3))
+    await page.click(at('photos-done'))
+    await page.drop(`document.querySelector('#paper')`, join(folder, 'staff'))
+    await page.until(`document.querySelector('#f-photo-count')?.innerText === ${JSON.stringify(TEXTS.en.photos.matched(3, 3))}`)
+    await page.until(`/^Not used: .?staff.Thumbs\\.db/.test(document.querySelector('.toast')?.innerText)`, 3)
+    await page.close()
+  },
+
   // ---- Two mistakes of one person
   async mistakes({ open }) {
     const list = people('Sara Al-Own\t05220009\tsara@own', 'Omar Al-Own\t0522000902\tomar@own.example', 'Lina Al-Own\t05220009031\tlina@own.example',

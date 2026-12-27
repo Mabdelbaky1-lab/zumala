@@ -61,6 +61,16 @@ test('a folder of photos finds its people: by number, name in both languages, e-
   for (const [file, id] of cases) assert.equal(owner(file), id, file)
 })
 
+test('a folder for each colleague: the folder says whose photo it is, as long as it holds only one', () => {
+  const named = (files: string[]) => [...matchPhotos(files, PEOPLE).found].map(([id, file]) => `${id} ${file}`).sort()
+  assert.deepEqual(named(['staff/0102/photo.jpg', 'staff/أحمد الخياط/photo.jpg', 'staff/109 Shafiq/IMG_1.jpg']), [
+    'p1 staff/0102/photo.jpg', 'p2 staff/أحمد الخياط/photo.jpg', 'p3 staff/109 Shafiq/IMG_1.jpg',
+  ])
+  assert.deepEqual(matchPhotos(['0102/a.jpg', '0102/b.jpg'], PEOPLE).found, new Map(), 'of two only somebody can say which one')
+  assert.deepEqual(named(['0103/0102.jpg']), ['p1 0103/0102.jpg'], 'the name of the file comes first')
+  assert.deepEqual(named(['0102 photos/IMG_1.jpg', '0102 photos/Ahmad Al-Khayyat.jpg']), ['p2 0102 photos/Ahmad Al-Khayyat.jpg'])
+})
+
 test('what WhatsApp, a screenshot or a second copy writes into a name is no staff number: such a photo is a question', () => {
   const people = Array.from({ length: 60 }, (_, i): Person => ({ id: `p${i + 1}`, nameEn: `Zahid ${'x'.repeat(i)}`, number: String(i + 1) }))
   const sent = [

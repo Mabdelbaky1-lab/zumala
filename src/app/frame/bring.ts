@@ -7,7 +7,7 @@ import {
 import type { Store } from '../contract.ts'
 import { both, escape, fill, h, icon, ltr, note, other, paint, ROOMY, words, type Inside } from '../dom.ts'
 import { chosenAs, columnsStep, comingOf, kindMenu, type ColumnActs, type ColumnView, type Coming } from './columns-step.ts'
-import { LISTS, PHOTOS } from './files-in.ts'
+import { listAmong, LISTS, pathOf, PHOTOS } from './files-in.ts'
 import { isImage, noPhotos, photosStep, takePhotos, type PhotosView } from './photo-step.ts'
 import { hasOwn, ownOf } from '../store.ts'
 import { readingsStep, samplesOf, type Way } from './readings.ts'
@@ -65,9 +65,14 @@ export function mountBring(store: Store, act: BringActs): Bring {
   }
 
   async function receive(files: File[], only?: 'saved'): Promise<void> {
-    const photos = files.filter(isImage), [file] = files
-    if (photos.length && !only) return givePhotos(photos)
-    if (!file) return
+    const photos = files.filter(isImage), file = only ? files[0] : listAmong(files, photos), used = file ? [file] : photos
+    const unused = files.filter(one => !used.includes(one)).map(pathOf)
+    // The list first, because the photos look for their people in it
+    if (!file) await givePhotos(photos)
+    else await receiveList(file, only)
+    if (unused.length) note(both(t => t.notes.unused(`\u2068${unused.slice(0, 3).join(', ')}${unused.length > 3 ? ' …' : ''}\u2069`, !!file)))
+  }
+  async function receiveList(file: File, only?: 'saved'): Promise<void> {
     try {
       const bytes = new Uint8Array(await file.arrayBuffer())
       if (only || isProject(bytes)) {

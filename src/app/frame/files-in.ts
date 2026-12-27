@@ -26,6 +26,15 @@ export function chooser(): { field: HTMLElement; choose(accept: string, many: bo
   }
 }
 
+const TABLE = /\.(xlsx?|xlsm|csv|tsv|zumala)$/i
+/** Of files that came together the one with the list. Beside photos a text is only a text. */
+export const listAmong = (files: File[], photos: File[]): File | undefined =>
+  files.find(({ name }) => TABLE.test(name)) ?? (photos.length ? undefined : files[0])
+
+const paths = new WeakMap<File, string>()
+/** "0101/photo.jpg": a file by itself does not know the folder that it was dropped with. */
+export const pathOf = (file: File): string => paths.get(file) ?? file.name
+
 /** Everything that was dropped. The entries have to be asked for at once, because the browser forgets them after the event. */
 export async function filesIn({ items, files }: DataTransfer): Promise<File[]> {
   const loose = [...files], entries = [...items].flatMap(item => item.webkitGetAsEntry?.() ?? [])
@@ -34,7 +43,11 @@ export async function filesIn({ items, files }: DataTransfer): Promise<File[]> {
 }
 async function filesOf(entry: FileSystemEntry): Promise<File[]> {
   if (entry.name.startsWith('.')) return [] // what macOS writes into every folder
-  if (entry.isFile) return [await new Promise<File>((done, failed) => { (entry as FileSystemFileEntry).file(done, failed) })]
+  if (entry.isFile) {
+    const file = await new Promise<File>((done, failed) => { (entry as FileSystemFileEntry).file(done, failed) })
+    paths.set(file, entry.fullPath.replace(/^\//, ''))
+    return [file]
+  }
   const reader = (entry as FileSystemDirectoryEntry).createReader(), all: FileSystemEntry[] = []
   for (;;) { // it gives a hundred at a time
     const some = await new Promise<FileSystemEntry[]>((done, failed) => { reader.readEntries(done, failed) })
