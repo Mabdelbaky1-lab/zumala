@@ -13,15 +13,16 @@ const MAIL = 'Tahoma,Arial,sans-serif' // what every computer has: a mail brings
  * scale: Arabic size for an English size of 1. lead: line step for a size of 1.
  * centre: middle of the ink above the baseline, for text in the middle of a surface.
  * climbs: words of this face climb far above their baseline, so they are placed by their real ink.
+ * gap: what stands between two words. Left out: one space.
  */
-export type Cut = { family: string; weight: number; scale: number; lead: number; centre: number; climbs?: boolean }
+export type Cut = { family: string; weight: number; scale: number; lead: number; centre: number; climbs?: boolean; gap?: string }
 export type Face = 'text' | 'strong' | 'name' | 'big' | 'poster' | Letters | 'mail' | 'mailStrong'
 type Pair = { ar: Cut; en: Cut }
 
 type Place = [lead: number, centre: number]
-const pair = (family: string, weight: number, scale: number, ar: Place, en: Place): Pair => ({
-  ar: { family, weight, scale, lead: ar[0], centre: ar[1] },
-  en: { family, weight, scale: 1, lead: en[0], centre: en[1] },
+const pair = (family: string, weight: number, scale: number, ar: Place, en: Place, more: Pick<Cut, 'gap'> = {}): Pair => ({
+  ar: { family, weight, scale, lead: ar[0], centre: ar[1], ...more },
+  en: { family, weight, scale: 1, lead: en[0], centre: en[1], ...more },
 })
 
 export const FACES: Record<Face, Pair> = {
@@ -35,7 +36,8 @@ export const FACES: Record<Face, Pair> = {
     ar: { family: HAND, weight: 700, scale: 1.26, lead: 1.2, centre: 0.33, climbs: true },
     en: { family: NAMES, weight: 900, scale: 1, lead: 0.98, centre: 0.3 },
   },
-  kufi: pair(KUFI, 700, 1.06, [1.24, 0.26], [1, 0.34]),
+  // Its space is 0.13 em wide, half as wide as in the other fonts, and «شكر وتقدير» would read like one word
+  kufi: pair(KUFI, 700, 1.06, [1.24, 0.26], [1, 0.34], { gap: '  ' }),
   mail: pair(MAIL, 400, 1.16, [1.55, 0.27], [1.45, 0.33]),
   mailStrong: pair(MAIL, 700, 1.16, [1.4, 0.28], [1.3, 0.33]),
 }

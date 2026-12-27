@@ -193,6 +193,16 @@ test('in the size for a chat the words of a scene stand on the same calm ground 
   }
 })
 
+test('two words in Kufi stand as far apart as in the usual letters: the space of that font has half the width of others', () => {
+  const titleIn = (letters?: 'hand' | 'kufi') => textsOf(layout(
+    dressed(pageOf('certificate', 'axis'), { letters }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper)).find(({ id }) => id === 'headingAr')!
+  const [usual, hand, kufi] = LETTERS.map(titleIn), { text, w } = kufi!.lines[0]!
+  assert.deepEqual([usual, hand, kufi].map(title => title!.lines.map(({ text }) => text)), [
+    ['شهادة شكر وتقدير'], ['شهادة شكر وتقدير'], ['شهادة  شكر  وتقدير'],
+  ])
+  assert.equal(w, paper.width(text, '', 0) * kufi!.size, 'the wider space is measured, too')
+})
+
 test('every greeting carries every day, in all three kinds of letters', () => {
   for (const look of PAGES.filter(({ kind }) => kind === 'greeting')) {
     for (const day of OCCASIONS) for (const letters of LETTERS) for (const { page, title } of each(look, { day, letters })) {

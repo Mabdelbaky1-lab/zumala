@@ -277,14 +277,15 @@ function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { blee
 function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { design, who, kit, mail, bleed, paint }: Context): TextItem {
   const { align = 'start', stand = 'top', oneLine = false } = layer, dir = dirOf(filled), text = anchor(filled, dir)
   const {
-    family, weight, scale, lead: leadOf, centre, climbs = false,
+    family, weight, scale, lead: leadOf, centre, climbs = false, gap = ' ',
   } = FACES[layer.face === 'poster' ? design.letters ?? 'poster' : layer.face][dir === 'rtl' ? 'ar' : 'en']
   const held = mail ? 0 : findRoom(layer, box, design)
 
   const spacing = mail || hasArabic(text) ? 0 : layer.spacing ?? 0 // spacing tears Arabic letters apart
-  const width = (line: string) => kit.width(line, family, weight) + spacing * ([...line].length - 1)
+  const spaced = (line: string) => line.replaceAll(' ', gap)
+  const width = (line: string) => kit.width(spaced(line), family, weight) + spacing * ([...spaced(line)].length - 1)
   // The first letter of a name has a long arm: a large word in the middle stands there with its real ink
-  const inkOf = (line: string) => kit.ink(line, family, weight), byInk = !mail && align === 'center' && stand === 'middle'
+  const inkOf = (line: string) => kit.ink(spaced(line), family, weight), byInk = !mail && align === 'center' && stand === 'middle'
   const em = (line: string) => (byInk ? width(line) + inkOf(line).left + inkOf(line).right : width(line))
   const room = mail ? box.w * 0.97 : box.w // mail programs measure with their own fonts, so a little stays free
   const full = mail ? Math.round(layer.size * scale) : layer.size * scale
@@ -368,7 +369,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
     lines: lines.map((line, i) => {
       const w = width(line) * size, free = box.w - w
       return {
-        text: line,
+        text: spaced(line),
         dir, w,
         base: first + i * down,
         x: side === 'left' ? box.x
