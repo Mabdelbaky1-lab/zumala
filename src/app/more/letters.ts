@@ -26,7 +26,7 @@ export function lettersWindow(store: Store): (opener?: HTMLElement) => void {
     draw()
     shown = sheet(box, words().sheets.letters.h, from, () => {
       shown = from = typed = undefined
-      if (nameIn(location.hash) !== undefined) history.replaceState(null, '', location.pathname + location.search)
+      if (nameIn(location.hash) !== undefined) history.replaceState(history.state, '', location.pathname + location.search)
       if (store.view.sheet === 'letters') store.show({ sheet: undefined })
     })
     weave() // now the band knows how wide it is

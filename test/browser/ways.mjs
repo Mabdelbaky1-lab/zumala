@@ -100,6 +100,14 @@ const chapters = {
     assert.equal(await page.play(({ store }) => store.doc.people.length), 3)
     await page.close()
 
+    // A link to a band opens its window, and the way back from it leads to the page
+    const sent = await open({ ...PHONE, at: '#letters=Huda' })
+    assert.deepEqual(await view(sent, 'sheet'), ['letters'])
+    await sent.run(`location.hash = 'letters=Reem', 1`)
+    await wait(120)
+    assert.deepEqual([...await view(sent, 'sheet'), await sent.run(`${at('letters-name')}.value`)], ['letters', 'Reem'])
+    await sent.close()
+
     // On a wide screen everything lies side by side, and the history has nothing of it
     const wide = await open(), before = await wide.run('history.length')
     await wide.click(at('tab-card'))
@@ -165,6 +173,44 @@ const chapters = {
     await page.drop(`document.querySelector('#paper')`, join(folder, 'staff'))
     await page.until(`document.querySelector('#f-photo-count')?.innerText === ${JSON.stringify(TEXTS.en.photos.matched(3, 3))}`)
     await page.until(`/^Not used: .?staff.Thumbs\\.db/.test(document.querySelector('.toast')?.innerText)`, 3)
+    await page.close()
+  },
+
+  // ---- One download at a time, for the office that it was made for, and a part that is let go
+  async hands({ open }) {
+    const page = await open()
+    await take(page)
+    await page.play(({ desk }) => desk.handOut())
+    await page.until(at('go'))
+    await page.run(`saved = 0, HTMLAnchorElement.prototype.click = function () { if (this.download) saved++ }, 1`)
+    await page.run(`(go => { go.click(); go.click() })(${at('go')})`)
+    await page.until('saved > 0')
+    await wait(1500)
+    assert.equal(await page.run('saved'), 1, 'pressed twice, and there is one file')
+    assert.ok(await page.play(({ store }) => store.doc.given?.card?.people.length === 3))
+
+    // The list of another office comes in while the files are made: what goes out then has nothing to do with it
+    await page.click(at('again'))
+    await page.play(({ store }) => store.show({ sheet: 'handout' }))
+    await page.click(`document.querySelector('[name=d-which][value=all]')`)
+    await page.run(`${at('go')}.click(), zumala.store.change({ people: [{ id: 'p77', nameEn: 'Huda Hill' }], given: undefined }), 1`)
+    await page.until('saved > 1')
+    await wait(300)
+    assert.equal(await page.play(({ store }) => store.doc.given), undefined)
+
+    // A part follows the mouse only as long as it is held
+    await page.play(({ store }) => { store.show({ tab: 'greeting' }); store.show({ part: { page: 'square', id: 'greetingEn' } }) })
+    await wait(200)
+    const now = () => page.play(({ store }) => JSON.stringify(store.doc.settings.changes)), held = `document.querySelector('.d-chosen')`
+    const [x, y] = await page.run(`(({ x, y, width, height }) => [x + width / 2, y + height / 2])(${held}.getBoundingClientRect())`)
+    const mouse = (type, x, y, buttons) => page.tell('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 })
+    await mouse('mousePressed', x, y, 1)
+    for (const by of [5, 10]) await mouse('mouseMoved', x, y + by, 1)
+    await mouse('mouseReleased', x, y + 10, 0)
+    const put = await now()
+    assert.notEqual(put, '{}')
+    for (const by of [20, 40]) await mouse('mouseMoved', x, y + by, 0)
+    assert.equal(await now(), put, 'and then it stays')
     await page.close()
   },
 

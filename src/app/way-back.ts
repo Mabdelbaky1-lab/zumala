@@ -29,9 +29,9 @@ export function watchWayBack(store: Store): void {
       isLeaving = false
       return look() // somebody may have gone away again in the meantime
     }
+    const had = hasStep, { sheet, place } = store.view
     hasStep = history.state === AWAY
-    const { sheet, place } = store.view
-    if (hasStep || !isAway(store.view)) return
+    if (!had || hasStep || !isAway(store.view)) return // another address of the letters says so, too
     // A small window lies over a place: first it goes, and then the place.
     if (sheet && place !== 'download') store.show({ sheet: undefined })
     else store.show({ place: 'list', paper: 'list' })
@@ -43,7 +43,7 @@ export function watchWayBack(store: Store): void {
 const reasons = new Set<string>()
 const ask = (event: Event): void => event.preventDefault() // the browser asks in its own words
 /** Whoever reloads or closes the page is asked first, as long as there is one reason for it. */
-export function askBeforeLeaving(reason: 'making' | 'bringing', isOn: boolean): void {
+export function askBeforeLeaving(reason: 'making' | 'saving' | 'bringing', isOn: boolean): void {
   if (isOn) reasons.add(reason)
   else reasons.delete(reason)
   // Only while it is needed: with such a listener some browsers never bring a page back at once.

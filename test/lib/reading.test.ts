@@ -362,7 +362,11 @@ test('ZIP: Arabic names, right check sums', async () => {
   const zip = new ZipWriter()
   await zip.add({ name: 'هدى الحربي/التوقيع.htm', data: 'نص'.repeat(500) })
   await zip.add({ name: 'هدى الحربي/بطاقة.png', data: Uint8Array.of(1, 2, 3) })
-  const back = openZip(new Uint8Array(await zip.finish().arrayBuffer()))
+  const bytes = new Uint8Array(await zip.finish().arrayBuffer()), view = new DataView(bytes.buffer)
+  const flags = [...bytes.keys()].flatMap(at => (at + 4 > bytes.length ? [] : [0x04034b50, 0x02014b50].flatMap((sign, i) =>
+    (view.getUint32(at, true) === sign ? [view.getUint16(at + [6, 8][i]!, true) & 0x0800] : []))))
+  assert.deepEqual(flags, [0x0800, 0x0800, 0x0800, 0x0800], 'both headers of both files say that the name is UTF-8, else Windows shows ┘ç╪»┘ë')
+  const back = openZip(bytes)
   assert.deepEqual(back.names, ['هدى الحربي/التوقيع.htm', 'هدى الحربي/بطاقة.png'])
   assert.equal(new TextDecoder().decode(await back.read(back.names[0]!)), 'نص'.repeat(500))
   assert.deepEqual([...(await back.read(back.names[1]!))!], [1, 2, 3])

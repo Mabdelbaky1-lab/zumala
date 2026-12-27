@@ -3,6 +3,7 @@
 import { making, save, type Job } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { both, fill, h, note, say, words, type Inside } from '../dom.ts'
+import { askBeforeLeaving } from '../way-back.ts'
 
 export type Made = { name: string; data: Blob | Uint8Array | string }
 export type Saver = {
@@ -21,6 +22,7 @@ export function saver(store: Store, redraw: () => void): Saver {
     async save(make) {
       if (work) return
       const { signal } = work = new AbortController()
+      askBeforeLeaving('saving', true)
       const clock = setTimeout(() => { isSlow = true; redraw() }, SLOW)
       fill(progress)
       try {
@@ -33,6 +35,7 @@ export function saver(store: Store, redraw: () => void): Saver {
       }
       clearTimeout(clock)
       work = undefined
+      askBeforeLeaving('saving', false)
       isSlow = false
       redraw()
     },

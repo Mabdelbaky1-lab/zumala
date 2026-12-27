@@ -50,7 +50,7 @@ function dress({ view }: Store): void {
   const { lang, tab, place } = view, t = TEXTS[lang]
   const isPart = tab !== 'all' && (tab !== 'certificate' || OPEN.certificate)
   if (root.lang !== lang) {
-    history.replaceState(null, '', `?lang=${lang}`) // so a colleague can be sent the page in the right language
+    history.replaceState(history.state, '', `?lang=${lang}`) // so a colleague can be sent the page in the right language
     try { localStorage.setItem('zumala.lang', lang) } catch { /* a browser that keeps nothing begins in its own language next time */ }
   }
   root.lang = lang
