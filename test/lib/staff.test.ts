@@ -217,11 +217,7 @@ test('since the last download: who needs which piece again', () => {
   assert.deepEqual([again(wearing()), again(wearing('hand')), again(wearing('kufi'))], [['', '', ''], ['', '', 'all'], ['', '', 'all']], 'other letters')
   assert.equal(
     new Set([wearing(), wearing('hand'), wearing('kufi')].map(now => lookMarks(job(now).designs, SAMPLE_OFFICE).greeting)).size, 3)
-  const { designs } = job(), square = designs.find(({ part }) => part === 'square')!
-  assert.deepEqual(
-    lookMarks([...designs, { ...square, part: 'chat', h: 1350 }], SAMPLE_OFFICE),
-    lookMarks(designs, SAMPLE_OFFICE),
-    'another size of the same greeting')
+  assert.deepEqual(again({ ...START, greeting: { ...START.greeting, shape: 'chat' } }), ['', '', ''], 'another size of the same greeting')
   assert.deepEqual(
     again(START, people, SAMPLE_OFFICE, '2027-03-01'),
     ['', '', 'all'],

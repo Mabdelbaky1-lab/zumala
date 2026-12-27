@@ -4,16 +4,17 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { contrast, mix, palette, type Palette } from '../../src/lib/colour.ts'
-import { dress, PHRASES, type Letters, type Look, type Phrases } from '../../src/lib/design.ts'
+import { dress, PHRASES, type Letters, type Look, type Phrases, type Shape } from '../../src/lib/design.ts'
 import { dpiFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
+import { LOOKS } from '../../src/lib/looks.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
-import { stepsOf, type Box, type Item, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
+import { shapeOf, stepsOf, type Box, type Item, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
 import { detailsOf, type Office, type Person, type Version } from '../../src/lib/person.ts'
 import { picture } from '../../src/lib/picture.ts'
 import { teamCloth, teamSheets } from '../../src/lib/poster.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
-import { CRADLE, evening, scene } from '../../src/lib/scene.ts'
+import { CRADLE, drop, evening, scene } from '../../src/lib/scene.ts'
 import { behind, colourAt, letterBoxes, touching } from '../../src/lib/seen.ts'
 import { cut, print } from '../../src/lib/table.ts'
 import { bare, fold, withoutMarks, type Lang } from '../../src/lib/text.ts'
@@ -27,6 +28,7 @@ import { card, COLOUR, daysOf, dressed, each, EVERYONE, inside, PAGES, pageOf, p
 
 // An everyday name, nobody's photo, the longest
 const MADE: Certificate[] = ['thanks', 'attended', 'finished'], FEW = [EVERYONE[1]!, EVERYONE[6]!, EVERYONE[28]!]
+const SHAPES: Shape[] = ['square', 'chat', 'upright']
 const inkOf = ({ lines, size }: TextItem): Box[] => lines
   .filter(line => line.text)
   .map(({ x, w, base }) => ({ x, w, y: base - 0.62 * size, h: 0.84 * size }))
@@ -162,6 +164,25 @@ test('before the office has a name the back shows the word for colleagues, woven
 
 const LETTERS = [undefined, 'hand', 'kufi'] as const
 
+test('every greeting is drawn for everywhere, for a chat and for Status', () => {
+  const greetings = LOOKS.greeting
+  for (const { id, pages } of greetings) {
+    assert.deepEqual(pages.map(({ part, w, h }) => `${part} ${w} ${h}`), ['square 1080 1080', 'chat 1080 1350', 'upright 1080 1920'], id)
+    for (const page of pages) assert.equal(shapeOf(page), page.part, id)
+  }
+  assert.deepEqual(greetings.map(({ id }) => id), ['cloth', 'picture', 'scene', 'words'])
+})
+
+test('in the size for a chat the words of a scene stand on the same calm ground as in the square one', () => {
+  for (const day of OCCASIONS) for (const version of VERSIONS) for (const texts of [greetingWords(day), greetingWords(day, true)]) {
+    const [square, chat] = (['square', 'chat'] as const).map(part => {
+      const page = layout(dressed(pageOf('greeting', 'scene', part), { day, version, texts }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper)
+      return Object.fromEntries(textsOf(page).filter(({ id }) => /^(greeting|wish)/.test(id)).map(text => [text.id, behind(page, text)]))
+    })
+    assert.deepEqual(chat, square, `${day}, ${version}`)
+  }
+})
+
 test('every greeting carries every day, in all three kinds of letters', () => {
   for (const look of PAGES.filter(({ kind }) => kind === 'greeting')) {
     for (const day of OCCASIONS) for (const letters of LETTERS) for (const { page, title } of each(look, { day, letters })) {
@@ -190,7 +211,7 @@ test('the second set of words fits as well, and the words of Eid al-Fitr never t
           if (day === 'fitr' && look.id === 'scene') {
             for (const { x, y, w, h } of inkOf(text)) for (const [X, Y] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]] as const) {
               const px = (X - 540) / R
-              const py = (Y - CRADLE.y(look.part === 'upright') * 1080) / R
+              const py = (Y - drop(look.w, look.h) - CRADLE.y(look.part === 'upright') * 1080) / R
               const u = px * Math.cos(a) + py * Math.sin(a)
               const v = py * Math.cos(a) - px * Math.sin(a)
               assert.ok(u < deep * Math.sqrt(1 - v * v) - 0.02, `${title}: ${text.id} touches the moon`)
@@ -203,15 +224,15 @@ test('the second set of words fits as well, and the words of Eid al-Fitr never t
 })
 
 test('the small line below a greeting: always in one language, and in two only where the picture has room for it', () => {
-  const lines = (id: string) =>
+  const lines = (id: string, part: Shape) =>
     VERSIONS.map(version =>
-      textsOf(layout(dressed(pageOf('greeting', id, 'square'), { version }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper))
+      textsOf(layout(dressed(pageOf('greeting', id, part), { version }), detailsOf(SAMPLE_PEOPLE[1]!, SAMPLE_OFFICE), paper))
         .filter(({ id }) => id.startsWith('wish'))
         .map(({ id }) => id)
         .join())
-  assert.deepEqual(['cloth', 'picture', 'scene', 'words'].map(lines), [
+  for (const part of SHAPES) assert.deepEqual(['cloth', 'picture', 'scene', 'words'].map(id => lines(id, part)), [
     ['', 'wishAr', 'wishEn'], ['', 'wishAr', 'wishEn'], ['wishAr', 'wishAr', 'wishEn'], ['', '', ''],
-  ])
+  ], part)
 })
 
 /**
@@ -227,7 +248,7 @@ const CALM: Record<Occasion, (p: Palette) => string[]> = {
 }
 test('the words of a drawing stand on its calm part', () => {
   for (const colour of [COLOUR, '#ffc42e']) {
-    for (const part of ['square', 'upright'] as const) {
+    for (const part of SHAPES) {
       for (const day of OCCASIONS) {
         for (const texts of [greetingWords(day), greetingWords(day, true)]) {
           for (const { page, design, title } of each(pageOf('greeting', 'picture', part), { day, colour, texts }, FEW.slice(0, 1))) {

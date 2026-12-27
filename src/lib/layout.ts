@@ -5,11 +5,11 @@ import { holds, type Design, type Kind, type Layer, type Phrase, type Words } fr
 import { marksFor, strip } from './draw.ts'
 import { groupBy } from './groups.ts'
 import { linkFor } from './html.ts'
-import { SAFE, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
+import { SAFE, shapeOf, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
 import { versionFor, type Detail, type Details, type Version } from './person.ts'
 import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
-import { lift, roomAt } from './scene.ts'
+import { drop, lift, roomAt } from './scene.ts'
 import { groundOf, legible } from './seen.ts'
 import { anchor, dirOf, hangs, hasArabic, wrap } from './text.ts'
 import { FACES } from './type.ts'
@@ -367,11 +367,12 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
  * Gives how far the lower edge of it held the box back.
  */
 function findRoom(layer: Layer & { kind: 'text' }, box: Box, { kind, day, w, h }: Design): number {
-  const tall = h > w * 1.3
-  if (layer.sky === 'picture' && day) box.y += SPOT[day][tall ? 1 : 0] * w
+  const shape = shapeOf({ w, h })
+  if (layer.sky === 'picture' && day) box.y += SPOT[day][shape] * w
   if (layer.sky === 'scene' && day) {
+    const tall = shape === 'upright'
     box.y += lift(day, tall) * w
-    const most = roomAt(day, tall, (box.y + box.h / 2) / w) * w
+    const most = roomAt(day, tall, (box.y + box.h / 2 - drop(w, h)) / w) * w
     if (box.w > most) { box.x += (box.w - most) / 2; box.w = most }
   }
   const safe = SAFE[kind]

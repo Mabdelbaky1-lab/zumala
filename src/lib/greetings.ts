@@ -1,7 +1,8 @@
-// Four greetings, each as a square picture (1080 x 1080) and as an upright one (1080 x 1920). The words and the picture change
-// with the day.
+// Four greetings, each as a square picture (1080 x 1080), one for a chat (1080 x 1350) and an upright one (1080 x 1920). The words and
+// the picture change with the day.
 import type { Colour } from './colour.ts'
-import type { Layer, Look, Part } from './design.ts'
+import type { Layer, Look } from './design.ts'
+import { shapeOf } from './page.ts'
 import { art, band, logo, mirrored, photo, shape, text } from './parts.ts'
 
 const middle = { stand: 'middle', oneLine: true, min: 0.36 } as const // an office writes its own words, and they may be a whole sentence
@@ -9,9 +10,10 @@ const onScene = { ...middle, align: 'center', sky: 'scene' } as const, onPicture
 const large = { stand: 'middle', min: 0.24 } as const // as many lines as it takes
 const named = { stand: 'middle', oneLine: true } as const // a long name takes two lines before its letters get small
 /** In an upright picture the phone covers about 250 px at the top and as much at the bottom, so the sender stands higher. */
-const FOOT = { square: 870, upright: 1480 }
+const FOOT = { square: 870, chat: 1124, upright: 1480 }
 
-const page = (h: number) => ({ kind: 'greeting', part: (h > 1080 ? 'upright' : 'square') as Part, w: 1080, h }) as const
+const page = (h: number) => ({ kind: 'greeting', part: shapeOf({ w: 1080, h }), w: 1080, h }) as const
+const isUpright = (h: number): boolean => page(h).part === 'upright'
 
 /**
  * Who sends it: the name at the side where its language begins, the office opposite or in the middle. Without a logo the name of
@@ -19,7 +21,7 @@ const page = (h: number) => ({ kind: 'greeting', part: (h > 1080 ? 'upright' : '
  */
 const sender = (h: number, floor: number): Layer[] => {
   // A job title may take two lines, and in an upright picture it has to end above the phone's own buttons
-  const y = h > 1080 ? floor - 11 : floor, across = mirrored(1080), off = { radius: 8, hidden: true }
+  const y = isUpright(h) ? floor - 11 : floor, across = mirrored(1080), off = { radius: 8, hidden: true }
   return [
     photo('!en photo', [912, y + 38, 104, 130], off), photo('en photo', [64, y + 38, 104, 130], off),
     // both languages, the logo between them
@@ -50,7 +52,7 @@ const bothOffices = (when: string, right: number, w: number, y: number): Layer[]
   text('officeEn', `both ${when}`, [64, y, w, 34], ['$officeEn'], 'strong', 21, 'onDeep'),
 ]
 /** An upright picture ends with the sender's name once more, woven and quiet, in the part that a phone may cover. */
-const foot = (h: number, colors: Colour[]): Layer[] => (h > 1080 ? band('', [0, 1786, 1080, 78], { sides: 0, colors }) : [])
+const foot = (h: number, colors: Colour[]): Layer[] => (isUpright(h) ? band('', [0, 1786, 1080, 78], { sides: 0, colors }) : [])
 /** The same lines on another ground. On a light one the logo keeps its own colours. */
 const on = (ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', layers: Layer[]): Layer[] => layers.map(l =>
   l.kind === 'text' ? { ...l, color: l.color === 'onDeep' ? ink : soft }
@@ -114,8 +116,8 @@ const words = (h: number, top: number, room: number, floor: number): Look => ({ 
 ] })
 
 export const GREETINGS = {
-  cloth: { square: cloth(1080, 470, FOOT.square, 1), upright: cloth(1920, 940, FOOT.upright, 1.2) },
-  picture: { square: drawing(1080, FOOT.square), upright: drawing(1920, FOOT.upright) },
-  scene: { square: scene(1080, 402, FOOT.square), upright: scene(1920, 800, FOOT.upright) },
-  words: { square: words(1080, 72, 640, FOOT.square), upright: words(1920, 260, 1040, FOOT.upright) },
+  cloth: { square: cloth(1080, 470, FOOT.square, 1), chat: cloth(1350, 660, FOOT.chat, 1.08), upright: cloth(1920, 940, FOOT.upright, 1.2) },
+  picture: { square: drawing(1080, FOOT.square), chat: drawing(1350, FOOT.chat), upright: drawing(1920, FOOT.upright) },
+  scene: { square: scene(1080, 402, FOOT.square), chat: scene(1350, 520, FOOT.chat), upright: scene(1920, 800, FOOT.upright) },
+  words: { square: words(1080, 72, 640, FOOT.square), chat: words(1350, 96, 850, FOOT.chat), upright: words(1920, 260, 1040, FOOT.upright) },
 }

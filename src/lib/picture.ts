@@ -1,18 +1,19 @@
 // The greeting "Drawing": one warm drawing for each day. Brass, dough, wool and clay keep their own colours, everything else
 // takes the colours of the company. No flag, no emblem, no person, no official artwork, no building that can be recognised.
 import { mix, type Palette } from './colour.ts'
+import type { Shape } from './design.ts'
 import type { Occasion } from './occasions.ts'
 import { curve, disc, mirror, poly, put, rect, ring, star, stroke, type Point } from './outline.ts'
-import type { Box, Mark } from './page.ts'
+import { shapeOf, type Box, type Mark } from './page.ts'
 import { evening } from './scene.ts'
 
 /** Where the words begin, in shares of the width: each drawing leaves its own free place. */
-export const SPOT: Record<Occasion, [square: number, tall: number]> = {
-  ramadan: [566 / 1080, 960 / 1080],
-  fitr: [306 / 1080, 619 / 1080],
-  adha: [92 / 1080, 440 / 1080],
-  national: [70 / 1080, 330 / 1080],
-  founding: [58 / 1080, 262 / 1080],
+export const SPOT: Record<Occasion, Record<Shape, number>> = {
+  ramadan: { square: 566 / 1080, chat: 800 / 1080, upright: 960 / 1080 },
+  fitr: { square: 306 / 1080, chat: 433 / 1080, upright: 619 / 1080 },
+  adha: { square: 92 / 1080, chat: 190 / 1080, upright: 440 / 1080 },
+  national: { square: 70 / 1080, chat: 118 / 1080, upright: 330 / 1080 },
+  founding: { square: 58 / 1080, chat: 100 / 1080, upright: 262 / 1080 },
 }
 /**
  * The colours of the words there: white in the evening, dark on the paper of the sweets and in front of the house, and on the
@@ -29,7 +30,7 @@ const WALL = '#d9a877', SHADE = '#c58f5c', LIME = '#eac79b', WOOD = '#7c4a28' //
 const ROSE = '#c58a7c'                                                         // the ears of the sheep
 
 /** Every sheet is 1080 units wide. floor: how far below its top the dark ground for the sender's name begins. */
-type Sheet = { h: number; floor: number; tall: boolean }
+type Sheet = { h: number; floor: number; shape: Shape }
 type Part = [fill: string, d: string]
 const at = (x: number, y: number, size: number, parts: Part[], degrees = 0): Part[] => parts.map(([fill, d]) => [
   fill,
@@ -40,7 +41,8 @@ const inBrand = (p: Palette): string => mix(p.brand, p.deep, 0.55) // a shadow o
 
 /** One lantern, and the light around it. */
 function lantern(on: Sheet, p: Palette): Part[] {
-  const { h, tall } = on, y = tall ? 595 : 322, size = tall ? 1 : 0.84, lamp = p.spark, night = p.deep
+  const { h, shape } = on, lamp = p.spark, night = p.deep
+  const y = { square: 322, chat: 430, upright: 595 }[shape], size = shape === 'square' ? 0.84 : 1
   const halo = [900, 720, 560, 410].map((r, i): Part => [evening(p, 0.15 * (i + 1)), disc(540, y, r * size)])
   const stars = ([
     [110, 150], [230, 420], [92, 690], [964, 210], [880, 520], [1000, 760], [330, 120], [770, 110],
@@ -147,7 +149,8 @@ function sweets(on: Sheet, p: Palette): Part[] {
 
 /** One sheep. Its wool is the picture. */
 function sheep(on: Sheet, p: Palette): Part[] {
-  const { floor, tall } = on, top = floor - (tall ? 620 : 420), rows = Math.ceil((floor - top) / 74) + 1, line = mix(p.deep, p.paper, 0.55)
+  const { floor, shape } = on, top = floor - { square: 420, chat: 520, upright: 620 }[shape]
+  const rows = Math.ceil((floor - top) / 74) + 1, line = mix(p.deep, p.paper, 0.55)
   const curl = (x: number, y: number, r: number): Part[] => [[p.line, disc(x, y, r + 3.5)], [p.paper, disc(x, y, r - 3.5)]]
   const wool = Array.from({ length: rows }, (_, row): Part[] => {
     const wide = 200 + 330 * Math.sin((Math.min(1, (row / (rows - 1)) * 1.25) * Math.PI) / 2)
@@ -179,15 +182,16 @@ function sheep(on: Sheet, p: Palette): Part[] {
   ]
   return [
     sheet(on, p.brand),
-    [p.brandLine, disc(540, floor + 40, tall ? 860 : 700)],
+    [p.brandLine, disc(540, floor + 40, shape === 'upright' ? 860 : 700)],
     ...wool,
-    ...at(540, top + (tall ? 250 : 196), 1, face),
+    ...at(540, top + (shape === 'square' ? 196 : 250), 1, face),
   ]
 }
 
 /** A house of clay: a stepped line of the roof, small openings for the air, a painted door. */
 function house(on: Sheet, p: Palette): Part[] {
-  const { floor, tall } = on, top = floor - (tall ? 760 : 400), tower = top - (tall ? 118 : 74)
+  const { floor, shape } = on, top = floor - { square: 400, chat: 560, upright: 760 }[shape]
+  const tower = top - { square: 74, chat: 100, upright: 118 }[shape]
   const tooth = (x: number, y: number, w: number): string =>
     poly(...([
       [0, 0], [0, 0.34], [0.17, 0.34], [0.17, 0.68], [0.34, 0.68], [0.34, 1], [0.66, 1], [0.66, 0.68], [0.83, 0.68],
@@ -203,14 +207,15 @@ function house(on: Sheet, p: Palette): Part[] {
     [LIME, rect(0, top + 29, 1080, 10)],
     ...Array.from({ length: 18 }, (_, i): Part => [i % 2 ? WOOD : SHADE, opening(30 + i * 60, top + 58, 40)]),
   ]
+  const airFrom = top + { square: 150, chat: 190, upright: 250 }[shape]
   const air = [170, 910].flatMap(x => [3, 2, 1].flatMap((inRow, row) => Array.from(
     { length: inRow },
-    (_, i): Part => [WOOD, opening(x + (i - (inRow - 1) / 2) * 76, top + (tall ? 250 : 150) + row * 66, 48)])))
+    (_, i): Part => [WOOD, opening(x + (i - (inRow - 1) / 2) * 76, airFrom + row * 66, 48)])))
 
   const left = 408
   const wide = 264
-  const high = floor - top - (tall ? 250 : 124)
-  const panels = tall ? 6 : 4
+  const high = floor - top - { square: 124, chat: 170, upright: 250 }[shape]
+  const panels = shape === 'upright' ? 6 : 4
   const step = high / panels
   const size = Math.min(26, step / 2 - 16)
   const panel = (i: number): Part[] => {
@@ -231,14 +236,15 @@ function house(on: Sheet, p: Palette): Part[] {
     [WOOD, rect(left, floor - high, wide, high)],
     ...Array.from({ length: panels }, (_, i) => panel(i)).flat(),
   ]
-  return [sheet(on, p.tint), [mix('#ffe3b0', '#ffffff', 0.35), disc(540, top - 10, tall ? 430 : 330)], ...walls, ...air, ...door]
+  return [sheet(on, p.tint), [mix('#ffe3b0', '#ffffff', 0.35), disc(540, top - 10, shape === 'square' ? 330 : 430)], ...walls, ...air, ...door]
 }
 
 /** The coffee pot that every office fills for its guests, and the cups. */
 function coffee(on: Sheet, p: Palette): Part[] {
-  const { floor, tall } = on
-  const size = tall ? 1.42 : 1
-  const foot = floor - (tall ? 60 : 30)
+  const { floor, shape } = on
+  const size = { square: 1, chat: 1.25, upright: 1.42 }[shape]
+  const foot = floor - { square: 30, chat: 42, upright: 60 }[shape]
+  const light = { square: { up: 250, r: 372 }, chat: { up: 320, r: 420 }, upright: { up: 380, r: 470 } }[shape]
   const tooth = (x: number, y: number, w: number): string => poly([x, y - w * 0.95], [x + w / 2, y], [x - w / 2, y])
   const spout = [
     ...curve([-40, -104], [-92, -126], [-150, -150], [-214, -96]),
@@ -265,11 +271,11 @@ function coffee(on: Sheet, p: Palette): Part[] {
   ]
   const cups = ([
     [-330, 0.9], [-228, 1.04], [250, 1.04], [350, 0.9],
-  ] as const).flatMap(([x, k]) => at(540 + x * size * (tall ? 0.92 : 1), foot - 2, size * k, cup))
+  ] as const).flatMap(([x, k]) => at(540 + x * size * (shape === 'square' ? 1 : 0.92), foot - 2, size * k, cup))
   const tray = 'M-430 0C-430 -14 -240 -24 0 -24C240 -24 430 -14 430 0C430 14 240 24 0 24C-240 24 -430 14 -430 0Z'
   return [
     sheet(on, p.brand),
-    [p.brandLine, disc(540, floor - (tall ? 380 : 250), tall ? 470 : 372)],
+    [p.brandLine, disc(540, floor - light.up, light.r)],
     ...at(540, foot + 2, size, [[inBrand(p), tray]]),
     ...at(540, foot - 190 * size, size, pot),
     ...cups,
@@ -282,7 +288,7 @@ const DRAWINGS: Record<Occasion, (on: Sheet, p: Palette) => Part[]> = {
 
 /** The whole picture. floor: how far below its top the dark ground for the sender's name begins; nothing important stands below it. */
 export function picture(day: Occasion, box: Box, floor: number, colours: Palette): Mark[] {
-  const unit = box.w / 1080, on: Sheet = { h: box.h / unit, floor: floor / unit, tall: box.h > box.w * 1.3 }
+  const unit = box.w / 1080, on: Sheet = { h: box.h / unit, floor: floor / unit, shape: shapeOf(box) }
   return [...DRAWINGS[day](on, colours), [colours.deep, rect(0, on.floor, 1080, on.h - on.floor)] as Part].map(([fill, d]) =>
     ({ fill, d: put(d, box.x, box.y, unit) }))
 }

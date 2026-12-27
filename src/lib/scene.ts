@@ -4,7 +4,7 @@
 import { contrast, mix, type Palette } from './colour.ts'
 import type { Occasion } from './occasions.ts'
 import { disc, half, point, poly, put, rect, type Point } from './outline.ts'
-import type { Box, Mark } from './page.ts'
+import { shapeOf, type Box, type Mark } from './page.ts'
 
 // ---- shapes
 
@@ -70,6 +70,12 @@ export const lift = (day: Occasion, tall: boolean): number =>
   })[day]
 
 /**
+ * How far the sky moves down in a picture for a chat. It is the square one with more room above the land, and what stands in the sky
+ * goes down with the words.
+ */
+export const drop = (w: number, h: number): number => (shapeOf({ w, h }) === 'chat' ? (h - w) * 0.44 : 0)
+
+/**
  * The moon of Eid al-Fitr carries the words, so its size, its night and its tilt are known to both: the picture and the words.
  * In shares of the width.
  */
@@ -83,13 +89,17 @@ export function roomAt(day: Occasion, tall: boolean, y: number): number {
 
 // ---- one picture for each day. Between 0.37 and 0.65 of a square picture nothing disturbs the words
 
-/** unit: the width has 1080 of them. floor: where the dark ground for the sender's name begins. */
-type View = { w: number; h: number; unit: number; tall: boolean; floor: number; night: string; dusk: string; glow: string }
+/** unit: the width has 1080 of them. floor: where the dark ground for the sender's name begins. down: see drop(). */
+type View = {
+  w: number; h: number; unit: number; tall: boolean; down: number; floor: number; night: string; dusk: string; glow: string
+}
 type Part = [fill: string, d: string]
+/** What stands above the words goes down a little less than they do, so that there is more air on both sides of it. */
+const HIGH = 0.6
 
 /** Thirty nights, from the first crescent at the right to the last at the left. */
-function nights({ w, h, unit, tall, floor }: View, p: Palette): Part[] {
-  const inRow = tall ? 6 : 10, step = (tall ? 146 : 97) * unit, r = step * 0.375, top = (tall ? 270 : 122) * unit
+function nights({ w, h, unit, tall, down, floor }: View, p: Palette): Part[] {
+  const inRow = tall ? 6 : 10, step = (tall ? 146 : 97) * unit, r = step * 0.375, top = (tall ? 270 : 122) * unit + HIGH * down
   const moons = Array.from({ length: 30 }, (_, i): Part[] => {
     const x = w / 2 + ((inRow - 1) / 2 - (i % inRow)) * step, y = top + Math.floor(i / inRow) * step * (tall ? 1 : 1.02)
     return [[evening(p, 0.5), disc(x, y, r)], [i ? p.cream : p.spark, moon(x, y, r, 2.4 + i * 0.87)]]
@@ -103,8 +113,8 @@ function nights({ w, h, unit, tall, floor }: View, p: Palette): Part[] {
 }
 
 /** The thin moon that ends the month. In spring it lies on its back over Riyadh, and here it carries the words. */
-function cradle({ w, h, unit, tall, floor, night, dusk }: View, p: Palette): Part[] {
-  const x = w / 2, y = CRADLE.y(tall) * w, r = CRADLE.r * w, low = floor - (tall ? 300 : 118) * unit, band = (floor - low) / 3
+function cradle({ w, h, unit, tall, down, floor, night, dusk }: View, p: Palette): Part[] {
+  const x = w / 2, y = CRADLE.y(tall) * w + down, r = CRADLE.r * w, low = floor - (tall ? 300 : 118) * unit, band = (floor - low) / 3
   const hills: Point[] = [[0, 30], [0.22, 6], [0.5, 30], [0.8, 4], [1, 26]]
   return [
     [dusk, rect(0, 0, w, h)],
@@ -116,8 +126,8 @@ function cradle({ w, h, unit, tall, floor, night, dusk }: View, p: Palette): Par
 }
 
 /** The moon of the tenth night over the tents. */
-function tents({ w, h, unit, tall, floor, night, dusk }: View, p: Palette): Part[] {
-  const x = w / 2, y = (tall ? 470 : 200) * unit, r = (tall ? 170 : 112) * unit
+function tents({ w, h, unit, tall, down, floor, night, dusk }: View, p: Palette): Part[] {
+  const x = w / 2, y = (tall ? 470 : 200) * unit + HIGH * down, r = (tall ? 170 : 112) * unit
   const rows = tall ? 6 : 4, first = floor - (tall ? 330 : 108) * unit, camp: Part[] = []
   for (let row = 0; row < rows; row++) {
     const near = row / (rows - 1), wide = (62 + (tall ? 130 : 92) * near) * unit, high = wide * 0.55
@@ -136,8 +146,8 @@ function tents({ w, h, unit, tall, floor, night, dusk }: View, p: Palette): Part
 }
 
 /** The sun over a cut through the country from west to east: sea, mountains, plateau, sand. */
-function country({ w, h, unit, tall, floor, night, glow }: View, p: Palette): Part[] {
-  const high = (tall ? 420 : 236) * unit, sun = (tall ? 930 : 520) * unit
+function country({ w, h, unit, tall, down, floor, night, glow }: View, p: Palette): Part[] {
+  const high = (tall ? 420 : 236) * unit, sun = (tall ? 930 : 520) * unit + down
   const land = (...edge: Point[]): Point[] => edge.map(([x, up]) => [x * w, floor - up * high])
   const far = land(
     [0, 0], [0, 0.2], [0.08, 0.44], [0.13, 0.36], [0.2, 0.86], [0.25, 0.66], [0.29, 0.76], [0.37, 0.4], [0.5, 0.42], [1, 0.34], [1, 0])
@@ -159,8 +169,8 @@ function country({ w, h, unit, tall, floor, night, glow }: View, p: Palette): Pa
 }
 
 /** The words stand on a wall of the old Najd: stepped teeth on top, and rows of small openings, some with a lamp behind. */
-function wall({ w, h, unit, tall, floor, night, glow }: View, p: Palette): Part[] {
-  const top = (tall ? 560 : 268) * unit, wide = w / 9, step = wide / 8
+function wall({ w, h, unit, tall, down, floor, night, glow }: View, p: Palette): Part[] {
+  const top = (tall ? 560 : 268) * unit + HIGH * down, wide = w / 9, step = wide / 8
   const far = mix(p.brand, p.spark, 0.45), shade = mix(p.brand, p.deep, 0.3)
   const tower = (left: number, right: number, up: number): Part[] => [
     [far, poly([left, top - up], [right, top - up], [right, h], [left, h])],
@@ -192,7 +202,10 @@ const markOf = ([fill, d]: Part): Mark => ({ d, fill })
 export function scene(day: Occasion, { x, y, w, h }: Box, floor: number, p: Palette): Mark[] {
   // The red spark of a yellow company would give a pink sky
   const glow = contrast(p.brand, '#ffffff') < 2 ? p.mid : p.spark
-  const parts = SCENES[day]({ w, h, unit: w / 1080, tall: h > w * 1.3, floor, night: p.deep, dusk: evening(p, 0.5), glow }, p)
+  const view: View = {
+    w, h, floor, glow, unit: w / 1080, tall: shapeOf({ w, h }) === 'upright', down: drop(w, h), night: p.deep, dusk: evening(p, 0.5),
+  }
+  const parts = SCENES[day](view, p)
   if (day !== 'fitr') parts.push([p.deep, rect(0, floor, w, h - floor)]) // the hills of Eid al-Fitr are this ground already
   return parts.map(([fill, d]) => markOf([fill, x || y ? put(d, x, y) : d]))
 }

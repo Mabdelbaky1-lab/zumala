@@ -40,6 +40,21 @@ greeting cloth square, national, en: greetingEn 64 664.45 92.24 | wishEn 64 774.
 greeting cloth square, founding, both: greetingAr 372.28 677.17 117.04 | greetingEn 64 788.83 45.47 | nameAr 669.4 945.46 43.72 | titleAr 706.56 993 25.92 | nameEn 64 939.04 39 | titleEn 64 993 24 | band #f93f6ccc
 greeting cloth square, founding, ar: greetingAr 287.84 682.05 132.39 | wishAr 376.55 785.5 26.1 | nameAr 660 966.02 45.6 | titleAr 668.76 1015 31.32 | band #f93f6ccc
 greeting cloth square, founding, en: greetingEn 64 665.21 92.8 | wishEn 64 774.04 26.5 | nameEn 192 966.33 45.83 | titleEn 192 1015 29 | band #f93f6ccc
+greeting cloth chat, ramadan, both: greetingAr 64 868.92 112 | greetingEn 64 1030.97 53.57 | nameAr 669.4 1199.46 43.72 | titleAr 706.56 1247 25.92 | nameEn 64 1193.04 39 | titleEn 64 1247 24 | band #fb10d22a
+greeting cloth chat, ramadan, ar: greetingAr 64 867.76 112 | wishAr 194.04 1026.2 30.44 | nameAr 660 1220.02 45.6 | titleAr 668.76 1269 31.32 | band #fb10d22a
+greeting cloth chat, ramadan, en: greetingEn 64 887.7 108.58 | wishEn 64 1012.01 30.24 | nameEn 192 1220.33 45.83 | titleEn 192 1269 29 | band #fb10d22a
+greeting cloth chat, fitr, both: greetingAr 270.22 900.09 135.6 | greetingEn 64 1030.97 53.57 | nameAr 669.4 1199.46 43.72 | titleAr 706.56 1247 25.92 | nameEn 64 1193.04 39 | titleEn 64 1247 24 | band #26092abb
+greeting cloth chat, fitr, ar: greetingAr 169.1 906.54 153.98 | wishAr 194.04 1026.2 30.44 | nameAr 660 1220.02 45.6 | titleAr 668.76 1269 31.32 | band #26092abb
+greeting cloth chat, fitr, en: greetingEn 64 887.7 108.58 | wishEn 64 1012.01 30.24 | nameEn 192 1220.33 45.83 | titleEn 192 1269 29 | band #26092abb
+greeting cloth chat, adha, both: greetingAr 338.02 900.09 135.6 | greetingEn 64 1030.97 53.57 | nameAr 669.4 1199.46 43.72 | titleAr 706.56 1247 25.92 | nameEn 64 1193.04 39 | titleEn 64 1247 24 | band #d4b46fc3
+greeting cloth chat, adha, ar: greetingAr 246.09 906.54 153.98 | wishAr 178.82 1026.2 30.44 | nameAr 660 1220.02 45.6 | titleAr 668.76 1269 31.32 | band #d4b46fc3
+greeting cloth chat, adha, en: greetingEn 64 876.33 100.21 | wishEn 64 1012.01 30.24 | nameEn 192 1220.33 45.83 | titleEn 192 1269 29 | band #d4b46fc3
+greeting cloth chat, national, both: greetingAr 64 867.3 105.78 | greetingEn 64 1030.97 53.57 | nameAr 669.4 1199.46 43.72 | titleAr 706.56 1247 25.92 | nameEn 64 1193.04 39 | titleEn 64 1247 24 | band #605654d5
+greeting cloth chat, national, ar: greetingAr 75.61 865.81 104.49 | wishAr 64 1024.64 29.29 | nameAr 660 1220.02 45.6 | titleAr 668.76 1269 31.32 | band #605654d5
+greeting cloth chat, national, en: greetingEn 64 883.9 105.78 | wishEn 64 1012.57 30.65 | nameEn 192 1220.33 45.83 | titleEn 192 1269 29 | band #605654d5
+greeting cloth chat, founding, both: greetingAr 270.22 900.09 135.6 | greetingEn 64 1030.97 53.57 | nameAr 669.4 1199.46 43.72 | titleAr 706.56 1247 25.92 | nameEn 64 1193.04 39 | titleEn 64 1247 24 | band #2e3d941
+greeting cloth chat, founding, ar: greetingAr 169.1 906.54 153.98 | wishAr 270.15 1026.2 30.44 | nameAr 660 1220.02 45.6 | titleAr 668.76 1269 31.32 | band #2e3d941
+greeting cloth chat, founding, en: greetingEn 64 887.7 108.58 | wishEn 64 1012.01 30.24 | nameEn 192 1220.33 45.83 | titleEn 192 1269 29 | band #2e3d941
 greeting cloth upright, ramadan, both: greetingAr 64 1178.37 112 | greetingEn 64 1371.27 62 | nameAr 669.4 1544.46 43.72 | titleAr 706.56 1592 25.92 | nameEn 64 1538.04 39 | titleEn 64 1592 24 | band #dada236d
 greeting cloth upright, ramadan, ar: greetingAr 81.11 1176.5 109.99 | wishAr 64 1365.95 35.26 | nameAr 660 1565.02 45.6 | titleAr 668.76 1614 31.32 | band #dada236d
 greeting cloth upright, ramadan, en: greetingEn 64 1202.62 124.61 | wishEn 64 1349.94 35.4 | nameEn 192 1565.33 45.83 | titleEn 192 1614 29 | band #dada236d
@@ -70,6 +85,21 @@ greeting picture square, national, en: greetingEn 128.8 200.27 91.38 | wishEn 10
 greeting picture square, founding, both: greetingAr 281.05 186.06 94.16 | greetingEn 432.5 282.73 35.83 | nameAr 669.4 947.46 43.72 | titleAr 706.56 995 25.92 | nameEn 64 941.04 39 | titleEn 64 995 24 | picture #44e31ea9
 greeting picture square, founding, ar: greetingAr 268.3 192.37 98.8 | wishAr 175.73 286.44 29.74 | nameAr 660 968.02 45.6 | titleAr 668.76 1017 31.32 | picture #44e31ea9
 greeting picture square, founding, en: greetingEn 265.6 188.39 91.47 | wishEn 230.25 284.12 29.5 | nameEn 192 968.33 45.83 | titleEn 192 1017 29 | picture #44e31ea9
+greeting picture chat, ramadan, both: greetingAr 136.7 929.06 94.89 | greetingEn 405.63 1024.73 35.83 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | picture #314dff5
+greeting picture chat, ramadan, ar: greetingAr 122.49 933.6 98.24 | wishAr 138.56 1028.44 29.74 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | picture #314dff5
+greeting picture chat, ramadan, en: greetingEn 197 930.39 91.47 | wishEn 222.88 1026.12 29.5 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | picture #314dff5
+greeting picture chat, fitr, both: greetingAr 281.05 561.06 94.16 | greetingEn 441.46 657.73 35.83 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | picture #68541ce7
+greeting picture chat, fitr, ar: greetingAr 268.3 567.37 98.8 | wishAr 138.56 661.44 29.74 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | picture #68541ce7
+greeting picture chat, fitr, en: greetingEn 288.47 563.39 91.47 | wishEn 186 659.12 29.5 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | picture #68541ce7
+greeting picture chat, adha, both: greetingAr 304.59 318.06 94.16 | greetingEn 369.79 414.73 35.83 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | picture #d02734df
+greeting picture chat, adha, ar: greetingAr 293 324.37 98.8 | wishAr 131.13 418.44 29.74 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | picture #d02734df
+greeting picture chat, adha, en: greetingEn 105.47 320.41 91.48 | wishEn 171.25 416.12 29.5 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | picture #d02734df
+greeting picture chat, national, both: greetingAr 120.45 244.8 93.23 | greetingEn 378.75 342.73 35.83 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | picture #3e3ce661
+greeting picture chat, national, ar: greetingAr 103.34 249.97 97.03 | wishAr 90 343.66 27.69 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | picture #3e3ce661
+greeting picture chat, national, en: greetingEn 128.8 248.27 91.38 | wishEn 104.88 344.12 29.5 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | picture #3e3ce661
+greeting picture chat, founding, both: greetingAr 281.05 228.06 94.16 | greetingEn 432.5 324.73 35.83 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | picture #caf2eff0
+greeting picture chat, founding, ar: greetingAr 268.3 234.37 98.8 | wishAr 175.73 328.44 29.74 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | picture #caf2eff0
+greeting picture chat, founding, en: greetingEn 265.6 230.39 91.47 | wishEn 230.25 326.12 29.5 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | picture #caf2eff0
 greeting picture upright, ramadan, both: greetingAr 136.7 1089.06 94.89 | greetingEn 405.63 1184.73 35.83 | nameAr 669.4 1546.46 43.72 | titleAr 706.56 1594 25.92 | nameEn 64 1540.04 39 | titleEn 64 1594 24 | picture #47b17e7e | band #3ed8f305
 greeting picture upright, ramadan, ar: greetingAr 122.49 1093.6 98.24 | wishAr 138.56 1188.44 29.74 | nameAr 660 1567.02 45.6 | titleAr 668.76 1616 31.32 | picture #47b17e7e | band #3ed8f305
 greeting picture upright, ramadan, en: greetingEn 197 1090.39 91.47 | wishEn 222.88 1186.12 29.5 | nameEn 192 1567.33 45.83 | titleEn 192 1616 29 | picture #47b17e7e | band #3ed8f305
@@ -100,6 +130,21 @@ greeting scene square, national, en: greetingEn 125.8 493.98 92.04 | wishEn 150 
 greeting scene square, founding, both: greetingAr 250.22 520.31 105.37 | greetingEn 411 632.48 43 | wishAr 247.62 690.46 23.87 | nameAr 669.4 947.46 43.72 | titleAr 706.56 995 25.92 | nameEn 64 941.04 39 | titleEn 64 995 24 | scene #4be24c71
 greeting scene square, founding, ar: greetingAr 206.02 557.17 121.45 | wishAr 143.1 660.75 32.4 | nameAr 660 968.02 45.6 | titleAr 668.76 1017 31.32 | scene #4be24c71
 greeting scene square, founding, en: greetingEn 261 538.48 93 | wishEn 204 650.24 32 | nameEn 192 968.33 45.83 | titleEn 192 1017 29 | scene #4be24c71
+greeting scene chat, ramadan, both: greetingAr 89.53 667.23 105.99 | greetingEn 378.75 778.56 43 | wishAr 217.78 836.54 23.87 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | scene #3e04ddd9
+greeting scene chat, ramadan, ar: greetingAr 70 688.48 110.59 | wishAr 110 806.68 31.85 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | scene #3e04ddd9
+greeting scene chat, ramadan, en: greetingEn 191.25 684.56 93 | wishEn 196 796.32 32 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | scene #3e04ddd9
+greeting scene chat, fitr, both: greetingAr 250.22 506.55 105.37 | greetingEn 421.75 618.72 43 | wishAr 238.72 674.59 22.32 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | scene #da76035d
+greeting scene chat, fitr, ar: greetingAr 208.31 542.27 120.61 | wishAr 211.83 644.8 24.31 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | scene #da76035d
+greeting scene chat, fitr, en: greetingEn 284.25 524.72 93 | wishEn 201.87 635.26 28.18 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | scene #da76035d
+greeting scene chat, adha, both: greetingAr 276.57 633.99 105.37 | greetingEn 335.75 746.16 43 | wishAr 211.81 804.14 23.87 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | scene #e38c470d
+greeting scene chat, adha, ar: greetingAr 236.38 670.85 121.45 | wishAr 110 774.12 31.27 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | scene #e38c470d
+greeting scene chat, adha, en: greetingEn 99.45 651.82 92.75 | wishEn 150 763.66 31.2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | scene #e38c470d
+greeting scene chat, national, both: greetingAr 80 590.82 102.22 | greetingEn 346.5 707.28 43 | wishAr 150.42 765.4 23.97 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | scene #1272788b
+greeting scene chat, national, ar: greetingAr 70 608.84 104.44 | wishAr 110 733.94 26.46 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | scene #1272788b
+greeting scene chat, national, en: greetingEn 125.8 611.98 92.04 | wishEn 150 723.26 26.44 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | scene #1272788b
+greeting scene chat, founding, both: greetingAr 250.22 638.31 105.37 | greetingEn 411 750.48 43 | wishAr 247.62 808.46 23.87 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | scene #f12b5e4b
+greeting scene chat, founding, ar: greetingAr 206.02 675.17 121.45 | wishAr 143.1 778.75 32.4 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | scene #f12b5e4b
+greeting scene chat, founding, en: greetingEn 261 656.48 93 | wishEn 204 768.24 32 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | scene #f12b5e4b
 greeting scene upright, ramadan, both: greetingAr 89.53 1081.15 105.99 | greetingEn 378.75 1192.48 43 | wishAr 217.78 1250.46 23.87 | nameAr 669.4 1546.46 43.72 | titleAr 706.56 1594 25.92 | nameEn 64 1540.04 39 | titleEn 64 1594 24 | scene #6746d9a8 | band #7ca13e55
 greeting scene upright, ramadan, ar: greetingAr 70 1102.4 110.59 | wishAr 110 1220.6 31.85 | nameAr 660 1567.02 45.6 | titleAr 668.76 1616 31.32 | scene #6746d9a8 | band #7ca13e55
 greeting scene upright, ramadan, en: greetingEn 191.25 1098.48 93 | wishEn 196 1210.24 32 | nameEn 192 1567.33 45.83 | titleEn 192 1616 29 | scene #6746d9a8 | band #7ca13e55
@@ -130,6 +175,21 @@ greeting words square, national, en: greetingEn 64 474.72 158.33 x2 | nameEn 192
 greeting words square, founding, both: greetingAr 81.5 464.86 171 | greetingEn 64 758.93 98.33 | nameAr 669.4 947.46 43.72 | titleAr 706.56 995 25.92 | nameEn 64 941.04 39 | titleEn 64 995 24 | sign #6667944c
 greeting words square, founding, ar: greetingAr 65.62 555.61 173.89 | nameAr 660 968.02 45.6 | titleAr 668.76 1017 31.32 | sign #6667944c
 greeting words square, founding, en: greetingEn 64 496.67 191.67 x2 | nameEn 192 968.33 45.83 | titleEn 192 1017 29 | sign #551c6a1e
+greeting words chat, ramadan, both: greetingAr 81.5 478.56 171 x2 | greetingEn 64 941.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #4d96b4c
+greeting words chat, ramadan, ar: greetingAr 65.62 561.38 173.89 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #4d96b4c
+greeting words chat, ramadan, en: greetingEn 64 600 250 x2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #ce552730
+greeting words chat, fitr, both: greetingAr 81.5 553.96 171 | greetingEn 64 941.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #956b0248
+greeting words chat, fitr, ar: greetingAr 451.43 582.39 228.23 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #956b0248
+greeting words chat, fitr, en: greetingEn 64 600 250 x2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #7da45fd1
+greeting words chat, adha, both: greetingAr 72 558.9 190 | greetingEn 64 930 98.33 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #ac1a3fab
+greeting words chat, adha, ar: greetingAr 565.54 582.39 228.23 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #ac1a3fab
+greeting words chat, adha, en: greetingEn 64 515 187.5 x3 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #65dc46b7
+greeting words chat, national, both: greetingAr 509 478.56 171 x2 | greetingEn 64 931.77 104.23 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #8c665684
+greeting words chat, national, ar: greetingAr 500.34 561.38 173.89 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #8c665684
+greeting words chat, national, en: greetingEn 64 515 187.5 x3 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #5d98013a
+greeting words chat, founding, both: greetingAr 81.5 553.96 171 | greetingEn 64 941.98 118 | nameAr 669.4 1201.46 43.72 | titleAr 706.56 1249 25.92 | nameEn 64 1195.04 39 | titleEn 64 1249 24 | sign #7d3804a9
+greeting words chat, founding, ar: greetingAr 679.66 582.39 228.23 x2 | nameAr 660 1222.02 45.6 | titleAr 668.76 1271 31.32 | sign #7d3804a9
+greeting words chat, founding, en: greetingEn 64 583 237.5 x2 | nameEn 192 1222.33 45.83 | titleEn 192 1271 29 | sign #d9c2f621
 greeting words upright, ramadan, both: greetingAr 81.5 674.26 171 x2 | greetingEn 64 1246.2 118 | nameAr 669.4 1546.46 43.72 | titleAr 706.56 1594 25.92 | nameEn 64 1540.04 39 | titleEn 64 1594 24 | sign #94503811 | band #45ee9fa0
 greeting words upright, ramadan, ar: greetingAr 519.36 709.44 201.06 x3 | nameAr 660 1567.02 45.6 | titleAr 668.76 1616 31.32 | sign #94503811 | band #45ee9fa0
 greeting words upright, ramadan, en: greetingEn 64 813.3 250 x2 | nameEn 192 1567.33 45.83 | titleEn 192 1616 29 | sign #a3ae8f01 | band #45ee9fa0

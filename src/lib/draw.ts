@@ -1,12 +1,15 @@
 // Every drawing that a look can ask for. In: a box, words and colours. Out: outlines in the units of the page.
 import { contrast, signOn, threads, warmed, type Palette } from './colour.ts'
-import type { Layer } from './design.ts'
+import type { Layer, Shape } from './design.ts'
 import type { Occasion } from './occasions.ts'
-import type { Box, Mark } from './page.ts'
+import { shapeOf, type Box, type Mark } from './page.ts'
 import { picture } from './picture.ts'
 import { daySign, lines, scene } from './scene.ts'
 import { bare, hasArabic, shortName } from './text.ts'
 import { letters, weave, wovenSign, type Sign } from './weave.ts'
+
+/** Where the dark ground for the sender begins in a drawing that fills the greeting, as a share of the height. */
+const FLOOR: Record<Shape, number> = { square: 0.805, chat: 0.8326, upright: 0.771 }
 
 export function marksFor(
   layer: Layer & { kind: 'drawing' },
@@ -16,7 +19,7 @@ export function marksFor(
   palette: Palette,
   day: Occasion = 'fitr',
 ): Mark[] {
-  const own = colours ?? threads(palette), floor = box.h * (box.h > box.w * 1.3 ? 0.771 : 0.805)
+  const own = colours ?? threads(palette), floor = box.h * FLOOR[shapeOf(box)]
   switch (layer.draw) {
     case 'band': return weave(bare(of), box, own, layer)
     case 'cloth': return cloth(box, bare(of), SIGNS[day], own)

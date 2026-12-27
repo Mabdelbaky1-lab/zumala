@@ -120,13 +120,9 @@ test('letters, and what stands on the back of a card, reach the pages they are m
 })
 
 test('the size for a chat is made only when the office has chosen it', () => {
-  const { pages } = lookOf('greeting', 'cloth'), parts = (shape: Settings['greeting']['shape']) =>
+  const parts = (shape: Settings['greeting']['shape']) =>
     designs({ ...START, greeting: { ...START.greeting, shape } }).filter(({ kind }) => kind === 'greeting').map(({ part }) => part)
-  const isNew = !pages.some(({ part }) => part === 'chat')
-  if (isNew) pages.splice(1, 0, { ...pages[0]!, part: 'chat', h: 1350 })
-  try {
-    assert.deepEqual([parts('square'), parts('upright'), parts('chat')], [['square', 'upright'], ['square', 'upright'], ['square', 'chat', 'upright']])
-  } finally { if (isNew) pages.splice(1, 1) }
+  assert.deepEqual([parts('square'), parts('upright'), parts('chat')], [['square', 'upright'], ['square', 'upright'], ['square', 'chat', 'upright']])
 })
 
 test('own words stay with their occasion, and an empty text brings the usual ones back', () => {

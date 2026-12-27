@@ -1,6 +1,6 @@
 // The contract. layout() makes a Page and the painters draw it. A Page holds finished lines and boxes, nothing open:
 // if a painter ever needs an "if" about a person or a language, the mistake is in layout().
-import type { Kind, Phrase } from './design.ts'
+import type { Kind, Phrase, Shape } from './design.ts'
 import type { Detail } from './person.ts'
 import type { Dir } from './text.ts'
 
@@ -48,6 +48,9 @@ export type Item = TextItem | ShapeItem | DrawingItem | ImageItem | CodeItem
 
 /** Back to front. Signatures and greetings are in px, cards, certificates and posters in mm. */
 export type Page = { kind: Kind; unit: 'px' | 'mm'; w: number; h: number; bleed: number; items: Item[] }
+
+/** Which of the three sizes of a greeting this is. Every drawing asks here, because each size leaves it another place. */
+export const shapeOf = ({ w, h }: Pick<Page, 'w' | 'h'>): Shape => (h > w * 1.3 ? 'upright' : h > w ? 'chat' : 'square')
 
 /** A part that covers the whole page is its ground. */
 export const isGround = (page: Page, { x, y, w, h }: Box): boolean => x <= 0 && y <= 0 && x + w >= page.w && y + h >= page.h

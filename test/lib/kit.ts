@@ -39,7 +39,7 @@ export const card = (layers: Layer[], stacks?: Look['stacks']): Design => dress(
 
 // ---- every look
 
-/** Three signatures, three cards with front and back, four greetings in two shapes, two certificates. */
+/** Three signatures, three cards with front and back, four greetings in three shapes, two certificates. */
 export const PAGES: Look[] = Object.values(LOOKS).flat().flatMap(({ pages }) => pages)
 export const pageOf = (kind: keyof typeof LOOKS, id: string, part?: Look['part']): Look =>
   PAGES.find(page => page.kind === kind && page.id === id && (!part || page.part === part))!
