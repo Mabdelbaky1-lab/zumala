@@ -70,7 +70,7 @@ A program goes the whole way in both languages: it removes the two samples, fixe
 | Safari | 27.2 | macOS 26.7.3 | 27 December 2026 | Passed |
 <!-- /tested -->
 
-Chrome ran on our own Mac, the other three on machines of GitHub. `npm run finished` runs this and 14 more checks, among them the comparison of the Arabic, 200 long and short names in every look, names that try to be code, the whole way with the keyboard alone, and every state of the page in eight widths.
+Chrome ran with version 1.1 on our own Mac. The other three ran with version 1.0 on machines of GitHub. `npm run finished` runs this and 14 more checks, among them the comparison of the Arabic, 200 long and short names in every look, names that try to be code, the whole way with the keyboard alone, and every state of the page in eight widths.
 
 ## What is not tested yet
 
