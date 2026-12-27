@@ -24,7 +24,7 @@ function withFormats(look: Offered): Offered {
 const WEAVE = { ar: 'الحياكة', en: 'Weave' }, AXIS = { ar: 'المحور', en: 'Axis' }, LETTER = { ar: 'الحرف', en: 'Letter' }
 
 const STYLES: Record<Style, Both> = {
-  awning: { ar: 'مظلة', en: 'Awning' }, lines: { ar: 'خطوط', en: 'Lines' }, band: { ar: 'شريط', en: 'Band' }, quiet: { ar: 'هادئ', en: 'Quiet' },
+  awning: { ar: 'المظلة', en: 'Awning' }, lines: { ar: 'الخطوط', en: 'Lines' }, band: { ar: 'الشريط', en: 'Band' }, quiet: { ar: 'الهادئ', en: 'Quiet' },
 }
 
 export const LOOKS: Record<Exclude<Kind, 'poster'>, Offered[]> = {

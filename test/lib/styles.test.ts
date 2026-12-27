@@ -30,6 +30,7 @@ test('the names of the looks are the words on their tiles', () => {
   for (const kind of ['signature', 'card', 'certificate'] as const) for (const { id, name } of LOOKS[kind]) {
     const key = id as keyof typeof TEXTS.en.slips.look.styles
     assert.deepEqual([name.en, name.ar], [TEXTS.en.slips.look.styles[key], TEXTS.ar.slips.look.styles[key]])
+    assert.match(name.ar, /^ال/, 'seven names in a row, all of one form')
   }
 })
 

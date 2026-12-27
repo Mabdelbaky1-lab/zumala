@@ -345,7 +345,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 
 | Kind | Looks | Size |
 | --- | --- | --- |
-| Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف), Awning (مظلة), Lines (خطوط), Band (شريط), Quiet (هادئ) | 440 px wide |
+| Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف), Awning (المظلة), Lines (الخطوط), Band (الشريط), Quiet (الهادئ) | 440 px wide |
 | Staff card, front and back | the same seven | 53.98 × 85.6 mm, and each of them lying down too. Axis was drawn wide, the other six upright |
 | Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080, 1080 × 1350 (for a chat) and 1080 × 1920 px, for five occasions |
 | Certificate | Weave, Axis, Awning, Lines, Band, Quiet | A4 landscape |

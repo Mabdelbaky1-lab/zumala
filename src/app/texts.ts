@@ -852,7 +852,7 @@ const ar: Texts = {
       own: 'لون آخر',
       second: 'اختيار لون ثانٍ',
       style: 'النمط',
-      styles: { weave: 'الحياكة', axis: 'المحور', letter: 'الحرف', awning: 'مظلة', lines: 'خطوط', band: 'شريط', quiet: 'هادئ' },
+      styles: { weave: 'الحياكة', axis: 'المحور', letter: 'الحرف', awning: 'المظلة', lines: 'الخطوط', band: 'الشريط', quiet: 'الهادئ' },
       notes: {
         weave: 'كل اسم ينسج شريطه الخاص، ونقشاته مستوحاة من السدو.',
         axis: 'العربية والإنجليزية تبدآن من خط واحد.',
