@@ -4,16 +4,18 @@ Zumala itself is under the MIT licence, see [LICENSE](LICENSE). It contains no p
 
 ## Fonts
 
-The files in `fonts/` are unchanged. Each one is under the SIL Open Font License 1.1, and the full text travels with it.
+The files in `fonts/` are unchanged. Each one is under the SIL Open Font License 1.1, and the full text travels with it. The years are those in the font files; the texts of the
+licence that came with Readex Pro and Aref Ruqaa name earlier ones.
 
 | Font | From | Licence text |
 | --- | --- | --- |
-| Readex Pro | Copyright 2018 The Readex Pro Project Authors (github.com/ThomasJockin/readexpro) | [OFL-Readex-Pro.txt](fonts/OFL-Readex-Pro.txt) |
+| Readex Pro | Copyright 2019 The Readex Pro Project Authors (github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend” | [OFL-Readex-Pro.txt](fonts/OFL-Readex-Pro.txt) |
 | Alyamama | Copyright 2025 The Alyamama Project Authors (github.com/Mestaratype/AlYamama) | [OFL-Alyamama.txt](fonts/OFL-Alyamama.txt) |
-| Aref Ruqaa | Copyright 2015-2020 The Aref Ruqaa Project Authors (github.com/alif-type/aref-ruqaa) | [OFL-Aref-Ruqaa.txt](fonts/OFL-Aref-Ruqaa.txt) |
+| Aref Ruqaa | Copyright 2015-2021 The Aref Ruqaa Project Authors (github.com/alif-type/aref-ruqaa), with Reserved Font Name EURM10 | [OFL-Aref-Ruqaa.txt](fonts/OFL-Aref-Ruqaa.txt) |
 
 The staff page that an office gives to its colleagues carries Readex Pro and Alyamama inside, and Aref Ruqaa when the greeting has
-handwritten letters. The same licence holds for them there.
+handwritten letters. The same licence holds for them there. A note at the end of that file has the copyright lines and the full text of the licences: of the
+fonts, of the code below and of Zumala itself.
 
 ## Code
 

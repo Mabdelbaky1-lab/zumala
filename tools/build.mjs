@@ -29,7 +29,23 @@ async function valuesOf(entry, root) {
 /** The script and the style that stand in the page for the staff. */
 export async function everyoneParts(root = PROJECT) {
   const { code } = await bundle('src/lib/everyone-page.ts', root), style = await readFile(new URL('src/lib/everyone.css', root), 'utf8')
-  return { script: inScriptTag(inFunction(code)), style: withoutComments(style).replace(/\s*\n\s*/g, '') }
+  return { script: inScriptTag(inFunction(code)), style: withoutComments(style).replace(/\s*\n\s*/g, ''), notice: await noticeOf(root) }
+}
+
+/**
+ * What the staff page carries from others, with their licences, for a comment at its end: the file goes from hand to hand without the
+ * folder in which these texts lie. It names no address with https, because the page leads nowhere.
+ */
+async function noticeOf(root) {
+  const read = async name => (await readFile(new URL(name, root), 'utf8')).trim()
+  const [own, others, licence] = await Promise.all(['LICENSE', 'THIRD-PARTY.md', 'fonts/OFL-Readex-Pro.txt'].map(read))
+  const fonts = [...others.matchAll(/^\| ([^|]+) \| (Copyright [^|]+) \| \[OFL/gm)].map(([, name, right]) => `${name}: ${right}`)
+  const code = [...others.matchAll(/^> ?(.*)$/gm)].map(([, line]) => line).join('\n')
+  const text = licence.slice(licence.indexOf('SIL OPEN FONT LICENSE'))
+  if (fonts.length !== 3 || !code.startsWith('Copyright') || !text.startsWith('SIL')) throw new Error('THIRD-PARTY.md has another form, so the staff page could not name its fonts and code')
+  return ['This page was made with Zumala.', own, 'It contains code that follows the QR Code generator library:', code,
+    'and these fonts, each under the licence below:', fonts.join('\n'), text]
+    .join('\n\n').replace(/https?:\/\//g, '').replace(/^-{3,}$/gm, '').replaceAll('--', '-')
 }
 
 /** All files of the page, name → content. Nothing is written before everything is right. */

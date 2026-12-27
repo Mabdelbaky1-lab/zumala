@@ -47,6 +47,8 @@ const SMALL: Record<string, string> = {
   'fonts/OFL-Some.txt': 'https://scripts.example/OFL',
   'public/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
   'LICENSE': 'MIT',
+  'THIRD-PARTY.md': `${['One', 'Two', 'Three'].map(font => `| ${font} | Copyright 2026 ${font} | [OFL.txt](fonts/OFL.txt) |`).join('\n')}\n\n> Copyright of the code\n`,
+  'fonts/OFL-Readex-Pro.txt': 'SIL OPEN FONT LICENSE\n',
 }
 type Changes = Record<string, string | undefined>
 
@@ -83,10 +85,10 @@ const withCode = (code: string): Changes => ({
 })
 
 test('the build puts the page together, and the names of its files tell their content', async () => {
-  const files = await built(), names = [...files.keys()].map(name => name.replace(/\.[\da-f]{10}\./, '.<print>.'))
+  const files = await built(), names = [...files.keys()].map(name => name.replace(/\.[\da-f]{10}\./, '.<print>.')).sort()
   assert.deepEqual(names, [
-    'LICENSE', 'app.<print>.css', 'app.<print>.js', 'first.js', 'fonts/OFL-Some.txt', 'fonts/some.woff2', 'icon.svg', 'index.html',
-    'staff.<print>.js', 'sw.js',
+    'LICENSE', 'THIRD-PARTY.md', 'app.<print>.css', 'app.<print>.js', 'first.js', 'fonts/OFL-Readex-Pro.txt', 'fonts/OFL-Some.txt',
+    'fonts/some.woff2', 'icon.svg', 'index.html', 'staff.<print>.js', 'sw.js',
   ])
 
   const page = textOf(files, /^index/)
@@ -128,7 +130,7 @@ test('only the page for tests lets a test jump to a state and use every file of 
 })
 
 test('a page that goes public has the lines for shared links, and everything that has to travel with it', async () => {
-  const site = 'https://somebody.example/zumala/', all = { 'THIRD-PARTY.md': 'fonts', 'public/social.png': 'picture' }
+  const site = 'https://somebody.example/zumala/', all = { 'public/social.png': 'picture' }
   const files = await built(all, { site })
   assert.match(textOf(files, /^index/), /content="https:\/\/somebody\.example\/zumala\/social\.png"/)
   assert.doesNotMatch(
@@ -140,6 +142,12 @@ test('a page that goes public has the lines for shared links, and everything tha
     await assert.rejects(built({ ...all, [name]: undefined }, { site }), new RegExp(name.replace('public/', '')))
   }
   await assert.rejects(built(all, { site: 'somebody.example' }), /SITE/)
+})
+
+test('the staff page carries the licences of what is inside, and the build stops when it could not', async () => {
+  const staff = textOf(await built(), /^staff/)
+  for (const part of ['MIT', 'One: Copyright 2026 One', 'Three: Copyright 2026 Three', 'Copyright of the code', 'SIL OPEN FONT LICENSE']) assert.ok(staff.includes(part), part)
+  await stops({ 'THIRD-PARTY.md': 'Nothing is said here.' }, /THIRD-PARTY\.md/)
 })
 
 test('a text in one language only stops the build', async () => {

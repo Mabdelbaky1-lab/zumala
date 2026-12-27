@@ -33,7 +33,7 @@ export type Handout = {
 /** A picture in the file. A photo has no data, only its size, because the signature leads to it on the web. */
 type Inside = Picture & { data?: string; inks?: Record<string, { w: number; h: number; data: string }> }
 
-export type EveryoneParts = { script: string; style: string }                       // made by the build
+export type EveryoneParts = { script: string; style: string; notice: string }       // made by the build. notice: the licences of what is inside
 /**
  * WOFF2, only what the greetings use. weight: '700', or '400 900' for a file that holds them all. range: which letters come
  * from this file, as in unicode-range.
@@ -114,7 +114,7 @@ export async function everyonePage(
     ]
     return `@font-face{${rules.join(';')}}`
   }))
-  const page = await wholePage(data, { icon, logo, script: parts.script, style: style + parts.style, faces: faces.join('') })
+  const page = await wholePage(data, { icon, logo, script: parts.script, notice: parts.notice, style: style + parts.style, faces: faces.join('') })
   return new Blob([page], { type: 'text/html' })
 }
 
@@ -226,7 +226,7 @@ const svgAddress = (w: number, h: number, inside: Html | Html[]): string => 'dat
  */
 async function wholePage(
   data: Handout,
-  { icon, logo, script, style, faces }: { icon: string; logo: Html; script: string; style: string; faces: string },
+  { icon, logo, script, style, faces, notice }: { icon: string; logo: Html; script: string; style: string; faces: string; notice: string },
 ): Promise<string> {
   const rule = [
     "default-src 'none'",
@@ -266,6 +266,9 @@ ${PENCIL}
 ${body}<script type="application/json" id="data">${jsonForScript(data)}</script>
 <script>${script}</script>
 <style>${faces}</style>
+<!--
+${notice.replaceAll('--', '-')}
+-->
 </html>
 `
 }

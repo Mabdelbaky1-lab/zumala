@@ -6,7 +6,7 @@ import { contentsOf, firstTicks, foldersFor, freshOf, projectAfter, type Fresh }
 import { designsOf, givenNow, openProject, piecesIn, type Contents, type Job, type Settings } from '../../../src/lib/index.ts'
 import { SAMPLE } from '../sample.ts'
 
-const DAY = '2026-12-24', staff = { parts: { script: '', style: '' }, fonts: [] }, save = async (): Promise<Blob> => new Blob()
+const DAY = '2026-12-24', staff = { parts: { script: '', style: '', notice: '' }, fonts: [] }, save = async (): Promise<Blob> => new Blob()
 const jobOf = ({ people, office, settings }: Doc) => ({ people, office, designs: designsOf(settings, office, people, DAY) })
 const on = (doc: Doc, fresh?: Fresh): string[] => Object.entries(firstTicks(doc, fresh)).filter(([, is]) => is === true).map(([name]) => name)
 const make = (doc: Doc, fresh?: Fresh, more = {}): Contents => contentsOf({ ...firstTicks(doc, fresh), ...more }, doc, fresh, staff, save)

@@ -219,7 +219,8 @@ h2 .marker { display: none; inset: -1px -12px }
   .names { margin-block-start: 6px }
   .names li button { min-height: 60px }
   .strip .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-inline: 26px }
-  .strip .mail { display: none }
+  .strip .mail:not(.whose) { display: none }
+  .strip .whose { grid-column: 1 / -1; order: 1; justify-self: start }
   .strip strong, .strip strong:lang(ar) { font-size: 23px }
   .mailbox .acts { display: flex }
   .two { display: block }

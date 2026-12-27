@@ -180,7 +180,7 @@ other.onclick = () => { language = language === 'ar' ? 'en' : 'ar'; show() }
 // ---- find your name. A name stands in <bdi>, so that it keeps to the side of its column in whatever direction it is written.
 
 function names(): Inside[] {
-  const rows = new Map(byName(people, language).map(person => [person, rowOf(person)])), hasField = people.length > 12
+  const rows = new Map(byName(people, language).map(person => [person, rowOf(person)] as const)), hasField = people.length > 12
   const count = h('p', { class: 'count', role: 'status' }), paper = h('div', { class: 'paper', onkeydown: walk })
   const search = h('input', {
     id: 'search', autocomplete: 'off', spellcheck: 'false', value: typed, oninput: look,
@@ -228,9 +228,16 @@ function names(): Inside[] {
 }
 const buttonsIn = (paper: HTMLElement): HTMLButtonElement[] => [...paper.querySelectorAll<HTMLButtonElement>('li button')]
 
+/** Two rows that read the same: only the address says which one is mine. */
+const lookOf = ({ nameAr, nameEn, titleAr, titleEn }: Person): string => JSON.stringify([nameAr, nameEn, titleAr, titleEn])
+const isNamesake = (person: Person): boolean => people.filter(other => lookOf(other) === lookOf(person)).length > 1
+
 function rowOf(person: Person): HTMLElement {
-  const cells = bothOf(person).map(({ lang, name, title }) =>
-    h('span', { lang }, h('b', {}, h('bdi', {}, name)), title !== '' && h('small', {}, h('bdi', {}, title))))
+  const address = isNamesake(person) && person.email?.split('@')[0]
+  const cells = bothOf(person).map(({ lang, name, title }, i) => {
+    const below = [title !== '' && h('bdi', {}, title), !i && address && h('bdi', { dir: 'ltr', class: 'whose' }, address)].filter(part => part !== false)
+    return h('span', { lang }, h('b', {}, h('bdi', {}, name)), below.length > 0 && h('small', {}, below[0], below.length > 1 && (lang === 'ar' ? '، ' : ', '), below[1]))
+  })
   const press = h('button', { type: 'button', 'data-key': person.id, onclick: () => open(person.id) }, ...cells)
   marker(press)
   return h('li', {}, press)
@@ -261,7 +268,7 @@ function strip(person: Person, isNew: boolean): HTMLElement {
     h('div', { lang }, heading, title !== '' && h('small', {}, h('bdi', {}, title)))
   const row = h('div', { class: 'row' },
     cell(h('h1', { tabindex: -1 }, h('bdi', {}, one!.name)), one!),
-    h('span', { class: 'mail', dir: 'ltr' }, email),
+    h('span', { class: isNamesake(person) ? 'mail whose' : 'mail', dir: 'ltr' }, email),
     two ? cell(h('strong', {}, h('bdi', {}, two.name)), two) : h('div'))
   marker(row)
   return h('div', { class: isNew ? 'strip fresh' : 'strip' }, h('div', { class: 'paper', style: torn(Number(person.id), true) }, row))

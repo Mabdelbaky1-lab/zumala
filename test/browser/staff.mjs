@@ -172,7 +172,8 @@ try {
     assert.ok(await page.run(`!!${button('نسخ التوقيع')} && !document.querySelector('.next')`))
     assert.equal(await page.run(isWrong), 'false', 'nobody is told off while still typing')
     await page.key('Tab')
-    assert.match(await page.run(hint), /^رقم الجوال هذا ينقصه رقم\./)
+    await page.until(`${isWrong} === 'true'`)
+    assert.match(await page.run(hint), /^رقم الجوال هذا تنقصه خانة\./)
     assert.equal(await page.run(isWrong), 'true')
     await page.until(`!!document.querySelector('.ring')`)
     await page.click(mobile)
@@ -307,6 +308,7 @@ try {
   await turned.own('هدى الوراق')
   await turned.write(mobile, '+966 00 123 451')
   await turned.key('Tab')
+  await turned.until(`${mobile}.getAttribute('aria-invalid') === 'true'`) // the hint gets longer, and what is below it moves
   await turned.click(`document.querySelector('#tab-gmail')`)
   await turned.click(language)
   await turned.until(`${signed} && ${drawn}`)
@@ -444,6 +446,26 @@ try {
   assert.deepEqual(await upright.run(`[${picture}.naturalHeight, ...${shapes}]`), [1920, false, true])
   await upright.close()
 
+  // ---- Two people with the same name and the same job: the address says who is who
+
+  const { nameAr, nameEn, titleAr, titleEn } = usual.people.find(({ id }) => id === 'p8')
+  const twins = await make({ inMail: [], changes: { p8: { email: 'y.attar@example.com' }, p11: { nameAr, nameEn, titleAr, titleEn, email: 'yousef.attar@example.com' } } })
+  for (const [lang, comma] of [['en', ', '], ['ar', '، ']]) for (const how of [COMPUTER, PHONE]) {
+    const page = await open(twins.file, { ...how, lang }), [name, title] = lang === 'en' ? [nameEn, titleEn] : [nameAr, titleAr]
+    await page.write(search, name)
+    assert.deepEqual(
+      (await page.run(`${rows}.map(row => row.querySelector('small').innerText)`)).sort(),
+      [`${title}${comma}y.attar`, `${title}${comma}yousef.attar`])
+    await page.click(`${rows}.find(row => row.textContent.includes('yousef.attar'))`)
+    await page.until(`${signed} && ${drawn}`)
+    assert.equal(await page.run(wordsOf('.strip .mail')), 'yousef.attar@example.com', 'also on a phone, where nobody else needs it')
+    await page.shot(`namesakes-${how.w}-${lang}`)
+    await page.names()
+    await page.write(search, 'huda')
+    assert.ok(!(await page.run(`${rows}[0].innerText`)).includes('huda@'))
+    await page.close()
+  }
+
   // ---- After the last day the greeting is gone and the signature is still there
 
   const last = await make({ inMail: [], until: '2026-12-24' }), over = await make({ inMail: [], until: '2026-12-23' })
@@ -495,7 +517,11 @@ try {
   }
   const open_ = await make({ mobiles: true })
   assert.ok(open_.bytes.toString().includes('+966 00 123 4518'), 'the same search does find a number that the office has put in')
-  console.log('No photo, no staff number and no mobile number is in the file.')
+  const notice = usual.bytes.toString().split('<!--').at(-1)
+  for (const part of ['Mohamed Abdelbaky', 'Project Nayuki', 'Readex Pro Project Authors', 'Alyamama Project Authors', 'Aref Ruqaa Project Authors', 'SIL OPEN FONT LICENSE', 'PERMISSION & CONDITIONS']) {
+    assert.ok(notice.includes(part), `the licences at the end of the file do not name ${part}`)
+  }
+  console.log('No photo, no staff number and no mobile number is in the file, and it carries the licences of its fonts and its code.')
 
   // ---- Whatever colour the office has, every word can be read
 
