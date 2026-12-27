@@ -32,6 +32,7 @@ export function contactCard(who: Details, wanted: Lang = 'en', web = ''): string
     '',
   ].join('\r\n')
 }
+
 /**
  * The same for the code on a card, with the web address of the office. Every letter makes the squares of a code smaller, and Arabic letters
  * count twice, so its lines end with one sign and not with two.
