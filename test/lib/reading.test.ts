@@ -133,6 +133,35 @@ test('people without a table: in a message with a number behind each name, or in
   assert.deepEqual(readRows('Huda Al-Warraq 0102\nNa Li 0103'), [['Huda Al-Warraq 0102'], ['Na Li 0103']], 'only what is certain')
 })
 
+test('names in one line, as a mail or a message lists them, are as many people', () => {
+  const three = [['Mohammed Ali'], ['Sara Khan'], ['Khalid bin Omar']], arabic = [['محمد العلي'], ['سارة القحطاني'], ['خالد الحربي']]
+  assert.deepEqual(readRows('Mohammed Ali, Sara Khan, Khalid bin Omar'), three)
+  assert.deepEqual(readRows('Mohammed Ali; Sara Khan; Khalid bin Omar.\n'), three)
+  assert.deepEqual(readRows('محمد العلي، سارة القحطاني، خالد الحربي'), arabic)
+  assert.deepEqual(readRows('محمد العلي، سارة القحطاني، وخالد الحربي'), arabic.with(2, ['وخالد الحربي']), 'nobody knows whether this is a name')
+  // One person with the details behind the name, or with the family name first
+  assert.equal(readRows('Huda Al-Warraq, Sales Manager, Riyadh').length, 1)
+  assert.equal(readRows('هدى الوراق، مديرة المبيعات، قسم المبيعات').length, 1)
+  assert.equal(readRows('Al-Warraq, Huda').length, 1)
+  assert.equal(readRows('هدى الوراق, Huda Al-Warraq').length, 1, 'one person in two languages')
+  assert.equal(readRows('Al Harbi, Huda Saad').length, 1)
+  assert.equal(readRows('Huda Al-Warraq,0522000967').length, 1)
+})
+
+test('rows with an Arabic comma, and columns that are only made of spaces', () => {
+  assert.deepEqual(readRows('هدى الوراق، محاسبة، 0522000967\nخالد الحداد، سائق، 0522000968'), [
+    ['هدى الوراق', ' محاسبة', ' 0522000967'], ['خالد الحداد', ' سائق', ' 0522000968'],
+  ])
+  assert.deepEqual(readRows('هدى الوراق\nخالد الحداد\nريم الكيال، أم سعد'), [['هدى الوراق'], ['خالد الحداد'], ['ريم الكيال، أم سعد']])
+  const rows = [['Name', 'Job', 'Mobile'], ['Mohammed Ali', 'Accountant', '0522000901'], ['Sara Khan', 'Sales, Riyadh', '0522000902'], ['Lina Hill', '', '0522000903'], ['Omar Said', 'Driver', '']]
+  const text = rows.map(row => row.filter(Boolean).join('     ')).join('\n')
+  assert.deepEqual(readRows(text), rows, 'what is missing leaves its place empty')
+  assert.deepEqual(readRows(text.replaceAll('     ', '  ')), rows)
+  assert.deepEqual(readRows('Mohammed Ali     Accountant     0522000901'), [rows[1]])
+  assert.deepEqual(readRows('Huda  Al-Warraq\nSara  Khan'), [['Huda  Al-Warraq'], ['Sara  Khan']], 'two spaces inside of a name')
+  assert.deepEqual(readRows('Huda Al-Warraq:  0522000967\nSara Khan:  0522000968'), [['Huda Al-Warraq', '0522000967'], ['Sara Khan', '0522000968']])
+})
+
 test('a leading zero survives, and Excel’s 9.66E+11 is passed on as it is', () => {
   assert.deepEqual(readRows('0101\t9.66E+11\t0522000967'), [['0101', '9.66E+11', '0522000967']])
 })

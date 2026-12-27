@@ -221,6 +221,9 @@ const DEPARTMENT = new RegExp(
   'قسم|اداره|شوون|موارد|ماليه|مبيعات|تسويق|تقنيه|مشتريات|'
   + 'department|human resources|finance|sales|marketing|operations|procurement|^hr$|^it$')
 
+/** Is this what somebody does, or where, and not a name? */
+export const isWork = (text: string): boolean => JOB.test(fold(text)) || DEPARTMENT.test(fold(text))
+
 /**
  * Columns without a known heading: the cells speak for themselves. Nothing is taken twice. Under a heading that nobody knows, digits may
  * be anything, a salary too: they are only taken when they are surely phone numbers.
