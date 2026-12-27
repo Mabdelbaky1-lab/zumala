@@ -1,10 +1,11 @@
 // All looks in the order in which the screens offer them. The first one of each kind is there at the start.
+import { BACKS_WITH_CODE, OTHER_FORMAT } from './card-formats.ts'
 import { CARDS } from './cards.ts'
 import { CERTIFICATES } from './certificates.ts'
-import { BACKS_WITH_CODE, OTHER_FORMAT } from './card-formats.ts'
 import { formatOf, type Format, type Kind, type Look, type Offered, type QrCode } from './design.ts'
 import { GREETINGS } from './greetings.ts'
 import { SIGNATURES } from './signatures.ts'
+import { FOUR_STYLES, STYLE_CERTIFICATES, STYLE_SIGNATURES, type Style } from './styles.ts'
 import type { Both } from './text.ts'
 
 const offer = (looks: Record<string, Look | Record<string, Look>>, names: Record<string, Both>): Offered[] =>
@@ -22,16 +23,25 @@ function withFormats(look: Offered): Offered {
 
 const WEAVE = { ar: 'الحياكة', en: 'Weave' }, AXIS = { ar: 'المحور', en: 'Axis' }, LETTER = { ar: 'الحرف', en: 'Letter' }
 
+const STYLES: Record<Style, Both> = {
+  awning: { ar: 'مظلة', en: 'Awning' }, lines: { ar: 'خطوط', en: 'Lines' }, band: { ar: 'شريط', en: 'Band' }, quiet: { ar: 'هادئ', en: 'Quiet' },
+}
+
 export const LOOKS: Record<Exclude<Kind, 'poster'>, Offered[]> = {
-  signature: offer(SIGNATURES, { weave: WEAVE, axis: AXIS, letter: LETTER }),
-  card: offer(CARDS, { weave: WEAVE, axis: AXIS, letter: LETTER }).map(withFormats),
+  signature: offer({ ...SIGNATURES, ...STYLE_SIGNATURES }, { weave: WEAVE, axis: AXIS, letter: LETTER, ...STYLES }),
+  card: [
+    ...offer(CARDS, { weave: WEAVE, axis: AXIS, letter: LETTER }).map(withFormats),
+    ...Object.entries(FOUR_STYLES).map(([id, { upright, wide }]) => ({
+      id, name: STYLES[id as Style], pages: Object.values(upright), wide: Object.values(wide),
+    })),
+  ],
   greeting: offer(GREETINGS, {
     cloth: { ar: 'النسيج', en: 'Cloth' },
     picture: { ar: 'الرسمة', en: 'Drawing' },
     scene: { ar: 'المشهد', en: 'Scene' },
     words: { ar: 'الكلمات', en: 'Words' },
   }),
-  certificate: offer(CERTIFICATES, { weave: WEAVE, axis: AXIS }),
+  certificate: offer({ ...CERTIFICATES, ...STYLE_CERTIFICATES }, { weave: WEAVE, axis: AXIS, ...STYLES }),
 }
 
 /**

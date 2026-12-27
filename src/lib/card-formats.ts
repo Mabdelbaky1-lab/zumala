@@ -12,14 +12,11 @@ const tall = mirrored(SHORT), wide = mirrored(LONG), centre = { align: 'center' 
  * mm. Together with four empty squares on every side this is room for 69 squares of a third of a millimetre: the contact of somebody with
  * a very long name. A phone reads black on white best, so on a coloured ground the code gets a plate.
  */
-const CODE = 26.1
-const code = (x: number, y: number, plate = false): Layer[] => {
-  const place = { id: 'code', kind: 'code', box: box([x, y, CODE, CODE]), color: '#000000' } as const
-  return [
-    ...(plate ? [shape('codePlate', 'code', [x - 1, y - 1, CODE + 2, CODE + 2], 'paper', { radius: 1.6 })] : []),
-    { ...place, when: 'codeWeb', holds: say('https://', '$web') },
-    { ...place, when: 'codeContact', holds: 'contact' },
-  ]
+export const CODE = 26.1
+export const code = (x: number, y: number, onColour = false): Layer[] => {
+  const plate = { rim: { by: 1, fill: 'paper' } } as const
+  const place = { id: 'code', kind: 'code', box: box([x, y, CODE, CODE]), color: '#000000', ...(onColour && plate) } as const
+  return [{ ...place, when: 'codeWeb', holds: say('https://', '$web') }, { ...place, when: 'codeContact', holds: 'contact' }]
 }
 
 /** The staff number at the edge where the language begins. Digits run from the left, so on an Arabic card it is told to end there. */

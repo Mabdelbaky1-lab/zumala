@@ -26,9 +26,9 @@ test('every part of every look has a name in both languages', () => {
     ['المسمى الوظيفي بالإنجليزية', 'Name in Arabic', 'Name in English', 'Name'])
   assert.equal(partName('ornament', 'ar'), 'ornament', 'a part of an own look')
   assert.deepEqual(
-    ['code', 'codePlate', 'roof', 'hem', 'frame', 'letterGround', 'numberWordAr'].map(id => partName(id, 'en', true)),
+    ['code', 'roof', 'hem', 'letterGround', 'numberWordAr'].map(id => partName(id, 'en', true)),
     [
-      'Code to scan', 'Background of the code', 'Field of colour', 'Edge of the awning', 'Frame of the photo', 'Background of the letter',
+      'Code to scan', 'Field of colour', 'Edge of the awning', 'Background of the letter',
       'Words beside the number in Arabic',
     ])
 })
@@ -71,6 +71,8 @@ test('the panel: what comes from the list is changed in the list, what is said o
   assert.equal(of('card', 'weave', 'front', 'logo'), 'size place colour off')
   assert.equal(of('card', 'weave', 'front', 'ground'), 'colour')
   assert.equal(of('card', 'weave', 'front', 'band'), 'off')
+  assert.equal(of('card', 'band', 'front', 'roof'), 'colour', 'light words stand on it, so it cannot go')
+  assert.equal(of('card', 'band', 'front', 'photo'), 'size place off')
   assert.equal(
     of('signature', 'weave', undefined, 'nameAr'),
     'size colour list off',

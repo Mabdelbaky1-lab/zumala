@@ -464,10 +464,10 @@ test('a signature that Gmail would refuse', () => {
       paper)
   const long = (sure: boolean) => ({ code: 'signature.long', field: 'signature', sure, person: 'p1' })
   assert.deepEqual(
-    [10, 40, 60].map(count => checkPage(flaps(count), 'p1')),
+    [10, 45, 60].map(count => checkPage(flaps(count), 'p1')),
     [[], [long(false)], [long(true)]],
     'close to the limit is only a warning')
-  const everybody = find(() => {}, { pages: (person: Person) => [flaps(person.id === 'p2' ? 40 : 60)] })
+  const everybody = find(() => {}, { pages: (person: Person) => [flaps(person.id === 'p2' ? 45 : 60)] })
   assert.deepEqual(everybody.map(({ sure, person, others }) => [sure, person, others!.length]), [
     [true, undefined, 7], [false, undefined, 1],
   ])

@@ -36,9 +36,10 @@ const inkOf = ({ lines, size }: TextItem): Box[] => lines
 /** No two texts touch, and no text runs into a photo or a band. A judge of its own: it knows nothing of touching() in seen.ts. */
 function calm(page: Page, title: string): void {
   const texts = textsOf(page), whole = { x: 0, y: 0, w: page.w, h: page.h }
-  // A drawing behind everything is a ground, and words may stand on the sign of a day
+  // A drawing behind everything is a ground, and words may stand on quiet lines and on the sign of a day
   const blocks = page.items.filter(item =>
-    item.kind === 'image' || item.kind === 'code' || (item.kind === 'drawing' && item.id !== 'sign' && !inside(whole, item.box)))
+    item.kind === 'image' || item.kind === 'code'
+      || (item.kind === 'drawing' && !['sign', 'lines'].includes(item.id) && !inside(whole, item.box)))
   texts.forEach((a, i) => {
     for (const box of inkOf(a)) {
       for (const b of texts.slice(i + 1)) for (const other of inkOf(b)) assert.ok(!touch(box, other), `${title}: ${a.id} touches ${b.id}`)
@@ -150,6 +151,8 @@ test('the back of a card asks for its return only in a language in which the off
   }
 })
 
+/** The looks with the first letter or the name of the office on the back, and no drawing. */
+const NAMED = ['letter', 'awning', 'band', 'quiet']
 test('before the office has a name the back shows the word for colleagues, woven, and asks for nothing', () => {
   const drawn = (page: Page) => page.items.flatMap(item => (item.kind === 'drawing' ? item.marks.map(({ d }) => d) : []))
   for (const look of BACKS) for (const version of VERSIONS) for (const code of codesOf(look)) {
@@ -162,9 +165,9 @@ test('before the office has a name the back shows the word for colleagues, woven
     const page = back({})
     const title = `${titleOf(design)}, ${version}`
     assert.deepEqual([textsOf(page).length, page.items.some(({ id }) => id === 'rule' || id === 'axis')], [0, false], title)
-    if (look.id === 'letter' && code === 'contact') continue // the code stands where the woven word would
+    if (NAMED.includes(look.id) && code === 'contact') continue // the code stands where the woven word would
     assert.ok(drawn(page).length > 0, `${title}: the page is not empty`)
-    if (look.id === 'letter') assert.equal(drawn(back({ officeAr: 'زملاء' })).length, 0, `${title}: a letter takes its place`)
+    if (NAMED.includes(look.id)) assert.equal(drawn(back({ officeAr: 'زملاء' })).length, 0, `${title}: a letter or a name takes its place`)
     else assert.deepEqual(drawn(page), drawn(back({ officeAr: 'زملاء' })), title)
   }
 })

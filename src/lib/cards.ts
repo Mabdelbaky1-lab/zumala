@@ -1,11 +1,12 @@
-// Three staff cards, front and back, in mm. The page is the cut card (85.60 x 53.98, corners 3.18); everything at the edge runs
-// 3 mm further.
+// The staff cards Weave, Axis and Letter, front and back, in mm. The page is the cut card (85.60 x 53.98, corners 3.18); everything at the
+// edge runs 3 mm further.
 // The back never names a person, so one back serves everyone and a print shop prints it once. card-formats.ts has the same cards in the
 // other format, and backs with a QR code.
 import type { Colour } from './colour.ts'
 import type { Layer, Look } from './design.ts'
 import { art, band, bySide, logo, mirrored, photo, shape, text, turn, type At } from './parts.ts'
 import type { Lang } from './text.ts'
+import type { Face } from './type.ts'
 
 export const SHORT = 53.98
 export const LONG = 85.6
@@ -15,10 +16,12 @@ export const mid = { stand: 'middle', oneLine: true } as const
 const low = { stand: 'bottom', oneLine: true } as const
 export const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
 /** The name of the office, small and in one place: the Arabic one, or the English one on an English card and where there is no other. */
-export const office = (w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end'): Layer[] => [
-  text('officeAr', `!en ${when} officeAr`, at, ['$officeAr'], 'strong', ar, ink, { align: side }),
-  text('officeEn', `both ${when} !officeAr`, at, ['$officeEn'], 'strong', en, ink, { align: side === 'end' ? 'start' : 'end' }),
-  text('officeEn', `en ${when}`, turn(w, at), ['$officeEn'], 'strong', en, ink, { align: side }),
+export const office = (
+  w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end', face: Face = 'strong', more = {},
+): Layer[] => [
+  text('officeAr', `!en ${when} officeAr`, at, ['$officeAr'], face, ar, ink, { align: side, ...more }),
+  text('officeEn', `both ${when} !officeAr`, at, ['$officeEn'], face, en, ink, { align: side === 'end' ? 'start' : 'end', ...more }),
+  text('officeEn', `en ${when}`, turn(w, at), ['$officeEn'], face, en, ink, { align: side, ...more }),
 ]
 
 // ---- 1, Weave: the name's band runs along the edge where the language begins. Upright, light.

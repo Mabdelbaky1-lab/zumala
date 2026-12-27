@@ -51,16 +51,18 @@ export type Layer = {
       link?: Detail                          // carries the address of this detail
       spacing?: number }                     // between letters, in em. Arabic letters are joined, so they never get any.
   // to: fades into this colour. stretch: grows with what stands on it, in a signature
-  | { kind: 'shape'; fill: Colour; to?: Colour; radius?: number; stretch?: boolean }
-  | { kind: 'picture'; from: 'photo' | 'logo'; radius?: number; stretch?: boolean
+  | { kind: 'shape'; fill: Colour; to?: Colour; radius?: number; stretch?: boolean; rim?: Rim }
+  | { kind: 'picture'; from: 'photo' | 'logo'; radius?: number; stretch?: boolean; rim?: Rim
       whole?: 'start' | 'center' | 'end'     // never cropped: the frame shrinks to it, at this side
       ink?: Colour                           // in one colour, for example on the colour of the company
       picked?: Colour }                      // the colour that somebody chose for it. It counts on a white plate too.
   | { kind: 'drawing'; draw: Drawing; of?: Words; colors?: Colour[]; turn?: boolean; sides?: Sides; cap?: boolean; radius?: number }
   // A drawing of its own, in its own units
   | { kind: 'outline'; view: { w: number; h: number }; marks: Mark<Colour>[]; opacity?: number; radius?: number }
-  | { kind: 'code'; holds: 'contact' | Words; color: Colour } // a QR code
+  | { kind: 'code'; holds: 'contact' | Words; color: Colour; rim?: Rim } // a QR code
 )
+/** An area behind a part that reaches out of it by so much on every side. It follows when somebody moves or enlarges the part. */
+export type Rim = { by: number; fill: Colour }
 
 /** Sizes are px for signatures and greetings and mm for cards, certificates and posters. */
 export type Look = {

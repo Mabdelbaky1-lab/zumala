@@ -12,13 +12,14 @@ const covers = (a: Box, p: Point) => p.x >= a.x && p.x <= a.x + a.w && p.y >= a.
 
 /**
  * Pairs of parts that touch. Side by side they need a little air, a fifth of the letter size. A drawing that covers the page
- * is a ground, and words may stand on the sign of a day.
+ * is a ground, and words may stand on quiet lines and on the sign of a day.
  */
 export function touching(page: Page): [string, string][] {
   const words = page.items.filter(item => item.kind === 'text').map(item => [item, letterBoxes(item)] as const)
   const found: [string, string][] = []
   const things = page.items.filter(item =>
-    item.kind === 'image' || item.kind === 'code' || (item.kind === 'drawing' && item.id !== 'sign' && !isGround(page, item.box)))
+    item.kind === 'image' || item.kind === 'code'
+      || (item.kind === 'drawing' && item.id !== 'sign' && item.id !== 'lines' && !isGround(page, item.box)))
   words.forEach(([a, boxes], n) => {
     for (const [b, others] of words.slice(n + 1)) {
       if (boxes.some(p => others.some(q => near(p, q, 0.2 * Math.min(a.size, b.size))))) found.push([a.id, b.id])

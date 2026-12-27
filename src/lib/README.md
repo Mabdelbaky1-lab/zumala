@@ -2,7 +2,7 @@
 
 One list of names goes in. Everyone's e-mail signature, staff card, greeting card and certificate come out, correct in Arabic and in English.
 
-TypeScript for the browser and for Node, without any package: 62 files. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
+TypeScript for the browser and for Node, without any package: 63 files. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
 ```
 npm test                 the unit tests of the library, about 300, and those of the page: about 45 seconds, no browser needed
@@ -345,13 +345,13 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 
 | Kind | Looks | Size |
 | --- | --- | --- |
-| Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف) | 440 px wide |
-| Staff card, front and back | Weave, Axis, Letter | 53.98 × 85.6 mm, and each of them lying down too. Weave and Letter were drawn upright, Axis wide |
+| Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف), Awning (مظلة), Lines (خطوط), Band (شريط), Quiet (هادئ) | 440 px wide |
+| Staff card, front and back | the same seven | 53.98 × 85.6 mm, and each of them lying down too. Axis was drawn wide, the other six upright |
 | Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080, 1080 × 1350 (for a chat) and 1080 × 1920 px, for five occasions |
-| Certificate | Weave, Axis | A4 landscape |
+| Certificate | Weave, Axis, Awning, Lines, Band, Quiet | A4 landscape |
 | Poster of the team | one | A3, A2 or A1, as high as the team needs |
 
-"Your name, woven": every name becomes its own band, inspired by Sadu weaving, on every piece. It is not a copy of any piece, and public texts should say it that way. The back of a card names nobody, so one back serves all. Only when its code holds a contact does each card have its own.
+"Your name, woven": every name becomes its own band, inspired by Sadu weaving, on every piece of the first three looks. The other four are for an office that wants no band. It is not a copy of any piece, and public texts should say it that way. The back of a card names nobody, so one back serves all. Only when its code holds a contact does each card have its own.
 
 These parts are in each look and can be switched off. The ones in brackets are switched off at the start:
 
@@ -360,10 +360,11 @@ These parts are in each look and can be switched off. The ones in brackets are s
 | Signature Weave | strip, name, title, office, rule, mobile, phone, email (logo, photo, officePhone, web, address) |
 | Signature Axis | axis, name, title, office, email, mobile, phone; with two languages also web and officePhone (logo, photo, address) |
 | Signature Letter | plate, tile, initial, name, title, office, mobile, phone, email (logo, photo, officePhone, web, address) |
-| Card fronts | photo, name, first, rest, title, logo, office, number; Weave: edge, band; Axis: lines, edge, band, axis; Letter: initial |
-| Card backs | found, please, office, address, officePhone; Weave: cloth, rule; Axis: lines, logo, nameplate, axis; Letter: logo, cloth, mark; with a code: code, codePlate |
+| Signatures Awning, Lines, Band, Quiet | roof (not in Quiet), name, title, office, mobile, phone, email (logo, photo, officePhone, web, address) |
+| Card fronts | photo, name, first, rest, title, logo, office, number; Weave: edge, band; Axis: lines, edge, band, axis; Letter: initial; the other four: letterGround, initial, rule, numberWord, and at the head roof, hem, lines or edge |
+| Card backs | found, please, office, address, officePhone, and code when the office has chosen one; Weave: cloth, rule; Axis: lines, logo, nameplate, axis; Letter: logo, cloth, mark; the other four: logo, nameplate, web, and at the foot roof, hem, lines, cloth, or edge and rule |
 | Greetings | greeting, name, title, office, logo (photo); Cloth: band, rule, wish; Drawing: picture, wish; Scene: scene, wish; Words: sign; upright: band |
-| Certificates | edge, band, logo, office, heading, before, name, after, rule, signer, signerTitle; Axis: lines |
+| Certificates | edge, logo, office, heading, before, name, after, rule, signer, signerTitle; Weave, Axis: band; Axis, Lines: lines; Awning, Lines, Band: roof; Awning: hem |
 
 A signature is as high as its rows. A usual one has about 5,000 characters. All rows, a logo and a very long name together reach a little more than 10,000, and then `signature.long` says so.
 
@@ -380,13 +381,15 @@ text('nameAr', 'both', [4.5, 51, 44.98, 9.6], ['$nameAr'], 'name', 6, 'onBrand',
 | --- | --- |
 | every layer | `id` (layers with one id are one part for the person), `box`, `when`, `hidden`, `stack` |
 | `text` | `words`, `face`, `size`, `color`, `align` start, center, end, `stand` top, middle, bottom, `min`, `oneLine`, `grows`, `sky`, `link`, `spacing` |
-| `shape` | `fill`, `to` (fades into this colour), `radius`, `stretch` |
-| `picture` | `from` photo or logo, `radius`, `stretch`, `whole` start, center, end (never cropped), `ink` (in one colour) |
+| `shape` | `fill`, `to` (fades into this colour), `radius`, `stretch`, `rim` |
+| `picture` | `from` photo or logo, `radius`, `stretch`, `rim`, `whole` start, center, end (never cropped), `ink` (in one colour) |
 | `drawing` | `draw` band, cloth, scene, picture, sign, strip or lines, `of` (the name it is made from), `colors`, `turn`, `sides`, `cap`, `radius` |
 | `outline` | a drawing of its own: `view`, `marks` with M, L, C and Z only, `opacity`, `radius` |
-| `code` | a QR code: `holds` 'contact' or words, `color` |
+| `code` | a QR code: `holds` 'contact' or words, `color`, `rim` |
 
 - **`when`** holds words that must all be true: `both`, `ar`, `en` are the languages of the page, `photo`, `logo`, `mobile` and every other detail mean "there is one", `!photo` means "there is none". On the back of a card `code`, `codeWeb` and `codeContact` ask in the same way for the QR code. One list of layers serves every case. Missing details leave no gap.
+- **`rim`** is an area behind a part that reaches out of it on every side, such as the white frame of a photo or the white plate of a code. It belongs to the part, so it follows every change by hand.
+- **A staff number that is switched off** counts as none, so the words beside it go too.
 - **Sizes** are English sizes. Arabic takes its own from the type table, on the same first baseline. Signatures and greetings are in px, cards and certificates in mm. Backgrounds of cards begin at -3 and end 3 mm outside.
 - **Colours** are names from the palette (`brand`, `ink`, `spark` …) or a hex value.
 - **`sky: 'scene'` or `'picture'`**: these words stand in the free part of the drawing of the day. It is somewhere else every day, so the drawing says where (`lift`, `drop` and `roomAt` in `scene.ts`, `SPOT` in `picture.ts`).
@@ -591,7 +594,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 | --- | --- |
 | Reading | `list` (front door) `decode` `rows` `xlsx` `xml` `zip` `list-error` `columns` `people` `photos` |
 | Knowing | `text` (Arabic and English) `groups` (sorts a list into groups) `phone` `person` `staff` `checks` `occasions` `say` (every sentence of the library) `words` (every printed text) |
-| Looks | `design` (the format) `parts` (short names for writing one) `looks` (the list) `signatures` `cards` `card-formats` (their other format, and the places for a code) `greetings` `certificates` `poster` `settings` `change` |
+| Looks | `design` (the format) `parts` (short names for writing one) `looks` (the list) `signatures` `cards` `card-formats` (their other format, and the places for a code) `greetings` `certificates` `styles` (Awning, Lines, Band and Quiet) `poster` `settings` `change` |
 | Drawing | `type` (fonts and sizes) `colour` `logo` `weave` (names as threads) `ribbon` (a band alone) `outline` (the shapes of all drawings) `scene` `picture` `draw` `portrait` `qr` |
 | Layout | `layout` `page` (the contract between layout and painters) `seen` (what touches, what lies behind) `click` |
 | Painting | `canvas` `table` `signature` `html` `png` `pdf` `contact` `calendar` |

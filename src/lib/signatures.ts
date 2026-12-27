@@ -1,5 +1,5 @@
-// Three e-mail signatures, 440 px wide, whole pixels only. They are finished without any picture: a logo or a photo needs
-// a web address of its own, and many mails arrive with pictures blocked. The page is as high as its last row, and h is the
+// The e-mail signatures Weave, Axis and Letter, 440 px wide, whole pixels only. They are finished without any picture: a logo or a photo
+// needs a web address of its own, and many mails arrive with pictures blocked. The page is as high as its last row, and h is the
 // height with every row in it: office phone, web address and address are switched off at the start, because every row makes the
 // mail longer.
 import type { Colour } from './colour.ts'
@@ -22,7 +22,7 @@ const address = (when: string, y: number, en: Span, ar: Span): Layer[] => [
   text('addressAr', when, [ar[0], y, ar[1], 17], ['$addressAr'], 'mail', 12, 'soft', off),
 ]
 
-const contact = (y: number): Layer[] => [
+export const contact = (y: number): Layer[] => [
   ...telephone('', [300, y, 140, 17]), ...opposite('email', '', [0, y, 292, 17], 'ink'),
   ...value('officePhone', '', [300, y + 19, 140, 17], 'soft', off), ...opposite('web', '', [0, y + 19, 292, 17], 'soft', off),
   ...address('both', y + 38, [0, 214], [226, 214]), ...one('address', '', [0, y + 38, W, 17], 'address', 'mail', 12, 'soft', off),
@@ -52,14 +52,17 @@ const strip = (when: string, name: string): Layer => ({
   colors: ['brand', 'deep', 'spark', 'line', 'mid'],
   box: { x: 0, y: 0, w: W, h: 8 },
 })
+/** Who it is, over the whole width, with a place for a logo or a photo. 60 px high. */
+export const people = (y: number, accent: Colour, office: Colour): Layer[] => [
+  ...pair('both !logo !photo', y, [0, 214], [226, 214], 'ink', accent, office),
+  ...pair('both logo !photo', y, [0, 166], [274, 166], 'ink', accent, office), logo('both logo !photo', [178, y + 2, 84, 56], 'center'),
+  ...pair('both photo', y, [0, 174], [266, 174], 'ink', accent, office), photo('both photo', [190, y, 60, 60]),
+  ...single('!photo', y, [130, 310], 'ink', accent, office), ...single('photo', y, [130, 236], 'ink', accent, office),
+  ...bySide(W, '!both photo', [380, y, 60, 60], (when, at) => photo(when, at)),
+  ...bySide(W, '!both logo', [0, y + 2, 110, 56], (when, at) => logo(when, at, 'end')),
+]
 const weave: Look = { id: 'weave', kind: 'signature', w: W, h: 156, layers: [
-  strip('nameAr', '$nameAr'), strip('!nameAr', '$nameEn'),
-  ...pair('both !logo !photo', 22, [0, 214], [226, 214], 'ink', 'brandText', 'soft'),
-  ...pair('both logo !photo', 22, [0, 166], [274, 166], 'ink', 'brandText', 'soft'), logo('both logo !photo', [178, 24, 84, 56], 'center'),
-  ...pair('both photo', 22, [0, 174], [266, 174], 'ink', 'brandText', 'soft'), photo('both photo', [190, 22, 60, 60]),
-  ...single('!photo', 22, [130, 310], 'ink', 'brandText', 'soft'), ...single('photo', 22, [130, 236], 'ink', 'brandText', 'soft'),
-  ...bySide(W, '!both photo', [380, 22, 60, 60], (when, at) => photo(when, at)),
-  ...bySide(W, '!both logo', [0, 24, 110, 56], (when, at) => logo(when, at, 'end')),
+  strip('nameAr', '$nameAr'), strip('!nameAr', '$nameEn'), ...people(22, 'brandText', 'soft'),
   shape('rule', '', [0, 92, W, 1], 'line'), ...contact(101),
 ] }
 
@@ -118,7 +121,7 @@ const letter: Look = { id: 'letter', kind: 'signature', w: W, h: 159, layers: [
 ] }
 
 /** A photo and a logo stay switched off until the office wants them and has a place on the web for them. */
-const withoutPictures = (look: Look): Look => ({
+export const withoutPictures = (look: Look): Look => ({
   ...look,
   layers: look.layers.map(layer => (layer.kind === 'picture' ? { ...layer, ...off } : layer)),
 })

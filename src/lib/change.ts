@@ -54,8 +54,9 @@ const AIR = { signature: 8, card: 4, greeting: 40, certificate: 10, poster: 4 }
  */
 function standing({ x, y, w, h }: Box, { kind, w: W, h: H }: Look, circle: boolean): Box {
   const inside = (at: number, size: number, page: number): [number, number] => {
-    const from = Math.max(0, at), to = Math.min(page, at + size), free = at <= 0 || at + size >= page ? AIR[kind] : 0
-    return [from + free, to - from - 2 * free]
+    if (at > 0 && at + size < page) return [at, size]
+    const from = Math.max(0, at) + AIR[kind]
+    return [from, Math.min(page, at + size) - from - AIR[kind]]
   }
   const [left, wide] = inside(x, w, W), [top, high] = inside(y, h, H), side = Math.min(wide, high), mail = kind === 'signature'
   return !circle

@@ -36,7 +36,8 @@ test('the first second: five finished pages for the sample, in both languages', 
     'greeting cloth upright both', 'certificate weave  both',
   ])
   assert.deepEqual(KINDS.map(kind => LOOKS[kind].map(({ name }) => name.en).join()), [
-    'Weave,Axis,Letter', 'Weave,Axis,Letter', 'Cloth,Drawing,Scene,Words', 'Weave,Axis',
+    'Weave,Axis,Letter,Awning,Lines,Band,Quiet', 'Weave,Axis,Letter,Awning,Lines,Band,Quiet', 'Cloth,Drawing,Scene,Words',
+    'Weave,Axis,Awning,Lines,Band,Quiet',
   ])
   assert.deepEqual(LOOKS.greeting.map(({ name }) => name.ar), ['النسيج', 'الرسمة', 'المشهد', 'الكلمات'])
   for (const kind of KINDS) {
