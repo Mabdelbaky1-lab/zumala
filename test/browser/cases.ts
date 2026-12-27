@@ -11,7 +11,7 @@ import { teamCloth } from '../../src/lib/poster.ts'
 import { START } from '../../src/lib/settings.ts'
 import { withoutMarks } from '../../src/lib/text.ts'
 import { FACES } from '../../src/lib/type.ts'
-import { every, here, jobFor, OFFICE, onEvery, person, titleOf } from './office.ts'
+import { every, everyCard, here, jobFor, OFFICE, onEvery, person, titleOf } from './office.ts'
 
 /** pdf: the file for the print shop with this page in it. letters: a sheet on which every line of all pages stands once. */
 export type Case = { name: string; kind: Kind | 'letters'; page: () => Page; pdf?: () => Promise<Blob | Uint8Array> }
@@ -80,7 +80,7 @@ function pieces(): Case[] {
       for (const [p, who] of people.entries()) add(design, who, (d + p) % 3 === 2 && !pictures.includes('logo') ? noLogo : OFFICE, pictures)
     }
   }
-  for (const [d, design] of every('card').entries()) {
+  for (const [d, design] of everyCard().entries()) {
     for (const [p, who] of (design.part === 'back' ? [ordinary] : difficult).entries()) {
       add(design, who, (d + p) % 3 === 2 ? noLogo : OFFICE)
     }
@@ -112,7 +112,8 @@ function pieces(): Case[] {
     number: { scale: 1.2 },
   }
   for (const kind of ['signature', 'card', 'greeting'] as const) {
-    for (const design of every(kind, {}, onEvery(kind, byHand))) {
+    const changes = onEvery(kind, byHand)
+    for (const design of kind === 'card' ? everyCard(changes) : every(kind, {}, changes)) {
       if (design.version === 'both' && design.part !== 'back') add(design, ordinary, OFFICE, ' changed')
     }
   }

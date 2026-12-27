@@ -9,10 +9,11 @@ import { askedNobody, openProof } from './open.mjs'
 
 /**
  * Where both languages share the narrow card, these do not fit in letters that are easy to read. The page says so and offers a
- * shorter form. Everywhere else all 200 fit.
+ * shorter form. Everywhere else all 200 fit. In the other format of a card there may never be more than in its own.
  */
 const TOO_LONG = {
   'card weave front both, photo': ['Mohammed bin Abdulaziz Al-Nahhas'],
+  'card weave wide front both, photo': ['Mohammed bin Abdulaziz Al-Nahhas'],
   'card weave front both': [
     'Bandar Ibrahim Abdulrahman Al-Qattan', 'Mohammed bin Abdulrahman Al-Qattan', 'Sarah Sultan Abdulrahman Al-Dabbagh',
     'Afnan Khalid Mohammed Al-Sharabati', 'Abdulrahman Abdulrahman Al-Sarhan', 'Bandar Abdulaziz Abdulrahman Al-Khayyat',
@@ -30,7 +31,7 @@ const TORN = {
   ],
 }
 /** The longest name of the sample asks for more. It is too long on these looks, and on none of the others. */
-const NO_ROOM = /^card (weave|axis) front both|^card weave front ar$|^card axis front ar, photo$|^greeting .* both.*, photo$/
+const NO_ROOM = /^card (weave|axis|axis upright) front both|^card weave wide front both, photo$|^card weave front ar$|^card axis front ar, photo$|^greeting .* both.*, photo$/
 
 const begin = Date.now(), browser = await chrome()
 try {

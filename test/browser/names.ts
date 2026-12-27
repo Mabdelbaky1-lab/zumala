@@ -9,8 +9,9 @@ import { OCCASIONS } from '../../src/lib/occasions.ts'
 import { isGround, meet, SAFE, type Box, type Line, type Page, type TextItem } from '../../src/lib/page.ts'
 import { takePeople } from '../../src/lib/people.ts'
 import type { Person } from '../../src/lib/person.ts'
+import type { Settings } from '../../src/lib/settings.ts'
 import { withoutMarks } from '../../src/lib/text.ts'
-import { every, here, OFFICE, onEvery, person, titleOf } from './office.ts'
+import { every, everyCard, here, OFFICE, onEvery, person, titleOf } from './office.ts'
 
 const JOBS = [
   { titleAr: 'أخصائي مبيعات', titleEn: 'Sales Specialist' },
@@ -29,18 +30,18 @@ const LETTERS = [undefined, 'hand', 'kufi']
 type Look = { title: string; design: Design; photo: boolean }
 let known: Look[] | undefined
 /**
- * Every look with a name on it: in three versions, with and without a photo, the greetings for all occasions and with all three
+ * Every look with a name on it: cards in both formats, in three versions, with and without a photo, the greetings for all occasions and with all three
  * kinds of letters.
  */
 function looks(): Look[] {
   if (known) return known
-  const twice = (kind: 'signature' | 'card' | 'greeting', more = {}) =>
-    [false, true].flatMap(photo =>
-      every(kind, more, onEvery(kind, { photo: { hidden: !photo } }))
-        .filter(({ part }) => part !== 'back')
-        .map(design => ({ design, photo })))
+  const both = (kind: 'signature' | 'card' | 'greeting', make: (changes: Settings['changes']) => Design[]) =>
+    [false, true].flatMap(photo => make(onEvery(kind, { photo: { hidden: !photo } }))
+      .filter(({ part }) => part !== 'back')
+      .map(design => ({ design, photo })))
+  const twice = (kind: 'signature' | 'greeting', more = {}) => both(kind, changes => every(kind, more, changes))
   const all = [
-    ...twice('signature'), ...twice('card'), ...OCCASIONS.flatMap(day => LETTERS.flatMap(letters => twice('greeting', { day, letters }))),
+    ...twice('signature'), ...both('card', everyCard), ...OCCASIONS.flatMap(day => LETTERS.flatMap(letters => twice('greeting', { day, letters }))),
     ...LETTERS.flatMap(letters => every('certificate', { letters, signer: 'p1' }))
       .map(design => ({ design: { ...design, only: undefined }, photo: false })),
   ]

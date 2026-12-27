@@ -3,9 +3,9 @@ import { prepare } from '../lib/examples/flow.ts'
 import { browserKit, loadFonts, type Pictures } from '../../src/lib/browser.ts'
 import { fontAt } from '../../src/lib/canvas.ts'
 import type { Changes } from '../../src/lib/change.ts'
-import type { Design } from '../../src/lib/design.ts'
+import { formatOf, type Design, type Format, type QrCode } from '../../src/lib/design.ts'
 import type { Job } from '../../src/lib/handover.ts'
-import { LOOKS } from '../../src/lib/looks.ts'
+import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import { rowsOf } from '../../src/lib/people.ts'
 import { FIELDS, type Field, type Office, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE, samplePictures } from '../files/thirty.ts'
@@ -60,9 +60,11 @@ export const jobFor = (people: Person[], designs: Design[], office = OFFICE): Jo
   people, office, designs, pictures: here.pictures, kit: here.kit, language: 'ar',
 })
 
-/** The same change by hand on every look of one kind. */
-export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] =>
-  Object.fromEntries(LOOKS[kind].map(({ id }) => [`${kind}.${id}${kind === 'card' ? '.front' : ''}`, changes]))
+/** The same change by hand on every look of one kind, and on both formats of a card. */
+export const onEvery = (kind: Offering, changes: Changes): Settings['changes'] => {
+  const pages = kind === 'card' ? ['.front', '.upright.front', '.wide.front'] : ['']
+  return Object.fromEntries(LOOKS[kind].flatMap(({ id }) => pages.map(page => [`${kind}.${id}${page}`, changes])))
+}
 
 /**
  * All looks of one kind, each with both languages, in Arabic and in English. more: other settings for this kind. people: the
@@ -77,6 +79,13 @@ export function every(kind: Offering, more: object = {}, changes: Settings['chan
       people,
       DAY).filter(design => design.kind === kind)))
 }
-/** What a design is called in the answers of a test. */
-export const titleOf = ({ kind, id, part, day, version, letters }: Design): string =>
-  [kind, id, part, day, version, letters].filter(Boolean).join(' ')
+/** The front of every card in both formats, and every back that an office can choose. */
+export const everyCard = (changes: Settings['changes'] = {}): Design[] =>
+  (['upright', 'wide'] satisfies Format[]).flatMap(format => ([undefined, 'web', 'contact'] satisfies (QrCode | undefined)[]).flatMap(code =>
+    every('card', { format, code }, changes).filter(({ part }) => part === 'back' || !code)))
+/** What a design is called in the answers of a test. The format of a card is named when it is not the one of the look. */
+export function titleOf(design: Design): string {
+  const { kind, id, part, day, version, letters, code } = design, format = formatOf(design)
+  const turned = kind === 'card' && format !== formatOf(lookOf('card', id).pages[0]!)
+  return [kind, id, turned && format, part, code, day, version, letters].filter(Boolean).join(' ')
+}
