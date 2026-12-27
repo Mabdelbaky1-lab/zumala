@@ -4,7 +4,7 @@ import { changed, type Changes } from './change.ts'
 import { palette, type Colour, type Palette } from './colour.ts'
 import type { Occasion } from './occasions.ts'
 import type { Box, Mark } from './page.ts'
-import { FIELDS, type Detail, type Field, type Person, type Version } from './person.ts'
+import { CODES, FIELDS, type Detail, type Field, type Person, type Version } from './person.ts'
 import { tone } from './picture.ts'
 import { daylight } from './scene.ts'
 import { cleanLines, type Both } from './text.ts'
@@ -46,6 +46,7 @@ export type Layer = {
       min?: number                           // the smallest size that still looks right, as a share of the size
       // Made for one line: rather a little smaller than broken. A number: down to this share of the size
       oneLine?: boolean | number
+      grows?: boolean                        // takes only the height that it needs, and its stack closes up below it. Stands at the top.
       sky?: 'scene' | 'picture'              // stands in the free part of this drawing, which is another one every day
       link?: Detail                          // carries the address of this detail
       spacing?: number }                     // between letters, in em. Arabic letters are joined, so they never get any.
@@ -75,9 +76,9 @@ export type Look = {
 export const formatOf = ({ w, h }: Pick<Look, 'w' | 'h'>): Format => (w > h ? 'wide' : 'upright')
 /**
  * A look as the screens offer it: a name and its pages, for example the front and the back of a card. A card also has the pages of the
- * other format.
+ * other format. withCode: the same pages, when the back of pages has no place for a code.
  */
-export type Offered = { id: string; name: Both; pages: Look[] } & Partial<Record<Format, Look[]>>
+export type Offered = { id: string; name: Both; pages: Look[]; withCode?: Look[] } & Partial<Record<Format, Look[]>>
 
 /** What an office chooses for one page of a look. The same for everyone in the list. */
 export type Choices = {
@@ -91,6 +92,7 @@ export type Choices = {
   texts?: Phrases           // own words instead of the usual ones
   letters?: Letters         // of the greeting, or of the title of a certificate
   code?: QrCode             // cards only
+  hideMobile?: boolean      // the contact in this code has no mobile number
   only?: string[]           // the ids of those who get this page. Left out: everybody.
   plate?: boolean           // a logo keeps its own colours, on a white plate, where the look would show it in one colour
 }
@@ -103,6 +105,7 @@ export type Design = Look & {
   day?: Occasion
   letters?: Letters
   code?: QrCode
+  hideMobile?: true
   plate: boolean
   only?: string[]
   byHand?: boolean
@@ -112,7 +115,7 @@ export function dress(
   look: Look,
   {
     colour, second, version = 'both', changes = {}, day = 'fitr', dayColours = look.dayColours, usual = {}, texts = {},
-    letters, code, plate = false, only,
+    letters, code, hideMobile, plate = false, only,
   }: Choices,
 ): Design {
   const greeting = look.kind === 'greeting'
@@ -120,10 +123,13 @@ export function dress(
   const start = greeting ? greetingWords(day) : look.kind === 'card' ? FOUND : look.kind === 'poster' ? CLOTH : usual
   const own = Object.fromEntries(Object.entries(texts).map(([phrase, text]) => [phrase, cleanLines(text ?? '')]))
   const sky = look.layers.some(layer => layer.kind === 'drawing' && layer.draw === 'picture') ? tone : daylight
+  const made = changed(look, changes)
   return {
-    ...changed(look, changes),
+    ...made,
+    layers: made.layers.filter(({ when }) => canStandWith(when, code)),
     version, letters, plate,
     ...(code && { code }),
+    ...(code === 'contact' && hideMobile && { hideMobile }),
     ...(only && { only }),
     texts: { ...start, ...own },
     ...(greeting ? { day, colours: sky(day, colours) } : { colours }),
@@ -137,6 +143,12 @@ export function forPerson(design: Design, person: Person): Design {
   return { ...design, ...changed(design, Object.fromEntries(names.map(({ id }) => [id, { oneLine: true }]))) }
 }
 
+/** A layer for a code that the office has not chosen is no part of the design, so nobody finds it in a tick or in what a card prints. */
+function canStandWith(when = '', code?: QrCode): boolean {
+  const given = code ? ['code', code === 'web' ? 'codeWeb' : 'codeContact'] : []
+  return when.split(' ').every(word => !(CODES as readonly string[]).includes(word) || given.includes(word))
+}
+
 const LANGUAGES = ['both', 'ar', 'en']
 /** Do all words of a when hold on a page in these languages? has: is this detail there? Left out: only the languages are asked. */
 export const holds = (when: string | undefined, version: Version, has?: (detail: string) => boolean): boolean =>
@@ -145,21 +157,23 @@ export const holds = (when: string | undefined, version: Version, has?: (detail:
     return !name || (LANGUAGES.includes(name) ? (name === version) !== not : !has || has(name) !== not)
   })
 
-const IN_CONTACT: Detail[] = ['nameAr', 'nameEn', 'titleAr', 'titleEn', 'mobile', 'phone', 'email']
+const IN_CONTACT: Detail[] = ['nameAr', 'nameEn', 'titleAr', 'titleEn', 'officeAr', 'officeEn', 'mobile', 'phone', 'email', 'web']
 /** What a layer prints. The band of a name does not count: it takes the name that is there. */
-function printedBy(layer: Layer): string[] {
+function printedBy(layer: Layer, { hideMobile }: Design): string[] {
   const inWords = (words: Words) => words.flatMap(word => (typeof word === 'string' ? [] : word.field))
   const printed: string[] = layer.kind === 'text' ? inWords(layer.words)
     : layer.kind === 'picture' ? [layer.from]
     : layer.kind !== 'code' ? []
-    : layer.holds === 'contact' ? IN_CONTACT
+    : layer.holds === 'contact' ? IN_CONTACT.filter(detail => !(hideMobile && detail === 'mobile'))
     : inWords(layer.holds)
   return printed.map(detail => detail.replace(/^(first|rest|initial)(?=(Ar|En)$)/, 'name')) // parts of the name
 }
 
 /** Everything about people and office that these designs print. */
 export const printedIn = (designs: Design[]): Set<string> =>
-  new Set(designs.flatMap(({ layers, version }) => layers.filter(layer => !layer.hidden && holds(layer.when, version)).flatMap(printedBy)))
+  new Set(designs.flatMap(design => design.layers
+    .filter(layer => !layer.hidden && holds(layer.when, design.version))
+    .flatMap(layer => printedBy(layer, design))))
 
 /** The details of a person that these designs print. Only they need a column on the screen, and only they are checked. */
 export function fieldsIn(designs: Design[]): Field[] {

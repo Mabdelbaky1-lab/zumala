@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { calendarOf } from '../../src/lib/calendar.ts'
 import { frameOf, panelFor, resized } from '../../src/lib/click.ts'
 import { contrast, palette } from '../../src/lib/colour.ts'
-import { fieldsIn, type Design, type Kind, type Look } from '../../src/lib/design.ts'
+import { fieldsIn, type Design, type Kind } from '../../src/lib/design.ts'
+import { detailsFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import { offeredUntil, occasionsFrom, today, written, type Occasion } from '../../src/lib/occasions.ts'
@@ -84,15 +85,7 @@ test('both sides of a card keep their own changes, and two parts can be changed 
   assert.ok(logoOn(one(settings, 'card', 'back')).w > logoOn(back).w)
 })
 
-/** Runs with a second format of Weave, which carries nothing but a name, whatever the looks of today offer. */
-function withWide(run: () => void): void {
-  const weave = lookOf('card', 'weave'), { wide } = weave
-  const turned = ({ w, h, layers, ...look }: Look): Look => ({ ...look, w: h, h: w, layers: layers.filter(({ id }) => id === 'nameEn') })
-  weave.wide = weave.pages.map(turned)
-  try { run() } finally { if (wide) weave.wide = wide; else delete weave.wide }
-}
-
-test('the other format of a card has its own changes, and the names of 1.0 stay with the format of 1.0', () => withWide(() => {
+test('the other format of a card has its own changes, and the names of 1.0 stay with the format of 1.0', () => {
   const front = (settings: Settings) => one(settings, 'card', 'front'), wide: Settings = { ...START, card: { look: 'weave', format: 'wide' } }
   assert.deepEqual([front(START), front({ ...START, card: { look: 'weave', format: 'upright' } }), front(wide)].map(({ w, h }) => w > h), [
     false, false, true,
@@ -102,10 +95,23 @@ test('the other format of a card has its own changes, and the names of 1.0 stay 
   const y = (settings: Settings) => front(settings).layers.find(({ id }) => id === 'nameEn')!.box.y
   assert.ok(Math.abs(y(settings) - y(wide) - 2) < 1e-9, 'the change of the wide one is on the wide one')
   assert.ok(Math.abs(y({ ...settings, card: START.card }) - y(START) - 1) < 1e-9, 'and that of the upright one on the upright one')
-  assert.equal(front({ ...START, card: { look: 'axis', format: 'wide' } }).w, lookOf('card', 'axis').pages[0]!.w, 'Axis lies down by itself')
-  const axis = front({ ...START, card: { look: 'axis' } }), key = (design: Look) => Object.keys(changeParts(START, design, 'x', { dy: 1 }).changes)
-  assert.deepEqual([key(axis), key({ ...axis, w: axis.h, h: axis.w })], [['card.axis.front'], ['card.axis.upright.front']])
-}))
+  assert.deepEqual(front({ ...START, card: { look: 'axis', format: 'wide' } }), front({ ...START, card: { look: 'axis' } }), 'Axis lies down by itself')
+  const keys = LOOKS.card.map(({ id }) => (['upright', 'wide'] as const).map(format =>
+    Object.keys(changeParts(START, front({ ...START, card: { look: id, format } }), 'x', { dy: 1 }).changes).join()))
+  assert.deepEqual(keys.slice(0, 3), [
+    ['card.weave.front', 'card.weave.wide.front'], ['card.axis.upright.front', 'card.axis.front'], ['card.letter.front', 'card.letter.wide.front'],
+  ])
+})
+
+test('a code comes to the back that is there already, so what was changed on it by hand stays', () => {
+  for (const { id } of LOOKS.card) for (const format of [undefined, 'upright', 'wide'] as const) {
+    const back = (settings: Settings, code?: 'web') => one({ ...settings, card: { look: id, ...(format && { format }), ...(code && { code }) } }, 'card', 'back')
+    const settings = changeParts(START, back(START), 'officePhone', { hidden: true })
+    assert.deepEqual(changeOf(settings, back(settings, 'web'), 'officePhone'), { hidden: true })
+    const shown = (design: Design) => frameOf(layout(design, detailsFor({ id: '' }, design, office), paper), 'officePhone')
+    assert.deepEqual([shown(back(START, 'web')) !== undefined, shown(back(settings, 'web'))], [true, undefined], `${id} ${format}`)
+  }
+})
 
 test('letters, and what stands on the back of a card, reach the pages they are meant for, and no others', () => {
   const settings: Settings = {

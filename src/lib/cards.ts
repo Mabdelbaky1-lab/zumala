@@ -1,18 +1,21 @@
 // Three staff cards, front and back, in mm. The page is the cut card (85.60 x 53.98, corners 3.18); everything at the edge runs
 // 3 mm further.
-// The back never names a person, so one back serves everyone and a print shop prints it once.
+// The back never names a person, so one back serves everyone and a print shop prints it once. card-formats.ts has the same cards in the
+// other format, and backs with a QR code.
 import type { Colour } from './colour.ts'
 import type { Layer, Look } from './design.ts'
 import { art, band, bySide, logo, mirrored, photo, shape, text, turn, type At } from './parts.ts'
-import type { Version } from './person.ts'
 import type { Lang } from './text.ts'
 
-const SHORT = 53.98, LONG = 85.6, end = { align: 'end' } as const
+export const SHORT = 53.98
+export const LONG = 85.6
+export const end = { align: 'end' } as const
 /** A name: rather a little smaller than broken, and one that takes two lines keeps clear of what stands above and below. */
-const mid = { stand: 'middle', oneLine: true } as const, low = { stand: 'bottom', oneLine: true } as const
-const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
+export const mid = { stand: 'middle', oneLine: true } as const
+const low = { stand: 'bottom', oneLine: true } as const
+export const full = (w: number, h: number): At => [-3, -3, w + 6, h + 6]
 /** The name of the office, small and in one place: the Arabic one, or the English one on an English card and where there is no other. */
-const office = (w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end'): Layer[] => [
+export const office = (w: number, when: string, at: At, ar: number, en: number, ink: Colour, side: 'start' | 'end'): Layer[] => [
   text('officeAr', `!en ${when} officeAr`, at, ['$officeAr'], 'strong', ar, ink, { align: side }),
   text('officeEn', `both ${when} !officeAr`, at, ['$officeEn'], 'strong', en, ink, { align: side === 'end' ? 'start' : 'end' }),
   text('officeEn', `en ${when}`, turn(w, at), ['$officeEn'], 'strong', en, ink, { align: side }),
@@ -60,8 +63,10 @@ const weaveFront: Look = { id: 'weave', kind: 'card', part: 'front', w: SHORT, h
  * "Found this card?" on any ground: the question, the request, the office, its address and telephone. Nobody can return a card
  * to an office without a name.
  */
-const found = (version: Version, at: At, lang: Lang, ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', k = 1, more = {}): Layer[] => {
-  const L = lang === 'ar' ? 'Ar' : 'En', [x, y, w] = at, when = `${version} office${L}`
+export const found = (
+  shown: string, at: At, lang: Lang, ink: 'ink' | 'onBrand', soft: 'soft' | 'softBrand', k = 1, more = {},
+): Layer[] => {
+  const L = lang === 'ar' ? 'Ar' : 'En', [x, y, w] = at, when = `${shown} office${L}`
   return [
     text('found' + L, when, [x, y, w, 4.4 * k], [`$found${L}`], 'name', 3.4 * k, ink, more),
     text('please' + L, when, [x, y + 5.2 * k, w, 3.2 * k], [`$please${L}`], 'text', 2.2 * k, soft, more),
@@ -74,12 +79,12 @@ const found = (version: Version, at: At, lang: Lang, ink: 'ink' | 'onBrand', sof
 }
 
 /** Drawn from the name of the office, and from the word for colleagues before it has one. */
-const colleagues = (id: string, draw: 'band' | 'lines', when: string, at: At, more = {}): Layer =>
+export const colleagues = (id: string, draw: 'band' | 'lines', when: string, at: At, more = {}): Layer =>
   art(id, draw, `${when} !officeAr !officeEn`, at, 'زملاء', more)
-const ofOffice = (id: string, draw: 'band' | 'lines', at: At, more = {}): Layer[] => [
-  art(id, draw, 'officeAr', at, '$officeAr', more),
-  art(id, draw, '!officeAr officeEn', at, '$officeEn', more),
-  colleagues(id, draw, '', at, more),
+export const ofOffice = (id: string, draw: 'band' | 'lines', at: At, more = {}, when = ''): Layer[] => [
+  art(id, draw, `${when} officeAr`.trim(), at, '$officeAr', more),
+  art(id, draw, `${when} !officeAr officeEn`.trim(), at, '$officeEn', more),
+  colleagues(id, draw, when, at, more),
 ]
 const weaveBack: Look = { id: 'weave', kind: 'card', part: 'back', w: SHORT, h: LONG, layers: [
   shape('ground', '', full(SHORT, LONG), 'cream'),
@@ -157,7 +162,7 @@ const letterFront: Look = { id: 'letter', kind: 'card', part: 'front', w: SHORT,
   text('number', '!en', [SHORT - 16.5, 77.8, 12, 4.4], ['$number'], 'strong', 2.9, 'onBrand', end),
   text('number', 'en', [4.5, 77.8, 12, 4.4], ['$number'], 'strong', 2.9, 'onBrand'),
 ] }
-const big = { align: 'center', stand: 'middle', min: 0.4 } as const
+export const big = { align: 'center', stand: 'middle', min: 0.4 } as const
 const letterBack: Look = { id: 'letter', kind: 'card', part: 'back', w: SHORT, h: LONG, layers: [
   shape('ground', '', full(SHORT, LONG), 'paper'),
   ...found('both', [4.5, 6.6, 44.98, 0], 'ar', 'ink', 'soft'), ...found('both', [4.5, 30, 44.98, 0], 'en', 'ink', 'soft', 0.94),

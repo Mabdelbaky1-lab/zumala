@@ -9,7 +9,7 @@ import { packageName } from '../../src/lib/package.ts'
 import { detailsOf, firstNameOf, nameOf, type Person } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { changedIn, hiddenRows, making, mendedIn, messageForAll, tidied } from '../../src/lib/say.ts'
-import { designsOf, START } from '../../src/lib/settings.ts'
+import { designsOf, START, type Settings } from '../../src/lib/settings.ts'
 import { messageFor, signatureOf, type Signature } from '../../src/lib/signature.ts'
 import {
   byName, changedSince, find, givenNow, givenTo, lookMarks, newId, newSince, nextNumber, PIECES, takeOver, tidyCount, webFrom, type Given,
@@ -256,6 +256,16 @@ test('since the last download: who needs which piece again', () => {
     'whoever has no card yet is not forgotten because of a greeting')
   assert.deepEqual([later.card!.day, later.greeting!.day], [DAY, '2027-03-01'])
   assert.deepEqual(newSince(march, {}).card.length, 31, 'what never went out is new for everybody')
+})
+
+test('a new mobile number asks for a new card only when the code on its back holds the contact, and the signature shows the number', () => {
+  const needed = (card: Settings['card'], changes: Settings['changes'] = {}): string[] => {
+    const settings = { ...START, card, changes }, job = { people: SAMPLE_PEOPLE, office: SAMPLE_OFFICE, designs: designsOf(settings, SAMPLE_OFFICE, SAMPLE_PEOPLE, DAY) }
+    const people = SAMPLE_PEOPLE.map(person => (person.id === 'p2' ? { ...person, mobile: '+966 00 123 9999' } : person))
+    return newSince({ ...job, people }, givenNow(job, PIECES, {}, DAY)).card
+  }
+  assert.deepEqual([needed({ look: 'weave' }), needed({ look: 'weave', code: 'web' }), needed({ look: 'weave', code: 'contact' })], [[], [], ['p2']])
+  assert.deepEqual(needed({ look: 'weave', code: 'contact' }, { 'signature.weave': { mobile: { hidden: true } } }), [])
 })
 
 test('what went out is only remembered for whoever is still in the list', () => {

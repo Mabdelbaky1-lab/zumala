@@ -407,3 +407,19 @@ test('every table of a real page is whole pixels', () => {
     paper)
   assert.ok(!('clash' in cut(page)) && page.items.every(({ box }) => [box.x, box.y, box.w, box.h].every(Number.isInteger)))
 })
+
+test('a long name on a card pushes down what hangs below it, in both columns alike, and a short one leaves no gap', () => {
+  const rest = (lang: 'Ar' | 'En', x: number) => text(`rest${lang}`, x, 20, 20, 14, [{ field: `rest${lang}` }], { face: 'name', size: 4, stack: 'who', grows: true })
+  const title = (lang: 'Ar' | 'En', x: number) => text(`title${lang}`, x, 35, 20, 6, [{ field: `title${lang}` }], { size: 2.4, stack: 'who' })
+  const design = card([rest('Ar', 4), rest('En', 44), title('Ar', 4), title('En', 44)])
+  const placesOf = (restAr: string, restEn: string) => {
+    const page = layout(design, { nameAr: 'هدى', nameEn: 'Huda', titleAr: 'محاسبة', titleEn: 'Accountant', restAr, restEn }, paper)
+    return Object.fromEntries(textsOf(page).map(({ id, lines, size }) => [id, { lines: lines.length, first: lines[0]!.base, last: lines.at(-1)!.base, size }]))
+  }
+  const short = placesOf('الوراق', 'Al-Warraq'), long = placesOf('الوراق', 'bin Abdulaziz Abdulrahman Al-Khayyat')
+  assert.deepEqual([short.restEn!.lines, short.restEn!.first, long.restEn!.first], [1, 24, 24], 'the name itself stays where it is')
+  assert.ok(long.restEn!.lines > 1)
+  const gap = ({ restAr, restEn, titleEn }: typeof short) => titleEn!.first - Math.max(...[restAr!, restEn!].map(({ last, size }) => last + 0.3 * size))
+  assert.ok(Math.abs(gap(short) - gap(long)) < 1e-9 && gap(short) < 5, `${gap(short)} and ${gap(long)}`)
+  for (const all of [short, long]) assert.equal(all.titleAr!.first, all.titleEn!.first, 'both languages stay on one line')
+})

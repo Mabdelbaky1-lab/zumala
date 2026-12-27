@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { contrast, mix, palette, type Palette } from '../../src/lib/colour.ts'
 import { dress, PHRASES, type Letters, type Look, type Phrases } from '../../src/lib/design.ts'
-import { dpiFor } from '../../src/lib/handover.ts'
+import { detailsFor, dpiFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
 import { stepsOf, type Box, type Item, type Mark, type Page, type TextItem } from '../../src/lib/page.ts'
@@ -23,8 +23,9 @@ import {
   certificate, certificateWords, CLOTH, DAYS, FOUND, greetingWords, hours, type Certificate, type Facts,
 } from '../../src/lib/words.ts'
 import { crc32 } from '../../src/lib/zip.ts'
-import { card, COLOUR, daysOf, dressed, each, EVERYONE, inside, PAGES, pageOf, paper, textsOf, titleOf, touch, VERSIONS } from './kit.ts'
+import { card, codesOf, COLOUR, daysOf, dressed, each, EVERYONE, inside, PAGES, pageOf, paper, textsOf, titleOf, touch, VERSIONS } from './kit.ts'
 
+const BACKS = PAGES.filter(({ part }) => part === 'back')
 // An everyday name, nobody's photo, the longest
 const MADE: Certificate[] = ['thanks', 'attended', 'finished'], FEW = [EVERYONE[1]!, EVERYONE[6]!, EVERYONE[28]!]
 const inkOf = ({ lines, size }: TextItem): Box[] => lines
@@ -35,7 +36,7 @@ function calm(page: Page, title: string): void {
   const texts = textsOf(page), whole = { x: 0, y: 0, w: page.w, h: page.h }
   // A drawing behind everything is a ground, and words may stand on the sign of a day
   const blocks = page.items.filter(item =>
-    item.kind === 'image' || (item.kind === 'drawing' && item.id !== 'sign' && !inside(whole, item.box)))
+    item.kind === 'image' || item.kind === 'code' || (item.kind === 'drawing' && item.id !== 'sign' && !inside(whole, item.box)))
   texts.forEach((a, i) => {
     for (const box of inkOf(a)) {
       for (const b of texts.slice(i + 1)) for (const other of inkOf(b)) assert.ok(!touch(box, other), `${title}: ${a.id} touches ${b.id}`)
@@ -116,44 +117,50 @@ test('in an upright greeting a phone covers no word, no photo and no logo', () =
   }
 })
 
-test('the back of a card says nothing about a person, so a print shop needs it only once', () => {
-  for (const look of PAGES.filter(({ part }) => part === 'back')) for (const version of VERSIONS) {
-    const design = dressed(look, { version }), back = JSON.stringify(layout(design, detailsOf({ id: '' }, SAMPLE_OFFICE), paper))
-    for (const word of ['nameAr', 'nameEn', 'number', 'mobile', 'email']) {
-      assert.ok(!back.includes(`"${word}"`), `${titleOf(look)}: ${word}`)
-    }
+test('no word on the back of a card is about a person, so without the contact of somebody a print shop needs it only once', () => {
+  for (const look of BACKS) for (const version of VERSIONS) for (const code of codesOf(look)) {
+    const design = dressed(look, { version, code })
+    const [back, other] = [1, 2].map(i => layout(design, detailsFor(SAMPLE_PEOPLE[i]!, design, SAMPLE_OFFICE), paper))
+    assert.deepEqual(textsOf(back!), textsOf(other!), titleOf(design))
+    assert.equal(JSON.stringify(back) === JSON.stringify(other), code !== 'contact', titleOf(design))
   }
 })
 
 test('the back of a card asks for its return only in a language in which the office has a name', () => {
   const rest = { addressAr: 'طريق النموذج 40', addressEn: '40 Model Road', officePhone: '+966 00 246 8000' }
   const [both, arabic, english]: Office[] = [{ officeAr: 'غيمة', officeEn: 'Ghaima' }, { officeAr: 'غيمة' }, { officeEn: 'Ghaima' }]
-  for (const look of PAGES.filter(({ part }) => part === 'back')) {
-    const back = (office: Office, version: Version) =>
-      layout(dressed(look, { version }), detailsOf({ id: '' }, { ...rest, ...office }), paper)
+  for (const look of BACKS) for (const code of codesOf(look)) {
+    const back = (office: Office, version: Version) => {
+      const design = dressed(look, { version, code })
+      return layout(design, detailsFor(SAMPLE_PEOPLE[1]!, design, { ...rest, web: 'example.com', ...office }), paper)
+    }
+    const title = `${titleOf(look)} ${code}`
     const asks = (office: Office) =>
       VERSIONS.map(version =>
         textsOf(back(office, version))
           .flatMap(({ lines }) => lines.map(({ text }) => text))
           .filter(line => line === FOUND.foundAr || line === FOUND.foundEn)
           .join(' '))
-    assert.deepEqual(asks(both!), [`${FOUND.foundAr} ${FOUND.foundEn}`, FOUND.foundAr, FOUND.foundEn], titleOf(look))
-    assert.deepEqual([asks(arabic!), asks(english!)], [Array(3).fill(FOUND.foundAr), Array(3).fill(FOUND.foundEn)], titleOf(look))
-    assert.deepEqual(back(arabic!, 'both'), back(arabic!, 'ar'), `${titleOf(look)}: no empty half`)
+    assert.deepEqual(asks(both!), [`${FOUND.foundAr} ${FOUND.foundEn}`, FOUND.foundAr, FOUND.foundEn], title)
+    assert.deepEqual([asks(arabic!), asks(english!)], [Array(3).fill(FOUND.foundAr), Array(3).fill(FOUND.foundEn)], title)
+    const drawn = ({ items }: Page) => items.filter(({ kind }) => kind !== 'code') // a contact is in the language that was chosen
+    assert.deepEqual(drawn(back(arabic!, 'both')), drawn(back(arabic!, 'ar')), `${title}: no empty half`)
   }
 })
 
 test('before the office has a name the back shows the word for colleagues, woven, and asks for nothing', () => {
   const drawn = (page: Page) => page.items.flatMap(item => (item.kind === 'drawing' ? item.marks.map(({ d }) => d) : []))
-  for (const look of PAGES.filter(({ part }) => part === 'back')) for (const version of VERSIONS) {
+  for (const look of BACKS) for (const version of VERSIONS) for (const code of codesOf(look)) {
+    const design = dressed(look, { version, code })
     const back = (office: Office) =>
       layout(
-        dressed(look, { version }),
-        detailsOf({ id: '' }, { ...office, addressAr: 'طريق النموذج 40', officePhone: '+966 00 246 8000' }),
+        design,
+        detailsFor(SAMPLE_PEOPLE[1]!, design, { ...office, addressAr: 'طريق النموذج 40', officePhone: '+966 00 246 8000' }),
         paper)
     const page = back({})
-    const title = `${titleOf(look)}, ${version}`
+    const title = `${titleOf(design)}, ${version}`
     assert.deepEqual([textsOf(page).length, page.items.some(({ id }) => id === 'rule' || id === 'axis')], [0, false], title)
+    if (look.id === 'letter' && code === 'contact') continue // the code stands where the woven word would
     assert.ok(drawn(page).length > 0, `${title}: the page is not empty`)
     if (look.id === 'letter') assert.equal(drawn(back({ officeAr: 'زملاء' })).length, 0, `${title}: a letter takes its place`)
     else assert.deepEqual(drawn(page), drawn(back({ officeAr: 'زملاء' })), title)
@@ -683,16 +690,16 @@ test('every text stands where it stood before, and every drawing is the same', (
   const file = new URL('places.txt', import.meta.url)
   const round = (n: number) => +n.toFixed(2)
   const sum = (marks: Mark[]) => crc32(new TextEncoder().encode(JSON.stringify(marks))).toString(16)
-  const lines = PAGES.flatMap(look => daysOf(look).flatMap(day => VERSIONS.map(version => {
-    const page = layout(
-      dressed(look, { version, ...(day && { day }) }),
-      detailsOf({ ...SAMPLE_PEOPLE[1]!, photo: 'p' }, { ...SAMPLE_OFFICE, logo: 'wide' }),
-      paper)
+  const pages = PAGES.flatMap(look => codesOf(look).flatMap(code => daysOf(look).flatMap(day => VERSIONS.map(version => ({ look, code, day, version })))))
+  const lines = pages.map(({ look, code, day, version }) => {
+    const design = dressed(look, { version, code, ...(day && { day }) })
+    const page = layout(design, detailsFor({ ...SAMPLE_PEOPLE[1]!, photo: 'p' }, design, { ...SAMPLE_OFFICE, logo: 'wide' }), paper)
     const places = textsOf(page).map(({ id, lines, size }) =>
       `${id} ${round(lines[0]!.x)} ${round(lines[0]!.base)} ${round(size)}${lines.length > 1 ? ` x${lines.length}` : ''}`)
     const drawings = page.items.flatMap(item => (item.kind === 'drawing' ? [`${item.id} #${sum(item.marks)}`] : []))
-    return `${[titleOf(look), day, version].filter(Boolean).join(', ')}: ${[...places, ...drawings].join(' | ')}`
-  })))
+    const codes = page.items.flatMap(item => (item.kind === 'code' ? [`code ${round(item.box.x)} ${round(item.box.y)} ${round(item.box.w)}`] : []))
+    return `${[titleOf(design), day, version].filter(Boolean).join(', ')}: ${[...places, ...drawings, ...codes].join(' | ')}`
+  })
   if (process.env.PLACES === 'write') writeFileSync(file, lines.join('\n') + '\n')
   assert.deepEqual(lines, readFileSync(file, 'utf8').trimEnd().split('\n'))
 })

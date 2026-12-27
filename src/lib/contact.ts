@@ -7,11 +7,15 @@ import { withoutMarks, type Lang } from './text.ts'
 export const safe = (text: string): string =>
   withoutMarks(text).replaceAll('\u00A0', ' ').replace(/[\\;,]/g, '\\$&').replace(/\r?\n|\r/g, '\\n')
 
+/** A web address as a phone opens it: without the marks for its order in a line. One that was typed with its beginning keeps that one. */
+export const addressIn = (text: string): string => withoutMarks(text).replace(/^https:\/\/(?=https?:\/\/)/i, '')
+
 /**
  * Short on purpose: every letter makes the squares of the code smaller, and Arabic letters count twice.
  * Whoever has no name in the wanted language is there with the other one. Nobody is left out of the phone book.
+ * web: the address of the office, for a card.
  */
-export function contactCard(who: Details, wanted: Lang = 'en'): string {
+export function contactCard(who: Details, wanted: Lang = 'en', web = ''): string {
   const [name, title, office, first, rest] = who.nameAr && (wanted === 'ar' || !who.nameEn)
     ? [who.nameAr, who.titleAr, who.officeAr, who.firstAr, who.restAr]
     : [who.nameEn, who.titleEn, who.officeEn, who.firstEn, who.restEn]
@@ -27,6 +31,7 @@ export function contactCard(who: Details, wanted: Lang = 'en'): string {
     ...line('TEL;TYPE=CELL', toDial(who.mobile ?? '')),
     ...line('TEL;TYPE=WORK', toDial(who.phone ?? '')),
     ...line('EMAIL', who.email),
+    ...line('URL', web && addressIn(`https://${web}`)),
     'END:VCARD',
     '',
   ].join('\r\n')

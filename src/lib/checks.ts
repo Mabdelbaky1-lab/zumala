@@ -4,7 +4,7 @@ import { isGarbled } from './decode.ts'
 import { PHRASES, type Kind } from './design.ts'
 import { groupBy } from './groups.ts'
 import type { Logo } from './logo.ts'
-import { SMALLEST, type Item, type Page } from './page.ts'
+import { FINEST, SMALLEST, type Item, type Page } from './page.ts'
 import { FIELDS, languageOf, numberOf, type Field, type Person } from './person.ts'
 import { isCut, readPhone, type Country } from './phone.ts'
 import { touching } from './seen.ts'
@@ -344,7 +344,7 @@ export function checkPage(page: Page, person?: string): Problem[] {
         pixels: { has: [full.w, full.h], needs: [needs(box.w), needs(box.h)] },
       })
     }
-    if (item.kind === 'code' && paper && item.step < 0.33) return at('code.small', page.kind, { sure: false })
+    if (item.kind === 'code' && paper && item.step < FINEST) return at('code.small', page.kind, { sure: false })
     return []
   }))
   // A mail has no parts that float, and a text that is too long has been named already

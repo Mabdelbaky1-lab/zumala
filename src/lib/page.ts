@@ -57,5 +57,7 @@ export const isGround = (page: Page, { x, y, w, h }: Box): boolean => x <= 0 && 
  * px. What does not fit even then leaves its place.
  */
 export const SMALLEST: Record<Page['unit'], number> = { mm: 1.6, px: 8 }
+/** mm. Finer squares of a QR code run together on paper, and some phones cannot read them any more. */
+export const FINEST = 0.33
 /** Words never come closer to the edge than this, whatever a person moves or enlarges. In the units of the page. */
 export const SAFE: Record<Kind, number> = { signature: 0, greeting: 32, card: 3, certificate: 10, poster: 3 }

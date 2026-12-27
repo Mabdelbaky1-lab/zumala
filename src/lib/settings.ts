@@ -2,7 +2,7 @@
 // Every change makes new settings and leaves the old ones as they are, so "Undo" only has to keep them.
 import { CORNERS, cornersOf, withChange, type Change, type Changes, type Corners } from './change.ts'
 import {
-  dress, formatOf, type Design, type Format, type Kind, type Letters, type Look, type Phrases, type QrCode, type Shape,
+  dress, formatOf, printedIn, type Design, type Format, type Kind, type Letters, type Look, type Phrases, type QrCode, type Shape,
 } from './design.ts'
 import { lookOf } from './looks.ts'
 import { occasionsFrom, today, written, type Coming, type Day, type Occasion } from './occasions.ts'
@@ -68,9 +68,9 @@ export function designsOf(settings: Settings, office: Office, people: Person[], 
   const { day } = occasionOf(settings, from)
   const nameless = nameInLogo && office.logo ? ['officeAr', 'officeEn'] : []
   // Everybody finds the square and the upright greeting. The one for a chat is only made for an office that has chosen it.
-  const pagesOf = (kind: Offering): Look[] => lookOf(kind, settings[kind].look, kind === 'card' ? card.format : undefined).pages
-    .filter(({ part }) => part !== 'chat' || greeting.shape === 'chat')
-  return KINDS.flatMap(kind => pagesOf(kind).map(look => {
+  const offered = (kind: Offering) => (kind === 'card' ? lookOf(kind, card.look, card.format, card.code) : lookOf(kind, settings[kind].look))
+  const pagesOf = (kind: Offering): Look[] => offered(kind).pages.filter(({ part }) => part !== 'chat' || greeting.shape === 'chat')
+  const made = (kind: Offering): Design[] => pagesOf(kind).map(look => {
     // The back says where a lost card belongs, so the name stays there
     const own = settings.changes[changesOf(look)] ?? {}, off = look.part === 'back' ? [] : nameless
     return dress(look, {
@@ -80,7 +80,8 @@ export function designsOf(settings: Settings, office: Office, people: Person[], 
       version: settings[kind].version ?? usual,
       changes: { ...own, ...Object.fromEntries(off.map(id => [id, { hidden: true, ...own[id] }])) },
       texts: { ...(kind === 'certificate' && signedBy(signerOf(people, settings))), ...settings.texts[wordsOf(settings, kind, from)] },
-      ...(kind === 'card' && { code: card.code }),
+      // Whoever finds the card learns no number that the signature keeps back
+      ...(kind === 'card' && { code: card.code, hideMobile: card.code === 'contact' && !printedIn(made('signature')).has('mobile') }),
       ...(kind === 'greeting' && { day, dayColours: greeting.dayColours, letters: greeting.letters }),
       ...(kind === 'certificate' && {
         usual: certificateWords(certificate.kind, factsOf(certificate, office, from)),
@@ -88,7 +89,8 @@ export function designsOf(settings: Settings, office: Office, people: Person[], 
         only: ticked(people, settings).map(({ id }) => id),
       }),
     })
-  }))
+  })
+  return KINDS.flatMap(made)
 }
 
 /** No sentence can do without the names of the company and of the course. When one is missing here, the other language has it. */

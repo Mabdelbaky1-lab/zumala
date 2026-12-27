@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { withChange } from '../../src/lib/change.ts'
 import { frameOf, moved, offers, panelFor, partAt, partsIn, resized } from '../../src/lib/click.ts'
+import { detailsFor } from '../../src/lib/handover.ts'
 import { layout } from '../../src/lib/layout.ts'
 import { isGround } from '../../src/lib/page.ts'
 import { detailsOf } from '../../src/lib/person.ts'
@@ -10,7 +11,7 @@ import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { partName } from '../../src/lib/say.ts'
 import { letterBoxes } from '../../src/lib/seen.ts'
 import { VISITOR } from './examples/look.ts'
-import { daysOf, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, VERSIONS } from './kit.ts'
+import { codesOf, daysOf, dressed, inside, PAGES, pageOf, paper, textsOf, titleOf, VERSIONS } from './kit.ts'
 
 const who = (more = {}) => detailsOf({ ...SAMPLE_PEOPLE[1]!, photo: 'p', ...more }, { ...SAMPLE_OFFICE, logo: 'l' })
 const front = pageOf('card', 'weave', 'front')
@@ -129,10 +130,12 @@ test('the ticks: every detail once, both languages of it together, and those tha
 
 test('no dead control: whatever size or place the panel offers changes the page, for every part of every look', () => {
   let tried = 0
-  for (const look of PAGES) for (const day of daysOf(look).slice(0, 2)) for (const version of VERSIONS) {
-    const pageWith = (changes = {}) => layout(dressed(look, { version, changes, ...(day && { day }) }), who(), paper)
+  const all = PAGES.flatMap(look => [...daysOf(look).slice(0, 2).map(day => ({ look, day })), ...codesOf(look).slice(1).map(code => ({ look, code }))])
+  for (const { look, ...chosen } of all) for (const version of VERSIONS) {
+    const designOf = (changes = {}) => dressed(look, { version, changes, ...chosen }), design = designOf()
+    const person = { ...SAMPLE_PEOPLE[1]!, photo: 'p' }, office = { ...SAMPLE_OFFICE, logo: 'l' }
+    const pageWith = (changes = {}) => layout(designOf(changes), detailsFor(person, design, office), paper)
     const page = pageWith()
-    const design = dressed(look, { version, ...(day && { day }) })
     for (const id of new Set(page.items.map(item => item.id))) {
       const panel = panelFor(design, page, id)!
       const step = page.kind === 'card' ? 0.5 : page.kind === 'certificate' ? 1 : 5
