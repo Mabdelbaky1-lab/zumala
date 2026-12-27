@@ -119,6 +119,8 @@ function show(place: HTMLElement, html: string, title: string, { w, h: high }: P
     sandbox: 'allow-same-origin', title, class: 'd-coming', srcdoc: `<body style="margin:0">${html}</body>`,
     onload: () => {
       frame.classList.remove('d-coming')
+      // A preview leads nowhere, so nobody has to go through its links with the Tab key. The copied signature keeps them.
+      for (const link of frame.contentDocument!.querySelectorAll('a')) link.tabIndex = -1
       for (const old of [...place.children]) if (old !== frame && !old.matches('.d-coming')) old.remove()
     },
   })

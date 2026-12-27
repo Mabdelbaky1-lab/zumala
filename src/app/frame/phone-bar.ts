@@ -1,4 +1,4 @@
-// The three places on a phone, within reach of a thumb: the list, the results, the download.
+// The three places on a phone, within reach of a thumb: the list, the results, the download. While a list comes in they are not there.
 import { countOf } from '../../lib/index.ts'
 import type { Others, Store, View } from '../contract.ts'
 import { fill, h, icon, words, type IconName } from '../dom.ts'

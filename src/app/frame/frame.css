@@ -340,7 +340,7 @@ kbd {
   .f-name + .f-name .f-blank { margin-inline-end: 4px }
 }
 @media (max-width: 1279px) {
-  [data-paper=wide] .toast { inset-block-end: calc(78px + env(safe-area-inset-bottom)) }
+  [data-paper=wide] .toast { inset-block-end: calc(82px + env(safe-area-inset-bottom)) }
   .f-brand { min-height: 56px }
   .f-brand .sign { width: 26px; height: 26px }
   .f-hello { padding-block: 2px 12px }
@@ -382,7 +382,13 @@ kbd {
   .f-note { margin: 18px 14px; padding: 16px }
   .f-trouble { margin-block: 4px 14px; padding-inline-end: 48px }
   .f-rows > .f-note { display: grid; grid-auto-flow: row }
-  .f-bring { min-height: calc(100dvh - 120px) }
+  .f-bring { min-height: calc(100dvh - 56px) }
+  /* While a list comes in, its own buttons stand in the place of the three places. These would throw the list away. */
+  [data-paper=wide] .f-places { display: none }
+  body[data-paper=wide] { padding-block-end: 0 }
+  .f-acts {
+    position: sticky; z-index: 4; inset-block-end: 0; padding-block-end: calc(14px + env(safe-area-inset-bottom))
+  }
   .f-bars { min-height: 340px; background: repeating-linear-gradient(180deg, var(--bar) 0 56px, #fff 56px 112px) }
   .f-ghost { grid-template-columns: 1fr 1fr; gap: 10px; height: 56px }
   .f-ghost > :nth-child(n + 3) { display: none }

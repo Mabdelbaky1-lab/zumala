@@ -1,5 +1,5 @@
 // The box below a row: what is wrong with this person, and everything that can be done about it, without leaving the list.
-import { accept, copy, firstNameOf, readPhone, withoutSecond, type Person, type Problem } from '../../lib/index.ts'
+import { accept, copy, firstNameOf, LONGEST_DETAIL, readPhone, withoutSecond, type Person, type Problem } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { both, h, note, say, words, type Inside } from '../dom.ts'
 import { boxOf, withFix, type Typed } from './box.ts'
@@ -40,7 +40,7 @@ export function fixBox(problem: Problem, draft: Draft, last: boolean, store: Sto
     const isPhone = field === 'mobile' || field === 'phone', now = draft.get(key) ?? value
     const digits = isPhone && h('small', { id: `${id}-count` }, count(now))
     const input = h('input', {
-      id, class: 'input big', dir, value: now, 'data-key': id, autocomplete: 'off', spellcheck: 'false',
+      id, class: 'input big', maxlength: LONGEST_DETAIL, dir, value: now, 'data-key': id, autocomplete: 'off', spellcheck: 'false',
       lang: /Ar$/.test(field) ? 'ar' : undefined,
       inputmode: isPhone ? 'tel' : field === 'email' ? 'email' : undefined,
       'aria-invalid': problem.sure && !one.short && field === problem.field,

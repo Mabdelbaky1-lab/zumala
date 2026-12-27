@@ -12,6 +12,7 @@ type Listeners = { [Name in keyof HTMLElementEventMap as `on${Name}`]?: (event: 
 export type Given = Listeners & { ontext?: (text: string) => void } & Record<string, unknown>
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
+const WRITTEN = 'textarea, input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=date], [type=color])'
 const isThere = (one: Inside): one is Node | string => one !== undefined && one !== false
 const isField = (element: Element): element is Field => element.matches('input, textarea, select')
 /** Does somebody write in a field just now? Then the keys and what is pasted belong to the field. */
@@ -38,11 +39,12 @@ function write(element: HTMLElement, text: string): void {
   else element.setAttribute('value', text)
 }
 
-const given = new WeakMap<Element, Given>(), waiting = new WeakMap<Element, number>()
+const given = new WeakMap<Element, Given>(), waiting = new Map<Element, { timer: number; tell(): void }>()
 const MOMENT = 300 // ms without a key
 
 function listen(element: Element, now: Given): void {
   given.set(element, now)
+  if (isPressed === undefined) watchPresses()
   for (const name of Object.keys(now).filter(name => typeof now[name] === 'function')) {
     for (const type of name === 'ontext' ? ['input', 'change'] : [name.slice(2)]) element.addEventListener(type, hear)
   }
@@ -51,13 +53,56 @@ function listen(element: Element, now: Given): void {
 /** The only listener of every element. It asks what the last drawing has said, so what an element does can change while it stays there. */
 function hear(this: Element, event: Event): void {
   const now = given.get(this), act = now?.[`on${event.type}`] as ((event: Event) => void) | undefined
-  if (now?.ontext && (event.type === 'input' || event.type === 'change')) {
-    const tell = (): void => given.get(this)?.ontext?.((this as Field).value)
-    clearTimeout(waiting.get(this))
-    if (event.type === 'change') tell()
-    else waiting.set(this, setTimeout(tell, MOMENT))
+  const tell = (): void => given.get(this)?.ontext?.((this as Field).value)
+  if ((event.type === 'change' || event.type === 'blur') && this.matches(WRITTEN)) {
+    if (event.type === 'change') {
+      clearTimeout(waiting.get(this)?.timer)
+      waiting.delete(this)
+    }
+    return whenLeft(() => {
+      if (event.type === 'change') tell()
+      act?.({ type: event.type, target: this, currentTarget: this } as unknown as Event) // the real one has no target any more
+    })
+  }
+  if (now?.ontext && event.type === 'input') {
+    clearTimeout(waiting.get(this)?.timer)
+    waiting.set(this, { tell, timer: setTimeout(() => { waiting.delete(this); tell() }, MOMENT) })
   }
   act?.(event)
+}
+
+// ---- Leaving a field
+
+/**
+ * A browser says that a text has changed before it moves the focus. Whatever is drawn anew in that moment takes the next field away
+ * from under the Tab key, and the button away from under the mouse. So this waits until the focus has arrived, or until the press is
+ * complete: Safari gives a button no focus, and forgets a press on something that was replaced meanwhile. What the button does still
+ * comes after the text.
+ */
+const left: (() => void)[] = []
+let isPressed: boolean | undefined
+const PRESS = 1000 // ms. The end of a press can be missed, when it lies outside of the window.
+const settle = (): void => { for (const act of left.splice(0)) act() }
+/** Somebody goes to another window in the middle of a word. No field says so, and the other window may show the same list. */
+function sayAll(): void {
+  settle()
+  for (const [field, { timer, tell }] of [...waiting]) {
+    clearTimeout(timer)
+    waiting.delete(field)
+    tell()
+  }
+}
+
+function whenLeft(act: () => void): void {
+  left.push(act)
+  setTimeout(settle, isPressed ? PRESS : 0)
+}
+function watchPresses(): void {
+  isPressed = false
+  addEventListener('pointerdown', () => { isPressed = true }, true)
+  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { isPressed = false; setTimeout(settle) }, true)
+  for (const deed of ['click', 'submit']) addEventListener(deed, settle, true)
+  addEventListener('blur', ({ target }) => { if (target === window) sayAll() })
 }
 
 // ---- Drawing again

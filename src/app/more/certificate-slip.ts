@@ -1,7 +1,7 @@
 // The slip of the certificates: what for, with which facts, signed by whom, and how they look. Who gets one is ticked in the list.
 import {
-  changeOf, changeParts, designsOf, detailsFor, forPerson, languageOf, layout, loadFonts, LOOKS, nameOf, partsIn, signerOf, ticked, today,
-  written, type Lang, type Person, type Settings,
+  changeOf, changeParts, designsOf, detailsFor, forPerson, languageOf, layout, loadFonts, LONGEST_WORDS, LOOKS, nameOf, partsIn, signerOf, ticked,
+  today, written, type Lang, type Person, type Settings,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { choice, fill, h, paint, words } from '../dom.ts'
@@ -59,7 +59,7 @@ function factField(store: Store, fact: Exclude<Fact, 'hours'>, side: Lang): HTML
     c[LABELS[fact][side]],
     isReason && h('small', given, c.reasonStart[side]),
     h('input', {
-      ...given, class: 'input', 'data-key': `certificate-${fact}-${side}`, 'aria-describedby': fact !== 'course' && `m-${fact}-hint`,
+      ...given, class: 'input', maxlength: LONGEST_WORDS, 'data-key': `certificate-${fact}-${side}`, 'aria-describedby': fact !== 'course' && `m-${fact}-hint`,
       placeholder: isReason && c.reasonLike[side], value: store.doc.settings.certificate.facts[side][fact] ?? '',
       ontext: text => store.change({ settings: withFact(store.doc.settings, fact, text, side) }),
     }))

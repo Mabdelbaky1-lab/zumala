@@ -15,7 +15,10 @@ import { openZip, ZipWriter } from './zip.ts'
 export type Project = { people: Person[]; office: Office; settings: Settings; given?: Given; sample?: true }
 export type SavedPicture = { file: Blob; middle?: { x: number; y: number }; zoom?: number }
 
-const FORMAT = 1, MOST_PEOPLE = 10_000, MOST_BYTES = 500_000_000, LONGEST = 300, WORDS = 1000
+/** Letters in a detail of a person or the office, and in words that somebody writes for a page. The fields take as many and no more. */
+export const LONGEST_DETAIL = 300
+export const LONGEST_WORDS = 1000
+const FORMAT = 1, MOST_PEOPLE = 10_000, MOST_BYTES = 500_000_000
 
 export async function saveProject(project: Project, pictures: ReadonlyMap<string, SavedPicture>): Promise<Blob> {
   const zip = new ZipWriter(), all = [...pictures]
@@ -122,13 +125,13 @@ function readSettings(raw: Known): Settings {
       ...certificates,
       kind: START.certificate.kind,
       ...oneOf(certificate, 'kind', Object.keys(CERTIFICATE_WORDS) as Certificate[]),
-      facts: { ar: pick(record(facts.ar), FACTS), en: pick(record(facts.en), FACTS) },
+      facts: { ar: pick(record(facts.ar), FACTS, LONGEST_WORDS), en: pick(record(facts.en), FACTS, LONGEST_WORDS) },
       ...(isDay(certificate.date) && { date: certificate.date }),
       ...(typeof certificate.signer === 'string' && { signer: text(certificate.signer) }), // '' says something too: nobody signs
       people: list(certificate.people).slice(0, MOST_PEOPLE).map(id => text(id)).filter(Boolean),
       ...yes(certificate, 'hand'),
     },
-    texts: named(raw.texts, own => pick(own, phrases, WORDS) as Phrases),
+    texts: named(raw.texts, own => pick(own, phrases, LONGEST_WORDS) as Phrases),
     changes: named(raw.changes, (parts): Changes => named(parts, readChange)),
   }
 }
@@ -146,12 +149,12 @@ function readChange({ dx, dy, scale, color, hidden, corners, oneLine }: Known): 
 type Known = Record<string, unknown>
 const record = (value: unknown): Known => (value && typeof value === 'object' && !Array.isArray(value) ? (value as Known) : {})
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
-const text = (value: unknown, longest = LONGEST): string => (typeof value === 'string' ? value.slice(0, longest) : '')
+const text = (value: unknown, longest = LONGEST_DETAIL): string => (typeof value === 'string' ? value.slice(0, longest) : '')
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Math.abs(value) < 10_000
 const isWhole = (value: unknown): value is number => Number.isSafeInteger(value) && (value as number) >= 0
 const isShare = (value: unknown): value is number => isNumber(value) && value >= 0 && value <= 1
 const isHex = (value: unknown): value is Colour & string => typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
-const pick = <Key extends string>(from: Known, keys: readonly Key[], longest = LONGEST): Partial<Record<Key, string>> =>
+const pick = <Key extends string>(from: Known, keys: readonly Key[], longest = LONGEST_DETAIL): Partial<Record<Key, string>> =>
   Object.fromEntries(keys.filter(key => text(from[key])).map(key => [key, text(from[key], longest)])) as Partial<Record<Key, string>>
 const oneOf = <Key extends string, Value extends string>(from: Known, key: Key, values: readonly Value[]): Partial<Record<Key, Value>> =>
   (values.includes(from[key] as Value) ? { [key]: from[key] } as Partial<Record<Key, Value>> : {})

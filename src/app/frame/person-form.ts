@@ -1,5 +1,5 @@
 // All details of one person as a form: to change them, or for somebody new. Nothing changes in the list before it is saved.
-import { FIELD_NAMES, nameOf, nextNumber, webFrom, type Field, type Person, type Version } from '../../lib/index.ts'
+import { FIELD_NAMES, LONGEST_DETAIL, nameOf, nextNumber, webFrom, type Field, type Person, type Version } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { choice, h, words } from '../dom.ts'
 import { face } from './face.ts'
@@ -42,7 +42,7 @@ export function personForm(draft: Omit<Person, 'id'>, store: Store, act: FormAct
   function field(name: Field): HTMLInputElement {
     const mode = { mobile: 'tel', phone: 'tel', ext: 'numeric', email: 'email' }[name as string]
     const input = h('input', {
-      class: 'input', dir: dirOf(name), value: draft[name] ?? '', 'data-key': `form-${name}`, autocomplete: 'off', spellcheck: 'false',
+      class: 'input', maxlength: LONGEST_DETAIL, dir: dirOf(name), value: draft[name] ?? '', 'data-key': `form-${name}`, autocomplete: 'off', spellcheck: 'false',
       inputmode: mode, lang: /Ar$/.test(name) ? 'ar' : undefined,
       oninput: () => {
         draft[name] = input.value

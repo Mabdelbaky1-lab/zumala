@@ -6,6 +6,7 @@ import {
 } from '../../lib/index.ts'
 import type { Doc, Store } from '../contract.ts'
 import { both, h, note, say, words, type Inside } from '../dom.ts'
+import { askBeforeLeaving } from '../way-back.ts'
 import type { Fresh } from './contents.ts'
 import { meter } from './signature-slip.ts'
 
@@ -34,6 +35,7 @@ export function worker(store: Store, redraw: () => void): Work {
   async function start(make: (job: Job) => Promise<Contents>, news: Fresh | undefined): Promise<void> {
     if (stopper) return
     const { signal } = stopper = new AbortController(), { doc } = store
+    askBeforeLeaving('making', true)
     let drawn = 0, quarter = 0
     const progress = (step: Step): void => {
       now = now && { ...now, step }
@@ -69,6 +71,7 @@ export function worker(store: Store, redraw: () => void): Work {
     } finally {
       clearTimeout(clock)
       stopper = now = undefined
+      askBeforeLeaving('making', false)
       redraw()
     }
   }

@@ -174,6 +174,7 @@ export const mountFrame: MountFrame = (paper, store, others) => {
   }
   function save(problem: Problem, people: Person[]): void {
     const { person: id, field, code } = problem, left = problemsIn(people), changed = people !== store.doc.people
+    const at = left.findIndex(one => one.person === id && one.field === field && one.code === code)
     const same = left.find(one => one.person === id && one.field === field && one.sure === problem.sure && one.code !== 'person.twice')
     open = box = undefined
     if (changed && same) { // it is still wrong, and the box says what it is now
@@ -181,8 +182,10 @@ export const mountFrame: MountFrame = (paper, store, others) => {
       return openFix(same, left)
     }
     if (changed) store.change({ people }, both(t => t.notes.fixed))
-    const next = left.find(one => one.person === id && one.sure && one !== same) ?? nextToFix(left, people, id)
-    if (next && (changed || next.person !== id || next.code !== code)) goTo(next, left)
+    // Whoever leaves a mistake as it is goes on: to the ones after it, and then to the next person. Else two mistakes of one person would
+    // lead to each other for ever.
+    const more = left.find((one, i) => one.person === id && one.sure && one !== same && (changed || i > at)), next = more ?? nextToFix(left, people, id)
+    if (next && (changed || more || next.person !== id)) goTo(next, left)
     else shut()
   }
   function nextProblem(): void {
@@ -217,14 +220,18 @@ export const mountFrame: MountFrame = (paper, store, others) => {
 
   // ---- people
 
-  /** Everybody, with this person as the form says. Whatever hangs on the old name goes with it, as in the box. */
-  function withForm({ person: id, draft }: Open & { does: 'edit' }): Person[] {
-    const { version, smaller, ...now } = tidyForm(draft, id)
-    const people = withFix(store.doc.people, FIELDS.map(field => ({ person: id, field, value: now[field] ?? '' })))
+  /**
+   * Everybody, with this person as the form says. Whatever hangs on the old name goes with it, as in the box. What nobody has touched in
+   * the form stays as the list has it now, because another tab may have changed it in the meantime.
+   */
+  function withForm({ person: id, draft, before }: Open & { does: 'edit' }): Person[] {
+    const now = tidyForm(draft, id), then = JSON.parse(before) as Omit<Person, 'id'>, isTouched = (key: keyof typeof then): boolean => draft[key] !== then[key]
+    const people = withFix(store.doc.people, FIELDS.filter(isTouched).map(field => ({ person: id, field, value: now[field] ?? '' })))
     return people.map(person => {
       if (person.id !== id) return person
-      const { version: _, smaller: __, ...rest } = person
-      return { ...rest, ...(version && { version }), ...(smaller && { smaller }) }
+      const { version, smaller, ...rest } = person
+      const chosen = { version: isTouched('version') ? now.version : version, smaller: isTouched('smaller') ? now.smaller : smaller }
+      return { ...rest, ...(chosen.version && { version: chosen.version }), ...(chosen.smaller && { smaller: chosen.smaller }) }
     })
   }
   const says = (what: 'added' | 'removed', person: Person): Both =>

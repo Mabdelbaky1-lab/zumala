@@ -51,7 +51,7 @@ export { messageFor } from './signature.ts'
 export { everyonePage, leadsToPhotos, phonesLeftOut } from './everyone.ts'
 export { calendarOf } from './calendar.ts'
 export { writeXlsx } from './xlsx.ts'
-export { isProject, openProject, saveProject } from './project.ts'
+export { isProject, LONGEST_DETAIL, LONGEST_WORDS, openProject, saveProject } from './project.ts'
 export { fileName } from './files.ts'
 export { pause } from './zip.ts'
 

@@ -12,6 +12,7 @@ import { isImage, noPhotos, photosStep, takePhotos, type PhotosView } from './ph
 import { hasOwn, ownOf } from '../store.ts'
 import { readingsStep, samplesOf, type Way } from './readings.ts'
 import { troubleOf, type Trouble } from './trouble.ts'
+import { askBeforeLeaving } from '../way-back.ts'
 
 type Step =
   | { at: 'paste'; typed: string }
@@ -34,7 +35,7 @@ export type Bring = {
   /** What stands on the paper below the name of the page. */
   inside(): Inside[]
   beside(desk: HTMLElement): void
-  /** Somebody has left: nothing of it is kept. */
+  /** Somebody has left. A list that was not taken in can still be brought back, as long as the message stands there. */
   leave(): void
 }
 
@@ -125,6 +126,7 @@ export function mountBring(store: Store, act: BringActs): Bring {
   }
 
   function takeList(found: Person[]): void {
+    step = { at: 'paste', typed: '' } // it is in good hands now
     const { people: before, office } = ownOf(store.doc), home = homeOf(found.map(({ mobile = '' }) => mobile))
     if (before.length) {
       const people = takeOver(found, before), from = office.home ? office : { ...office, home } // whoever has typed the first names has no country yet
@@ -199,8 +201,12 @@ export function mountBring(store: Store, act: BringActs): Bring {
     ]
   }
 
+  /** Something has come in, and nobody has said yet that it is right. It is nowhere else on this page. */
+  const isWaiting = (): boolean => step.at === 'columns' || step.at === 'readings' || (step.at === 'paste' && step.typed !== '')
+
   function inside(): Inside[] {
     const now = step
+    askBeforeLeaving('bringing', isWaiting())
     if (now.at === 'paste') fill(place, ...pasteStep(now))
     else if (now.at === 'readings') {
       fill(place, ...readingsStep(now.file, now.ways, now.chosen, {
@@ -259,7 +265,7 @@ export function mountBring(store: Store, act: BringActs): Bring {
     const start = rtl ? all.right - at.right : at.left - all.left, room = all.width - menu.offsetWidth - 8
     menu.style.insetInlineStart = `${Math.max(8, Math.min(start, room))}px`
     menu.style.insetBlockStart = `${at.bottom - all.top + 6}px`
-    const floor = matchMedia(ROOMY).matches ? innerHeight : document.querySelector('.f-places')!.getBoundingClientRect().top
+    const floor = matchMedia(ROOMY).matches ? innerHeight : place.querySelector('.f-acts')!.getBoundingClientRect().top
     menu.style.maxHeight = `${Math.max(220, floor - at.bottom - 14)}px`
     const chosen = menu.querySelector<HTMLElement>('[aria-selected=true]')!
     chosen.focus({ preventScroll: true })
@@ -300,7 +306,10 @@ export function mountBring(store: Store, act: BringActs): Bring {
     start, receive, receiveText, inside,
     beside: desk => fill(desk, side),
     leave: () => {
+      const left = step
       escape('kinds', false)
+      askBeforeLeaving('bringing', false)
+      if (isWaiting()) note(both(t => t.notes.notTaken), { label: both(t => t.encoding.go), act: () => go(left) })
       step = { at: 'paste', typed: '' }
     },
   }

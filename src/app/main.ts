@@ -9,6 +9,7 @@ import { mountMore } from './more/index.ts'
 import { OPEN } from './open.ts'
 import { createStore, FIRST_VIEW, paperOf, prepare, SAMPLE } from './store.ts'
 import { TEXTS } from './texts.ts'
+import { watchWayBack } from './way-back.ts'
 
 const root = document.documentElement, byId = (id: string): HTMLElement => document.getElementById(id)!
 const skip = byId('skip'), paper = byId('paper'), desk = byId('desk')
@@ -16,7 +17,8 @@ const skip = byId('skip'), paper = byId('paper'), desk = byId('desk')
 export const page = start()
 
 async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: More }> {
-  const [own] = await Promise.all([kept(), loadFonts().catch(() => {})]) // without its fonts the page still works, with those of the system
+  const [last] = await Promise.all([kept(), loadFonts().catch(() => {})]) // without its fonts the page still works, with those of the system
+  const own = last === 'unreadable' ? undefined : last
   const doc = own ? { ...own.project, sample: own.project.sample ?? false } : SAMPLE
   const pictures = own ? await prepare(own.project, own.pictures) : await samplePictures()
   const lang = root.lang === 'ar' ? 'ar' : 'en', person = own ? own.project.people[0]?.id ?? '' : FIRST_VIEW.person
@@ -34,7 +36,8 @@ async function start(): Promise<{ store: Store; frame: Frame; desk: Desk; more: 
   parts.more = mountMore(store, others)
   parts.desk = mountDesk(desk, store, others)
   parts.frame = mountFrame(paper, store, others)
-  keep(store, own?.at)
+  keep(store, last === 'unreadable' ? last : last?.at)
+  watchWayBack(store)
   listen(store)
   window.onerror = window.onunhandledrejection = null // the page stands, so its browser is not too old
   // After the first picture of the page. Without it, everything works as long as there is a network.
@@ -63,15 +66,17 @@ function dress({ view }: Store): void {
 function listen(store: Store): void {
   skip.addEventListener('click', event => {
     event.preventDefault()
-    if (store.view.place === 'list') store.show({ place: 'results' }) // on a phone the desk is hidden behind the list
+    if (store.view.place === 'list' && store.view.paper === 'list') store.show({ place: 'results' }) // on a phone the desk is hidden behind the list
     desk.focus()
   })
   document.addEventListener('keydown', event => {
-    const { key, code, shiftKey } = event
-    const isZ = /^[a-z]$/i.test(key) ? /z/i.test(key) : code === 'KeyZ' // an Arabic keyboard has another letter on it
-    if (!isZ || !(event.ctrlKey || event.metaKey) || event.altKey || isTyping()) return
+    const { key, code, shiftKey, ctrlKey, metaKey } = event
+    const isKey = (letter: string): boolean => // an Arabic keyboard has another letter on it
+      (/^[a-z]$/i.test(key) ? key.toLowerCase() === letter : code === `Key${letter.toUpperCase()}`)
+    const isAgain = isKey('y') && ctrlKey && !shiftKey // as on Windows. With Command it opens the history of a browser on a Mac.
+    if ((!isKey('z') && !isAgain) || !(ctrlKey || metaKey) || event.altKey || isTyping()) return
     event.preventDefault()
-    if (shiftKey) store.redo()
+    if (shiftKey || isAgain) store.redo()
     else store.undo()
   })
 }

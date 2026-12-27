@@ -43,13 +43,18 @@ function close(): void {
   database = undefined
 }
 
-/** The list of the last visit, or nothing: when there is none, when the browser refuses, or when it is not newer than this time. */
-export async function kept(after = 0): Promise<Kept | undefined> {
+/**
+ * The list of the last visit, or nothing: when there is none, when the browser refuses, or when it is not newer than this time.
+ * unreadable: there is one, and this version cannot read it. A newer version may have written it, so nothing is lost yet.
+ */
+export async function kept(after = 0): Promise<Kept | 'unreadable' | undefined> {
+  let isThere = false
   try {
     const transaction = (await open()).transaction('kept'), entries = transaction.objectStore('kept')
     const names = entries.getAllKeys(), values = entries.getAll()
     await ended(transaction, 'complete')
     const all = new Map(names.result.map((name, i) => [String(name), values.result[i]]))
+    isThere = all.has('project')
     const { at, pictures, ...raw } = all.get('project') as Entry
     all.delete('project')
     there = new Set(all.keys())
@@ -57,7 +62,7 @@ export async function kept(after = 0): Promise<Kept | undefined> {
     // An older version may have written it, so it is checked like a file.
     const file = await saveProject(raw, new Map()), { project } = await openProject(new Uint8Array(await file.arrayBuffer()))
     return { project, at, pictures: new Map(pictures.map(({ name, ...place }) => [name, { ...place, file: all.get(keyOf(name)) }])) }
-  } catch { return undefined }
+  } catch { return isThere ? 'unreadable' : undefined }
 }
 
 /** What is under the name of a picture never changes, so each one is written only once. */
@@ -74,16 +79,21 @@ async function write({ project, pictures }: ReturnType<Store['toSave']>, at: num
 }
 const removeList = async (): Promise<void> => ended(indexedDB.deleteDatabase(NAME), 'success')
 
-/** The other open tabs. They hear when everything is removed, and when a tab that went to the back has written what was new in it. */
+/** The list that lies there cannot be read. It is only written over when somebody says so. */
+let isUnreadable = false
+
+/** The other open tabs. They hear when everything is removed, and when a tab that somebody has just left has written what was new in it. */
 let channel: BroadcastChannel | undefined
 const NEWER = 'newer', REMOVED = 'removed'
 const others = (): BroadcastChannel => (channel ??= new BroadcastChannel(NAME))
 
 /**
  * Keeps every change from the first own person or word on, and takes over what another tab has kept in the meantime, as long as the page is
- * open. at: the time of the list that this tab has begun with.
+ * open. at: the time of the list that this tab has begun with, or that there is one that cannot be read.
  */
-export function keep(store: Store, at = 0): void {
+export function keep(store: Store, begun: number | 'unreadable' = 0): void {
+  let at = begun === 'unreadable' ? 0 : begun
+  isUnreadable = begun === 'unreadable'
   let timer = 0, isOwn = hasOwn(store.doc), isTaking = false, isTold = false
 
   const changed = (): void => {
@@ -92,27 +102,39 @@ export function keep(store: Store, at = 0): void {
     const wasOwn = isOwn
     isOwn = hasOwn(store.doc)
     timer = isOwn ? setTimeout(save, WAIT) : 0
-    if (wasOwn && !isOwn) removeList().catch(() => {}) // only the sample is left. A browser that refuses has kept nothing.
+    if (wasOwn && !isOwn && !isUnreadable) removeList().catch(() => {}) // only the sample is left. A browser that refuses has kept nothing.
   }
   const save = async (): Promise<void> => {
     clearTimeout(timer)
     timer = 0
+    if (isUnreadable) return ask()
     at = Math.max(Date.now(), at + 1)
     try { await write(store.toSave(), at) } catch {
       if (!isTold) note(both(t => t.notes.noStore))
       isTold = true
     }
   }
+  const ask = (): void => void note(both(t => t.notes.unreadable), {
+    label: both(t => t.notes.anew),
+    act: () => {
+      isUnreadable = false
+      if (isOwn) void save()
+      else removeList().catch(() => {})
+    },
+  })
+  /** Tells the other tabs, because one of them may have looked before this was written. */
+  const saveNow = async (): Promise<void> => {
+    if (!timer) return
+    await save()
+    others().postMessage(NEWER)
+  }
   const look = async (): Promise<void> => {
     if (document.hidden) {
-      if (timer) {
-        await save()
-        others().postMessage(NEWER) // the tab in front may have looked before this was written
-      }
+      await saveNow()
       return close() // a tab that sleeps would hold up another one that removes everything
     }
     const newer = await kept(at)
-    if (!newer || newer.at <= at) return // a tab that comes to the front looks twice at the same moment
+    if (!newer || newer === 'unreadable' || newer.at <= at) return // a tab that comes to the front looks twice at the same moment
     at = newer.at
     isTaking = isOwn = true // what comes from there does not have to be written again
     const { person, together } = store.view
@@ -121,15 +143,18 @@ export function keep(store: Store, at = 0): void {
     if (store.doc.people.some(({ id }) => id === person)) store.show({ person, together })
   }
 
+  if (isUnreadable) ask()
   store.on('doc', changed)
   store.on('pictures', changed)
   document.addEventListener('visibilitychange', look)
   window.addEventListener('focus', look) // two windows beside each other: both are visible all the time
+  window.addEventListener('blur', () => void saveNow())
   others().onmessage = ({ data }) => { if (data === NEWER) void look(); else void startAnew(store) }
 }
 
 /** The page as somebody finds it who was never here. No step leads back. */
 async function startAnew(store: Store): Promise<void> {
+  isUnreadable = false // it has gone, too
   await store.open(SAMPLE, await samplePictures(), true)
   store.show(FIRST_VIEW)
 }

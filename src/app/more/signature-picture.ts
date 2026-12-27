@@ -1,6 +1,8 @@
 // "Picture: None, Logo, Photo" in the slip of the signature. Mail programs show a picture only when it is on the internet, so this place
 // says what has to be done for it, and makes the files.
-import { changeCorners, cornersOf, FILE_NAMES, fileName, isWebFolder, LOOKS, webPicturesZip, type Corners } from '../../lib/index.ts'
+import {
+  changeCorners, cornersOf, FILE_NAMES, fileName, isWebFolder, LONGEST_DETAIL, LOOKS, webPicturesZip, type Corners,
+} from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { choice, fill, h, words } from '../dom.ts'
 import { fileButton } from './make-file.ts'
@@ -41,7 +43,7 @@ function forTheWeb(store: Store, chosen: 'logo' | 'photo'): (HTMLElement | false
     }, t.slips.look.choose),
     h('p', { class: 'hint' }, s.folderWhy),
     h('label', { class: 'field' }, s.folder, h('input', {
-      class: 'input', inputmode: 'url', dir: 'ltr', placeholder: SECURE, autocomplete: 'off', spellcheck: 'false', value: typed,
+      class: 'input', maxlength: LONGEST_DETAIL, inputmode: 'url', dir: 'ltr', placeholder: SECURE, autocomplete: 'off', spellcheck: 'false', value: typed,
       'data-key': 'signature-folder', 'aria-invalid': wrong, 'aria-describedby': 'm-folder',
       ontext: text => store.change({ office: { ...store.doc.office, pictureFolder: text.trim() || undefined } }),
     })),

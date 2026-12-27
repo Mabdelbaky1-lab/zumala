@@ -23,7 +23,7 @@ export function readingsStep(file: string, ways: Way[], chosen: number, act: Act
         }),
         h('span', { class: 'f-lines', lang: 'ar', dir: 'rtl' },
           ...lines.flatMap(([first = '', second = '']) => [h('span', {}, first), h('span', {}, second)])))))),
-    h('div', { class: 'f-steps pad' },
+    h('div', { class: 'f-steps f-acts pad' },
       h('button', { class: 'button main', 'data-key': 'way-go', onclick: act.go }, encoding.go),
       h('button', { class: 'button', 'data-key': 'way-again', onclick: act.again }, t.columns.again)),
   ]

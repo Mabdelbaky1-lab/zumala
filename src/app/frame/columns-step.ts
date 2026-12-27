@@ -3,7 +3,7 @@ import {
   hiddenRows, INCLUDE_HIDDEN, LEFT_OUT, mendedIn, takePeople, type Both, type Column, type Lang, type Person, type Reading, type Sheet,
   type Table, type Taken, type Use,
 } from '../../lib/index.ts'
-import { arrows, escape, h, icon, ltr, words, type Inside } from '../dom.ts'
+import { arrows, escape, h, icon, ltr, ROOMY, words, type Inside } from '../dom.ts'
 import { apart, sharing } from './two-in-one.ts'
 
 /** What somebody can choose above a column. Arabic and English are told apart by the letters. */
@@ -155,6 +155,8 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
     },
   })
   const count = columns.length
+  const beside = [h('label', { class: 'f-check' }, heading, c.headingRow(headingRow)), more > 0 && h('span', { class: 'hint f-far' }, c.more(more))]
+  const roomy = matchMedia(ROOMY).matches // else the two buttons stand alone at the foot of the window, always in sight
   return [
     h('div', { class: 'f-intro pad' },
       h('h2', { tabindex: -1 }, c.h),
@@ -173,11 +175,11 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
       h('tbody', {}, ...seen.map(({ cells: row, row: at }, i) =>
         h('tr', { class: `${i % 2 ? '' : 'f-bar'}${out.has(at) ? ' f-out' : ''}` }, ...cells(row)))))),
     news.length > 0 && h('div', { class: 'f-told pad' }, ...news),
-    h('div', { class: 'f-steps pad' },
+    !roomy && h('div', { class: 'f-steps pad' }, ...beside),
+    h('div', { class: 'f-steps f-acts pad' },
       h('button', { class: 'button main', disabled: !people.length, 'data-key': 'column-use', onclick: () => act.use(people) }, c.use),
       h('button', { class: 'button', 'data-key': 'column-again', onclick: act.again }, c.again),
-      h('label', { class: 'f-check' }, heading, c.headingRow(headingRow)),
-      more > 0 && h('span', { class: 'hint f-far' }, c.more(more))),
+      ...(roomy ? beside : [])),
   ]
 }
 

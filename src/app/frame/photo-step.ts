@@ -120,7 +120,7 @@ export function photosStep(view: PhotosView, store: Store, small: Map<string, [n
     h('div', { class: 'f-photos' }, ...(some || asked.length
       ? [...asked.map(whose), ...[...people].sort((a, b) => order(a) - order(b)).map(shown)]
       : [])),
-    h('div', { class: 'f-steps pad' },
+    h('div', { class: 'f-steps f-acts pad' },
       h('button', {
         class: `button${some ? ' main' : ''}`, disabled: Boolean(reading), 'data-key': 'photos-done', onclick: act.done,
       }, some ? p.done : p.later),

@@ -50,7 +50,7 @@ function viewAfter(now: View, next: Partial<View>): View {
   if (next.person !== undefined || next.part) set({ together: false })
   if ('part' in next) set(next.part ? { slip: next.part.id === 'photo' ? 'crop' : 'part' } : whole)
   if (next.paper === 'bring') set({ sheet: undefined, place: 'list' })
-  if (HANDING_OUT.includes(next.sheet)) set({ place: 'download' })
+  if (HANDING_OUT.includes(next.sheet)) set({ place: 'download', paper: 'list' })
   else if ('sheet' in next && now.place === 'download') set({ place: 'results' })
   if (next.place) set({ sheet: undefined })
   set(next)
