@@ -7,13 +7,16 @@ import type { Bench } from './bench.ts'
 const HIGH = 40
 
 export function ribbonView({ store, others }: Bench): (person: Person, width: number) => Inside[] {
-  let from = '', band = h('span')
+  let from = '', woven = '', band = h('span')
   return (person, width) => {
     const t = words().ribbon, name = firstNameOf(person, store.view.lang), { colours } = store.designs()[0]!
-    const now = [person.nameAr || person.nameEn, width, colours.brand, colours.spark, colours.deep, devicePixelRatio].join()
+    const whose = person.nameAr || person.nameEn || '', now = [whose, width, colours.brand, colours.spark, colours.deep, devicePixelRatio].join()
     if (now !== from) {
       from = now
-      band = h('span', { class: `d-band ${person.nameAr ? 'd-arabic' : 'd-latin'}`, 'aria-hidden': true },
+      // It is woven once for each name. In another width or colour, or when it comes back, it simply stands there.
+      const way = whose !== woven && (person.nameAr ? 'd-arabic' : 'd-latin')
+      woven = whose
+      band = h('span', { class: `d-band ${way || ''}`.trim(), 'aria-hidden': true, onanimationend: () => { band.className = 'd-band' } },
         paint(ribbon(person, width, HIGH, colours), store.pictures, width, ''))
     }
     const letters = (event: MouseEvent): void => others.more().letters(event.currentTarget as HTMLElement)

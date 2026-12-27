@@ -32,7 +32,7 @@ export const mountDesk: MountDesk = (desk, store, others) => {
   const stage = h('div', { class: 'd-stage', id: 'd-stage', role: 'tabpanel' }), slip = h('aside', { class: 'd-slip' })
   const row = h('div', { class: 'd-strip' }), sheet = h('section', { class: 'd-sheet' })
   const place = { certificate: h('div', { class: 'd-given' }), crop: h('div', { class: 'd-given' }), picture: h('div') }
-  let opener: Element | null = null, wasOpen = false, shownIn = '', paperStrip: HTMLElement | undefined
+  let opener: Element | null = null, wasOpen = false, shownIn = '', shownOn = '', paperStrip: HTMLElement | undefined
 
   const bench: Bench = {
     store, others, easel: easel(store), tiles: gallery(), letters: letters(store, draw), saver: saver(store, draw),
@@ -134,6 +134,10 @@ export const mountDesk: MountDesk = (desk, store, others) => {
       drawStage(person)
     }
     if (isLook) drawSettings(person)
+    // In a small window it is the page that is scrolled, and another place begins at its top
+    const page = isLook ? 'look' : view.tab
+    if (page !== shownOn && screen !== 'desk') scrollTo(0, 0)
+    shownOn = page
     if (wasOpen) {
       wasOpen = false
       const key = opener instanceof HTMLElement ? opener.dataset.key : undefined
