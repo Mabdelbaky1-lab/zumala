@@ -52,6 +52,14 @@ function listen(element: Element, now: Given): void {
 
 /** The only listener of every element. It asks what the last drawing has said, so what an element does can change while it stays there. */
 function hear(this: Element, event: Event): void {
+  if (event.type === 'change' && left.length && isField(this) && !this.matches(WRITTEN)) {
+    // The text of the field before belongs to what was chosen until now. Drawing it takes the new choice back for a moment.
+    const { value } = this, { checked } = this as HTMLInputElement
+    settle()
+    if ('checked' in this) this.checked = checked
+    else this.value = value
+    if (this instanceof HTMLInputElement && this.type === 'date') this.value = value
+  }
   const now = given.get(this), act = now?.[`on${event.type}`] as ((event: Event) => void) | undefined
   const tell = (): void => given.get(this)?.ontext?.((this as Field).value)
   if ((event.type === 'change' || event.type === 'blur') && this.matches(WRITTEN)) {
@@ -107,7 +115,7 @@ function watchPresses(): void {
   soon = port2
   addEventListener('pointerdown', () => { isPressed = true }, true)
   for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { isPressed = false; port2.postMessage(0) }, true)
-  // A choice is already made when its click is heard, and a drawing would take it back. So there the text comes a moment after it.
+  // A choice is already made when its click is heard, and a drawing would take it back. There the text comes with the choice, see hear().
   addEventListener('click', ({ target }) => { if (!(target as Element).closest?.('label, input, select, summary')) settle() }, true)
   addEventListener('submit', settle, true)
   addEventListener('blur', ({ target }) => { if (target === window) sayAll() })

@@ -278,6 +278,19 @@ const chapters = {
       }
       await page.play(({ store }) => store.show({ tab: 'greeting' }))
 
+      // Own words belong to the day for which they were typed, also when the next day is chosen at once
+      const first = `document.querySelector('.d-slip input.input[lang]')`
+      for (const day of ['national', 'founding']) {
+        await page.run(`${at(`day-${day}`)}.click()`)
+        await wait(60)
+        await page.run(`${first}.focus(), ${first}.select(), 1`)
+        await page.type(`For ${day}`)
+        await page.click(at(`day-${day === 'national' ? 'founding' : 'adha'}`))
+        await wait(60)
+        assert.deepEqual(await page.play(({ store }) => [store.coming().day, Object.entries(store.doc.settings.texts).map(([place, words]) => `${place}: ${Object.values(words)}`)]),
+          day === 'national' ? ['founding', ['greeting.national: For national']] : ['adha', ['greeting.national: For national', 'greeting.founding: For founding']])
+      }
+
       // The words of a greeting, the second line of it, and back with an emptied field
       const words = `words-greeting${lang === 'ar' ? 'Ar' : 'En'}`
       const keys = await page.run(`[...document.querySelectorAll('.d-slip input.input')].map(e => e.dataset.key)`)

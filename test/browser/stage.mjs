@@ -28,6 +28,7 @@ import { serve } from '../../tools/serve.mjs'
 
 const PROJECT = new URL('../../', import.meta.url)
 const SHOTS = new URL('dist-shots/', PROJECT)
+let stages = 0
 const FAILED = `failed-${basename(process.argv[1], '.mjs')}-`
 /**
  * The clock begins in the morning of 24 December 2026 and goes on from there. So the next occasion and all dates are those of the design.
@@ -90,7 +91,7 @@ export async function onStage(play, { without = [], real = false, two = real } =
     // So nobody looks at a mistake that is repaired.
     for (const old of await readdir(SHOTS).catch(() => [])) if (old.startsWith(FAILED)) await rm(new URL(old, SHOTS))
     const files = await goPublic(without.map(part => ['src/app/open.ts', `${part}: true`, `${part}: false`]))
-    server = await serve(site, Number(process.env.PORT ?? 0))
+    server = await serve(site, process.env.PORT ? Number(process.env.PORT) + 2 * stages++ : 0) // one stage can stand inside of another
     browser = await chrome()
     await play({ open, goPublic, files, server, browser })
     for (const page of pages) behaved(page, server.address)
