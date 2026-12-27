@@ -1,9 +1,9 @@
 // "Download for all": one ZIP with a folder for everyone who receives something, numbered in the order in which an office works
 // through them. What is not there leaves no gap in the numbers.
-import type { Design, Shape } from './design.ts'
+import type { Shape } from './design.ts'
 import { everyonePage, type EveryoneOptions, type EveryoneParts } from './everyone.ts'
 import { fileName } from './files.ts'
-import { contactsFile, folderFiles, greetingFiles, posterPdf, printPdf, type Job, type Step } from './handover.ts'
+import { contactsFile, folderFiles, greetingFiles, isShared, posterPdf, printPdf, type Job, type Step } from './handover.ts'
 import { today, type Day } from './occasions.ts'
 import { rowsOf } from './people.ts'
 import { FIELDS, type Field, type Office, type Person } from './person.ts'
@@ -72,6 +72,7 @@ function makings(
   const names = FILE_NAMES[language]
   const count = (only?: string[]) => chosen(people, only).length
   const shapes = designs.filter(({ kind }) => kind === 'greeting').length
+  const ownBacks = designs.some(design => design.part === 'back' && !isShared(design))
   const certified = count(designs.find(({ kind }) => kind === 'certificate')?.only ?? [])
   const one = (name: string, make: (job: Job) => FileOut['data'] | Promise<FileOut['data']>) =>
     async function* (job: Job): AsyncGenerator<FileOut> { yield { name, data: await make(job) } }
@@ -85,7 +86,7 @@ function makings(
     cards && count(cards.only) && {
       entry: 'cards',
       folder: names.forPrinter,
-      weight: count(cards.only) * 28,
+      weight: count(cards.only) * (ownBacks ? 56 : 28),
       files: one(`${names.cards}.pdf`, job => printPdf({ ...job, people: chosen(job.people, cards.only) }, 'card', !cards.exact)),
     },
     poster && people.length >= POSTER_FROM && {
@@ -158,9 +159,8 @@ const FOR_EACH: Entry[] = ['cards', 'greetings', 'folders', 'certificates']
 export async function sizesOf(job: Job, contents: Contents): Promise<Partial<Record<Entry, number>>> {
   const getOne = job.designs.find(({ kind }) => kind === 'certificate')?.only ?? [], out: Partial<Record<Entry, number>> = {}
   const photoOf = ({ photo }: Person): number => (photo && job.pictures.get(photo)?.file.size) || 0
-  const isBack = ({ part }: Design): boolean => part === 'back'
-  const backs = job.designs.filter(isBack)
-  const others = job.designs.filter(design => !isBack(design))
+  const backs = job.designs.filter(isShared)
+  const others = job.designs.filter(design => !isShared(design))
   for (const { entry, files } of makings(job, contents)) {
     const sizeFor = async (people: Person[], designs = job.designs): Promise<number> => {
       let size = 0
@@ -181,7 +181,7 @@ export async function sizesOf(job: Job, contents: Contents): Promise<Partial<Rec
     for (const person of [all[0]!, all[all.length >> 1]!, all.at(-1)!]) {
       known.push({ photo: photoOf(person), size: await sizeFor([person], entry === 'cards' ? others : job.designs) })
     }
-    // The back of all cards is in the file only once
+    // A back that all cards share is in the file only once
     const [small, middle, large] = known as [Known, Known, Known]
     const once = entry === 'cards' && backs.length ? await sizeFor(all.slice(0, 1), backs) : 0
     const sizes = all.map(photoOf).map(photo => (photo < middle.photo ? between(small, middle, photo) : between(middle, large, photo)))

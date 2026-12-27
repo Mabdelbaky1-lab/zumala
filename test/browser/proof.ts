@@ -1,5 +1,6 @@
 // Runs in a real browser and answers the tests of this folder: they call proof.… in the page that open.mjs has opened.
 import { cases } from './cases.ts'
+import { canRead, codeBacks, printFile, readBacks, savedCards } from './codes.ts'
 import { logoSeen, photoFile, pictureFile } from './files.ts'
 import { nameLooks, readNames, sampleStory, tryNames } from './names.ts'
 import { start, useFonts } from './office.ts'
@@ -18,5 +19,6 @@ Object.assign(window, { proof: {
     })),
   readNames, nameLooks, tryNames, sampleStory,
   everyone, folders, everything, edges, measure,
+  canRead, codeBacks, readBacks, printFile, savedCards,
   photoFile, pictureFile, logoSeen, social,
 } })

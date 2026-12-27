@@ -2,12 +2,13 @@
 // Nothing here needs a browser or a font. The same looks go through real browsers in test/browser.
 import { SET_AT, type Pen } from '../../src/lib/canvas.ts'
 import type { Changes } from '../../src/lib/change.ts'
-import { dress, type Choices, type Design, type Layer, type Look } from '../../src/lib/design.ts'
+import { dress, formatOf, type Choices, type Design, type Layer, type Look, type QrCode } from '../../src/lib/design.ts'
+import { detailsFor } from '../../src/lib/handover.ts'
 import { layout, type Kit } from '../../src/lib/layout.ts'
-import { LOOKS } from '../../src/lib/looks.ts'
+import { LOOKS, lookOf } from '../../src/lib/looks.ts'
 import { OCCASIONS, written, type Occasion } from '../../src/lib/occasions.ts'
 import type { Box, Page, TextItem } from '../../src/lib/page.ts'
-import { detailsOf, type Details, type Office, type Person, type Version } from '../../src/lib/person.ts'
+import type { Details, Office, Person, Version } from '../../src/lib/person.ts'
 import { SAMPLE_OFFICE, SAMPLE_PEOPLE } from '../files/thirty.ts'
 import type { Lang } from '../../src/lib/text.ts'
 import { certificateWords, hours, type Certificate, type Facts } from '../../src/lib/words.ts'
@@ -39,11 +40,19 @@ export const card = (layers: Layer[], stacks?: Look['stacks']): Design => dress(
 
 // ---- every look
 
-/** Three signatures, three cards with front and back, four greetings in three shapes, two certificates. */
-export const PAGES: Look[] = Object.values(LOOKS).flat().flatMap(({ pages }) => pages)
+/** Signatures, cards with front and back in both formats, greetings in all shapes, certificates. */
+export const PAGES: Look[] = Object.values(LOOKS).flat().flatMap(({ pages, upright = [], wide = [], withCode = [] }) =>
+  [...pages, ...upright, ...wide, ...withCode.filter(page => !pages.includes(page))])
 export const pageOf = (kind: keyof typeof LOOKS, id: string, part?: Look['part']): Look =>
   PAGES.find(page => page.kind === kind && page.id === id && (!part || page.part === part))!
-export const titleOf = ({ kind, id, part }: Look): string => [kind, id, part].filter(Boolean).join(' ')
+/** The format of a card is named when it is not the one of the look. */
+export function titleOf(look: Look & { code?: QrCode }): string {
+  const { kind, id, part, code } = look, format = formatOf(look), turned = kind === 'card' && format !== formatOf(lookOf('card', id).pages[0]!)
+  return [kind, id, turned && format, part, code].filter(Boolean).join(' ')
+}
+/** What a code on this page can hold, if it has a place for one. */
+export const codesOf = ({ layers }: Look): (QrCode | undefined)[] =>
+  (layers.some(({ kind }) => kind === 'code') ? [undefined, 'web', 'contact'] : [undefined])
 export const VERSIONS: Version[] = ['both', 'ar', 'en']
 export const daysOf = ({ kind }: Look): (Occasion | undefined)[] => (kind === 'greeting' ? OCCASIONS : [undefined])
 
@@ -124,22 +133,22 @@ export const EVERYONE: [Office, Person, colour: string][] = [
       ['Marisol Cruz', 'ماريسول كروز', 'Nurse', 'ممرضة'],
     ]).map(([office, person]): [Office, Person, string] => [office, person, '#b3203d']),
 ]
-/** One page for every person, every language, with and without a photo, with and without a logo. */
+/** One page for every person, every language, with and without a photo, with and without a logo, and the back of a card with every code. */
 export function* each(
   look: Look,
   choices: Parameters<typeof dressed>[1] = {},
   people = EVERYONE,
 ): Generator<{ page: Page; who: Details; design: Design; title: string }> {
   const designs = new Map<string, Design>()
-  for (const [office, person, colour] of people) for (const version of VERSIONS) {
-    const design = designs.get(colour + version) ?? dressed(look, { colour, version, ...choices })
-    designs.set(colour + version, design)
+  for (const [office, person, colour] of people) for (const version of VERSIONS) for (const code of codesOf(look)) {
+    const design = designs.get(colour + version + code) ?? dressed(look, { colour, version, ...(code && { code }), ...choices })
+    designs.set(colour + version + code, design)
     for (const photo of ['', 'p']) for (const logo of ['', 'l']) {
-      const who = detailsOf({ ...person, photo }, { ...office, logo })
+      const who = detailsFor({ ...person, photo }, design, { ...office, logo })
       yield {
         page: layout(design, who, paper),
         who, design,
-        title: [titleOf(look), person.nameEn, version, photo && 'photo', logo && 'logo', choices.day].filter(Boolean).join(', '),
+        title: [titleOf(design), person.nameEn, version, photo && 'photo', logo && 'logo', choices.day].filter(Boolean).join(', '),
       }
     }
   }

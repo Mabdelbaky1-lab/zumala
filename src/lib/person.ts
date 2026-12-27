@@ -27,8 +27,10 @@ export type Office = Partial<Record<OfficeField, string>> & { home?: Country; pi
 export const OFFICE_FIELDS = ['officeAr', 'officeEn', 'addressAr', 'addressEn', 'web', 'officePhone', 'logo'] as const
 export type OfficeField = typeof OFFICE_FIELDS[number]
 
+/** Is there a QR code on this back, and which one? The words of a `when` ask for it like for a detail, but no look prints these. */
+export const CODES = ['code', 'codeWeb', 'codeContact'] as const
 /** The words that a look can ask for. initial and mark: the first letter of the person and of the office. */
-export type Detail = Field | OfficeField | `${'first' | 'rest' | 'initial' | 'mark'}${'Ar' | 'En'}`
+export type Detail = Field | OfficeField | `${'first' | 'rest' | 'initial' | 'mark'}${'Ar' | 'En'}` | typeof CODES[number]
 export type Details = Partial<Record<Detail, string>> & { version?: Version }
 
 /** The staff number. What Excel left of a long one, 1E+07 or ########, is nobody's number. */

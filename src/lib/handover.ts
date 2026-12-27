@@ -35,11 +35,23 @@ export const dpiFor = ({ kind, w, h }: Pick<Page, 'kind' | 'w' | 'h'>, bleed = 0
   Math.min(PRINT_DPI[kind as keyof typeof PRINT_DPI], Math.floor(25.4 * Math.sqrt(16_700_000 / ((w + 2 * bleed) * (h + 2 * bleed)))))
 
 /**
- * What a page says about a person: on a card and a greeting the short name, if there is one. The back of a card names nobody,
- * so it is the same for everyone.
+ * What a page says about a person: on a card and a greeting the short name, if there is one. The back of a card names nobody, but a code
+ * on it can hold the contact of its person. Without an address or a name there is no code.
  */
-export const detailsFor = (person: Person, { kind, part }: Pick<Design, 'kind' | 'part'>, office: Office): Details =>
-  detailsOf(part === 'back' ? { id: '' } : kind === 'card' || kind === 'greeting' ? { ...person, ...person.short } : person, office)
+export function detailsFor(
+  person: Person, { kind, part, code, hideMobile }: Pick<Design, 'kind' | 'part' | 'code' | 'hideMobile'>, office: Office,
+): Details {
+  const named = kind === 'card' || kind === 'greeting' ? { ...person, ...person.short } : person
+  if (part !== 'back') return detailsOf(named, office)
+  if (code !== 'contact') {
+    const details = detailsOf({ id: '' }, office)
+    return code && details.web ? { ...details, code, codeWeb: code } : details
+  }
+  const details = detailsOf({ ...named, ...(hideMobile && { mobile: '' }) }, office)
+  return details.nameAr || details.nameEn ? { ...details, code, codeContact: code } : details
+}
+/** One back serves everybody, unless each has its own contact on it. Then a print shop needs it only once. */
+export const isShared = ({ part, code }: Pick<Design, 'part' | 'code'>): boolean => part === 'back' && code !== 'contact'
 
 /** Every page of one person. The previews, the checks and all files start here. */
 export const pagesOf = (
@@ -166,18 +178,20 @@ export async function* greetingFiles(job: Job, shape?: Part): AsyncGenerator<Fil
 }
 export const greetingsZip = (job: Job, shape?: Part): Promise<Blob> => zipOf(greetingFiles(job, shape))
 
-/** All cards as pictures: every front, named after the person, and the back once, because it is the same for everybody. */
+/** All cards as pictures: every front, named after the person, and the back once, unless each person has an own one. */
 async function* cardFiles(job: Job): AsyncGenerator<FileOut> {
   const { pictures, language } = job
   const cards = job.designs.filter(({ kind }) => kind === 'card')
-  const designs = cards.filter(({ part }) => part !== 'back')
+  const designs = cards.filter(design => !isShared(design))
   const taken = new Set<string>()
   for await (const person of oneByOne(job, 'card')) {
-    for (const { page } of pagesOf(person, { ...job, designs })) {
-      yield { name: `${unique(calledIn(person), taken)}.png`, data: await pictureOf(page, pictures) }
+    const name = unique(calledIn(person), taken)
+    for (const { design: { part }, page } of pagesOf(person, { ...job, designs })) {
+      const title = part === 'back' ? fileName(name, ` - ${FILE_NAMES[language].back}`) : name
+      yield { name: `${title}.png`, data: await pictureOf(page, pictures) }
     }
   }
-  for (const { design, page } of pagesOf({ id: '' }, { ...job, designs: cards.filter(({ part }) => part === 'back') })) {
+  for (const { design, page } of pagesOf({ id: '' }, { ...job, designs: cards.filter(isShared) })) {
     yield { name: `${titleOf(design, language)}.png`, data: await pictureOf(page, pictures) }
   }
 }
@@ -195,7 +209,7 @@ export async function printPdf(job: Job, kind: 'card' | 'certificate' = 'card', 
   for await (const person of oneByOne({ ...job, people: getOne }, kind)) {
     for (const { design, page } of pagesOf(person, { ...job, designs })) {
       const bleed = withBleed ? page.bleed : 0, picture = backs.get(design) ?? printPicture(page, job.pictures, PRINT_DPI[kind], bleed)
-      if (design.part === 'back' && !backs.has(design)) backs.set(design, await picture)
+      if (isShared(design) && !backs.has(design)) backs.set(design, await picture)
       await pdf.add({ w: page.w, h: page.h, bleed, picture: await picture })
     }
   }

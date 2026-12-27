@@ -1,11 +1,11 @@
 // layout(design, details, kit) -> Page. Same input, same numbers. Every decision about place and size is made here, once.
 import { linesOn, logoOn, type Colour } from './colour.ts'
-import { contactCard } from './contact.ts'
+import { addressIn, contactCard } from './contact.ts'
 import { holds, type Design, type Kind, type Layer, type Phrase, type Words } from './design.ts'
 import { marksFor, strip } from './draw.ts'
 import { groupBy } from './groups.ts'
 import { linkFor } from './html.ts'
-import { SAFE, shapeOf, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
+import { FINEST, SAFE, shapeOf, SMALLEST, type Box, type ImageItem, type Item, type Mark, type Page, type TextItem } from './page.ts'
 import { versionFor, type Detail, type Details, type Version } from './person.ts'
 import { SPOT } from './picture.ts'
 import { qr } from './qr.ts'
@@ -39,6 +39,7 @@ const DOT = 25.4 / 300   // mm, one dot of a 300 dpi printer. Two dots of a 600 
 const READABLE = 20      // px in a greeting: a phone shows it at about a third, and 7 px is the least that eyes forgive
 // The smallest name that is easy to read: 2.6 mm (7.4 points) and 22 px in English. Arabic gets the factor of the type table
 const NAME: Partial<Record<Kind, number>> = { card: 2.6, greeting: 22 }
+const HANGS = 0.3        // of the size: so far letters hang below their line
 const ROUNDING = 1e-6
 
 /**
@@ -136,7 +137,8 @@ function fillIn(placed: Placed, context: Context): Item[] {
       }]
     case 'picture': return setPicture(placed, context)
     case 'code': {
-      const text = layer.holds === 'contact' ? contactCard(context.who) : fill(layer.holds, all)
+      const { who } = context, lang = versionFor(who, design.version) === 'ar' ? 'ar' : 'en'
+      const text = layer.holds === 'contact' ? contactCard(who, lang, who.web) : addressIn(fill(layer.holds, all))
       return text ? setCode(layer, text, now, context) : []
     }
     case 'text': {
@@ -239,12 +241,17 @@ function cover({ w, h, middle, zoom = 1 }: Picture, frame: Box): Box {
   }
 }
 
-/** Every square is a whole number of printer dots and starts on one. Painters never have to round. */
+/**
+ * Every square is a whole number of printer dots and starts on one. Painters never have to round. A code can be read when 15 % of it
+ * are damaged. When that would make its squares too fine for paper, as with a very long name, larger ones with 7 % are the better choice.
+ */
 function setCode(layer: Layer & { kind: 'code' }, text: string, box: Box, { bleed, paint }: Context): Item[] {
-  const cells = qr(text)
-  if (!cells) return [] // more than any code can hold
-  const across = cells.length + 8, dot = bleed ? DOT : 1 // 4 empty squares on each side
-  const step = Math.max(1, Math.floor(box.w / across / dot + ROUNDING)) * dot, size = across * step
+  const dot = bleed ? DOT : 1, across = (cells: boolean[][]) => cells.length + 8 // 4 empty squares on each side
+  const stepOf = (cells: boolean[][]) => Math.max(1, Math.floor(box.w / across(cells) / dot + ROUNDING)) * dot
+  const strong = qr(text)
+  if (!strong) return [] // more than any code can hold
+  const cells = !bleed || stepOf(strong) >= FINEST ? strong : qr(text, 'L')!
+  const step = stepOf(cells), size = across(cells) * step
   const onDot = (n: number) => Math.round((n + bleed) / dot) * dot - bleed
   Object.assign(box, { x: onDot(box.x + (box.w - size) / 2), y: onDot(box.y + (box.h - size) / 2), w: size, h: size })
   return [{ kind: 'code', id: layer.id, box, cells, step, color: paint(layer.color) }]
@@ -306,6 +313,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
     if (hangs(lines)) [size, lines] = [wasSize, wasLines]
   }
 
+  const fit = !fits() || size < least - ROUNDING ? 'too long' : size === full ? 'as designed' : 'smaller'
   const down = lead || step() * size, steps = (lines.length - 1) * down
   let first: number // the baseline of the first line
   if (mail) { // mail programs put the letters into the middle of the line and round to whole pixels, so we do the same
@@ -326,6 +334,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
     const on = Math.min(held, design.h - SAFE[design.kind] - first - steps - reach().down * size)
     if (on > 0) { first += on; box.y += on; box.h -= on }
   }
+  if (layer.grows) box.h = Math.min(box.h, first - box.y + steps + HANGS * size)
 
   // The letters decide about their order, the field about the side: "IT Support" in the Arabic column stands where the Arabic title would.
   const field = layer.words.find(isField)?.field ?? '', begins = field.endsWith('Ar') ? 'rtl' : field.endsWith('En') ? 'ltr' : dir
@@ -346,7 +355,7 @@ function setText(layer: Layer & { kind: 'text' }, filled: string, box: Box, { de
     align: side,
     ...(link && { link }),
     fields: layer.words.filter(isField).map(word => word.field),
-    fit: !fits() || size < least - ROUNDING ? 'too long' : size === full ? 'as designed' : 'smaller',
+    fit,
     lines: lines.map((line, i) => {
       const w = width(line) * size, free = box.w - w
       return {
@@ -394,7 +403,8 @@ const separates = ({ layer }: Placed): boolean => layer.kind === 'shape' && !lay
 /**
  * Every layer keeps its designed distance to what stands above it. An empty layer gives its place to the next one, and of
  * the two gaps around it the larger one stays. What was designed side by side stays side by side, so the two languages
- * never get out of step. In a signature (grows) long texts push down what is below them; on a card only gaps are closed.
+ * never get out of step. In a signature (grows) long texts push down what is below them; on a card only gaps are closed, also the
+ * one below a text that takes only the height it needs.
  */
 function settle(placed: Placed[], grows: boolean): void {
   const beside = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w
@@ -410,7 +420,8 @@ function settle(placed: Placed[], grows: boolean): void {
     let by = next.length ? -Infinity : 0
     for (const q of next) {
       const own = p.was.y - end(q.was), empty = !q.items.length
-      const down = empty ? q.was.y + q.moved + Math.max(0, own - q.gap) - p.was.y : grows ? end(q.now) - end(q.was) : q.moved
+      const ownHeight = grows || (q.layer.kind === 'text' && q.layer.grows)
+      const down = empty ? q.was.y + q.moved + Math.max(0, own - q.gap) - p.was.y : ownHeight ? end(q.now) - end(q.was) : q.moved
       if (down > by) [by, p.gap] = [down, empty ? Math.max(own, q.gap) : own]
     }
     return by

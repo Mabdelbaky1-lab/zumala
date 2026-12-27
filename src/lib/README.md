@@ -2,7 +2,7 @@
 
 One list of names goes in. Everyone's e-mail signature, staff card, greeting card and certificate come out, correct in Arabic and in English.
 
-TypeScript for the browser and for Node, without any package: 61 files. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
+TypeScript for the browser and for Node, without any package: 62 files. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
 ```
 npm test                 the unit tests of the library, about 300, and those of the page: about 45 seconds, no browser needed
@@ -14,6 +14,7 @@ npm run danger           strangers whose names are code, and files that never en
 npm run measure          time, file size, memory and the longest moment without an answer, for 30 and for 200 people
 node test/browser/folders.mjs     every file for everyone, opened and looked at
 node test/browser/staff.mjs       the page for colleagues, used the way a colleague does
+node test/browser/codes.mjs       every QR code read back from the finished card, and the order of the pages in the print file
 ```
 
 `npm run agree -- webkit` does the same in the engine of Safari, on a Mac with Xcode, and `npm run agree -- greeting letters` checks only these kinds. `folders` and `ends` know `webkit` too. `SLOWER=4 npm run measure` slows the processor down four times.
@@ -160,14 +161,14 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 
 | Call | Result |
 | --- | --- |
-| `LOOKS: { signature, card, greeting, certificate }` | Lists of `{ id, name: { ar, en }, pages: Look[] }`, in the order in which they are offered. |
+| `LOOKS: { signature, card, greeting, certificate }` | Lists of `{ id, name: { ar, en }, pages: Look[] }`, in the order in which they are offered. A card also has the pages of the other format, `wide` or `upright`. |
 | `START: Settings` | How the page looks in its first second. |
 | `designsOf(settings, office, people, from = today()): Design[]` | Everything that is made for an office: signature, card front, card back, greeting square, greeting upright, certificate. When the office has chosen the greeting for a chat, it stands between the other two. |
 | `occasionOf(settings, from = today()): Coming` | `{ day, date, inDays, expected }`: the chosen occasion, or the next one. |
 | `changeParts(settings, design, ids, change?): Settings` | One change that holds for everybody. Without a change these parts are as designed again. |
 | `changeOf(settings, design, id): Change \| undefined` | What was changed by hand on this part. |
 | `changeWords(settings, kind, words: Phrases, from?): Settings` | Own words for the greeting of this occasion, the back of the card or this certificate. An empty text brings the usual words back. |
-| `dress(look, { colour, second?, version?, changes?, day?, dayColours?, usual?, texts?, letters?, code?, plate?, only? }): Design` | One look with choices in it. `designsOf` does it for all; use this for a small preview of another look. |
+| `dress(look, { colour, second?, version?, changes?, day?, dayColours?, usual?, texts?, letters?, code?, hideMobile?, plate?, only? }): Design` | One look with choices in it. `designsOf` does it for all; use this for a small preview of another look. |
 | `forPerson(design, person): Design` | The design for somebody who wants smaller letters. `pagesOf` does it by itself. |
 | `fieldsIn(designs): Field[]` | The details that these designs print. |
 | `palette(colour, second?): Palette`, `contrast(a, b): number`, `mix(a, b, share): string` | 19 colours that can be read together, the contrast of two colours (4.5 is enough for small text), and a colour between two others. |
@@ -189,7 +190,7 @@ A long name has three answers: two lines (`accept`), smaller letters (`person.sm
 | `browserKit(pictures): Kit` | The ruler for `layout()`. Make a new one after fonts or pictures have been loaded. |
 | `loadPicture(file, ours = false): Promise<Loaded>` | Turns, shrinks (1,000 pixels) and saves a picture anew, so the place where a photo was taken disappears. Throws `TROUBLE.photo` when it is no picture. An SVG is taken only from a file that says so. `ours`: it comes out of a project file. |
 | `loadLogo(file, ours = false): Promise<Loaded & { logo }>` | The logo without its white box and its margin. `logo.colours`: up to three colours, the first one for `settings.colour`, the second for `settings.second`. `logo.ground`: `clear`, `box`, `tile` or `busy`. |
-| `detailsFor(person, design, office): Details` | What one page says about a person: the short name on a card and a greeting, and nobody on the back of a card. |
+| `detailsFor(person, design, office): Details` | What one page says about a person: the short name on a card and a greeting, and nobody on the back of a card, unless the code there holds a contact. |
 | `pagesOf(person, { designs, office, kit }): { design, page }[]` | All pages of one person. |
 | `layout(design, details, kit): Page` | One page alone. `layout(forPerson(design, person), detailsFor(person, design, office), kit)` is one page of `pagesOf`. |
 | `draw(page, pictures, { scale?, dpi?, bleed? }): HTMLCanvasElement` | The preview. Use `scale: devicePixelRatio * zoom`. Without `bleed` a card has the 3 mm around it that a print shop cuts away; `bleed: 0` shows it as it will look after that. |
@@ -247,9 +248,9 @@ A colour picked by hand that cannot be read where it stands becomes a little dar
 | `everyonePage(job, parts, { colour, second?, mobiles = false, ask?, until?, fonts?, shape? }): Promise<Blob>` | One HTML file for the whole office, about 0.3 MB, and more with the fonts in it. Everyone finds their name, types their own mobile number, copies the signature and saves the greeting, also with a name that is not on the list. Without photos and staff numbers. `parts`: the script, the style and the licences of that page, made by `everyoneParts()` in `tools/build.mjs`. `ask`: the e-mail address for questions. `until`: see `offeredUntil`. `shape`: the greeting that is shown first. |
 | `phonesLeftOut(people, office): Person[]`, `leadsToPhotos(job): boolean` | What the office has to know about that page: whose office phone stays out together with the mobile numbers, because it may be one, and whether it holds the web addresses of the photos. |
 | `folderFiles(job)`, `foldersZip(job): Promise<Blob>` | A folder for each person: signature (.htm for classic Outlook, and .txt), card, greetings, certificate, contact. File by file, for a page that writes into a folder of the computer, or all in one ZIP. With one person in `job.people` it is "Download for this person only". |
-| `cardsZip(job): Promise<Blob>` | All cards as pictures in their exact size: every front, named after the person, and the back once, because it is the same for everybody. |
+| `cardsZip(job): Promise<Blob>` | All cards as pictures in their exact size: every front, named after the person, and the back once, because it is the same for everybody. With contacts in the code each person has an own one. |
 | `greetingFiles(job, shape?)`, `greetingsZip(job, shape?): Promise<Blob>` | "Save all 30": the greetings, named after the people and the occasion, one file after the other or as one ZIP. With one person in `job.people` the first file is "Save this picture". |
-| `printPdf(job, kind: 'card' \| 'certificate' = 'card', withBleed = kind === 'card'): Promise<Blob>` | One PDF, front and back in turn. With 3 mm on every side for a print shop, without for a card printer in the office. |
+| `printPdf(job, kind: 'card' \| 'certificate' = 'card', withBleed = kind === 'card'): Promise<Blob>` | One PDF, front and back in turn. A back that is the same for all is in it only once as a picture; with contacts in the code there are as many as people, and the file is about twice as large. With 3 mm on every side for a print shop, without for a card printer in the office. |
 | `pagePdf(page \| pages, pictures, title, withBleed = false): Promise<Blob>` | "Save this card", "Save as PDF". |
 | `signaturesOf(job, where: 'web' \| 'beside' \| 'none'): Promise<Signatures>` | `.of(person)` gives `{ html, text, length: 'fine' \| 'long' \| 'too long' }`. From 8,000 characters it is long, above 10,000 Gmail refuses it. `where`: the pictures of the signature lie in the public folder, beside the file, or stay out. |
 | `webPicturesZip(job): Promise<Blob>`, `isWebFolder(address): boolean` | The pictures of the signatures for a public folder of the office, and a check of the typed address. |
@@ -345,12 +346,12 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | Kind | Looks | Size |
 | --- | --- | --- |
 | Signature | Weave (الحياكة), Axis (المحور), Letter (الحرف) | 440 px wide |
-| Staff card, front and back | Weave, Axis, Letter | 53.98 × 85.6 mm; Axis lies on its side |
+| Staff card, front and back | Weave, Axis, Letter | 53.98 × 85.6 mm, and each of them lying down too. Weave and Letter were drawn upright, Axis wide |
 | Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080, 1080 × 1350 (for a chat) and 1080 × 1920 px, for five occasions |
 | Certificate | Weave, Axis | A4 landscape |
 | Poster of the team | one | A3, A2 or A1, as high as the team needs |
 
-"Your name, woven": every name becomes its own band, inspired by Sadu weaving, on every piece. It is not a copy of any piece, and public texts should say it that way. The back of a card names nobody, so one back serves all.
+"Your name, woven": every name becomes its own band, inspired by Sadu weaving, on every piece. It is not a copy of any piece, and public texts should say it that way. The back of a card names nobody, so one back serves all. Only when its code holds a contact does each card have its own.
 
 These parts are in each look and can be switched off. The ones in brackets are switched off at the start:
 
@@ -360,7 +361,7 @@ These parts are in each look and can be switched off. The ones in brackets are s
 | Signature Axis | axis, name, title, office, email, mobile, phone; with two languages also web and officePhone (logo, photo, address) |
 | Signature Letter | plate, tile, initial, name, title, office, mobile, phone, email (logo, photo, officePhone, web, address) |
 | Card fronts | photo, name, first, rest, title, logo, office, number; Weave: edge, band; Axis: lines, edge, band, axis; Letter: initial |
-| Card backs | found, please, office, address, officePhone; Weave: cloth, rule; Axis: lines, logo, nameplate, axis; Letter: logo, cloth, mark |
+| Card backs | found, please, office, address, officePhone; Weave: cloth, rule; Axis: lines, logo, nameplate, axis; Letter: logo, cloth, mark; with a code: code, codePlate |
 | Greetings | greeting, name, title, office, logo (photo); Cloth: band, rule, wish; Drawing: picture, wish; Scene: scene, wish; Words: sign; upright: band |
 | Certificates | edge, band, logo, office, heading, before, name, after, rule, signer, signerTitle; Axis: lines |
 
@@ -378,14 +379,14 @@ text('nameAr', 'both', [4.5, 51, 44.98, 9.6], ['$nameAr'], 'name', 6, 'onBrand',
 | Layer | Has |
 | --- | --- |
 | every layer | `id` (layers with one id are one part for the person), `box`, `when`, `hidden`, `stack` |
-| `text` | `words`, `face`, `size`, `color`, `align` start, center, end, `stand` top, middle, bottom, `min`, `oneLine`, `sky`, `link`, `spacing` |
+| `text` | `words`, `face`, `size`, `color`, `align` start, center, end, `stand` top, middle, bottom, `min`, `oneLine`, `grows`, `sky`, `link`, `spacing` |
 | `shape` | `fill`, `to` (fades into this colour), `radius`, `stretch` |
 | `picture` | `from` photo or logo, `radius`, `stretch`, `whole` start, center, end (never cropped), `ink` (in one colour) |
 | `drawing` | `draw` band, cloth, scene, picture, sign, strip or lines, `of` (the name it is made from), `colors`, `turn`, `sides`, `cap`, `radius` |
 | `outline` | a drawing of its own: `view`, `marks` with M, L, C and Z only, `opacity`, `radius` |
 | `code` | a QR code: `holds` 'contact' or words, `color` |
 
-- **`when`** holds words that must all be true: `both`, `ar`, `en` are the languages of the page, `photo`, `logo`, `mobile` and every other detail mean "there is one", `!photo` means "there is none". One list of layers serves every case. Missing details leave no gap.
+- **`when`** holds words that must all be true: `both`, `ar`, `en` are the languages of the page, `photo`, `logo`, `mobile` and every other detail mean "there is one", `!photo` means "there is none". On the back of a card `code`, `codeWeb` and `codeContact` ask in the same way for the QR code. One list of layers serves every case. Missing details leave no gap.
 - **Sizes** are English sizes. Arabic takes its own from the type table, on the same first baseline. Signatures and greetings are in px, cards and certificates in mm. Backgrounds of cards begin at -3 and end 3 mm outside.
 - **Colours** are names from the palette (`brand`, `ink`, `spark` …) or a hex value.
 - **`sky: 'scene'` or `'picture'`**: these words stand in the free part of the drawing of the day. It is somewhere else every day, so the drawing says where (`lift`, `drop` and `roomAt` in `scene.ts`, `SPOT` in `picture.ts`).
@@ -393,12 +394,14 @@ text('nameAr', 'both', [4.5, 51, 44.98, 9.6], ['$nameAr'], 'name', 6, 'onBrand',
 - **A text that is too long** takes the lines that fit into its box and gets smaller only as much as it must. `min` is the smallest share of the size that still looks right (0.6 when it is left out). Nothing gets smaller than 1.6 mm on paper or 8 px, and nothing is ever cut: what still does not fit has `fit: 'too long'`, which is a remark. `oneLine: true`: down to 66 % rather smaller than broken; a number is another share.
 - **A name on a card or a greeting** has a size that is easy to read: 2.6 mm and 22 px in English, 14 % more in Arabic. Down to that size it may shrink, in one line as long as the letters stay clearly larger, then on two lines, or on three where there is room. Below it `fit` is `too long`.
 - **A line never ends with «بن» or "bin"** when smaller letters can help, and «عبد» never leaves the word after it.
-- **`stack`**: lines that close up when one is missing. `stacks: { who: 'middle' }` says where the stack stays.
+- **`stack`**: lines that close up when one is missing. `stacks: { who: 'middle' }` says where the stack stays. A text with `grows` takes only the height that it needs, and the rest of the stack comes up below it.
 - **In a signature** a long text pushes everything below it down. A signature must fall apart into straight rows and columns: no layer on top of another, except areas of colour behind everything. `parts.overlap` names two that are in the way. A thin line between two parts goes when nothing is left below it.
 - **The back of a card** names the office and nobody else, so its languages follow the names of the office. It asks for its return only in a language in which there is one.
 - **After a new look**: put it into `looks.ts`, renew the list of places with `PLACES=write node --test test/lib/looks.test.ts`, look at the difference in `test/lib/places.txt`, which also has a checksum for every drawing, and run `npm run agree` and `npm run names`.
 
-QR codes, letter spacing, fading grounds and own outlines are not used by the looks of the tool. The example look uses them, and they are tested. To remove QR codes: `qr.ts`, the layer `code` in `design.ts`, `layout.ts`, `canvas.ts`, `change.ts` and `click.ts`, the item in `page.ts` and `seen.ts`, the remark `code.small`, and their tests.
+- **A QR code** stands black on white, with four empty squares around it, and its squares are whole dots of a printer. It can be read when 15 % of it are damaged. When a long contact would make its squares finer than 0.33 mm, it takes the form that stands 7 % and has larger ones. In its place of 26.1 mm that is enough for about 420 bytes, and an Arabic letter takes two of them. What is still too fine is said: `code.small`.
+
+Letter spacing, fading grounds and own outlines are not used by the looks of the tool. The example look uses them, and they are tested.
 
 ## 7. Type and fonts
 
@@ -539,6 +542,8 @@ Made on purpose: letters that are not joined, in 259 words, and phone numbers wi
 
 **The names, `npm run names`.** 200 invented names of two to four parts, built the way names are in an office in Riyadh, in every look, in Arabic, in English and in both, for five occasions, with and without a photo: 105,600 pages in about a minute. No letter leaves its place, no two parts touch, and every name is large enough to be read, but for eight names on the narrow card Weave with two languages (seven when there is no photo, one beside a photo). The page says so about each of them, and offers a shorter form.
 
+**The codes, `node test/browser/codes.mjs`.** The code on every back, in both formats and with both contents, for 30 people and one with very long details: read from the finished picture at 300 dots per inch, square by square with a reader that knows nothing of ours, and by the reader of the browser, where the computer has one. With a row of squares painted over the first one reads nothing. The print file with contacts has the back of each person behind the front.
+
 **Strangers, `npm run danger`.** 14 people whose names, addresses and numbers are code, on the page and in 135 files, in both languages: they are only words. 13 files that never end or that hold a program are refused, or are harmless. A photo from a phone loses the note of the place where it was taken. The same check finds 209 places when one rule after the other is taken away.
 
 **Words, `npm run words`.** About 7,800 texts in the program, everything that the page shows, 2,392 texts on finished pieces and 182 in the files: no official slogan, no "woven" without "inspired by", no number and no address that somebody could have.
@@ -571,6 +576,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 - The whole way through the page passed in Chrome, Edge on Windows, Firefox on Linux and Safari on a Mac, see "What was tested" in the [README](../../README.md). A real phone was not tried. By the tables of MDN the library needs Chrome or Edge 110, Firefox 115 or Safari 16.4, and the page for everyone runs from Safari 16.0 on. All files were also made in Chrome with the newer functions taken away.
 - No file saved by Excel itself was opened. The tests build their .xlsx files by the rules of the format.
 - No print shop has seen a PDF, and no card was printed. It is RGB, not CMYK, and the text is part of a picture (600 dpi for cards, 300 dpi for certificates). Letters of 1.6 mm and the thin threads of the bands need one test print.
+- No phone has read a QR code from a printed card yet, only from the finished pictures. An Arabic contact with a very long name and job title needs squares of 0.25 mm, which is too fine. The page says so, and a shorter form of the name helps.
 - The Arabic was not read by a native reader yet. One should read all of it once, best somebody from an office in Riyadh.
 - The logo reader was tested with drawn logos and one photo of a sign. A soft shadow or a colour gradient behind a logo is the hard case.
 - A preview inside a mail or chat app may not run the page for everyone. Then it shows a line that says so.
@@ -585,7 +591,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 | --- | --- |
 | Reading | `list` (front door) `decode` `rows` `xlsx` `xml` `zip` `list-error` `columns` `people` `photos` |
 | Knowing | `text` (Arabic and English) `groups` (sorts a list into groups) `phone` `person` `staff` `checks` `occasions` `say` (every sentence of the library) `words` (every printed text) |
-| Looks | `design` (the format) `parts` (short names for writing one) `looks` (the list) `signatures` `cards` `greetings` `certificates` `poster` `settings` `change` |
+| Looks | `design` (the format) `parts` (short names for writing one) `looks` (the list) `signatures` `cards` `card-formats` (their other format, and the places for a code) `greetings` `certificates` `poster` `settings` `change` |
 | Drawing | `type` (fonts and sizes) `colour` `logo` `weave` (names as threads) `ribbon` (a band alone) `outline` (the shapes of all drawings) `scene` `picture` `draw` `portrait` `qr` |
 | Layout | `layout` `page` (the contract between layout and painters) `seen` (what touches, what lies behind) `click` |
 | Painting | `canvas` `table` `signature` `html` `png` `pdf` `contact` `calendar` |
@@ -596,7 +602,7 @@ The first look at the sample, with its fonts, its pictures and all checks, is re
 `browser`, `handover`, `package`, `everyone` and `everyone-page` need a browser. Everything else also runs in Node.
 
 - `test/lib/`: the unit tests, `kit.ts` with a paper ruler, `places.txt`, and `examples/` with a small look and the whole way from a file to a finished job.
-- `test/browser/`: `agree`, `names`, `words`, `danger`, `folders`, `staff`, `measure`, and `ends` (a check really ends, also on a Mac). `proof.ts` is what they do inside the browser, `views.mjs` knows every state of the page.
+- `test/browser/`: `agree`, `names`, `codes`, `words`, `danger`, `folders`, `staff`, `measure`, and `ends` (a check really ends, also on a Mac). `proof.ts` is what they do inside the browser, `views.mjs` knows every state of the page.
 - `test/files/`: lists, photos and logos the way offices really have them, with what should come out of each.
 - `tools/`: `types`, `webkit` (drives the engine of Safari, a small Swift program), `pixels` (compares ink).
 - The structure of `qr.ts` follows the QR Code generator library of Project Nayuki (MIT). The full licence text is in the file and stays in the built files.
