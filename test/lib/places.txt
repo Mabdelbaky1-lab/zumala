@@ -10,9 +10,9 @@ signature letter, en: nameEn 104 29 18 | titleEn 104 50 13 | officeEn 104 69 12 
 card weave front, both: nameAr 7.2 53.44 6.06 | nameEn 9.5 61.84 4 | titleAr 18.98 67.45 2.65 | titleEn 16.8 71.4 2.3 | number 31.7 79.5 2.9 | band #5fc4e8dd
 card weave front, ar: firstAr 24.16 54.2 8.89 | restAr 23.03 63.56 4.82 | titleAr 17.09 69.6 2.92 | number 31.7 79.5 2.9 | band #5fc4e8dd
 card weave front, en: firstEn 16.48 54.2 7.8 | restEn 16.48 63.39 4.7 | titleEn 16.48 69.6 2.7 | number 16.48 79.5 2.9 | band #d08fb7fa
-card weave back, both: foundAr 16.53 39.4 3.88 | pleaseAr 30.47 43.4 2.38 | officeAr 35.22 47 2.38 | addressAr 23.34 50.6 2.38 | officePhone 31.88 54.2 2.2 | foundEn 4.5 64.8 3.2 | pleaseEn 4.5 68.56 2.07 | officeEn 4.5 71.94 2.07 | addressEn 4.5 75.32 2.07 | officePhone 4.5 78.71 2.07 | cloth #76d0f864 | cloth #541b9d0a | cloth #1a5aabd7
-card weave back, ar: foundAr 8.63 49.22 4.81 | pleaseAr 25.91 54.18 2.95 | officeAr 31.8 58.64 2.95 | addressAr 17.07 63.1 2.95 | officePhone 27.66 67.57 2.73 | cloth #76d0f864 | cloth #541b9d0a | cloth #1a5aabd7
-card weave back, en: foundEn 4.5 49.01 4.01 | pleaseEn 4.5 53.73 2.6 | officeEn 4.5 57.98 2.6 | addressEn 4.5 62.23 2.6 | officePhone 4.5 66.48 2.6 | cloth #76d0f864 | cloth #541b9d0a | cloth #1a5aabd7
+card weave back, both: foundAr 16.53 39.4 3.88 | pleaseAr 30.47 43.4 2.38 | officeAr 35.22 47 2.38 | addressAr 23.34 50.6 2.38 | officePhone 31.88 54.2 2.2 | foundEn 4.5 64.8 3.2 | pleaseEn 4.5 68.56 2.07 | officeEn 4.5 71.94 2.07 | addressEn 4.5 75.32 2.07 | officePhone 4.5 78.71 2.07 | cloth #60e2ce45 | cloth #6cd13a6f | cloth #beae45da
+card weave back, ar: foundAr 8.63 49.22 4.81 | pleaseAr 25.91 54.18 2.95 | officeAr 31.8 58.64 2.95 | addressAr 17.07 63.1 2.95 | officePhone 27.66 67.57 2.73 | cloth #60e2ce45 | cloth #6cd13a6f | cloth #beae45da
+card weave back, en: foundEn 4.5 49.01 4.01 | pleaseEn 4.5 53.73 2.6 | officeEn 4.5 57.98 2.6 | addressEn 4.5 62.23 2.6 | officePhone 4.5 66.48 2.6 | cloth #60e2ce45 | cloth #6cd13a6f | cloth #beae45da
 card axis front, both: nameAr 13.54 41.2 5.47 | nameEn 44.7 41.2 4.5 | titleAr 23.13 45.35 2.54 | titleEn 44.7 45.35 2.35 | number 4.5 49.3 2.9 | lines #4be839f5
 card axis front, ar: firstAr 36.42 28.8 9.12 | restAr 33 37.2 5.7 | titleAr 29.69 43.1 2.92 | number 4.5 49.3 2.9 | lines #4be839f5
 card axis front, en: firstEn 35.5 28.8 8 | restEn 35.5 37.2 5 | titleEn 35.5 43.1 2.7 | number 75.3 49.3 2.9 | lines #4be839f5

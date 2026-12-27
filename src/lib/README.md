@@ -1,6 +1,6 @@
 # The library of Zumala
 
-One list of names goes in. Everyone's e-mail signature, staff card, greeting card and certificate come out, right in Arabic and in English.
+One list of names goes in. Everyone's e-mail signature, staff card, greeting card and certificate come out, correct in Arabic and in English.
 
 TypeScript for the browser and for Node, without any package: 61 files, about 9,200 lines. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
@@ -102,7 +102,7 @@ All of it comes from `src/lib/index.ts`, with its types. What is not there may c
 | Call | Result |
 | --- | --- |
 | `openList(bytes: Uint8Array): Promise<List>` | An .xlsx, CSV or text file. What it is follows from its first bytes, never from its name. `List = { kind: 'excel' \| 'text', encoding?, sheets, other? }`. `other`: the same file read in another way, only in real doubt: show both and ask "Which one can you read?". Throws a `ListError`. |
-| `openText(text: string): List` | The same for pasted text: tabs, commas, semicolons, one column of names, or people out of a message (`Huda 0522000967`) or the "To" line of a mail (`Huda <huda@example.com>; …`). |
+| `openText(text: string): List` | The same for pasted text: tabs, commas, semicolons, columns made of spaces, one column of names, names in one line (`Huda Al-Warraq, Sara Khan`), or people out of a message (`Huda 0522000967`) or the "To" line of a mail (`Huda <huda@example.com>; …`). |
 | `mainSheet({ sheets }): Promise<{ sheet, table, reading }>` | The sheet that was open when the file was saved, if it has at least half as many names as the fullest one; else the sheet with the most names. Its rows and what its columns are. Throws `no-names`. |
 | `table.hiddenRows`, `sheet.read(true)` | Rows that a filter in Excel hides are left out and counted. Tell the person (`hiddenRows(n)`) and offer them (`INCLUDE_HIDDEN`): `sheet.read(true)` takes them in. |
 | `table.mended` | In how many cells letters were put right that another program had garbled: `Ù‡Ø¯Ù‰` and `ظ‡ط¯ظ‰` are both هدى. Tell the person that, too (`mendedIn(n)`). What cannot be put right for certain is never guessed: the name gets the circle `name.lost`. |
@@ -240,7 +240,8 @@ A colour picked by hand that cannot be read where it stands becomes a little dar
 | `piecesIn(contents): Piece[]` | Which pieces go out with it, for `givenNow`. The staff page brings signature and greeting, a folder all three. |
 | `sizesOf(job, contents): Promise<{ [entry]: number }>` | About how many bytes each entry will have. Three pieces are really made for it. |
 | `packageName(office, language, day = today()): string` | "Ghaima Shades 2026-12-24", and "Staff list 2026-12-24" as long as the office has no name. |
-| `everyonePage(job, parts, { colour, second?, mobiles = false, ask?, until?, fonts?, shape? }): Promise<Blob>` | One HTML file for the whole office, about 0.3 MB, and more with the fonts in it. Everyone finds their name, types their own mobile number, copies the signature and saves the greeting, also with a name that is not on the list. Without photos and staff numbers. `parts`: the script and the style of that page, made by `everyoneParts()` in `tools/build.mjs`. `ask`: the e-mail address for questions. `until`: see `offeredUntil`. `shape`: the greeting that is shown first. |
+| `everyonePage(job, parts, { colour, second?, mobiles = false, ask?, until?, fonts?, shape? }): Promise<Blob>` | One HTML file for the whole office, about 0.3 MB, and more with the fonts in it. Everyone finds their name, types their own mobile number, copies the signature and saves the greeting, also with a name that is not on the list. Without photos and staff numbers. `parts`: the script, the style and the licences of that page, made by `everyoneParts()` in `tools/build.mjs`. `ask`: the e-mail address for questions. `until`: see `offeredUntil`. `shape`: the greeting that is shown first. |
+| `phonesLeftOut(people, office): Person[]`, `leadsToPhotos(job): boolean` | What the office has to know about that page: whose office phone stays out together with the mobile numbers, because it may be one, and whether it holds the web addresses of the photos. |
 | `folderFiles(job)`, `foldersZip(job): Promise<Blob>` | A folder for each person: signature (.htm for classic Outlook, and .txt), card, greetings, certificate, contact. File by file, for a page that writes into a folder of the computer, or all in one ZIP. With one person in `job.people` it is "Download for this person only". |
 | `cardsZip(job): Promise<Blob>` | All cards as pictures in their exact size: every front, named after the person, and the back once, because it is the same for everybody. |
 | `greetingFiles(job, shape?)`, `greetingsZip(job, shape?): Promise<Blob>` | "Save all 30": the greetings, named after the people and the occasion, one file after the other or as one ZIP. With one person in `job.people` the first file is "Save this picture". |
@@ -254,6 +255,7 @@ A colour picked by hand that cannot be read where it stands becomes a little dar
 | `calendarOf(coming, lang): string` | The occasions for a calendar (.ics), each with a reminder one week before. |
 | `writeXlsx(rows, { sheet = 'Staff', rtl = false }): Promise<Uint8Array>` | The corrected list as an Excel file. Every cell is text, so nothing can become a formula. |
 | `saveProject(project, pictures): Promise<Blob>`, `openProject(bytes): Promise<{ project, pictures }>`, `isProject(bytes): boolean` | The file "for next time" (`.zumala`): a ZIP with readable JSON and the pictures. After opening, send each picture through `loadPicture(file, true)` or `loadLogo(file, true)` and put `middle` and `zoom` back. |
+| `LONGEST_DETAIL`, `LONGEST_WORDS` | How many letters of a detail and of own words are saved: 300 and 1,000. A field on the screen takes no more. |
 | `givenNow({ people, office, designs }, pieces, given?, day?): Given` | What to remember after a download. Pieces that did not go out keep what was remembered. |
 | `givenTo(people, given): Given \| undefined` | The same without those who have left the list. What is saved goes through it. |
 | `newSince({ people, office, designs }, given): Record<Piece, ids[]>` | Who needs which piece again: everyone after another look, logo or occasion, else only those for whom something changed that stands on this piece. |
@@ -341,7 +343,7 @@ Arabic numbers follow the grammar: موظف واحد، موظفان، 3 موظف
 | Signature | Weave (السدو), Axis (المحور), Letter (الحرف) | 440 px wide |
 | Staff card, front and back | Weave, Axis, Letter | 53.98 × 85.6 mm; Axis lies on its side |
 | Greeting | Cloth (النسيج), Drawing (الرسمة), Scene (المشهد), Words (الكلمات) | 1080 × 1080 and 1080 × 1920 px, for five occasions |
-| Certificate | Weave, Axis | A4 on its side |
+| Certificate | Weave, Axis | A4 landscape |
 | Poster of the team | one | A3, A2 or A1, as high as the team needs |
 
 "Your name, woven": every name becomes its own band, inspired by Sadu weaving, on every piece. It is not a copy of any piece, and public texts should say it that way. The back of a card names nobody, so one back serves all.
@@ -490,7 +492,7 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 - A picture is painted anew before it is used. An SVG can hold a program, but in a picture a browser never runs it. One inside a project file is not taken at all: this tool never saves one.
 - A project file from a stranger is read field by field. What is unknown or has the wrong form is dropped.
 - A formula in a list stays text, in the page and in the exported file.
-- The library never opens a connection. The page of the tool and the page for everyone both carry a rule (Content Security Policy) that lets only their own script run and forbids every connection. Nobody has to believe a promise: the browser stops it.
+- The library never opens a connection. The page of the tool and the page for everyone both carry a rule (Content Security Policy) that lets only their own script run and stops the ways in which a page usually sends data (`connect-src 'none'`). It cannot stop everything that code could do, such as leading to another page, so the open code is the other half of the promise.
 
 `npm run danger` tries all of it in a real browser, and first shows that it would notice.
 

@@ -1,6 +1,6 @@
 # Files the way offices really have them
 
-Everybody in here is invented. No number can be called, no ID number belongs to anybody, and nobody has an address at `example.com`.
+Everybody in here is invented, and nobody has an address at `example.com`. The phone and ID numbers are made up as well, but they have to look right to be tested: we cannot be sure that nobody has them, so please do not call them.
 Drop any of these files on the page to see what it makes of them. `test/lib/offices.test.ts` checks what the tables say, and `test/browser/folders.mjs` the logos.
 
 ## Lists

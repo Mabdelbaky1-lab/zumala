@@ -2,7 +2,7 @@
 
 <a href="https://mabdelbaky1-lab.github.io/zumala/?lang=en"><picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/pictures/zumala-en.png"><img src="docs/pictures/zumala-en.gif" width="960" alt="Somebody clicks on one name after the other, and signature, staff card and greeting change with it. A list is pasted, two circled mistakes are fixed, and the greetings of all 30 people appear. A colleague finds her name and copies her signature."></picture></a>
 
-Paste one list of names. Get everyone’s e-mail signature, staff card and greeting card, right in Arabic and in English.
+Paste one list of names. Get everyone’s e-mail signature, staff card and greeting card, correct in Arabic and in English.
 
 ### [Open Zumala](https://mabdelbaky1-lab.github.io/zumala/?lang=en) · [العربية](README.ar.md)
 
@@ -43,7 +43,7 @@ For Ramadan, Founding Day, both Eids and National Day, in four looks, square or 
 
 ## Is my list safe?
 
-There is no server behind the page that could receive it. The first line of the page forbids every connection, and the browser keeps to that, whatever the program tries. You can check it yourself:
+There is no server behind the page that could receive it. The first line of the page blocks the ways in which pages usually send data, and the browser keeps to that. The program uses no other way: you can see it in the network list and in the open code. Check it yourself:
 
 - Switch off the internet. After one visit everything still works.
 - Press F12, choose Network, and use the page. No other address appears.
@@ -94,7 +94,7 @@ npm ci              TypeScript, for the type check only
 npm run build       writes the page into dist/
 npm run serve       shows it at http://localhost:4720/zumala/
 npm test            the tests that need no browser
-npm run finished    all 15 checks, with one table at the end
+npm run finished    all 15 checks, with one table at the end. It also draws the pictures of this page again
 ```
 
 - `src/lib` makes the pieces and knows nothing about the screen. [Its guide](src/lib/README.md) explains every call.

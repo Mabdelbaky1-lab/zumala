@@ -80,7 +80,7 @@ await onStage(async ({ open }) => {
     await page.click(slip(T.slips.part.hidden(1)))
     assert.deepEqual((await settingsOf(page, 'changes'))['certificate.axis'], {})
 
-    // Everybody who was ticked gets one page of A4 on its side
+    // Everybody who was ticked gets one page of A4 landscape
     const pdf = await page.play(async ({ store }) => {
       const { printPdf } = zumala.files['src/lib/index.ts']
       return new TextDecoder('latin1').decode(await (await printPdf(store.job(), 'certificate')).arrayBuffer())

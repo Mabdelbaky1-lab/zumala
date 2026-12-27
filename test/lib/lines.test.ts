@@ -163,7 +163,7 @@ test('questions and choices about the whole list: each one line, in a fixed orde
     ],
     [
       ['The list names photos that have not been added yet.', 'photos: Add photos', 'keep: Make the cards without photos'],
-      ['القائمة تذكر صورًا لم تُضف بعد.', 'إضافة الصور', 'بطاقات بلا صور'],
+      ['في القائمة أسماء صور لم تُضف بعد.', 'إضافة الصور', 'بطاقات بلا صور'],
       team(),
       { hasPicture: () => false },
     ],

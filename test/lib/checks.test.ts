@@ -646,13 +646,13 @@ test('every remark is a full sentence in both languages', () => {
   }
   const label = (code: Code, count: number, field: Field = 'mobile') => sentence({ code, person: 'p1', field, sure: true, count }).label
   assert.deepEqual([1, 2, 3, 11].map(n => label('phone.short', n).ar), [
-    'الجوال ينقصه رقم', 'الجوال ينقصه رقمان', 'الجوال تنقصه 3 أرقام', 'الجوال ينقصه 11 رقمًا',
+    'الجوال تنقصه خانة', 'الجوال تنقصه خانتان', 'الجوال تنقصه 3 خانات', 'الجوال تنقصه 11 خانة',
   ])
   assert.deepEqual([1, 2].map(n => label('phone.short', n).en), ['One digit short', '2 digits short'])
   assert.deepEqual([1, 2].map(n => label('phone.long', n).ar), ['في الجوال رقم زائد', 'في الجوال رقمان زائدان'])
   assert.deepEqual(
     [label('phone.short', 1, 'phone').ar, label('phone.letter', 1, 'phone').ar],
-    ['الهاتف ينقصه رقم', 'في الهاتف حرف'],
+    ['الهاتف تنقصه خانة', 'في الهاتف حرف'],
     'the row shows two numbers, so the note says which one it means')
   const same = (...others: string[]) =>
     sentence({ code: 'number.twice', person: 'p1', field: 'number', value: '0101', sure: true, others }).reason
@@ -676,9 +676,9 @@ test('a remark says what is wrong here and not something near it', () => {
   assert.deepEqual(
     (['capitals', 'small', 'comma'] as const).map(why => sentence({ code: 'name.en.form', field: 'nameEn', sure: false, why }).label),
     [
-      { ar: 'كله بأحرف كبيرة', en: 'All in capitals' },
-      { ar: 'كله بأحرف صغيرة', en: 'All in small letters' },
-      { ar: 'العائلة قبل الاسم', en: 'Family name first' },
+      { ar: 'الإنجليزي بأحرف كبيرة', en: 'All in capitals' },
+      { ar: 'الإنجليزي بأحرف صغيرة', en: 'All in small letters' },
+      { ar: 'الإنجليزي يبدأ بالعائلة', en: 'Family name first' },
     ])
   assert.deepEqual(
     (['at', 'space', undefined] as const).map(why => reason('email.broken', 'email', { ...(why && { why }) })),
@@ -696,10 +696,10 @@ test('a remark says what is wrong here and not something near it', () => {
   const help = (code: Code, field: Field, country: Problem['country'], digits: [number, number]) =>
     sentence({ code, field, country, digits, person: 'p1', sure: true, count: 1 }).help
   assert.deepEqual(help('phone.short', 'phone', 'SA', [8, 9]), {
-    ar: 'بعد \u200E+966 تأتي 9 أرقام، وهنا 8 فقط.', en: 'A Saudi phone number has 9 digits after +966. This one has 8.',
+    ar: 'بعد \u200E+966 تأتي 9 خانات، وهنا 8 فقط.', en: 'A Saudi phone number has 9 digits after +966. This one has 8.',
   })
   assert.deepEqual(help('phone.long', 'mobile', 'KW', [9, 8]), {
-    ar: 'بعد \u200E+965 تأتي 8 أرقام، وهنا 9.', en: 'A mobile number has 8 digits after +965. This one has 9.',
+    ar: 'بعد \u200E+965 تأتي 8 خانات، وهنا 9.', en: 'A mobile number has 8 digits after +965. This one has 9.',
   })
 })
 
@@ -798,9 +798,9 @@ test('"Copy a question for Khalid": ready to paste, in both languages, and only 
   assert.equal(
     short.en,
     'Hello Khalid, which mobile number should be in your e-mail signature? The one we have is one digit short. Thank you.')
-  assert.equal(short.ar, 'مرحبًا خالد، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا ينقصه رقم. شكرًا لك.')
+  assert.equal(short.ar, 'مرحبًا خالد، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا تنقصه خانة. شكرًا لك.')
   for (const [code, field, en, ar] of [
-    ['photo.missing', 'photo', /send me a photo of yourself/, /صورة شخصية لبطاقتك/],
+    ['photo.missing', 'photo', /send me a photo of yourself/, /صورة شخصية لبطاقة عملك/],
     ['photo.small', 'photo', /a larger photo of yourself/, /صورة شخصية أكبر/],
     ['name.ar.missing', 'nameAr', /your name in Arabic/, /اسمك مكتوبًا بالعربية/],
     ['name.en.missing', 'nameEn', /your name in English/, /اسمك مكتوبًا بالإنجليزية/],

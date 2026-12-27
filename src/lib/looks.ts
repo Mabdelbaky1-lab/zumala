@@ -13,7 +13,7 @@ const offer = (looks: Record<string, Look | Record<string, Look>>, names: Record
     pages: 'layers' in look ? [look as Look] : Object.values(look as Record<string, Look>),
   }))
 
-const WEAVE = { ar: 'السدو', en: 'Weave' }, AXIS = { ar: 'المحور', en: 'Axis' }, LETTER = { ar: 'الحرف', en: 'Letter' }
+const WEAVE = { ar: 'الحياكة', en: 'Weave' }, AXIS = { ar: 'المحور', en: 'Axis' }, LETTER = { ar: 'الحرف', en: 'Letter' }
 
 export const LOOKS: Record<Exclude<Kind, 'poster'>, Offered[]> = {
   signature: offer(SIGNATURES, { weave: WEAVE, axis: AXIS, letter: LETTER }),

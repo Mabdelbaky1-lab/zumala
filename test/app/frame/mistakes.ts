@@ -80,13 +80,13 @@ export const MISTAKES: Mistake[] = [
     fields: {}, main: CHOOSE, keep: NO_PHOTO,
     question: [
       'Hello Nada, please send me a photo of yourself for your staff card. A clear one from the front is enough. Thank you.',
-      'مرحبًا ندى، نرجو إرسال صورة شخصية لبطاقتك في الشركة، ويكفي أن تكون واضحة ومن الأمام. شكرًا لك.',
+      'مرحبًا ندى، نرجو إرسال صورة شخصية لبطاقة عملك، ويكفي أن تكون واضحة ومن الأمام. شكرًا لك.',
     ],
   },
   {
     code: 'photo.small', spoil: p => { p[6]!.photo = 'small.jpg' }, person: 'p7', field: 'photo',
     note: ['Photo too small', 'الصورة صغيرة'],
-    title: ['This photo is too small for print.', 'هذه الصورة صغيرة على الطباعة.'],
+    title: ['This photo is too small for print.', 'دقة هذه الصورة لا تكفي للطباعة.'],
     help: [
       'It has 118 × 148 pixels. This card needs at least 260 × 280.',
       'مقاسها 118 × 148 بكسل، وهذه البطاقة تحتاج إلى 260 × 280 على الأقل.',
@@ -94,13 +94,13 @@ export const MISTAKES: Mistake[] = [
     fields: {}, main: ['Choose a larger photo', 'اختيار صورة أكبر'], keep: ['Print it like this', 'طباعتها كما هي'],
     question: [
       'Hello Nada, please send me a larger photo of yourself for your staff card. The one we have is too small for print. Thank you.',
-      'مرحبًا ندى، نرجو إرسال صورة شخصية أكبر لبطاقتك في الشركة، فالصورة التي عندنا صغيرة على الطباعة. شكرًا لك.',
+      'مرحبًا ندى، نرجو إرسال صورة شخصية أكبر لبطاقة عملك، فدقة الصورة التي عندنا لا تكفي للطباعة. شكرًا لك.',
     ],
   },
   {
     code: 'photo.unknown', spoil: p => { p[6]!.photo = 'gone.jpg' }, person: 'p7', field: 'photo',
     note: ['Photo not found', 'الصورة غير موجودة'],
-    title: ['The list names a photo that has not been added.', 'القائمة تذكر ملف صورة لم يُضف بعد.'],
+    title: ['The list names a photo that has not been added.', 'في القائمة اسم صورة لم تُضف بعد.'],
     help: ['Drop the folder with the photos here.', 'اسحب مجلد الصور إلى هنا.'],
     fields: {}, main: CHOOSE, keep: NO_PHOTO,
   },
@@ -111,7 +111,7 @@ export const MISTAKES: Mistake[] = [
     fields: { 'p3 nameAr': '', 'p3 titleAr': '' }, keep: ['Use English only', 'الاكتفاء بالإنجليزية'],
     question: [
       'Hello Majed, how do you write your name in Arabic? We need it for your staff card. Thank you.',
-      'مرحبًا Majed، نرجو إرسال اسمك مكتوبًا بالعربية لنضعه على بطاقتك في الشركة. شكرًا لك.',
+      'مرحبًا Majed، نرجو إرسال اسمك مكتوبًا بالعربية لنضعه على بطاقة عملك. شكرًا لك.',
     ],
   },
   {
@@ -121,7 +121,7 @@ export const MISTAKES: Mistake[] = [
     fields: { 'p3 nameEn': '', 'p3 titleEn': 'Accountant' }, keep: ['Use Arabic only', 'الاكتفاء بالعربية'],
     question: [
       'Hello ماجد, how do you write your name in English? We need it for your staff card. Thank you.',
-      'مرحبًا ماجد، نرجو إرسال اسمك مكتوبًا بالإنجليزية لنضعه على بطاقتك في الشركة. شكرًا لك.',
+      'مرحبًا ماجد، نرجو إرسال اسمك مكتوبًا بالإنجليزية لنضعه على بطاقة عملك. شكرًا لك.',
     ],
   },
   {
@@ -138,21 +138,21 @@ export const MISTAKES: Mistake[] = [
   },
   {
     code: 'name.en.form', spoil: p => { p[1]!.nameEn = 'HUDA AL-WARRAQ' }, person: 'p2', field: 'nameEn', isQuestion: true,
-    note: ['All in capitals', 'كله بأحرف كبيرة'],
+    note: ['All in capitals', 'الإنجليزي بأحرف كبيرة'],
     title: ['The English name is all in capital letters.', 'الاسم الإنجليزي مكتوب كله بأحرف كبيرة.'],
     fields: { 'p2 nameEn': 'HUDA AL-WARRAQ' },
     take: ['Use Huda Al-Warraq', 'استخدام Huda Al-Warraq'], fix: 'Huda Al-Warraq', keep: RIGHT,
   },
   {
     code: 'name.en.form', spoil: p => { p[1]!.nameEn = 'huda al-warraq' }, person: 'p2', field: 'nameEn', isQuestion: true,
-    note: ['All in small letters', 'كله بأحرف صغيرة'],
+    note: ['All in small letters', 'الإنجليزي بأحرف صغيرة'],
     title: ['The English name is all in small letters.', 'الاسم الإنجليزي مكتوب كله بأحرف صغيرة.'],
     fields: { 'p2 nameEn': 'huda al-warraq' },
     take: ['Use Huda Al-Warraq', 'استخدام Huda Al-Warraq'], fix: 'Huda Al-Warraq', keep: RIGHT,
   },
   {
     code: 'name.en.form', spoil: p => { p[1]!.nameEn = 'Al-Warraq, Huda' }, person: 'p2', field: 'nameEn', isQuestion: true,
-    note: ['Family name first', 'العائلة قبل الاسم'],
+    note: ['Family name first', 'الإنجليزي يبدأ بالعائلة'],
     title: ['The family name stands before the first name.', 'اسم العائلة مكتوب قبل الاسم الأول.'],
     fields: { 'p2 nameEn': 'Al-Warraq, Huda' },
     take: ['Use Huda Al-Warraq', 'استخدام Huda Al-Warraq'], fix: 'Huda Al-Warraq', keep: RIGHT,
@@ -208,31 +208,31 @@ export const MISTAKES: Mistake[] = [
   },
   {
     code: 'phone.short', spoil: p => { p[3]!.mobile = '+966 00 123 456' }, person: 'p4', field: 'mobile',
-    note: ['One digit short', 'الجوال ينقصه رقم'],
-    title: ['This mobile number is one digit short.', 'رقم الجوال هذا ينقصه رقم.'],
-    help: ['A Saudi mobile number has 9 digits after +966. This one has 8.', 'بعد +966 تأتي 9 أرقام، وهنا 8 فقط.'],
+    note: ['One digit short', 'الجوال تنقصه خانة'],
+    title: ['This mobile number is one digit short.', 'رقم الجوال هذا تنقصه خانة.'],
+    help: ['A Saudi mobile number has 9 digits after +966. This one has 8.', 'بعد +966 تأتي 9 خانات، وهنا 8 فقط.'],
     fields: { 'p4 mobile': '+966 00 123 456' }, keep: NUMBER_RIGHT,
     question: [
       'Hello Reem, which mobile number should be in your e-mail signature? The one we have is one digit short. Thank you.',
-      'مرحبًا ريم، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا ينقصه رقم. شكرًا لك.',
+      'مرحبًا ريم، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا تنقصه خانة. شكرًا لك.',
     ],
   },
   {
     code: 'phone.short', spoil: p => { p[3]!.mobile = '+966 00 123 45' }, person: 'p4', field: 'mobile',
-    note: ['2 digits short', 'الجوال ينقصه رقمان'],
-    title: ['This mobile number is 2 digits short.', 'رقم الجوال هذا ينقصه رقمان.'],
-    help: ['A Saudi mobile number has 9 digits after +966. This one has 7.', 'بعد +966 تأتي 9 أرقام، وهنا 7 فقط.'],
+    note: ['2 digits short', 'الجوال تنقصه خانتان'],
+    title: ['This mobile number is 2 digits short.', 'رقم الجوال هذا تنقصه خانتان.'],
+    help: ['A Saudi mobile number has 9 digits after +966. This one has 7.', 'بعد +966 تأتي 9 خانات، وهنا 7 فقط.'],
     fields: { 'p4 mobile': '+966 00 123 45' }, keep: NUMBER_RIGHT,
     question: [
       'Hello Reem, which mobile number should be in your e-mail signature? The one we have is 2 digits short. Thank you.',
-      'مرحبًا ريم، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا ينقصه رقمان. شكرًا لك.',
+      'مرحبًا ريم، نرجو إرسال رقم الجوال المطلوب في توقيع بريدك، فالرقم المسجل عندنا تنقصه خانتان. شكرًا لك.',
     ],
   },
   {
     code: 'phone.long', spoil: p => { p[3]!.mobile = '+966 00 123 45678' }, person: 'p4', field: 'mobile',
-    note: ['One digit too many', 'في الجوال رقم زائد'],
-    title: ['This mobile number has one digit too many.', 'في رقم الجوال هذا رقم زائد.'],
-    help: ['A Saudi mobile number has 9 digits after +966. This one has 10.', 'بعد +966 تأتي 9 أرقام، وهنا 10.'],
+    note: ['One digit too many', 'في الجوال خانة زائدة'],
+    title: ['This mobile number has one digit too many.', 'في رقم الجوال هذا خانة زائدة.'],
+    help: ['A Saudi mobile number has 9 digits after +966. This one has 10.', 'بعد +966 تأتي 9 خانات، وهنا 10.'],
     fields: { 'p4 mobile': '+966 00 123 45678' }, keep: NUMBER_RIGHT, question: MOBILE_WRONG,
   },
   {
@@ -310,7 +310,7 @@ export const MISTAKES: Mistake[] = [
     fields: { 'p7 titleAr': '' }, keep: EMPTY,
     question: [
       'Hello Nada, what is your job title in Arabic? We need it for your staff card. Thank you.',
-      'مرحبًا ندى، نرجو إرسال مسماك الوظيفي بالعربية لنضعه على بطاقتك في الشركة. شكرًا لك.',
+      'مرحبًا ندى، نرجو إرسال مسماك الوظيفي بالعربية لنضعه على بطاقة عملك. شكرًا لك.',
     ],
   },
   {
@@ -321,7 +321,7 @@ export const MISTAKES: Mistake[] = [
     fields: { 'p7 titleEn': '' }, keep: EMPTY,
     question: [
       'Hello Nada, what is your job title in English? We need it for your staff card. Thank you.',
-      'مرحبًا ندى، نرجو إرسال مسماك الوظيفي بالإنجليزية لنضعه على بطاقتك في الشركة. شكرًا لك.',
+      'مرحبًا ندى، نرجو إرسال مسماك الوظيفي بالإنجليزية لنضعه على بطاقة عملك. شكرًا لك.',
     ],
   },
   {

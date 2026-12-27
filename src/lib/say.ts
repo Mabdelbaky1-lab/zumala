@@ -117,12 +117,12 @@ const NOT_CUT = both(
   'Make the column wider in Excel and copy the list again, or open the .xlsx file itself here.')
 const useInstead = (value = ''): Both => both(`استخدام ${inOnePiece(value)}`, `Use ${value}`)
 
-/** «الجوال ينقصه رقم»: the row shows two numbers, so the words say which one is meant. */
+/** «الجوال تنقصه خانة»: the row shows two numbers, so the words say which one is meant. A digit is «خانة», and «رقم» the whole number. */
 const inRow = (field: Problem['field']): string => (field === 'phone' ? 'الهاتف' : 'الجوال')
 const inBox = (field: Problem['field']): Both =>
   (field === 'phone' ? both('رقم الهاتف هذا', 'This phone number') : both('رقم الجوال هذا', 'This mobile number'))
-const shorter = (n = 1): Both => both(count(n, 'ينقصه رقم', 'ينقصه رقمان', 'تنقصه # أرقام', 'ينقصه # رقمًا'), `${digits(n)} short`)
-const longer = (n = 1): Both => both(count(n, 'رقم زائد', 'رقمان زائدان', '# أرقام زائدة', '# رقمًا زائدًا'), `${digits(n)} too many`)
+const shorter = (n = 1): Both => both(count(n, 'تنقصه خانة', 'تنقصه خانتان', 'تنقصه # خانات', 'تنقصه # خانة'), `${digits(n)} short`)
+const longer = (n = 1): Both => both(count(n, 'خانة زائدة', 'خانتان زائدتان', '# خانات زائدة', '# خانة زائدة'), `${digits(n)} too many`)
 /** "A Saudi mobile number has 9 digits after +966. This one has 8." */
 const needed = ({ digits, country, field }: Problem): { help?: Both } => {
   if (!digits || !country) return {}
@@ -130,7 +130,7 @@ const needed = ({ digits, country, field }: Problem): { help?: Both } => {
   const kind = (country === 'SA' ? 'Saudi ' : '') + (field === 'phone' ? 'phone' : 'mobile')
   return {
     help: both(
-      `بعد \u200E+${code} تأتي ${count(needs, '', '', '# أرقام', '# رقمًا')}، وهنا ${has}${has < needs ? ' فقط' : ''}.`,
+      `بعد \u200E+${code} تأتي ${count(needs, '', '', '# خانات', '# خانة')}، وهنا ${has}${has < needs ? ' فقط' : ''}.`,
       `A ${kind} number has ${needs} digits after +${code}. This one has ${has}.`),
   }
 }
@@ -162,9 +162,9 @@ const SENTENCES: Record<Code, (values: Values) => Said> = {
     keep: AS_IS,
   }),
   'name.en.form': ({ why, fix }) => ({
-    label: why === 'comma' ? both('العائلة قبل الاسم', 'Family name first')
-      : why === 'small' ? both('كله بأحرف صغيرة', 'All in small letters')
-      : both('كله بأحرف كبيرة', 'All in capitals'),
+    label: why === 'comma' ? both('الإنجليزي يبدأ بالعائلة', 'Family name first')
+      : why === 'small' ? both('الإنجليزي بأحرف صغيرة', 'All in small letters')
+      : both('الإنجليزي بأحرف كبيرة', 'All in capitals'),
     reason: why === 'comma' ? both('اسم العائلة مكتوب قبل الاسم الأول.', 'The family name stands before the first name.')
       : why === 'small' ? both('الاسم الإنجليزي مكتوب كله بأحرف صغيرة.', 'The English name is all in small letters.')
       : both('الاسم الإنجليزي مكتوب كله بأحرف كبيرة.', 'The English name is all in capital letters.'),
@@ -311,13 +311,13 @@ const SENTENCES: Record<Code, (values: Values) => Said> = {
   }),
   'photo.unknown': () => ({
     label: both('الصورة غير موجودة', 'Photo not found'),
-    reason: both('القائمة تذكر ملف صورة لم يُضف بعد.', 'The list names a photo that has not been added.'),
+    reason: both('في القائمة اسم صورة لم تُضف بعد.', 'The list names a photo that has not been added.'),
     help: both('اسحب مجلد الصور إلى هنا.', 'Drop the folder with the photos here.'),
     keep: WITHOUT_PHOTO,
   }),
   'photo.small': ({ pixels: size }) => ({
     label: both('الصورة صغيرة', 'Photo too small'),
-    reason: both('هذه الصورة صغيرة على الطباعة.', 'This photo is too small for print.'),
+    reason: both('دقة هذه الصورة لا تكفي للطباعة.', 'This photo is too small for print.'),
     ...(size && {
       help: both(
         `مقاسها ${pixels(size.has).ar} بكسل، وهذه البطاقة تحتاج إلى ${pixels(size.needs).ar} على الأقل.`,
@@ -452,11 +452,11 @@ const FOR_ALL: Partial<Record<Code, (values: Values) => Omit<Said, 'label'>>> = 
     keep: AS_IS,
   }),
   'photo.unknown': () => ({
-    reason: both('القائمة تذكر صورًا لم تُضف بعد.', 'The list names photos that have not been added yet.'),
+    reason: both('في القائمة أسماء صور لم تُضف بعد.', 'The list names photos that have not been added yet.'),
     keep: WITHOUT_PHOTOS,
   }),
   'photo.small': () => ({
-    reason: both('هذه الصور صغيرة على الطباعة.', 'These photos are too small for print.'),
+    reason: both('دقة هذه الصور لا تكفي للطباعة.', 'These photos are too small for print.'),
     keep: both('طباعتها كما هي', 'Print them like this'),
   }),
   'name.long': ({ n }) => ({
@@ -480,7 +480,7 @@ const FOR_ALL: Partial<Record<Code, (values: Values) => Omit<Said, 'label'>>> = 
   }),
 }
 
-/** The heading of a remark about many, with their number behind it. «الجوال ينقصه رقم: 30» would say that number 30 is missing. */
+/** The heading of a remark about many, with their number behind it. «الجوال تنقصه خانة: 30» would say that place 30 is missing. */
 const HEADINGS: Partial<Record<Code, Both>> = {
   'name.ar.letters': both('أسماء ليست بأحرف عربية', 'Names not in Arabic letters'),
   'name.en.letters': both('أسماء ليست بأحرف إنجليزية', 'Names not in English letters'),
@@ -629,25 +629,25 @@ export function question(problem: Problem, person: Person): Both | undefined {
   switch (problem.code) {
     case 'photo.missing':
       return ask(
-        'صورة شخصية لبطاقتك في الشركة، ويكفي أن تكون واضحة ومن الأمام.',
+        'صورة شخصية لبطاقة عملك، ويكفي أن تكون واضحة ومن الأمام.',
         'please send me a photo of yourself for your staff card. A clear one from the front is enough.')
     case 'photo.small':
       return ask(
-        'صورة شخصية أكبر لبطاقتك في الشركة، فالصورة التي عندنا صغيرة على الطباعة.',
+        'صورة شخصية أكبر لبطاقة عملك، فدقة الصورة التي عندنا لا تكفي للطباعة.',
         'please send me a larger photo of yourself for your staff card. The one we have is too small for print.')
     case 'name.ar.missing':
       return ask(
-        'اسمك مكتوبًا بالعربية لنضعه على بطاقتك في الشركة.',
+        'اسمك مكتوبًا بالعربية لنضعه على بطاقة عملك.',
         'how do you write your name in Arabic? We need it for your staff card.')
     case 'name.en.missing':
       return ask(
-        'اسمك مكتوبًا بالإنجليزية لنضعه على بطاقتك في الشركة.',
+        'اسمك مكتوبًا بالإنجليزية لنضعه على بطاقة عملك.',
         'how do you write your name in English? We need it for your staff card.')
     case 'title.missing':
       return problem.field === 'titleAr' ? ask(
-        'مسماك الوظيفي بالعربية لنضعه على بطاقتك في الشركة.',
+        'مسماك الوظيفي بالعربية لنضعه على بطاقة عملك.',
         'what is your job title in Arabic? We need it for your staff card.')
-      : ask('مسماك الوظيفي بالإنجليزية لنضعه على بطاقتك في الشركة.', 'what is your job title in English? We need it for your staff card.')
+      : ask('مسماك الوظيفي بالإنجليزية لنضعه على بطاقة عملك.', 'what is your job title in English? We need it for your staff card.')
     case 'phone.missing': return ask(`${which.ar} في توقيع بريدك.`, `which ${which.en} should be in your e-mail signature?`)
     case 'phone.short':
       return ask(
@@ -704,7 +704,7 @@ export const TROUBLE: Record<ListTrouble, (file: string) => Said> = {
   }),
   empty: file => ({
     label: both(`لا شيء في الملف ${file}.`, `There is nothing in ${file}.`),
-    reason: both('تكون الأسماء في عمود واحد، وكل اسم في صف.', 'The names must stand in one column, one name in each row.'),
+    reason: both('تكون الأسماء في عمود واحد، وكل اسم في صف.', 'Put the names in one column, one name in each row.'),
   }),
   'not-a-list': file => ({
     label: both(`الملف ${file} ليس جدولًا.`, `${file} is not a table.`),
@@ -715,7 +715,7 @@ export const TROUBLE: Record<ListTrouble, (file: string) => Said> = {
   }),
   'no-names': file => ({
     label: both(`لا توجد أسماء في الملف ${file}.`, `There are no names in ${file}.`),
-    reason: both('تكون الأسماء في عمود واحد، وكل اسم في صف.', 'The names must stand in one column, one name in each row.'),
+    reason: both('تكون الأسماء في عمود واحد، وكل اسم في صف.', 'Put the names in one column, one name in each row.'),
   }),
   photo: file => ({
     label: both(`لا يستطيع هذا المتصفح فتح ${file}.`, `This browser cannot open ${file}.`),
@@ -885,7 +885,7 @@ export function messageForAll(greeting?: Coming['day'], signature = true): Both 
 export const messageLines = (person: Person): Record<Lang, string[]> => ({
   ar: [
     `أهلًا ${firstNameOf(person, 'ar')}،`,
-    'توقيعك الجديد تحت الخط: يُحدَّد ويُنسخ، ثم يُلصق في خانة التوقيع في برنامج البريد.',
+    'توقيعك الجديد تحت الخط: حدّده وانسخه، ثم الصقه في خانة التوقيع في برنامج البريد.',
     'وإن كان فيه خطأ فيكفي الرد على هذه الرسالة.',
   ],
   en: [
@@ -975,9 +975,10 @@ export const EVERYONE = {
     en: 'This browser is too old to show this page. Please update your device, or open the link on another one.',
   },
   plain: {
-    ar: 'افتح هذا الملف في متصفح الإنترنت. على الكمبيوتر: نزّله ثم انقر عليه مرتين. وعلى الجوال: افتح رابط الصفحة لا الملف المحفوظ.',
+    ar: 'افتح هذا الملف في متصفح الإنترنت. على الكمبيوتر: نزّله ثم انقر عليه مرتين. وعلى الجوال: افتح رابط الصفحة لا الملف المحفوظ. '
+      + 'لا يوجد رابط؟ اطلبه ممن أرسل إليك هذا الملف.',
     en: 'Open this file in a web browser. On a computer, download it and then double-click it. '
-      + 'On a phone, open the link to the page, not a saved file.',
+      + 'On a phone, open the link to the page, not a saved file. No link? Ask whoever sent you this file for it.',
   },
 } satisfies Record<string, Both>
 

@@ -71,8 +71,8 @@ function listen(store: Store): void {
   })
   document.addEventListener('keydown', event => {
     const { key, code, shiftKey, ctrlKey, metaKey } = event
-    const isKey = (letter: string): boolean => // an Arabic keyboard has another letter on it
-      (/^[a-z]$/i.test(key) ? key.toLowerCase() === letter : code === `Key${letter.toUpperCase()}`)
+    const isKey = (letter: 'y' | 'z'): boolean => // an Arabic keyboard has another letter on it
+      (/^[a-z]$/i.test(key) ? key.toLowerCase() === letter : code === { y: 'KeyY', z: 'KeyZ' }[letter])
     const isAgain = isKey('y') && ctrlKey && !shiftKey // as on Windows. With Command it opens the history of a browser on a Mac.
     if ((!isKey('z') && !isAgain) || !(ctrlKey || metaKey) || event.altKey || isTyping()) return
     event.preventDefault()
