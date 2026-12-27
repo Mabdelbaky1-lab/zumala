@@ -54,7 +54,9 @@ test('headings in both languages, in the spellings that people use', () => {
       [
         'رقم الهوية', 'رقم الهويه', 'الهوية الوطنية', 'السجل المدني', 'رقم الإقامة', 'رقم الاقامه', 'National ID', 'Iqama No.',
         'ID Number', 'Passport No', 'IBAN', 'رقم الآيبان', 'الراتب الأساسي', 'Basic Salary', 'تاريخ الميلاد', 'Date of Birth',
-        'DOB', 'الجنسية', 'Nationality',
+        'DOB', 'الجنسية', 'Nationality', 'Birthdate', 'BirthDate', 'Birth year', 'Resident ID', 'Residence ID', 'ID Card', 'ID Card No.', 'Civil ID No',
+        'QID', 'CPR No.', 'Government ID', 'Net pay', 'Basic pay', 'Gross Pay', 'Wage', 'Pay', 'الأجر', 'الأجر الأساسي', 'صافي الراتب', 'بدل السكن',
+        'الرقم الشخصي', 'البطاقة المدنية', 'رقم البطاقة السكانية', 'رقم التأشيرة', 'Visa No.', 'Work permit no.', 'مكان الميلاد', 'EID No',
       ],
     ],
     [
@@ -195,6 +197,54 @@ test('private columns are recognised and never taken in, even under a harmless h
   assert.ok(!/1000000008|9000/.test(JSON.stringify(list)))
 })
 
+const NAMES = ['Huda Al-Warraq', 'Khalid Al-Haddad', 'Reem Al-Kayyal', 'Majed Al-Khayyat', 'Sara Al-Own']
+const beside = (headings: string, ...cells: string[][]) =>
+  people([`Name\t${headings}\tMobile`, ...NAMES.map((name, i) => [name, ...cells.map(column => column[i]), `05220009${61 + i}`].join('\t'))].join('\n'))
+
+test('ID numbers of the neighbours too are never taken in, whatever stands above them', () => {
+  const ids = {
+    emirates: ['784-1980-1234560-0', '784-1985-1234561-8', '784-1990-1234562-6', '784-1995-1234563-4', '784-1999-1234564-2'],
+    egypt: ['28001010100011', '28502020100022', '29003030100033', '29504040100044', '30105050100055'],
+    kuwait: ['280010100011', '285020200022', '290030300033', '295040400044', '301050500055'],
+    qatar: ['28063400011', '28563400022', '29063400033', '29563400044', '30163400055'],
+  }
+  for (const [country, cells] of Object.entries(ids)) {
+    for (const heading of ['ID', 'Employee ID', 'الرقم', 'Something else', '']) {
+      const { columns, people: list } = beside(heading, cells)
+      assert.equal(columns[1]!.use, 'private', `${country} under “${heading}”`)
+      assert.ok(!cells.some(cell => JSON.stringify(list).includes(cell)))
+    }
+  }
+  // Without a right check digit, or with nothing to check: under "ID" so many digits are no staff number of anybody
+  for (const cells of [
+    ['1000000001', '2000000002', '1000000003', '2000000004', '1000000005'], ['800101001', '850202002', '900303003', '950404004', '990505005'],
+    ['9801010001', '9802020002', '9803030003', '9804040004', '9805050005'],
+  ]) assert.equal(beside('ID', cells).uses[1], 'private', cells[0])
+  assert.deepEqual(beside('Worker file', ['2400000001', '2400000002', '2400000003', '2400000004', '2400000005']).uses[1], 'private')
+})
+
+test('salaries and dates are never taken for a staff number or a phone number', () => {
+  const pay = ['5000', '5351', '6200', '7150', '8025'], born = ['1990-01-01', '1985-11-23', '1979-06-30', '01/02/1991', '1988.12.05']
+  assert.deepEqual(beside('Net pay', pay).uses, ['name', 'private', 'mobile'])
+  assert.deepEqual(beside('Birthdate', born).uses, ['name', 'private', 'mobile'])
+  assert.deepEqual(beside('Since', born).uses, ['name', 'skip', 'mobile'], 'nobody knows this heading')
+  assert.deepEqual(beside('Since', born.map((_, i) => `199${i}0105`)).uses, ['name', 'skip', 'mobile'])
+  assert.deepEqual(beside('', born).uses, ['name', 'skip', 'mobile'])
+  assert.deepEqual(beside('Per month', pay).uses, ['name', 'skip', 'mobile'], 'a heading that nobody knows may be anything')
+  assert.deepEqual(beside('', ['0101', '0102', '0103', '0104', '0105']).uses, ['name', 'number', 'mobile'], 'without any heading the cells decide')
+})
+
+test('under "ID" the page asks, and the column that says more is the staff number', () => {
+  const [short, better] = [['7', '9', '12', '15', '21'], ['0101', '0102', '0103', '0104', '0105']]
+  const { use, because } = beside('ID', short).columns[1]!
+  assert.deepEqual([use, because], ['number', 'content'])
+  assert.deepEqual(beside('ID\tStaff No', short, better).uses, ['name', 'skip', 'number', 'mobile'])
+  assert.deepEqual(beside('Staff No\tID', better, short).uses, ['name', 'number', 'skip', 'mobile'])
+  const resident = beside('Resident ID\tStaff No', ['2400000001', '2400000002', '2400000003', '2400000004', '2400000005'], better)
+  assert.deepEqual([resident.uses, resident.people[0]!.number], [['name', 'private', 'number', 'mobile'], '0101'])
+  assert.equal(beside('Employee ID', short).columns[1]!.because, 'heading')
+})
+
 test('a title of Mr and Mrs is not a job title, and a second mobile column is not lost in the first', () => {
   const { uses } = people('Title,Name,Mobile,Mobile 2,Position\nMrs.,Huda Al-Harbi,0522000967,0522000968,Accountant\nMr.,Ahmad Al-Zahrani,0522000943,,Driver')
   assert.deepEqual(uses, ['skip', 'name', 'mobile', 'skip', 'title'])
@@ -264,7 +314,17 @@ test('rows that are not people are left out and reported', () => {
   assert.equal(list.length, 2)
   assert.deepEqual(leftOut, [{ row: 3, why: 'heading-again' }, { row: 4, why: 'no-name' }, { row: 6, why: 'total' }])
   // The list begins in the second column, and somebody has the same name in both
-  const beside = people(',Name,Name AR\n,Priya,Priya\n,Huda,هدى\n,Name,Name AR')
-  assert.deepEqual(beside.people.map(({ nameEn }) => nameEn), ['Priya', 'Huda'])
-  assert.deepEqual(beside.leftOut, [{ row: 4, why: 'heading-again' }])
+  const further = people(',Name,Name AR\n,Priya,Priya\n,Huda,هدى\n,Name,Name AR')
+  assert.deepEqual(further.people.map(({ nameEn }) => nameEn), ['Priya', 'Huda'])
+  assert.deepEqual(further.leftOut, [{ row: 4, why: 'heading-again' }])
+})
+
+test('a department that is called Total Quality is no sum, and a sum is no person', () => {
+  const { people: list, leftOut } = people([
+    'Department\tName\tMobile', 'Total Quality Management\tHuda Al-Warraq\t0522000967', 'Sales\tMajed Al-Khayyat\t0522000968',
+    'Total Rewards\tSara Al-Own\t', 'العدد والآلات\t\t0522000970', 'Total\t64 employees\t64', 'المجموع\t64 موظفًا\t', 'Total Rewards\t\t',
+  ].join('\n'))
+  assert.deepEqual(list.map(({ nameEn, mobile }) => nameEn ?? mobile), ['Huda Al-Warraq', 'Majed Al-Khayyat', 'Sara Al-Own', '0522000970'])
+  assert.deepEqual(leftOut.map(({ row }) => row), [6, 7, 8])
+  assert.equal(people('Name\tMobile\nTotal\t64\nCount Hill\t0522000967').people.length, 1)
 })

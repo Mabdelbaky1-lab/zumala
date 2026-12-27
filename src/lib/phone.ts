@@ -165,6 +165,8 @@ export function homeOf(numbers: string[]): Country {
   return COUNTRIES[votes.indexOf(Math.max(...votes))]!
 }
 
+/** 1990-01-01, 23/11/1985, 19900101 */
+const DATE = /^((1[34]|19|20)\d\d([-./])[0-3]?\d\3[0-3]?\d|[0-3]?\d([-./])[0-3]?\d\4(1[34]|19|20)\d\d|(19|20)\d\d(0[1-9]|1[0-2])[0-3]\d)$/
 /** Is this column of a list full of phone numbers? Used when a list has no headings. */
 export const looksLikePhone = (text: string): boolean =>
-  !hasArabic(text) && /^[\d\s+().\-]{7,22}$/.test(latinDigits(text).trim()) && latinDigits(text).replace(/\D/g, '').length > 6
+  !DATE.test(latinDigits(text).trim()) && !hasArabic(text) && /^[\d\s+().\-]{7,22}$/.test(latinDigits(text).trim()) && latinDigits(text).replace(/\D/g, '').length > 6

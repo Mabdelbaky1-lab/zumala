@@ -484,7 +484,7 @@ A number is only called wrong when the numbering plan of its country says so. Fo
 ## 12. Safety
 
 - Only `html.ts` can make HTML, and it escapes everything that is put into it. A typed text is not HTML for the compiler either, so `npm run types` finds a place where somebody forgot it. Links are `tel:`, `mailto:` and `https:`, nothing else.
-- Columns with national ID, passport, salary, bank or birth data are recognised by their heading, Saudi ID numbers also by their check digit. They are never taken in.
+- Columns with national ID, passport, salary, bank or birth data are recognised by their heading, ID numbers of Saudi Arabia, the Emirates, Egypt, Kuwait and Qatar also by their digits, whatever stands above them. They are never taken in. Under a heading that nobody knows, plain numbers are left out until somebody says what they are.
 - Files that were built to freeze the page are refused, or read as fast as any list of their size: the limits stand in chapter 3.1, and a column is judged by its first 200 filled cells. The tests compare with the time for a usual list, never with a clock.
 - A picture is painted anew before it is used. An SVG can hold a program, but in a picture a browser never runs it. One inside a project file is not taken at all: this tool never saves one.
 - A project file from a stranger is read field by field. What is unknown or has the wrong form is dropped.

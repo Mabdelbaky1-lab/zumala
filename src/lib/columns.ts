@@ -1,8 +1,8 @@
 // Which column is what. First by the heading, in Arabic or English; if there is none, by what the cells hold.
 import { isGarbled, wasArabic } from './decode.ts'
 import type { Field } from './person.ts'
-import { looksLikePhone, readPhone } from './phone.ts'
-import { fold, hasArabic, hasLatin, splitName } from './text.ts'
+import { homeOf, looksLikePhone, readPhone } from './phone.ts'
+import { fold, hasArabic, hasLatin, latinDigits, splitName } from './text.ts'
 
 /**
  * What a column can be used for. A field with a language takes the cell as it is. The others (name, title, dept and
@@ -64,12 +64,18 @@ const HEADINGS: [Use, string][] = [
     رقم الإقامة | هوية مقيم | الرقم المدني | الرقم الوطني | الرقم القومي | رقم الجواز | جواز السفر | رقم جواز السفر |
     الحدود | رقم الحدود | الآيبان | رقم الآيبان | الحساب البنكي | رقم الحساب | اسم البنك | البنك | الراتب | الراتب الأساسي |
     إجمالي الراتب | البدلات | تاريخ الميلاد | الميلاد | العمر | الجنسية | الجنس | الديانة | الحالة الاجتماعية | فصيلة الدم |
-    التأمين | رقم التأمين |
+    التأمين | رقم التأمين | الرقم الشخصي | البطاقة الشخصية | البطاقة المدنية | رقم البطاقة المدنية | البطاقة السكانية | رقم البطاقة السكانية |
+    التأشيرة | رقم التأشيرة | رخصة العمل | رقم رخصة العمل | الأجر | الأجور | صافي الراتب | البدل | بدل السكن | بدل النقل | مكان الميلاد |
     national id | national id no | national id number | id number | id no | identity number | iqama | iqama no |
     iqama number | residence permit | civil id | emirates id | passport | passport no | passport number | iban |
     bank account | account number | bank | bank name | salary | basic salary | gross salary | total salary | allowance |
     birth date | date of birth | dob | birthday | age | nationality | gender | sex | religion | marital status |
-    blood type | blood group | gosi | insurance`],
+    blood type | blood group | gosi | insurance |
+    resident id | resident no | residence id | residence no | residency id | residency no | id card | id card no | id card number | identity |
+    identity card | identification | identification no | identification number | government id | national no | national number | civil no |
+    civil number | cpr | cpr no | qid | eid no | eid number | personal id | personal no | personal number | visa | visa no | visa number |
+    work permit | work permit no | labour card | labor card | net pay | basic pay | gross pay | total pay | pay | wage | wages |
+    birthdate | birth day | birth year | year of birth | place of birth`],
   ['skip', `
     م | ت | مسلسل | التسلسل | الرقم التسلسلي | الرقم | العدد | ملاحظات | الملاحظات | تاريخ التعيين | تاريخ المباشرة |
     تاريخ الالتحاق | تاريخ الانضمام | تاريخ انتهاء العقد | المدير المباشر | اسم المدير | اسم المدير المباشر | اسم الكفيل |
@@ -96,15 +102,18 @@ function words(text: string): string[] {
 }
 
 /** The longest known phrase wins, then the first one: "Name as in passport" is a name, "رقم الهوية" is private. */
-export function readHeading(heading: string): Use | undefined {
-  const all = words(heading)
+function phraseIn(all: string[]): Phrase | undefined {
   if (!all.length || all.length > 9) return undefined
-  let best: { use: Use; length: number; at: number } | undefined
+  let best: Phrase & { at: number } | undefined
   for (const { use, words: phrase } of PHRASES)
     for (let at = 0; at + phrase.length <= all.length; at++)
       if (phrase.every((word, i) => all[at + i] === word)
-        && (!best || phrase.length > best.length || (phrase.length === best.length && at < best.at)))
-        best = { use, length: phrase.length, at }
+        && (!best || phrase.length > best.words.length || (phrase.length === best.words.length && at < best.at)))
+        best = { use, words: phrase, at }
+  return best
+}
+export function readHeading(heading: string): Use | undefined {
+  const all = words(heading), best = phraseIn(all)
   if (!best) return undefined
   if (best.use !== 'name' && best.use !== 'title' && best.use !== 'dept') return best.use
   const arabic = all.some(word => ARABIC_WORDS.includes(word)), english = all.some(word => ENGLISH_WORDS.includes(word))
@@ -125,6 +134,9 @@ export function readColumns(rows: string[][]): Reading {
     return { use: use ?? 'skip', heading, because: says ? 'heading' : 'nothing', examples }
   })
   for (const column of columns) correct(column)
+  if (columns.some(column => column.use === 'number' && !isOneWord(column))) {
+    for (const column of columns) if (isOneWord(column)) column.use = 'skip' // "ID" beside "Staff No."
+  }
   guess(columns)
   partsOfNames(columns)
   onlyOnce(columns)
@@ -167,21 +179,39 @@ function saysTheSame(above: string[], below: string[]): boolean {
   return pairs.filter(([first, second]) => first === second).length * 2 >= pairs.length
 }
 
+/** "ID", "Code", "Badge": a staff number in one list, and the number of a passport or an ID card in the next. */
+const isOneWord = ({ use, heading }: Column): boolean => use === 'number' && phraseIn(words(heading))?.words.length === 1
+const digitsIn = (cell: string): string => latinDigits(cell).replace(/[\s-]/g, '')
+
 /** A heading can be misleading: a "title" or «اللقب» of Mr and Mrs, or national ID numbers under "ID". */
 function correct(column: Column): void {
   const { use, examples } = column
   const most = (test: (cell: string) => boolean) => examples.length > 0 && examples.filter(test).length > examples.length * 0.6
   if ((use === 'number' || use === 'skip') && most(isNationalId)) column.use = 'private'
+  else if (isOneWord(column)) {
+    if (most(cell => /^\d{9,}$/.test(digitsIn(cell)))) column.use = 'private'
+    else if (phraseIn(words(column.heading))!.words[0] === 'id') column.because = 'content' // then the page asks whether it is right
+  }
   if ((use === 'title' || use === 'family') && most(cell => HONORIFICS.test(fold(cell)))) column.use = 'skip'
 }
-/** Saudi national ID and iqama numbers: ten digits, the first is 1 or 2, and the last one is a check digit (Luhn). */
+
+// 784 1980 1234567 1 of the Emirates, and the numbers of Egypt (14 digits) and Kuwait (12) with the day of birth in them. Qatar has 11.
+const DAY = '(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])'
+const OF_A_NEIGHBOUR = new RegExp(`^(784\\d{12}|[23]\\d\\d${DAY}\\d{7}|[123]\\d\\d${DAY}\\d{5}|[23]\\d{10})$`)
+/**
+ * National ID and residence numbers. The Saudi ones have ten digits, the first is 1 or 2, and the last one is a check digit (Luhn).
+ * An Egyptian phone number without its plus sign can look like one of a neighbour, and stays a phone number.
+ */
 export function isNationalId(text: string): boolean {
-  if (!/^[12]\d{9}$/.test(text.trim())) return false
-  const sum = [...text.trim()].reduce(
+  const digits = digitsIn(text)
+  if (!/^[12]\d{9}$/.test(digits)) return OF_A_NEIGHBOUR.test(digits) && readPhone(digits).state !== 'fine'
+  const sum = [...digits].reduce(
     (all, digit, i) => all + (i % 2 ? Number(digit) : Math.floor(Number(digit) / 5) + (Number(digit) * 2) % 10),
     0)
   return sum % 10 === 0
 }
+/** Ten digits that begin like a Saudi one, with a mistake in them. An Egyptian mobile number that has lost its zero is none. */
+const nearlyId = (text: string): boolean => isNationalId(text) || /^(1[3-9]|2\d)\d{8}$/.test(digitsIn(text))
 
 const JOB = new RegExp(
   'مدير|مهندس|محاسب|اخصائي|موظف|مشرف|رييس|منسق|مساعد|سكرتير|فني|محلل|مستشار|سائق|مندوب|'
@@ -191,7 +221,10 @@ const DEPARTMENT = new RegExp(
   'قسم|اداره|شوون|موارد|ماليه|مبيعات|تسويق|تقنيه|مشتريات|'
   + 'department|human resources|finance|sales|marketing|operations|procurement|^hr$|^it$')
 
-/** Columns without a known heading: the cells speak for themselves. Nothing is taken twice. */
+/**
+ * Columns without a known heading: the cells speak for themselves. Nothing is taken twice. Under a heading that nobody knows, digits may
+ * be anything, a salary too: they are only taken when they are surely phone numbers.
+ */
 function guess(columns: Column[]): void {
   const taken = (use: Use) => columns.some(column => column.use === use || (column.use.startsWith(use) && /(Ar|En)$/.test(column.use)))
   for (const column of columns) {
@@ -203,13 +236,18 @@ function guess(columns: Column[]): void {
       if (use === 'private' || !taken(use)) Object.assign(column, { use, because: 'content' })
     }
 
-    if (share(isNationalId) > 0.6) set('private')
+    const isStrange = !!column.heading.trim() && !readHeading(column.heading), home = homeOf(examples)
+    const isPhone = (cell: string) => ['fine', 'example'].includes(readPhone(cell, home).state)
+
+    if (share(isNationalId) > 0.6 || (column.heading.trim() && share(nearlyId) > 0.6)) set('private')
     else if (share(cell => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cell)) > 0.6) set('email')
     else if (share(cell => /\.(jpe?g|png|webp|heic)$/i.test(cell)) > 0.6) set('photo')
     else if (share(looksLikePhone) > 0.6) {
-      set(share(cell => readPhone(cell).kind === 'landline') > 0.5 || taken('mobile') ? 'phone' : 'mobile')
+      if (!isStrange || share(isPhone) > 0.3) set(share(cell => readPhone(cell).kind === 'landline') > 0.5 || taken('mobile') ? 'phone' : 'mobile')
     } else if (examples.every((cell, i) => cell === String(i + 1))) continue // 1, 2, 3: only the row number
-    else if (share(cell => /^[a-z]{0,5}[-/ ]?\d{1,8}$/i.test(cell)) > 0.8 && different > 0.8) set('number')
+    else if (share(cell => /^[a-z]{0,5}[-/ ]?\d{1,8}$/i.test(cell)) > 0.8 && different > 0.8) {
+      if (!isStrange) set('number')
+    }
     else if (letters < 0.8) continue
     else if (share(cell => JOB.test(fold(cell))) > 0.3) set('title')
     else if (share(cell => DEPARTMENT.test(fold(cell))) > 0.3) set('dept')
