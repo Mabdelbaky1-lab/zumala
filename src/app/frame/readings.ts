@@ -1,6 +1,6 @@
 // "Which one can you read?" An old Arabic file can be read in two ways, and only a person sees which one is right.
 import type { List } from '../../lib/index.ts'
-import { h, words, type Inside } from '../dom.ts'
+import { h, withFile, words, type Inside } from '../dom.ts'
 
 const LINES = 3
 /** The first lines with Arabic letters, because in all others both readings are the same. */
@@ -15,7 +15,7 @@ type Acts = { choose(way: number): void; go(): void; again(): void }
 export function readingsStep(file: string, ways: Way[], chosen: number, act: Acts): Inside[] {
   const t = words(), { encoding } = t
   return [
-    h('div', { class: 'f-intro pad' }, h('h2', { tabindex: -1 }, encoding.h), h('p', {}, encoding.p(`\u2068${file}\u2069`))),
+    h('div', { class: 'f-intro pad' }, h('h2', { tabindex: -1 }, encoding.h), h('p', {}, ...withFile(encoding.p(`\u2068${file}\u2069`)))),
     h('div', { class: 'f-bars' }, h('div', { class: 'f-ways pad', role: 'radiogroup', 'aria-label': encoding.h },
       ...ways.map(({ lines }, i) => h('label', { class: i === chosen ? 'f-on' : '' },
         h('input', {

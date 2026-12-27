@@ -277,6 +277,7 @@ const en = {
     },
     signature: {
       h: 'Signature',
+      count: (n: number) => enN(n, 'signature', 'signatures'),
       languages: 'Languages',
       both: 'Both',
       ar: 'Arabic',
@@ -842,6 +843,7 @@ const ar: Texts = {
     },
     signature: {
       h: 'التوقيع',
+      count: n => arN(n, 'توقيع واحد', 'توقيعان', 'تواقيع', 'توقيعًا', 'توقيع'),
       languages: 'اللغة',
       both: 'اللغتان',
       ar: 'العربية',

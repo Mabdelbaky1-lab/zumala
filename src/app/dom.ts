@@ -1,6 +1,6 @@
 // The door to everything that writes into the page. The screens take their helpers from here.
 import { draw, latinDigits, type Both, type Lang, type Page, type Pictures } from '../lib/index.ts'
-import { h } from './element.ts'
+import { h, type Inside } from './element.ts'
 import { TEXTS, type Texts } from './texts.ts'
 
 export { escape, note, say, sheet } from './above.ts'
@@ -21,6 +21,10 @@ export const ltr = (text: string): HTMLElement => h('bdi', { dir: 'ltr' }, text)
 
 /** A word in the other language, so that it is spoken by the right voice and stands in the right direction. */
 export const other = (text: string, lang: Lang): HTMLElement => h('bdi', { lang, dir: TEXTS[lang].dir }, text)
+
+/** A sentence with the name of a file, which stands between \u2068 and \u2069: no line ends inside "three-branches.xlsx". */
+export const withFile = (text: string): Inside[] =>
+  text.split(/\u2068(.*?)\u2069/).map((part, i) => (i % 2 ? h('bdi', { class: 'f-file-name' }, part) : part))
 
 /** One of several, each said in a word or two. The chosen one is marked in yellow. name: every choice on the page has its own. */
 export function choice<Value extends string>(

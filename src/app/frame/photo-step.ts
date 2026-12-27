@@ -1,7 +1,7 @@
 // Many photos at once. Most find their person by their file name. For every other one the page asks, one question after the other.
 import { matchPhotos, nameOf, TROUBLE, type Lang, type Person } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
-import { circle, h, icon, words, type Inside } from '../dom.ts'
+import { circle, h, icon, withFile, words, type Inside } from '../dom.ts'
 import { face } from './face.ts'
 
 /** picture: its name in the store. */
@@ -51,7 +51,7 @@ export async function takePhotos(files: File[], view: PhotosView, store: Store, 
 function unreadable(files: string[], lang: Lang): HTMLElement[] {
   if (!files.length) return []
   const { label, reason } = TROUBLE.photo(`\u2068${files.slice(0, 3).join(', ')}${files.length > 3 ? ' …' : ''}\u2069`)
-  return [h('p', { class: 'f-unread', role: 'alert' }, h('b', {}, label[lang]), ' ', reason[lang])]
+  return [h('p', { class: 'f-unread', role: 'alert' }, h('b', {}, ...withFile(label[lang])), ' ', reason[lang])]
 }
 
 export type PhotoActs = { choose(): void; answer(asked: Asked, person: string): void; done(): void }

@@ -3,7 +3,7 @@ import {
   hiddenRows, INCLUDE_HIDDEN, LEFT_OUT, mendedIn, takePeople, type Both, type Column, type Lang, type Person, type Reading, type Sheet,
   type Table, type Taken, type Use,
 } from '../../lib/index.ts'
-import { arrows, escape, h, icon, ltr, ROOMY, words, type Inside } from '../dom.ts'
+import { arrows, escape, h, icon, ltr, ROOMY, withFile, words, type Inside } from '../dom.ts'
 import { apart, sharing } from './two-in-one.ts'
 
 /** What somebody can choose above a column. Arabic and English are told apart by the letters. */
@@ -160,9 +160,9 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
   return [
     h('div', { class: 'f-intro pad' },
       h('h2', { tabindex: -1 }, c.h),
-      h('p', {}, file ? c.p(`\u2068${file}\u2069`, people.length, count) : c.pasted(people.length, count)),
+      h('p', {}, ...withFile(file ? c.p(`\u2068${file}\u2069`, people.length, count) : c.pasted(people.length, count))),
       openSheets.length > 1 && file && h('label', { class: 'f-sheet' },
-        h('span', {}, `${c.sheets(`\u2068${file}\u2069`)} ${c.sheet}`),
+        h('span', {}, ...withFile(`${c.sheets(`\u2068${file}\u2069`)} ${c.sheet}`)),
         h('select', {
           class: 'input', 'data-key': 'column-sheet', value: String(sheets.indexOf(coming.sheet)),
           onchange: event => act.sheet(sheets[Number((event.target as HTMLSelectElement).value)]!),
@@ -175,7 +175,7 @@ export function columnsStep(coming: Coming, view: ColumnView, act: ColumnActs): 
       h('tbody', {}, ...seen.map(({ cells: row, row: at }, i) =>
         h('tr', { class: `${i % 2 ? '' : 'f-bar'}${out.has(at) ? ' f-out' : ''}` }, ...cells(row)))))),
     news.length > 0 && h('div', { class: 'f-told pad' }, ...news),
-    !roomy && h('div', { class: 'f-steps pad' }, ...beside),
+    !roomy && h('div', { class: 'f-steps pad' }, ...beside, h('p', { class: 'hint' }, c.never)),
     h('div', { class: 'f-steps f-acts pad' },
       h('button', { class: 'button main', disabled: !people.length, 'data-key': 'column-use', onclick: () => act.use(people) }, c.use),
       h('button', { class: 'button', 'data-key': 'column-again', onclick: act.again }, c.again),

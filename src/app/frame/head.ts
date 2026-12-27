@@ -1,5 +1,5 @@
 // The paper above the list: the name of the page, its promise with the two buttons, and the head of the list.
-import { countOf, linesOf, type Act, type Problem } from '../../lib/index.ts'
+import { countOf, linesOf, type Act, type Line, type Problem } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { circle, h, icon, sign, words, type IconName } from '../dom.ts'
 import { CODE } from '../links.ts'
@@ -66,7 +66,9 @@ function toFixButton(problems: readonly Problem[], next: () => void): HTMLElemen
 /** What is to say about the whole list. most: so many lines. When one is settled, the next one moves up. */
 export function wholeLines(store: Store, most: number, act: (does: Act['does'], problem: Problem) => void): HTMLElement[] {
   const { doc: { people }, view: { lang } } = store
-  return linesOf(store.problems(), people).slice(0, most).map(({ problem, head, text, act: first, other }) => {
+  // One name or two show by themselves what they do not have, and there is no list yet that could lack something
+  const isSaid = ({ problem: { code } }: Line): boolean => people.length > 2 || !/^(name\..+|photo)\.missing$/.test(code)
+  return linesOf(store.problems(), people).filter(isSaid).slice(0, most).map(({ problem, head, text, act: first, other }) => {
     const button = (one: Act): HTMLElement => h('button', {
       class: 'button lean', 'data-key': `line-${problem.code}-${one.does}`, onclick: () => act(one.does, problem),
     }, one.does === 'again' && icon('paste'), one.does === 'photos' && icon('photo'), one.label[lang])
