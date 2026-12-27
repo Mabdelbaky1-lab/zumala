@@ -5,7 +5,7 @@ One list of names goes in. Everyone's e-mail signature, staff card, greeting car
 TypeScript for the browser and for Node, without any package: 63 files. No server, no account, and nothing is ever sent. This guide says what the library can do and how to call it. How the page looks and what it says to people is decided by the page itself, in `src/app`.
 
 ```
-npm test                 the unit tests of the library, about 300, and those of the page: about 45 seconds, no browser needed
+npm test                 the unit tests of the library, about 300, and those of the page: about a minute and a half, no browser needed
 npm run types            type check over src and test
 npm run agree            the proof of the Arabic: what we draw is compared with what the browser itself would set, line by line and letter by letter
 npm run names            200 real-looking names in every look, language and occasion: does each one have its room?

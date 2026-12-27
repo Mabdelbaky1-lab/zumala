@@ -30,8 +30,8 @@ const LETTERS = [undefined, 'hand', 'kufi']
 type Look = { title: string; design: Design; photo: boolean }
 let known: Look[] | undefined
 /**
- * Every look with a name on it: cards in both formats, in three versions, with and without a photo, the greetings for all occasions and with all three
- * kinds of letters.
+ * Every look with a name on it: cards in both formats, in three versions, with and without a photo, the greetings for all occasions and
+ * with all three kinds of letters.
  */
 function looks(): Look[] {
   if (known) return known
