@@ -74,11 +74,14 @@ const check = (what, where, texts) => { count[what] = (count[what] ?? 0) + texts
 
 // ---- the texts in the program and the public papers
 const files = (await readdir(new URL('src/', PROJECT), { recursive: true })).filter(name => name.endsWith('.ts') || name.endsWith('.js'))
+/** The headings of other people's lists: the page reads these words, and never says them. */
+const READ_ONLY = /\b(id|identity) card\b/g
 for (const name of files) {
   check(
     'texts in the program',
     `src/${name}`,
-    textsIn(await readFile(new URL(`src/${name}`, PROJECT), 'utf8')).filter(({ text }) => !/^\.{1,2}\//.test(text)))
+    textsIn(await readFile(new URL(`src/${name}`, PROJECT), 'utf8')).filter(({ text }) => !/^\.{1,2}\//.test(text))
+      .map(({ text }) => ({ text: name === 'lib/columns.ts' ? text.replace(READ_ONLY, '') : text })))
 }
 // The name on the start screen of a phone
 const manifest = Object.values(JSON.parse(await readFile(new URL('public/manifest.webmanifest', PROJECT), 'utf8')))
