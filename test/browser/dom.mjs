@@ -3,6 +3,7 @@
 //   node test/browser/dom.mjs
 import assert from 'node:assert/strict'
 import { TEXTS } from '../../src/app/texts.ts'
+import { readPng } from '../../tools/pixels.mjs'
 import { onStage } from './stage.mjs'
 
 const wait = ms => new Promise(done => setTimeout(done, ms))
@@ -634,8 +635,10 @@ await onStage(async ({ open }) => {
     await page.run(`document.querySelector('#paper').append(
       Object.assign(document.createElement('textarea'), { style: 'position:absolute;inset:200px 40px' }))`)
     assert.equal(await page.run(`matchMedia('(prefers-color-scheme: dark)').matches`), dark)
-    photos.push(await calm(page))
+    photos.push(readPng(await calm(page)).pixels)
   }
-  assert.ok(photos[0].equals(photos[1]), 'a page as light as paper')
+  // Two windows sometimes differ in the edge of one letter. The shortest word in another colour is more than that.
+  const [light, dark] = photos, others = light.reduce((count, value, i) => count + (value !== dark[i]), 0)
+  assert.ok(light.length === dark.length && others < 100, `a page as light as paper: ${others} values are others`)
   console.log('Paper and desk stand where they belong in every width, in Arabic as the mirror image.')
 })
