@@ -24,6 +24,12 @@ test('every part of every look has a name in both languages', () => {
     [partName('titleEn', 'ar', true), partName('nameAr', 'en', true), partName('nameEn', 'en', true), partName('nameAr', 'en')],
     ['المسمى الوظيفي بالإنجليزية', 'Name in Arabic', 'Name in English', 'Name'])
   assert.equal(partName('ornament', 'ar'), 'ornament', 'a part of an own look')
+  assert.deepEqual(
+    ['code', 'codePlate', 'roof', 'hem', 'frame', 'letterGround', 'numberWordAr'].map(id => partName(id, 'en', true)),
+    [
+      'Code to scan', 'Background of the code', 'Field of colour', 'Edge of the awning', 'Frame of the photo', 'Background of the letter',
+      'Words beside the number in Arabic',
+    ])
 })
 
 test('a click on any word finds that word, whatever lies behind it', () => {

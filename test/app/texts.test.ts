@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import ts from 'typescript'
 import { TEXTS } from '../../src/app/texts.ts'
 import { changedIn, FIELD_NAMES, FILE_NAMES, partName, type Lang } from '../../src/lib/index.ts'
+import { EVERYONE } from '../../src/lib/say.ts'
 import { NUMBERS, textsOf } from './every-text.ts'
 
 const en = new Map(textsOf(TEXTS.en)), ar = new Map(textsOf(TEXTS.ar)), both: [Lang, Map<string, string>][] = [['en', en], ['ar', ar]]
@@ -32,6 +33,21 @@ test('numbers are said the way both languages say them', () => {
   ])
   const { p } = TEXTS.en.sheets.handout.cards
   assert.equal(p(1, 86, 54, true).replaceAll('\u00a0', ' '), '2 pages, front and back of 1 card, 86 × 54 mm, exact size.')
+})
+
+test('what can be chosen has a word, and the page, the staff page and the names of files say the same', () => {
+  for (const lang of ['ar', 'en'] as const) {
+    const { look, card, greeting } = TEXTS[lang].slips
+    assert.deepEqual(Object.keys(look.styles), ['weave', 'axis', 'letter', 'awning', 'lines', 'band', 'quiet'])
+    assert.deepEqual(Object.keys(look.notes), Object.keys(look.styles), 'one sentence for each style')
+    assert.deepEqual([Object.keys(card.formats), Object.keys(card.codes)], [['upright', 'wide'], ['none', 'web', 'contact']])
+    assert.deepEqual([Object.keys(greeting.shapes), Object.keys(greeting.kinds)], [['square', 'chat', 'upright'], ['usual', 'hand', 'kufi']])
+    for (const shape of ['square', 'chat', 'upright'] as const) assert.equal(EVERYONE[shape][lang], greeting.shapes[shape])
+    assert.equal(EVERYONE.allShapesNote[lang], greeting.shapeNote)
+    assert.ok(card.size(54, 86).endsWith(card.formats.upright.toLowerCase()) && card.size(86, 54).endsWith(card.formats.wide.toLowerCase()))
+    assert.equal(FILE_NAMES[lang].chat, greeting.shapes.chat.toLowerCase())
+    assert.equal(partName('code', lang), lang === 'en' ? card.code : 'رمز المسح')
+  }
 })
 
 /** Whatever stands in one of these places is shown or read out. */
