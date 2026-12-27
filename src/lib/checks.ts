@@ -60,7 +60,8 @@ export function checkPeople(people: Person[], { shown, home, sample, hasPicture,
   })
 
   const same = twins(people)
-  for (const [person, { others, sure }] of same) add('person.twice', person, person.nameAr ? 'nameAr' : 'nameEn', { others, sure })
+  const nameField = (person: Person) => (person.nameAr ? 'nameAr' : 'nameEn')
+  for (const [person, { others, sure }] of same) add('person.twice', person, nameField(person), { others, sure })
 
   for (const person of people) {
     const { nameAr, nameEn } = person
@@ -162,7 +163,9 @@ export function checkPeople(people: Person[], { shown, home, sample, hasPicture,
       if (group.length > MANY) problems.push({ code, field, sure, value: group[0]![field]!, others: group.map(person => person.id) })
       else if (group.length > 1) {
         for (const person of group) {
-          if (!same.has(person)) add(code, person, field, { sure, others: group.filter(p => p !== person).map(p => p.id) })
+          // Said already, as long as it may be one person. Two people who are called two people still need two staff numbers.
+          const isSaid = same.has(person) && !(sure && isRight(person, { code: 'person.twice', field: nameField(person), sure }))
+          if (!isSaid) add(code, person, field, { sure, others: group.filter(p => p !== person).map(p => p.id) })
         }
       }
     }

@@ -42,6 +42,19 @@ test('a clean list gives no remark at all', () => {
   assert.deepEqual(find(() => {}), [])
 })
 
+test('two people with one name and one staff number: called two people, they still need two staff numbers', () => {
+  const people = office()
+  people.push({ ...people[1]!, id: 'p9', mobile: '+966 00 123 4599', email: 'other@example.com', titleAr: 'سائق', titleEn: 'Driver' })
+  const look = (list: Person[]) => checkPeople(list, { shown: [...FIELDS], sample: true })
+  const [twice] = look(people)
+  assert.equal(twice!.code, 'person.twice')
+  const two = accept(people, twice!), left = look(two)
+  assert.deepEqual(codes(left), ['p2 number.twice number', 'p9 number.twice number'])
+  assert.deepEqual(countOf(left), { fix: 1, ask: 0 })
+  assert.deepEqual(look(accept(two, left[0]!)), [], 'and that can be right, too')
+  assert.deepEqual(look(two.map(one => (one.id === 'p9' ? { ...one, number: '0140' } : one))), [])
+})
+
 test('each mistake is found once, at the right person and field', () => {
   const cases: [(p: Person[]) => void, string[]][] = [
     [p => { delete p[2]!.nameAr }, ['p3 name.ar.missing nameAr']],
