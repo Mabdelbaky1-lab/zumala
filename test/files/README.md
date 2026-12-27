@@ -36,3 +36,14 @@ Drop any of these files on the page to see what it makes of them. `test/lib/offi
 `lists.ts` describes the lists, and `node test/files/make.mjs` writes all of these files again.
 
 `thirty.ts` is the office that most tests work with: Ghaima Shades, thirty invented people with the six mistakes that every list has. The page itself begins with two people, so the tests put this office in their place, or open it as a saved file with `thirty-file.mjs`.
+
+## A file from version 1.0
+
+`saved-by-1.0.zumala` was made in the page as it went public on 27 December 2026, with the mouse and the keyboard, and saved with its own button. It is never made again: `test/lib/saved.test.ts` opens it and holds every page against `saved-by-1.0.txt`, letter by letter. The office of thirty lies in it with its photos, the six mistakes put right, and somebody new with an English card and small letters. Every setting that 1.0 has is another one than at the start:
+
+- a logo with a name, on a white plate, two colours, and no name beside the logo;
+- the style Axis on signature, card and certificate, and changes by hand on Axis and on Weave: size, place, colour, corners, hidden parts, a name on one line, own words on the back;
+- the signature in English, and Huda's in Arabic; cards for a printer in the office; one photo closer;
+- a greeting for Eid al-Fitr, upright, in Arabic, with own words, handwritten letters, the colours of the day, and a date that was set after the moon was seen;
+- certificates of a course for three people, with every fact, a date and somebody who signs;
+- one download, so the file knows what has gone out.

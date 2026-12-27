@@ -1,0 +1,2124 @@
+p1 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Waleed Al-Saffar» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «General Manager» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4501» 16 64
+  email Tahoma 400 12 #271511 «waleed@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p1 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #d7afe8ec
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «وليد الصفار» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Waleed Al-Saffar» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «المدير العام» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «General Manager» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p1 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p1 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «وليد الصفار» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «المدير العام» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p1 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «وليد الصفار» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «المدير العام» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #5f7a5776
+p2 signature.axis, 440 x 97
+  axis 438 0 2 97 #8a3b2b 0
+  nameAr Tahoma 700 21 #271511 «هدى الوراق» 319 21
+  titleAr Tahoma 400 15 #8a3b2b «مديرة العمليات» 319 47
+  mobile Tahoma 400 12 #271511 «+966 00 123 4518» 328 74
+  email Tahoma 400 12 #271511 «huda@example.com» 328 92
+p2 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #26e6ed21
+  photo 58.4 15.39 23.2 23.2 11.6 shows 55.38 60.18 369.23 369.23
+  firstAr Alyamama 800 9.12 #271511 «هدى» 36.42 28.8
+  restAr Alyamama 700 5.7 #271511 «الوراق» 33 37.2
+  titleAr Readex Pro 400 2.92 #8a3b2b «مديرة العمليات» 29.69 43.1
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p2 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p2 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «هدى الوراق» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مديرة العمليات» 796.76 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p2 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «هدى الوراق» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مديرة العمليات» 796.76 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #f47ac5ec
+p2 certificate.axis, 297 x 210
+  ground -3 -3 303 216 #ffffff 0
+  lines -3 -3 303 216 #56a525cc
+  edge -3 201 303 12 #8a3b2b 0
+  band -3 184 303 26 #a52f209
+  logo 118.5 17.5 60 15 0 shows 0 0 400 100
+  headingAr Aref Ruqaa 700 13.52 #8a3b2b too long «شهادة إتمام دورة» 94.41 62.65
+  beforeAr Readex Pro 400 4.95 #6e5853 smaller «تشهد إدارة غيمة للمظلات بإتمام» 111.38 80.73
+  nameAr Alyamama 800 13 #271511 smaller «هدى الوراق» 116.01 103.67
+  afterAr Readex Pro 400 5.18 #6e5853 «دورة «السلامة عند العمل على ارتفاع» بنجاح» 95.36 123.25 «بتاريخ 5 يناير 2027، بعد 16 ساعة من التدريب.» 91.48 131.55
+  rule 116.5 158 64 0.3 #271511 0
+  signerAr Readex Pro 600 4.32 #271511 «هدى الوراق» 137.7 165
+  signerTitleAr Readex Pro 400 3.67 #6e5853 «مديرة العمليات» 135.65 170.8
+p3 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Majed Al-Khayyat» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Sales Manager» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4522» 16 64
+  email Tahoma 400 12 #271511 «majed@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p3 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #a2e049ca
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «ماجد الخياط» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Majed Al-Khayyat» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مدير المبيعات» 24.4 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Sales Manager» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p3 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p3 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «ماجد الخياط» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مدير المبيعات» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p3 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «ماجد الخياط» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مدير المبيعات» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #63bd97c4
+p4 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Reem Al-Sarhan» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «HR Officer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4530» 16 64
+  email Tahoma 400 12 #271511 «reem@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p4 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #9ca56854
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «ريم السرحان» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Reem Al-Sarhan» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «أخصائية الموارد البشرية» 11.71 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «HR Officer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p4 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p4 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «ريم السرحان» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «أخصائية الموارد البشرية» 655.82 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p4 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «ريم السرحان» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «أخصائية الموارد البشرية» 655.82 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #f510c409
+p4 certificate.axis, 297 x 210
+  ground -3 -3 303 216 #ffffff 0
+  lines -3 -3 303 216 #a39f10b7
+  edge -3 201 303 12 #8a3b2b 0
+  band -3 184 303 26 #709c9e46
+  logo 118.5 17.5 60 15 0 shows 0 0 400 100
+  headingEn Alyamama 900 13.62 #8a3b2b smaller «Certificate of completion» 63.4 62.52
+  beforeEn Readex Pro 400 4.92 #6e5853 smaller «Ghaima Shades confirms that» 115.31 80.69
+  nameEn Alyamama 800 13.2 #271511 smaller «Reem Al-Sarhan» 102.3 103.95
+  afterEn Readex Pro 400 4.8 #6e5853 «successfully completed the course “Working safely at» 86.1 124.18 «height” on 5 January 2027, after 16 hours of training.» 83.7 130.9
+  rule 116.5 158 64 0.3 #271511 0
+  signerEn Readex Pro 600 4 #271511 «Huda Al-Warraq» 134.5 165
+  signerTitleEn Readex Pro 400 3.4 #6e5853 «Operations Manager» 133.2 170.8
+p5 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Adeel Rafiq» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Senior Accountant» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4536» 16 64
+  email Tahoma 400 12 #271511 «adeel@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p5 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #5dc1931c
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «عديل رفيق» 17.07 41.2
+  nameEn Alyamama 700 4.5 #271511 «Adeel Rafiq» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «محاسب أول» 29.48 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Senior Accountant» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p5 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p5 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «عديل رفيق» 810.8 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «محاسب أول» 875.06 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p5 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «عديل رفيق» 810.8 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «محاسب أول» 875.06 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #47cbc9d8
+p6 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Maha Al-Nahhas» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Accountant» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4541» 16 64
+  email Tahoma 400 12 #271511 «maha@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p6 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #89cdb910
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «مها النحاس» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Maha Al-Nahhas» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «محاسبة» 33.29 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Accountant» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p6 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p6 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «مها النحاس» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «محاسبة» 922.04 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p6 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «مها النحاس» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «محاسبة» 922.04 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #271401eb
+p7 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Rowena Dizon» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Office Coordinator» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4544» 16 64
+  email Tahoma 400 12 #271511 «rowena@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p7 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #16750c26
+  edge 37.4 -3 10.8 4 #8a3b2b 0
+  band 37.4 -3 10.8 35 #160d08b9
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «روينا ديزون» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Rowena Dizon» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «منسقة المكتب» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Office Coordinator» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p7 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p7 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «روينا ديزون» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «منسقة المكتب» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p7 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «روينا ديزون» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «منسقة المكتب» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #6c4c1ebb
+p8 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Yousef Al-Attar» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Sales Engineer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4549» 16 64
+  email Tahoma 400 12 #271511 «yousef@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p8 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #890bb5d
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «يوسف العطار» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Yousef Al-Attar» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مهندس مبيعات» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Sales Engineer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p8 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p8 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «يوسف العطار» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مهندس مبيعات» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p8 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «يوسف العطار» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مهندس مبيعات» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #7d172d9c
+p9 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Shafiq Mondal» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Fabric Cutter» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4553» 16 64
+  email Tahoma 400 12 #271511 «shafiq@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p9 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #c9bd3a34
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «شفيق موندال» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Shafiq Mondal» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «قصّاص أقمشة» 26.94 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Fabric Cutter» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p9 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p9 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «شفيق موندال» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «قصّاص أقمشة» 843.74 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p9 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «شفيق موندال» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «قصّاص أقمشة» 843.74 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #d523b8ed
+p10 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Lama Al-Dabbagh» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Shade Designer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4557» 16 64
+  email Tahoma 400 12 #271511 «lama@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p10 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #c5668641
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «لمى الدباغ» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Lama Al-Dabbagh» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مصممة مظلات» 26.94 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Shade Designer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p10 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p10 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «لمى الدباغ» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مصممة مظلات» 843.74 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p10 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «لمى الدباغ» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مصممة مظلات» 843.74 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #3dab0a8e
+p11 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Jaison Varkey» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Site Surveyor» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4562» 16 64
+  email Tahoma 400 12 #271511 «jaison@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p11 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #8da86901
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «جيسون فاركي» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Jaison Varkey» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مسّاح مواقع» 26.94 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Site Surveyor» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p11 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p11 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «جيسون فاركي» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسّاح مواقع» 843.74 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p11 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «جيسون فاركي» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسّاح مواقع» 843.74 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #aa3e2a26
+p12 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Khalid Al-Haddad» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Workshop Supervisor» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4566» 16 64
+  email Tahoma 400 12 #271511 «khalid@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p12 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #9b855268
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «خالد الحداد» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Khalid Al-Haddad» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مشرف الورشة» 26.94 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Workshop Supervisor» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p12 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p12 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «خالد الحداد» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مشرف الورشة» 843.74 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p12 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «خالد الحداد» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مشرف الورشة» 843.74 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #fb39351f
+p13 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Nada Al-Kahhal» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Customer Care» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4570» 16 64
+  email Tahoma 400 12 #271511 «nada@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p13 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #12c911ad
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «ندى الكحال» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Nada Al-Kahhal» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «خدمة العملاء» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Customer Care» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p13 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p13 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «ندى الكحال» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «خدمة العملاء» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p13 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «ندى الكحال» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «خدمة العملاء» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #1b1db3e9
+p14 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Salman Al-Qattan» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Installation Supervisor» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4573» 16 64
+  email Tahoma 400 12 #271511 «salman@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p14 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #c8598d57
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «سلمان القطان» 9.13 41.2
+  nameEn Alyamama 700 4.5 #271511 «Salman Al-Qattan» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مشرف التركيب» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Installation Supervisor» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p14 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p14 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «سلمان القطان» 742.4 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مشرف التركيب» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p14 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «سلمان القطان» 742.4 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مشرف التركيب» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #1387a857
+p15 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Hamdi Al-Labban» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Welder» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4576» 16 64
+  email Tahoma 400 12 #271511 «hamdi@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p15 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #98d59064
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «حمدي اللبان» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Hamdi Al-Labban» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «لحّام» 34.55 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Welder» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p15 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p15 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «حمدي اللبان» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «لحّام» 937.7 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p15 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «حمدي اللبان» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «لحّام» 937.7 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #d6fa2a5a
+p16 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Dana Al-Sabbagh» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Marketing Officer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4579» 16 64
+  email Tahoma 400 12 #271511 «dana@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p16 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #f402837
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «دانة الصباغ» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Dana Al-Sabbagh» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «أخصائية التسويق» 21.86 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Marketing Officer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p16 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p16 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «دانة الصباغ» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «أخصائية التسويق» 781.1 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p16 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «دانة الصباغ» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «أخصائية التسويق» 781.1 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #a4f8731a
+p17 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Nadir Baksh» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Rigger» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4581» 16 64
+  email Tahoma 400 12 #271511 «nadir@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p17 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #940e9efe
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «نادر بخش» 19.72 41.2
+  nameEn Alyamama 700 4.5 #271511 «Nadir Baksh» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «فني تركيب» 29.48 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Rigger» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p17 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p17 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «نادر بخش» 833.6 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «فني تركيب» 875.06 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p17 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «نادر بخش» 833.6 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «فني تركيب» 875.06 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #d8af1d6e
+p18 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Fahad Al-Sammak» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Driver» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4584» 16 64
+  email Tahoma 400 12 #271511 «fahad@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p18 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #43634fe3
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «فهد السماك» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Fahad Al-Sammak» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «سائق» 35.82 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Driver» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p18 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p18 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «فهد السماك» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «سائق» 953.36 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p18 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «فهد السماك» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «سائق» 953.36 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #be11bc39
+p19 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Bader Al-Tahhan» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Warehouse Keeper» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4586» 16 64
+  email Tahoma 400 12 #271511 «bader@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p19 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #73e636ef
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «بدر الطحان» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Bader Al-Tahhan» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «أمين المستودع» 24.4 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Warehouse Keeper» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p19 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p19 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «بدر الطحان» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «أمين المستودع» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p19 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «بدر الطحان» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «أمين المستودع» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #bdfdf430
+p20 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Grace Wambui» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Receptionist» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4588» 16 64
+  email Tahoma 400 12 #271511 «grace@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p20 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #cca90790
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «غريس وامبوي» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Grace Wambui» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «موظفة استقبال» 24.4 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Receptionist» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p20 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p20 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «غريس وامبوي» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «موظفة استقبال» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p20 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «غريس وامبوي» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «موظفة استقبال» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #9b3ad28e
+p21 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Sultan Al-Dallal» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Purchasing Officer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4590» 16 64
+  email Tahoma 400 12 #271511 «sultan@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p21 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #37ddf5b3
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «سلطان الدلال» 9.13 41.2
+  nameEn Alyamama 700 4.5 #271511 «Sultan Al-Dallal» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مسؤول المشتريات» 21.86 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Purchasing Officer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p21 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p21 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «سلطان الدلال» 742.4 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤول المشتريات» 781.1 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p21 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «سلطان الدلال» 742.4 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤول المشتريات» 781.1 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #fa2e460c
+p22 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Rashid Kutty» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Machine Operator» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4591» 16 64
+  email Tahoma 400 12 #271511 «rashid@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p22 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #ac10f6bf
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «رشيد كوتي» 17.07 41.2
+  nameEn Alyamama 700 4.5 #271511 «Rashid Kutty» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مشغّل ماكينات» 24.4 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Machine Operator» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p22 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p22 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «رشيد كوتي» 810.8 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مشغّل ماكينات» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p22 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «رشيد كوتي» 810.8 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مشغّل ماكينات» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #63aaa9c6
+p23 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Abeer Al-Najjar» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Contracts Officer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4592» 16 64
+  email Tahoma 400 12 #271511 «abeer@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p23 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #76054c42
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «عبير النجار» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Abeer Al-Najjar» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مسؤولة العقود» 24.4 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Contracts Officer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p23 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p23 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «عبير النجار» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤولة العقود» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p23 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «عبير النجار» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤولة العقود» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #559e21c0
+p24 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Ziad Al-Farran» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Project Engineer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4593» 16 64
+  email Tahoma 400 12 #271511 «ziad@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p24 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #3bf0857f
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «زياد الفران» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Ziad Al-Farran» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مهندس مشاريع» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Project Engineer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p24 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p24 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «زياد الفران» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مهندس مشاريع» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p24 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «زياد الفران» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مهندس مشاريع» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #7d5b9674
+p25 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Ramesh Thapa» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Rigger» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4594» 16 64
+  email Tahoma 400 12 #271511 «ramesh@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p25 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #e3cba0e9
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «راميش ثابا» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Ramesh Thapa» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «فني تركيب» 29.48 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Rigger» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p25 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p25 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «راميش ثابا» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «فني تركيب» 875.06 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p25 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «راميش ثابا» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «فني تركيب» 875.06 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #7c3ea102
+p26 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Ali Al-Saqqa» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Safety Officer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4595» 16 64
+  email Tahoma 400 12 #271511 «ali@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p26 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #3687a7b1
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «علي السقا» 17.07 41.2
+  nameEn Alyamama 700 4.5 #271511 «Ali Al-Saqqa» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مسؤول السلامة» 24.4 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Safety Officer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p26 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p26 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «علي السقا» 810.8 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤول السلامة» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p26 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «علي السقا» 810.8 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤول السلامة» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #376ea0
+p27 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Noura Al-Hayek» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Payroll Accountant» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4596» 16 64
+  email Tahoma 400 12 #271511 «noura@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p27 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #4079e23e
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «نورة الحايك» 11.77 41.2
+  nameEn Alyamama 700 4.5 #271511 «Noura Al-Hayek» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «محاسبة رواتب» 25.67 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Payroll Accountant» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p27 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p27 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «نورة الحايك» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «محاسبة رواتب» 828.08 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p27 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «نورة الحايك» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «محاسبة رواتب» 828.08 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #cafc77d6
+p28 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Tomas Reyes» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Painter» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4597» 16 64
+  email Tahoma 400 12 #271511 «tomas@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p28 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #ff82d76e
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «توماس رييس» 14.42 41.2
+  nameEn Alyamama 700 4.5 #271511 «Tomas Reyes» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «دهّان» 34.55 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Painter» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p28 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p28 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «توماس رييس» 788 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «دهّان» 937.7 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p28 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «توماس رييس» 788 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «دهّان» 937.7 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #9f6fee43
+p29 signature.axis, 440 x 147
+  axis 0 0 2 147 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Eng. Abdulrahman bin Abdulaziz» 16 17 «bin Abdulmohsen Al-Sharabati» 16 40
+  titleEn Tahoma 400 13 #8a3b2b «Assistant Manager for Installation and After-Sales» 16 61 «Maintenance» 16 80
+  mobile Tahoma 400 12 #271511 «+966 00 123 4598» 16 106
+  email Tahoma 400 12 #271511 «abdulrahman@example.com» 16 124
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 142
+p29 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #879b500d
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 2.75 #271511 too long «المهندس عبدالرحمن الشرباتي» 5.19 41.2
+  nameEn Alyamama 700 3.9 #271511 smaller «Eng. Abdulrahman» 44.7 36.75 «Al-Sharabati» 44.7 41.2
+  titleAr Readex Pro 400 2.07 #8a3b2b smaller «مساعد مدير التركيب» 22.25 45.15 «وصيانة ما بعد البيع» 21.21 48.47
+  titleEn Readex Pro 400 2.15 #8a3b2b smaller «Assistant Manager for Installation» 44.7 45.35 «and After-Sales Maintenance» 44.7 48.37
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p29 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p29 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.67 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 422.35 968.1
+  titleAr Readex Pro 400 31.32 #e7c5dd «مساعد مدير التركيب وصيانة ما بعد البيع» 420.92 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p29 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.67 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 422.35 1567.1
+  titleAr Readex Pro 400 31.32 #e7c5dd «مساعد مدير التركيب وصيانة ما بعد البيع» 420.92 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #702722a
+p29 certificate.axis, 297 x 210
+  ground -3 -3 303 216 #ffffff 0
+  lines -3 -3 303 216 #70cec7a3
+  edge -3 201 303 12 #8a3b2b 0
+  band -3 184 303 26 #59c56ec9
+  logo 118.5 17.5 60 15 0 shows 0 0 400 100
+  headingEn Alyamama 900 13.62 #8a3b2b smaller «Certificate of completion» 63.4 62.52
+  beforeEn Readex Pro 400 4.92 #6e5853 smaller «Ghaima Shades confirms that» 115.31 80.69
+  nameEn Alyamama 800 8.1 #271511 smaller «Eng. Abdulrahman bin Abdulaziz» 87.75 97.02 «bin Abdulmohsen Al-Sharabati» 91.8 105.76
+  afterEn Readex Pro 400 4.8 #6e5853 «successfully completed the course “Working safely at» 86.1 124.18 «height” on 5 January 2027, after 16 hours of training.» 83.7 130.9
+  rule 116.5 158 64 0.3 #271511 0
+  signerEn Readex Pro 600 4 #271511 «Huda Al-Warraq» 134.5 165
+  signerTitleEn Readex Pro 400 3.4 #6e5853 «Operations Manager» 133.2 170.8
+p30 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Mona Bakri» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Archive Officer» 16 38
+  mobile Tahoma 400 12 #271511 «+966 00 123 4599» 16 64
+  email Tahoma 400 12 #271511 «mona@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p30 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #aba1c422
+  photo 30.8 4 24 24 12 shows 0 24 480 480
+  axis 42.65 35.2 0.3 21.8 #8a3b2b 0
+  nameAr Alyamama 700 5.3 #271511 «منى بكري» 19.72 41.2
+  nameEn Alyamama 700 4.5 #271511 «Mona Bakri» 44.7 41.2
+  titleAr Readex Pro 400 2.54 #8a3b2b «مسؤولة الأرشيف» 23.13 45.35
+  titleEn Readex Pro 400 2.35 #8a3b2b «Archive Officer» 44.7 45.35
+  logo 4.5 6.5 20 5 0 shows 0 0 400 100
+p30 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p30 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 64 72 150 150 #84325f36
+  greetingAr Aref Ruqaa 700 106.44 #ffffff smaller «عيدكم مبارك،» 383.36 459.84 «وكل عام وأنتم بخير» 64.04 657.82
+  nameAr Alyamama 700 45.6 #ffffff smaller «منى بكري» 833.6 968.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤولة الأرشيف» 796.76 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p30 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 64 260 150 150 #d96b815b
+  greetingAr Aref Ruqaa 700 150.15 #ffffff smaller «عيدكم مبارك،» 121.1 651.44 «وكل عام» 496.47 930.72 «وأنتم بخير» 271.25 1210
+  nameAr Alyamama 700 45.6 #ffffff smaller «منى بكري» 833.6 1567.02
+  titleAr Readex Pro 400 31.32 #e7c5dd «مسؤولة الأرشيف» 796.76 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #fd30655e
+p1798092003463 signature.axis, 440 x 105
+  axis 0 0 2 105 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Amal Abdulkareem Al-Zajjaj» 16 17
+  titleEn Tahoma 400 13 #8a3b2b «Colour Consultant» 16 38
+  mobile Tahoma 400 12 #271511 «+966 52 200 0921» 16 64
+  email Tahoma 400 12 #271511 «amal@example.com» 16 82
+  addressEn Tahoma 400 12 #6e5853 «12 Sample Street, Riyadh» 16 100
+p1798092003463 card.axis.front, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #ffffff 0
+  lines -3 -3 91.6 59.98 #d2d348fa
+  edge 4.5 -3 10.8 4 #8a3b2b 0
+  band 4.5 -3 10.8 43 #5cf80133
+  firstEn Alyamama 800 8 #271511 «Amal» 19.5 28.8
+  restEn Alyamama 700 5 #271511 «Abdulkareem Al-Zajjaj» 19.5 37.2
+  titleEn Readex Pro 400 2.7 #8a3b2b «Colour Consultant» 19.5 43.1
+  logo 61.1 6.5 20 5 0 shows 0 0 400 100
+p1798092003463 card.axis.back, 85.6 x 53.98
+  ground -3 -3 91.6 59.98 #8a3b2b 0
+  lines -3 -3 91.6 59.98 #6515fb48
+  logo 26.8 7.73 32 10.34 #ffffff 1.56
+  logo 28.36 9.29 28.88 7.22 0 shows 0 0 400 100
+  axis 42.65 27 0.3 19.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #ffffff «وجدت هذه البطاقة؟» 7.95 29.4
+  pleaseAr Readex Pro 400 2.38 #f0c6bc «نرجو إعادتها إلى» 21.89 33.4
+  officeAr Readex Pro 600 2.38 #ffffff «غيمة للمظلات» 26.64 37
+  addressAr Readex Pro 400 2.38 #f0c6bc «شارع المثال 12، الرياض» 14.76 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 23.3 44.2
+  foundEn Alyamama 700 3.12 #ffffff smaller «Is this card not yours?» 44.7 29.4
+  pleaseEn Readex Pro 400 2.2 #f0c6bc «Please return it to» 44.7 33.4
+  officeEn Readex Pro 600 2.2 #ffffff «Ghaima Shades» 44.7 37
+  addressEn Readex Pro 400 2.2 #f0c6bc «12 Sample Street, Riyadh» 44.7 40.6
+  officePhone Readex Pro 400 2.2 #f0c6bc «+966 00 123 4500» 44.7 44.2
+p1798092003463 greeting.words.square, 1080 x 1080
+  ground 0 0 1080 1080 #7a3b6b 0
+  sign 866 72 150 150 #d51a66c3
+  greetingEn Alyamama 900 141.67 #ffffff smaller «A happy Eid» 69 433.67 «to you and» 69 572.5 «your families» 69 711.33
+  nameEn Alyamama 700 45.78 #ffffff smaller «Amal Abdulkareem Al-Zajjaj» 64 968.26
+  titleEn Readex Pro 400 29 #e7c5dd «Colour Consultant» 64 1017
+  logo 806 932.13 210 73.74 #ffffff 14.16
+  logo 820.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p1798092003463 greeting.words.upright, 1080 x 1920
+  ground 0 0 1080 1920 #7a3b6b 0
+  sign 866 260 150 150 #b1af9748
+  greetingEn Alyamama 900 183.33 #ffffff smaller «A happy» 69 678.33 «Eid to you» 69 858 «and your» 69 1037.67 «families» 69 1217.33
+  nameEn Alyamama 700 45.78 #ffffff smaller «Amal Abdulkareem Al-Zajjaj» 64 1567.26
+  titleEn Readex Pro 400 29 #e7c5dd «Colour Consultant» 64 1616
+  logo 806 1531.13 210 73.74 #ffffff 14.16
+  logo 820.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #b6d7e354
+p2 signature.weave, 440 x 110
+  strip 380 0 60 8 #8a3b2b 0
+  strip 345 0 35 8 #4e1b11 0
+  strip 285 0 60 8 #8a3b2b 0
+  strip 260 0 25 8 #e3d6d2 0
+  strip 225 0 35 8 #4e1b11 0
+  strip 165 0 60 8 #8a3b2b 0
+  strip 130 0 35 8 #4e1b11 0
+  strip 95 0 35 8 #8a3b2b 0
+  strip 60 0 35 8 #4e1b11 0
+  strip 0 0 60 8 #e3a51d 0
+  nameAr Tahoma 700 21 #271511 «هدى الوراق» 335 43
+  titleAr Tahoma 400 15 #8a3b2b «مديرة العمليات» 335 69
+  rule 0 84 440 1 #e3d6d2 0
+  mobile Tahoma 400 12 #271511 «+966 00 123 4518» 344 105
+  email Tahoma 400 12 #271511 «huda@example.com» 0 105
+p3 signature.weave, 440 x 100
+  strip 390 0 50 8 #8a3b2b 0
+  strip 360 0 30 8 #4e1b11 0
+  strip 310 0 50 8 #e3a51d 0
+  strip 281 0 29 8 #8a3b2b 0
+  strip 260 0 21 8 #e3d6d2 0
+  strip 230 0 30 8 #4e1b11 0
+  strip 180 0 50 8 #8a3b2b 0
+  strip 130 0 50 8 #e7907d 0
+  strip 80 0 50 8 #e3a51d 0
+  strip 50 0 30 8 #4e1b11 0
+  strip 0 0 50 8 #8a3b2b 0
+  nameEn Tahoma 700 18 #271511 «Majed Al-Khayyat» 0 39
+  titleEn Tahoma 400 13 #8a3b2b «Sales Manager» 0 60
+  rule 0 74 440 1 #e3d6d2 0
+  mobile Tahoma 400 12 #271511 «+966 00 123 4522» 0 95
+  email Tahoma 400 12 #271511 «majed@example.com» 338 95
+p29 signature.weave, 440 x 142
+  strip 411 0 29 8 #8a3b2b 0
+  strip 381 0 30 8 #e3a51d 0
+  strip 364 0 17 8 #4e1b11 0
+  strip 346 0 18 8 #8a3b2b 0
+  strip 317 0 29 8 #4e1b11 0
+  strip 300 0 17 8 #8a3b2b 0
+  strip 270 0 30 8 #4e1b11 0
+  strip 241 0 29 8 #8a3b2b 0
+  strip 211 0 30 8 #e7907d 0
+  strip 199 0 12 8 #e3d6d2 0
+  strip 182 0 17 8 #4e1b11 0
+  strip 152 0 30 8 #8a3b2b 0
+  strip 123 0 29 8 #e3a51d 0
+  strip 106 0 17 8 #4e1b11 0
+  strip 76 0 30 8 #e7907d 0
+  strip 59 0 17 8 #8a3b2b 0
+  strip 29 0 30 8 #e3a51d 0
+  strip 0 0 29 8 #e7907d 0
+  nameEn Tahoma 700 18 #271511 «Eng. Abdulrahman bin Abdulaziz» 0 39 «bin Abdulmohsen Al-Sharabati» 0 62
+  titleEn Tahoma 400 13 #8a3b2b «Assistant Manager for Installation and» 0 83 «After-Sales Maintenance» 0 102
+  rule 0 116 440 1 #e3d6d2 0
+  mobile Tahoma 400 12 #271511 «+966 00 123 4598» 0 137
+  email Tahoma 400 12 #271511 «abdulrahman@example.com» 302 137
+p1798092003463 signature.weave, 440 x 100
+  strip 424 0 16 8 #8a3b2b 0
+  strip 396 0 28 8 #4e1b11 0
+  strip 369 0 27 8 #8a3b2b 0
+  strip 357 0 12 8 #e3d6d2 0
+  strip 330 0 27 8 #4e1b11 0
+  strip 302 0 28 8 #e3a51d 0
+  strip 286 0 16 8 #8a3b2b 0
+  strip 270 0 16 8 #4e1b11 0
+  strip 242 0 28 8 #8a3b2b 0
+  strip 214 0 28 8 #4e1b11 0
+  strip 198 0 16 8 #8a3b2b 0
+  strip 170 0 28 8 #e7907d 0
+  strip 143 0 27 8 #4e1b11 0
+  strip 132 0 11 8 #e3d6d2 0
+  strip 115 0 17 8 #8a3b2b 0
+  strip 88 0 27 8 #4e1b11 0
+  strip 71 0 17 8 #e3a51d 0
+  strip 44 0 27 8 #e7907d 0
+  strip 28 0 16 8 #8a3b2b 0
+  strip 0 0 28 8 #e3a51d 0
+  nameEn Tahoma 700 18 #271511 «Amal Abdulkareem Al-Zajjaj» 0 39
+  titleEn Tahoma 400 13 #8a3b2b «Colour Consultant» 0 60
+  rule 0 74 440 1 #e3d6d2 0
+  mobile Tahoma 400 12 #271511 «+966 52 200 0921» 0 95
+  email Tahoma 400 12 #271511 «amal@example.com» 344 95
+p2 signature.letter, 440 x 128
+  plate 0 0 440 95 #8a3b2b 0
+  tile 352 0 88 95 #4e1b11 0
+  initialAr Tahoma 700 49 #ffffff «هـ» 371.5 61
+  nameAr Tahoma 700 21 #ffffff «هدى الوراق» 231 33
+  titleAr Tahoma 400 15 #f0c6bc «مديرة العمليات» 231 59
+  mobile Tahoma 400 12 #271511 «+966 00 123 4518» 344 123
+  email Tahoma 400 12 #271511 «huda@example.com» 0 123
+p3 signature.letter, 440 x 121
+  plate 0 0 440 88 #8a3b2b 0
+  tile 0 0 88 88 #4e1b11 0
+  initialEn Tahoma 700 46 #ffffff «M» 32.5 57
+  nameEn Tahoma 700 18 #ffffff «Majed Al-Khayyat» 104 29
+  titleEn Tahoma 400 13 #f0c6bc «Sales Manager» 104 50
+  mobile Tahoma 400 12 #271511 «+966 00 123 4522» 0 116
+  email Tahoma 400 12 #271511 «majed@example.com» 338 116
+p29 signature.letter, 440 x 145
+  plate 0 0 440 112 #8a3b2b 0
+  tile 0 0 88 112 #4e1b11 0
+  initialEn Tahoma 700 46 #ffffff «A» 32.5 57
+  nameEn Tahoma 700 18 #ffffff «Eng. Abdulrahman bin Abdulaziz» 104 29 «bin Abdulmohsen Al-Sharabati» 104 52
+  titleEn Tahoma 400 13 #f0c6bc «Assistant Manager for Installation and» 104 73 «After-Sales Maintenance» 104 92
+  mobile Tahoma 400 12 #271511 «+966 00 123 4598» 0 140
+  email Tahoma 400 12 #271511 «abdulrahman@example.com» 302 140
+p1798092003463 signature.letter, 440 x 121
+  plate 0 0 440 88 #8a3b2b 0
+  tile 0 0 88 88 #4e1b11 0
+  initialEn Tahoma 700 46 #ffffff «A» 32.5 57
+  nameEn Tahoma 700 18 #ffffff «Amal Abdulkareem Al-Zajjaj» 104 29
+  titleEn Tahoma 400 13 #f0c6bc «Colour Consultant» 104 50
+  mobile Tahoma 400 12 #271511 «+966 52 200 0921» 0 116
+  email Tahoma 400 12 #271511 «amal@example.com» 344 116
+p2 card.weave.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  edge 52.4 -3 4.6 91.6 #8a3b2b 0
+  band 40.5 -3 13.48 91.6 #29e0629c
+  photo -3 -3 43.5 46.4 0 shows 55.38 47.88 369.23 393.85
+  firstAr Alyamama 800 8.89 #271511 «هدى» 24.16 54.2
+  restAr Alyamama 700 4.82 #271511 smaller «الوراق» 23.03 63.56
+  titleAr Readex Pro 400 2.92 #8a3b2b «مديرة العمليات» 17.09 69.6
+  logo 4 76.42 15 3.75 0 shows 0 0 400 100
+  number Readex Pro 600 2.9 #6e5853 «0102» 31.7 79.5
+p2 card.weave.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  cloth -3 -3 59.98 11.6 #337db4d3
+  cloth -3 8.3 59.98 11.6 #17e06f87
+  cloth -3 19.6 59.98 11.6 #4a59766a
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 39.4
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 43.4
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 47
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 50.6
+  rule 4.5 58.2 44.98 0.2 #e3d6d2 0
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 64.8
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 68.56
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 71.94
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 75.32
+p3 card.weave.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  edge 52.4 -3 4.6 91.6 #8a3b2b 0
+  band 40.5 -3 13.48 91.6 #173deb9b
+  photo -3 -3 43.5 46.4 0 shows 0 17.6 480 512
+  nameAr Alyamama 700 6.08 #271511 smaller «ماجد الخياط» 4.07 53.47
+  nameEn Alyamama 700 3.82 #aa5a0a «Majed Al-Khayyat» 6.41 62.77
+  titleAr Readex Pro 400 2.65 #8a3b2b «مدير المبيعات» 20.3 67.45
+  titleEn Readex Pro 400 2.3 #8a3b2b «Sales Manager» 22.55 71.4
+  logo 4 76.42 15 3.75 0 shows 0 0 400 100
+  number Readex Pro 600 2.9 #6e5853 «0103» 31.7 79.5
+p3 card.weave.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  cloth -3 -3 59.98 11.6 #337db4d3
+  cloth -3 8.3 59.98 11.6 #17e06f87
+  cloth -3 19.6 59.98 11.6 #4a59766a
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 39.4
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 43.4
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 47
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 50.6
+  rule 4.5 58.2 44.98 0.2 #e3d6d2 0
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 64.8
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 68.56
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 71.94
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 75.32
+p29 card.weave.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  edge 52.4 -3 4.6 91.6 #8a3b2b 0
+  band 40.5 -3 13.48 91.6 #897e7b64
+  photo -3 -3 43.5 46.4 0 shows 0 17.6 480 512
+  nameAr Alyamama 700 3.03 #271511 smaller «المهندس عبدالرحمن» 11.74 49.34 «الشرباتي» 25.38 53.52
+  nameEn Alyamama 700 2.23 #aa5a0a too long «Eng. Abdulrahman Al-Sharabati» 4.63 61.87
+  titleAr Readex Pro 400 1.76 #8a3b2b smaller «مساعد مدير التركيب وصيانة ما بعد البيع» 3.98 67.45
+  titleEn Readex Pro 400 1.99 #8a3b2b smaller «Assistant Manager for Installation» 3.61 71.4 «and After-Sales Maintenance» 10.59 74.19
+  logo 4 76.42 15 3.75 0 shows 0 0 400 100
+  number Readex Pro 600 2.9 #6e5853 «0129» 31.7 79.5
+p29 card.weave.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  cloth -3 -3 59.98 11.6 #337db4d3
+  cloth -3 8.3 59.98 11.6 #17e06f87
+  cloth -3 19.6 59.98 11.6 #4a59766a
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 39.4
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 43.4
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 47
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 50.6
+  rule 4.5 58.2 44.98 0.2 #e3d6d2 0
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 64.8
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 68.56
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 71.94
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 75.32
+p1798092003463 card.weave.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  edge -3.02 -3 5.6 91.6 #8a3b2b 0
+  band 0 -3 20.98 91.6 #b397be81
+  firstEn Alyamama 800 7.4 #271511 «Amal» 23.98 47.8
+  restEn Alyamama 700 2.52 #271511 too long «Abdulkareem Al-Zajjaj» 23.98 56.41
+  titleEn Readex Pro 400 2.7 #8a3b2b «Colour Consultant» 23.98 63.7
+  logo 34.98 76.42 15 3.75 0 shows 0 0 400 100
+p1798092003463 card.weave.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #faf4e7 0
+  cloth -3 -3 59.98 11.6 #337db4d3
+  cloth -3 8.3 59.98 11.6 #17e06f87
+  cloth -3 19.6 59.98 11.6 #4a59766a
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 39.4
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 43.4
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 47
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 50.6
+  rule 4.5 58.2 44.98 0.2 #e3d6d2 0
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 64.8
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 68.56
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 71.94
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 75.32
+p2 card.letter.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #8a3b2b 0
+  photo -3 -3 59.98 52.6 0 shows 55.38 82.9 369.23 323.8
+  firstAr Alyamama 800 9.58 #ffffff «هدى» 35.12 58.6
+  restAr Alyamama 700 4.94 #ffffff smaller «الوراق» 34.66 68.32
+  titleAr Readex Pro 400 2.92 #f0c6bc «مديرة العمليات» 29.07 74
+  logo 4.5 77.7 14 4.4 #ffffff 0.6
+  logo 5.1 78.3 12.8 3.2 0 shows 0 0 400 100
+  number Readex Pro 600 2.9 #ffffff «0102» 43.68 80.7
+p2 card.letter.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 10
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 14
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 17.6
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 21.2
+  officePhone Readex Pro 400 2.2 #6e5853 «+966 00 123 4500» 31.88 24.8
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 33.2
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 36.96
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 40.34
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 43.72
+  officePhone Readex Pro 400 2.07 #6e5853 «+966 00 123 4500» 4.5 47.11
+  logo 9 63 35.98 8.99 0 shows 0 0 400 100
+p3 card.letter.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #8a3b2b 0
+  photo -3 -3 59.98 52.6 0 shows 0 35.81 480 420.94
+  nameAr Alyamama 700 5.24 #ffffff smaller «ماجد الخياط» 20.64 58.13
+  nameEn Alyamama 700 4.14 #ffffff smaller «Majed Al-Khayyat» 4.5 66.43
+  titleAr Readex Pro 400 2.54 #f0c6bc «مدير المبيعات» 32.99 71.55
+  titleEn Readex Pro 400 2.25 #f0c6bc «Sales Manager» 4.5 71.45
+  logo 4.5 77.7 14 4.4 #ffffff 0.6
+  logo 5.1 78.3 12.8 3.2 0 shows 0 0 400 100
+  number Readex Pro 600 2.9 #ffffff «0103» 43.68 80.7
+p3 card.letter.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 10
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 14
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 17.6
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 21.2
+  officePhone Readex Pro 400 2.2 #6e5853 «+966 00 123 4500» 31.88 24.8
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 33.2
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 36.96
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 40.34
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 43.72
+  officePhone Readex Pro 400 2.07 #6e5853 «+966 00 123 4500» 4.5 47.11
+  logo 9 63 35.98 8.99 0 shows 0 0 400 100
+p29 card.letter.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #8a3b2b 0
+  photo -3 -3 59.98 52.6 0 shows 0 35.81 480 420.94
+  nameAr Alyamama 700 3.42 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 5.02 56.62
+  nameEn Alyamama 700 3.1 #ffffff smaller «Eng. Abdulrahman Al-Sharabati» 4.5 65.53
+  titleAr Readex Pro 400 2.16 #f0c6bc smaller «مساعد مدير التركيب» 30.07 71.38 «وصيانة ما بعد البيع» 29 74.83
+  titleEn Readex Pro 400 1.6 #f0c6bc too long «Assistant Manager for» 4.5 70.6 «Installation and» 4.5 72.84 «After-Sales Maintenance» 4.5 75.08
+  logo 4.5 77.7 14 4.4 #ffffff 0.6
+  logo 5.1 78.3 12.8 3.2 0 shows 0 0 400 100
+  number Readex Pro 600 2.9 #ffffff «0129» 43.68 80.7
+p29 card.letter.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 10
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 14
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 17.6
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 21.2
+  officePhone Readex Pro 400 2.2 #6e5853 «+966 00 123 4500» 31.88 24.8
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 33.2
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 36.96
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 40.34
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 43.72
+  officePhone Readex Pro 400 2.07 #6e5853 «+966 00 123 4500» 4.5 47.11
+  logo 9 63 35.98 8.99 0 shows 0 0 400 100
+p1798092003463 card.letter.front, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #8a3b2b 0
+  initialEn Alyamama 900 24.09 #ffffff too long «A» 20.97 35.77
+  firstEn Alyamama 800 8.4 #ffffff «Amal» 4.5 58.6
+  restEn Alyamama 700 4.28 #ffffff smaller «Abdulkareem Al-Zajjaj» 4.5 67.43
+  titleEn Readex Pro 400 2.7 #f0c6bc «Colour Consultant» 4.5 74
+  logo 35.48 77.7 14 4.4 #ffffff 0.6
+  logo 36.08 78.3 12.8 3.2 0 shows 0 0 400 100
+p1798092003463 card.letter.back, 53.98 x 85.6
+  ground -3 -3 59.98 91.6 #ffffff 0
+  foundAr Alyamama 700 3.88 #271511 «وجدت هذه البطاقة؟» 16.53 10
+  pleaseAr Readex Pro 400 2.38 #6e5853 «نرجو إعادتها إلى» 30.47 14
+  officeAr Readex Pro 600 2.38 #271511 «غيمة للمظلات» 35.22 17.6
+  addressAr Readex Pro 400 2.38 #6e5853 «شارع المثال 12، الرياض» 23.34 21.2
+  officePhone Readex Pro 400 2.2 #6e5853 «+966 00 123 4500» 31.88 24.8
+  foundEn Alyamama 700 3.2 #271511 «Is this card not yours?» 4.5 33.2
+  pleaseEn Readex Pro 400 2.07 #6e5853 «Please return it to» 4.5 36.96
+  officeEn Readex Pro 600 2.07 #271511 «Ghaima Shades» 4.5 40.34
+  addressEn Readex Pro 400 2.07 #6e5853 «12 Sample Street, Riyadh» 4.5 43.72
+  officePhone Readex Pro 400 2.07 #6e5853 «+966 00 123 4500» 4.5 47.11
+  logo 9 63 35.98 8.99 0 shows 0 0 400 100
+p2 greeting.cloth.square, 1080 x 1080
+  ground 0 0 1080 1080 #faf4e7 0
+  band 0 0 1080 470 #a295dd0c
+  greetingAr Aref Ruqaa 700 58.88 #241520 smaller «عيدكم مبارك، وكل عام وأنتم بخير» 103.36 645.79
+  wishAr Readex Pro 400 26.1 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 311.3 785.5
+  rule 64 870 952 2 #e0d5dd 0
+  photo 912 906 104 130 8 shows 55.38 14.03 369.23 461.54
+  nameAr Alyamama 700 45.6 #241520 smaller «هدى الوراق» 660 966.02
+  titleAr Readex Pro 400 31.32 #695764 «مديرة العمليات» 668.76 1015
+  logo 64 940.75 210 52.5 0 shows 0 0 400 100
+p2 greeting.cloth.upright, 1080 x 1920
+  ground 0 0 1080 1920 #faf4e7 0
+  band 0 0 1080 940 #7fca6820
+  greetingAr Aref Ruqaa 700 78.51 #241520 smaller «عيدكم مبارك،» 544.96 1105.61 «وكل عام وأنتم بخير» 309.44 1251.63
+  wishAr Readex Pro 400 35.26 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 64 1365.95
+  rule 64 1480 952 2 #e0d5dd 0
+  photo 912 1505 104 130 8 shows 55.38 14.03 369.23 461.54
+  nameAr Alyamama 700 45.6 #241520 smaller «هدى الوراق» 660 1565.02
+  titleAr Readex Pro 400 31.32 #695764 «مديرة العمليات» 668.76 1614
+  logo 64 1539.75 210 52.5 0 shows 0 0 400 100
+p3 greeting.cloth.square, 1080 x 1080
+  ground 0 0 1080 1080 #faf4e7 0
+  band 0 0 1080 470 #6168105f
+  greetingAr Aref Ruqaa 700 58.88 #241520 smaller «عيدكم مبارك، وكل عام وأنتم بخير» 103.36 645.79
+  wishAr Readex Pro 400 26.1 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 311.3 785.5
+  rule 64 870 952 2 #e0d5dd 0
+  photo 912 906 104 130 8 shows 0 0 480 600
+  nameAr Alyamama 700 45.6 #241520 smaller «ماجد الخياط» 637.2 966.02
+  titleAr Readex Pro 400 31.32 #695764 «مدير المبيعات» 684.42 1015
+  logo 64 940.75 210 52.5 0 shows 0 0 400 100
+p3 greeting.cloth.upright, 1080 x 1920
+  ground 0 0 1080 1920 #faf4e7 0
+  band 0 0 1080 940 #4f09c0d8
+  greetingAr Aref Ruqaa 700 78.51 #241520 smaller «عيدكم مبارك،» 544.96 1105.61 «وكل عام وأنتم بخير» 309.44 1251.63
+  wishAr Readex Pro 400 35.26 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 64 1365.95
+  rule 64 1480 952 2 #e0d5dd 0
+  photo 912 1505 104 130 8 shows 0 0 480 600
+  nameAr Alyamama 700 45.6 #241520 smaller «ماجد الخياط» 637.2 1565.02
+  titleAr Readex Pro 400 31.32 #695764 «مدير المبيعات» 684.42 1614
+  logo 64 1539.75 210 52.5 0 shows 0 0 400 100
+p29 greeting.cloth.square, 1080 x 1080
+  ground 0 0 1080 1080 #faf4e7 0
+  band 0 0 1080 470 #f6b267bf
+  greetingAr Aref Ruqaa 700 58.88 #241520 smaller «عيدكم مبارك، وكل عام وأنتم بخير» 103.36 645.79
+  wishAr Readex Pro 400 26.1 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 311.3 785.5
+  rule 64 870 952 2 #e0d5dd 0
+  photo 912 906 104 130 8 shows 0 0 480 600
+  nameAr Alyamama 700 41.38 #241520 smaller «المهندس عبدالرحمن الشرباتي» 350 960.28
+  titleAr Readex Pro 400 28.19 #695764 smaller «مساعد مدير التركيب وصيانة ما بعد البيع» 352.43 1015
+  logo 64 940.75 210 52.5 0 shows 0 0 400 100
+p29 greeting.cloth.upright, 1080 x 1920
+  ground 0 0 1080 1920 #faf4e7 0
+  band 0 0 1080 940 #90b099a7
+  greetingAr Aref Ruqaa 700 78.51 #241520 smaller «عيدكم مبارك،» 544.96 1105.61 «وكل عام وأنتم بخير» 309.44 1251.63
+  wishAr Readex Pro 400 35.26 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 64 1365.95
+  rule 64 1480 952 2 #e0d5dd 0
+  photo 912 1505 104 130 8 shows 0 0 480 600
+  nameAr Alyamama 700 41.38 #241520 smaller «المهندس عبدالرحمن الشرباتي» 350 1559.28
+  titleAr Readex Pro 400 28.19 #695764 smaller «مساعد مدير التركيب وصيانة ما بعد البيع» 352.43 1614
+  logo 64 1539.75 210 52.5 0 shows 0 0 400 100
+p1798092003463 greeting.cloth.square, 1080 x 1080
+  ground 0 0 1080 1080 #faf4e7 0
+  band 0 0 1080 470 #49a88a35
+  greetingEn Alyamama 900 52.2 #241520 smaller «A happy Eid to you and your families» 64 639.66
+  wishEn Readex Pro 400 26.5 #695764 smaller «Wishing you and your family a joyful Eid al-Fitr» 64 774.04
+  rule 64 870 952 2 #e0d5dd 0
+  nameEn Alyamama 700 45.78 #241520 smaller «Amal Abdulkareem Al-Zajjaj» 64 966.26
+  titleEn Readex Pro 400 29 #695764 «Colour Consultant» 64 1015
+  logo 806 940.75 210 52.5 0 shows 0 0 400 100
+p1798092003463 greeting.cloth.upright, 1080 x 1920
+  ground 0 0 1080 1920 #faf4e7 0
+  band 0 0 1080 940 #ba71474f
+  greetingEn Alyamama 900 71.92 #241520 smaller «A happy Eid to you» 64 1134.24 «and your families» 64 1204.72
+  wishEn Readex Pro 400 35.4 #695764 smaller «Wishing you and your family a joyful Eid al-Fitr» 64 1349.94
+  rule 64 1480 952 2 #e0d5dd 0
+  nameEn Alyamama 700 45.78 #241520 smaller «Amal Abdulkareem Al-Zajjaj» 64 1565.26
+  titleEn Readex Pro 400 29 #695764 «Colour Consultant» 64 1614
+  logo 806 1539.75 210 52.5 0 shows 0 0 400 100
+p2 greeting.picture.square, 1080 x 1080
+  picture 0 0 1080 1080 #5a2aba2e
+  greetingAr Aref Ruqaa 700 60.06 #461b3c smaller «عيدكم مبارك، وكل عام وأنتم بخير» 74.53 423.33
+  wishAr Readex Pro 400 29.74 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 138.56 534.44
+  nameAr Alyamama 700 45.6 #ffffff smaller «هدى الوراق» 788 968.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مديرة العمليات» 796.76 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p2 greeting.picture.upright, 1080 x 1920
+  picture 0 0 1080 1920 #9ac08dff
+  greetingAr Aref Ruqaa 700 60.06 #461b3c smaller «عيدكم مبارك، وكل عام وأنتم بخير» 74.53 736.33
+  wishAr Readex Pro 400 29.74 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 138.56 847.44
+  nameAr Alyamama 700 45.6 #ffffff smaller «هدى الوراق» 788 1567.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مديرة العمليات» 796.76 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #9652151b
+p3 greeting.picture.square, 1080 x 1080
+  picture 0 0 1080 1080 #5a2aba2e
+  greetingAr Aref Ruqaa 700 60.06 #461b3c smaller «عيدكم مبارك، وكل عام وأنتم بخير» 74.53 423.33
+  wishAr Readex Pro 400 29.74 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 138.56 534.44
+  nameAr Alyamama 700 45.6 #ffffff smaller «ماجد الخياط» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مدير المبيعات» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p3 greeting.picture.upright, 1080 x 1920
+  picture 0 0 1080 1920 #9ac08dff
+  greetingAr Aref Ruqaa 700 60.06 #461b3c smaller «عيدكم مبارك، وكل عام وأنتم بخير» 74.53 736.33
+  wishAr Readex Pro 400 29.74 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 138.56 847.44
+  nameAr Alyamama 700 45.6 #ffffff smaller «ماجد الخياط» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مدير المبيعات» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #4bff61a5
+p29 greeting.picture.square, 1080 x 1080
+  picture 0 0 1080 1080 #5a2aba2e
+  greetingAr Aref Ruqaa 700 60.06 #461b3c smaller «عيدكم مبارك، وكل عام وأنتم بخير» 74.53 423.33
+  wishAr Readex Pro 400 29.74 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 138.56 534.44
+  nameAr Alyamama 700 45.67 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 422.35 968.1
+  titleAr Readex Pro 400 31.32 #d8afcc «مساعد مدير التركيب وصيانة ما بعد البيع» 420.92 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p29 greeting.picture.upright, 1080 x 1920
+  picture 0 0 1080 1920 #9ac08dff
+  greetingAr Aref Ruqaa 700 60.06 #461b3c smaller «عيدكم مبارك، وكل عام وأنتم بخير» 74.53 736.33
+  wishAr Readex Pro 400 29.74 #695764 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 138.56 847.44
+  nameAr Alyamama 700 45.67 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 422.35 1567.1
+  titleAr Readex Pro 400 31.32 #d8afcc «مساعد مدير التركيب وصيانة ما بعد البيع» 420.92 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #b5006114
+p1798092003463 greeting.picture.square, 1080 x 1080
+  picture 0 0 1080 1080 #5a2aba2e
+  greetingEn Alyamama 900 52.27 #461b3c smaller «A happy Eid to you» 304.8 385.07 «and your families» 317.87 436.29
+  wishEn Readex Pro 400 29.5 #695764 smaller «Wishing you and your family a joyful Eid al-Fitr» 186 532.12
+  nameEn Alyamama 700 45.78 #ffffff smaller «Amal Abdulkareem Al-Zajjaj» 64 968.26
+  titleEn Readex Pro 400 29 #d8afcc «Colour Consultant» 64 1017
+  logo 806 932.13 210 73.74 #ffffff 14.16
+  logo 820.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p1798092003463 greeting.picture.upright, 1080 x 1920
+  picture 0 0 1080 1920 #9ac08dff
+  greetingEn Alyamama 900 52.27 #461b3c smaller «A happy Eid to you» 304.8 698.07 «and your families» 317.87 749.29
+  wishEn Readex Pro 400 29.5 #695764 smaller «Wishing you and your family a joyful Eid al-Fitr» 186 845.12
+  nameEn Alyamama 700 45.78 #ffffff smaller «Amal Abdulkareem Al-Zajjaj» 64 1567.26
+  titleEn Readex Pro 400 29 #d8afcc «Colour Consultant» 64 1616
+  logo 806 1531.13 210 73.74 #ffffff 14.16
+  logo 820.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #af9b9b14
+p2 greeting.scene.square, 1080 x 1080
+  scene 0 0 1080 1080 #a7b460e
+  greetingAr Aref Ruqaa 700 54.61 #ffffff too long «عيدكم مبارك،» 376.16 345.3 «وكل عام وأنتم بخير» 294.24 446.88
+  wishAr Readex Pro 400 24.26 #faf4e7 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 212.53 526.79
+  nameAr Alyamama 700 45.6 #ffffff smaller «هدى الوراق» 788 968.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مديرة العمليات» 796.76 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p2 greeting.scene.upright, 1080 x 1920
+  scene 0 0 1080 1920 #39905f5c
+  greetingAr Aref Ruqaa 700 54.61 #ffffff too long «عيدكم مبارك،» 376.16 761.66 «وكل عام وأنتم بخير» 294.24 863.24
+  wishAr Readex Pro 400 27.69 #faf4e7 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 166.14 944.08
+  nameAr Alyamama 700 45.6 #ffffff smaller «هدى الوراق» 788 1567.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مديرة العمليات» 796.76 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #9652151b
+p3 greeting.scene.square, 1080 x 1080
+  scene 0 0 1080 1080 #a7b460e
+  greetingAr Aref Ruqaa 700 54.61 #ffffff too long «عيدكم مبارك،» 376.16 345.3 «وكل عام وأنتم بخير» 294.24 446.88
+  wishAr Readex Pro 400 24.26 #faf4e7 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 212.53 526.79
+  nameAr Alyamama 700 45.6 #ffffff smaller «ماجد الخياط» 765.2 968.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مدير المبيعات» 812.42 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p3 greeting.scene.upright, 1080 x 1920
+  scene 0 0 1080 1920 #39905f5c
+  greetingAr Aref Ruqaa 700 54.61 #ffffff too long «عيدكم مبارك،» 376.16 761.66 «وكل عام وأنتم بخير» 294.24 863.24
+  wishAr Readex Pro 400 27.69 #faf4e7 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 166.14 944.08
+  nameAr Alyamama 700 45.6 #ffffff smaller «ماجد الخياط» 765.2 1567.02
+  titleAr Readex Pro 400 31.32 #d8afcc «مدير المبيعات» 812.42 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #4bff61a5
+p29 greeting.scene.square, 1080 x 1080
+  scene 0 0 1080 1080 #a7b460e
+  greetingAr Aref Ruqaa 700 54.61 #ffffff too long «عيدكم مبارك،» 376.16 345.3 «وكل عام وأنتم بخير» 294.24 446.88
+  wishAr Readex Pro 400 24.26 #faf4e7 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 212.53 526.79
+  nameAr Alyamama 700 45.67 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 422.35 968.1
+  titleAr Readex Pro 400 31.32 #d8afcc «مساعد مدير التركيب وصيانة ما بعد البيع» 420.92 1017
+  logo 64 932.13 210 73.74 #ffffff 14.16
+  logo 78.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p29 greeting.scene.upright, 1080 x 1920
+  scene 0 0 1080 1920 #39905f5c
+  greetingAr Aref Ruqaa 700 54.61 #ffffff too long «عيدكم مبارك،» 376.16 761.66 «وكل عام وأنتم بخير» 294.24 863.24
+  wishAr Readex Pro 400 27.69 #faf4e7 smaller «كل عام وأنتم بخير، وتقبّل الله منّا ومنكم صالح الأعمال» 166.14 944.08
+  nameAr Alyamama 700 45.67 #ffffff smaller «المهندس عبدالرحمن الشرباتي» 422.35 1567.1
+  titleAr Readex Pro 400 31.32 #d8afcc «مساعد مدير التركيب وصيانة ما بعد البيع» 420.92 1616
+  logo 64 1531.13 210 73.74 #ffffff 14.16
+  logo 78.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #b5006114
+p1798092003463 greeting.scene.square, 1080 x 1080
+  scene 0 0 1080 1080 #a7b460e
+  greetingEn Alyamama 900 53.73 #ffffff smaller «A happy Eid to you» 298.2 355.03 «and your families» 311.63 407.69
+  wishEn Readex Pro 400 28.12 #faf4e7 smaller «Wishing you and your family a joyful Eid al-Fitr» 202.5 517.24
+  nameEn Alyamama 700 45.78 #ffffff smaller «Amal Abdulkareem Al-Zajjaj» 64 968.26
+  titleEn Readex Pro 400 29 #d8afcc «Colour Consultant» 64 1017
+  logo 806 932.13 210 73.74 #ffffff 14.16
+  logo 820.16 946.29 181.68 45.42 0 shows 0 0 400 100
+p1798092003463 greeting.scene.upright, 1080 x 1920
+  scene 0 0 1080 1920 #39905f5c
+  greetingEn Alyamama 900 53.73 #ffffff smaller «A happy Eid to you» 298.2 771.39 «and your families» 311.63 824.05
+  wishEn Readex Pro 400 31.65 #faf4e7 smaller «Wishing you and your family a joyful Eid al-Fitr» 160.22 934.73
+  nameEn Alyamama 700 45.78 #ffffff smaller «Amal Abdulkareem Al-Zajjaj» 64 1567.26
+  titleEn Readex Pro 400 29 #d8afcc «Colour Consultant» 64 1616
+  logo 806 1531.13 210 73.74 #ffffff 14.16
+  logo 820.16 1545.29 181.68 45.42 0 shows 0 0 400 100
+  band 0 1786 1080 78 #af9b9b14
+p2 certificate.weave, 297 x 210
+  ground -3 -3 303 216 #faf4e7 0
+  edge 294 -3 6 216 #8a3b2b 0
+  band 251 -3 46 216 #6d759c56
+  logo 20 22.5 52 13 0 shows 0 0 400 100
+  headingAr Aref Ruqaa 700 16.13 #8a3b2b too long «شهادة إتمام دورة» 107.94 77
+  beforeAr Readex Pro 400 6.05 #6e5853 «تشهد إدارة غيمة للمظلات بإتمام» 146.28 95.6
+  nameAr Alyamama 800 19.38 #271511 «هدى الوراق» 140.1 117.5
+  afterAr Readex Pro 400 5.62 #6e5853 «دورة «السلامة عند العمل على ارتفاع» بنجاح» 121.87 133.2 «بتاريخ 5 يناير 2027، بعد 16 ساعة من التدريب.» 113.45 142.19
+  rule 167 174 70 0.3 #271511 0
+  signerAr Readex Pro 600 4.32 #271511 «هدى الوراق» 215.4 181
+  signerTitleAr Readex Pro 400 3.67 #6e5853 «مديرة العمليات» 211.3 186.8
+p29 certificate.weave, 297 x 210
+  ground -3 -3 303 216 #faf4e7 0
+  edge -3 -3 6 216 #8a3b2b 0
+  band 0 -3 46 216 #5d0a69f5
+  logo 225 22.5 52 13 0 shows 0 0 400 100
+  headingEn Alyamama 900 17.23 #8a3b2b smaller «Certificate of completion» 60 77
+  beforeEn Readex Pro 400 5.6 #6e5853 «Ghaima Shades confirms that» 60 95.6
+  nameEn Alyamama 800 8.22 #271511 smaller «Eng. Abdulrahman bin Abdulaziz» 60 108.93 «bin Abdulmohsen Al-Sharabati» 60 117.8
+  afterEn Readex Pro 400 5.2 #6e5853 «successfully completed the course “Working safely at» 60 133.2 «height” on 5 January 2027, after 16 hours of training.» 60 140.48
+  rule 60 174 70 0.3 #271511 0
+  signerEn Readex Pro 600 4 #271511 «Huda Al-Warraq» 60 181
+  signerTitleEn Readex Pro 400 3.4 #6e5853 «Operations Manager» 60 186.8
