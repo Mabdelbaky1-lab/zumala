@@ -41,7 +41,7 @@ export function partSlip(bench: Bench, person: Person): Inside[] {
       choice('d-long', t.long, [['two', t.longs[0]!], ['one', t.longs[1]!]], change?.oneLine ? 'one' : 'two',
         lines => to({ ...change, oneLine: lines === 'one' })),
       hint(t.least)),
-    ...remarks(store, ['parts.touch', 'words.long'], kind),
+    ...remarks(store, ['parts.touch', 'words.long', 'code.small'], kind),
     h('hr'),
     h('p', { class: 'd-ends' },
       can('off') && link('hide', t.hide, () => showParts(store, design, [id], false)),

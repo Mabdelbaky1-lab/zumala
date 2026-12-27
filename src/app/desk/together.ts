@@ -1,8 +1,8 @@
 // All signatures, cards, greetings or certificates at once, small, each with what is wrong on it. Only what is in sight is painted.
 import { fieldsIn, sentence, ticked, type Page, type Person, type Problem } from '../../lib/index.ts'
 import { h, paint, type Inside } from '../dom.ts'
+import { gallery } from '../gallery.ts'
 import type { Bench } from './bench.ts'
-import { gallery } from './easel.ts'
 import type { Piece } from './grip.ts'
 import { ringsOn } from './over.ts'
 import { piecesOf, spokenOf } from './pieces.ts'

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { TEXTS } from '../../src/app/texts.ts'
-import { FILE_NAMES } from '../../src/lib/index.ts'
+import { FILE_NAMES, sentence } from '../../src/lib/index.ts'
 import { SAMPLE_PEOPLE } from '../files/thirty.ts'
 import { openZip } from '../../src/lib/zip.ts'
 import { onStage } from './stage.mjs'
@@ -142,7 +142,7 @@ const CHAPTERS = {
     await press(page, g.dateBack)
     assert.match(await said(page, '.d-days label:first-child'), /8 February, in 46 days/)
     // everybody gets the photo, the shape, the handwriting and the colours
-    for (const [act, where] of [['part-square-photo', "changes['greeting.cloth'].photo.hidden === false"], ['hand', "greeting.letters === 'hand'"], ['d-colours-day', 'greeting.dayColours'], ['d-shape-upright', "greeting.shape === 'upright'"], ['d-version-greeting-en', "greeting.version === 'en'"]]) {
+    for (const [act, where] of [['part-square-photo', "changes['greeting.cloth'].photo.hidden === false"], ['d-colours-day', 'greeting.dayColours'], ['d-shape-upright', "greeting.shape === 'upright'"], ['d-version-greeting-en', "greeting.version === 'en'"]]) {
       const before = await picture()
       await page.click(keyed(act))
       await settled(page)
@@ -283,6 +283,249 @@ const CHAPTERS = {
     await page.type('Noor Clinics')
     await page.until(`zumala.store.doc.office.officeEn === 'Noor Clinics'`)
     console.log('Logo and colour: set once, seen on every piece.')
+  },
+
+  /** Seven styles, in both slips that offer them. On a phone they are one row, and it stays where a finger has pushed it. */
+  async styles({ open }) {
+    const names = ['weave', 'axis', 'letter', 'awning', 'lines', 'band', 'quiet']
+    const tiles = page => page.run(`[...document.querySelectorAll('[name=d-look]')].map(one => (({ x, y, width, height }) => ({ look: one.value, x, y, width, height }))(one.getBoundingClientRect()))`)
+    for (const [lang, t] of [['en', en], ['ar', ar]]) {
+      const page = await open({ lang })
+      for (const slip of ['look', 'card']) {
+        await show(page, slip === 'look' ? { slip } : { tab: slip })
+        const places = await tiles(page)
+        assert.deepEqual(places.map(({ look }) => look), names)
+        assert.equal(new Set(places.map(({ y }) => Math.round(y))).size, 2, 'two rows')
+        const seen = new Set()
+        for (const look of [...names.slice(1), 'weave']) {
+          await page.click(keyed(`d-look-${look}`))
+          await settled(page)
+          assert.deepEqual(await doc(page, '[settings.card.look, settings.signature.look]'), [look, look], 'the style holds for both pieces')
+          assert.ok((await said(page, '.d-slip')).includes(t.slips.look.notes[look]), `the sentence about ${look}`)
+          seen.add(await page.run(`document.querySelector('.desk [data-side=front], .d-the-front').closest('figure').querySelector('canvas').toDataURL()`))
+        }
+        assert.equal(seen.size, 7, `${seen.size} cards for seven styles in the slip ${slip}`)
+      }
+      await page.close()
+      const phone = await open({ lang, w: 390, h: 844, mobile: true })
+      for (const view of [{ tab: 'card' }, { slip: 'look' }]) {
+        await show(phone, view)
+        const places = await tiles(phone), x = async look => (await tiles(phone)).find(one => one.look === look).x
+        assert.equal(new Set(places.map(({ y }) => Math.round(y))).size, 1, 'one row')
+        assert.ok(places.every(({ width, height }) => width >= 44 && height >= 44), 'large enough for a finger')
+        const isInSight = ({ x, width }) => x >= 0 && x + width <= 390
+        assert.ok(places.some(one => !isInSight(one) && one.x < 390 && one.x + one.width > 0), 'one is cut off, so everybody sees that there are more')
+        await phone.run(`${keyed('d-look-band')}.closest('.d-styles').scrollLeft = ${lang === 'ar' ? -300 : 300}`)
+        await settled(phone)
+        const before = await x('band')
+        await phone.run(`${keyed('d-look-band')}.click()`) // without the focus, as Safari does it
+        await settled(phone)
+        assert.equal(await doc(phone, 'settings.card.look'), 'band')
+        assert.ok(Math.abs(await x('band') - before) < 1, 'the row jumps')
+        await phone.play(({ store }) => store.undo())
+        await settled(phone)
+        assert.ok(isInSight((await tiles(phone)).find(({ look }) => look === 'weave')), 'what Undo chooses comes into sight')
+        await phone.play(({ store }) => store.redo())
+        await show(phone, { sheet: 'handout' })
+        await show(phone, { sheet: undefined })
+        await show(phone, view)
+        assert.ok(isInSight((await tiles(phone)).find(({ look }) => look === 'band')), 'the chosen one is in sight when the slip opens')
+        await phone.play(({ store }) => { while (store.undo()); })
+      }
+      await phone.close()
+    }
+    console.log('Seven styles in both slips, and one row on a phone that stays where it is.')
+  },
+
+  /** Upright or wide: another page, with changes of its own, and everything that says a size says the new one. */
+  async format({ open }) {
+    for (const [lang, t] of [['en', en], ['ar', ar]]) {
+      const page = await open({ lang }), c = t.slips.card
+      const format = () => page.run(`document.querySelector('[name=d-format]:checked').value`)
+      const change = look => doc(page, `Object.keys(settings.changes).filter(key => key.startsWith('card.${look}'))`)
+      const front = () => page.play(({ store }) => {
+        const { page } = store.pages(store.doc.people[1]).find(({ design }) => design.part === 'front'), name = page.items.find(({ id }) => id === 'nameAr')
+        return [page.w > page.h ? 'wide' : 'upright', name?.box.y] // the name on Axis is in two parts
+      })
+      const foot = async () => (await said(page, '.d-foot')).replace(/[\u2066-\u2069]/g, '')
+      const sizeOf = (w, h) => c.size(w, h).replace(/[\u2066-\u2069]/g, '').replaceAll('\u00a0', ' ')
+      await press(page, t.tabs.card)
+      assert.equal(await format(), 'upright')
+      assert.ok((await foot()).startsWith(sizeOf(54, 85.6)), await foot())
+      const [, asDesigned] = await front()
+      await page.click(within(page, c.formats.wide, '.d-slip'))
+      await settled(page)
+      assert.equal((await front())[0], 'wide')
+      assert.ok((await foot()).startsWith(sizeOf(85.6, 54)), await foot())
+      await page.until(`(({ offsetWidth, offsetHeight }) => offsetWidth > offsetHeight)(${keyed('d-look-weave')}.nextSibling.querySelector('canvas'))`)
+      // By hand on the wide page, and the upright one is as it was
+      await page.run(`${keyed('grip-front-nameAr')}.focus()`)
+      await page.key('Enter')
+      await settled(page)
+      for (let i = 0; i < 5; i++) await page.key('ArrowDown')
+      await settled(page)
+      await page.key('Escape')
+      await settled(page)
+      assert.deepEqual(await change('weave'), ['card.weave.wide.front'])
+      const [, moved] = await front()
+      await page.click(keyed('d-format-upright'))
+      await settled(page)
+      assert.deepEqual(await front(), ['upright', asDesigned], 'the change on the wide card has moved the name on the upright one')
+      await page.click(keyed('d-format-wide'))
+      await settled(page)
+      assert.deepEqual(await front(), ['wide', moved], 'the change is still there')
+      // The sheet for handing out and the PDF
+      await page.play(({ desk }) => desk.handOut())
+      await settled(page)
+      assert.ok((await said(page, '.d-sheet')).includes(t.sheets.handout.cards.p(30, 85.6, 54, false).replaceAll('\u00a0', ' ')))
+      if (lang === 'en') {
+        const zip = await unpack((await download(page, { ...ONLY, cards: true })).data, 'wide')
+        const box = /\/TrimBox\s*\[([^\]]+)\]/.exec((await zip.read(zip.names[0])).toString('latin1'))[1].trim().split(/\s+/).map(n => +n * 25.4 / 72)
+        assert.deepEqual([(box[2] - box[0]).toFixed(1), (box[3] - box[1]).toFixed(1)], ['85.6', '54.0'])
+      }
+      await show(page, { tab: 'card' })
+      // What somebody has picked stays with another style, also when it is the one that the style before had by itself
+      for (const picked of ['wide', 'upright']) {
+        await page.click(keyed(`d-format-${picked}`))
+        await settled(page)
+        for (const look of ['axis', 'letter', 'awning', 'quiet', 'weave']) {
+          await page.click(keyed(`d-look-${look}`))
+          await settled(page)
+          assert.deepEqual([await format(), (await front())[0]], [picked, picked], `${look} takes the format back`)
+        }
+      }
+      await page.close()
+      // Nobody has picked one: each style has its own
+      const fresh = await open({ lang })
+      await press(fresh, t.tabs.card)
+      for (const [look, own] of [['axis', 'wide'], ['letter', 'upright'], ['lines', 'upright']]) {
+        await fresh.click(keyed(`d-look-${look}`))
+        await settled(fresh)
+        assert.equal(await fresh.run(`document.querySelector('[name=d-format]:checked').value`), own)
+        assert.equal(await doc(fresh, 'settings.card.format'), undefined)
+      }
+      await fresh.close()
+    }
+    console.log('Upright or wide: chosen, kept, changed by hand, and said on the sheet.')
+  },
+
+  /** The code on the back, and what it means for the office. */
+  async code({ open }) {
+    const MB = async page => { await page.until(`document.querySelectorAll('.d-size').length > 3`); return page.run(`parseFloat(${keyed('give-cards')}.closest('section').querySelector('.d-size').textContent.replace(/[^\\d.]/g, ''))`) }
+    for (const [lang, t] of [['en', en], ['ar', ar]]) {
+      const page = await open({ lang }), c = t.slips.card
+      const slip = () => said(page, '.d-slip')
+      const code = person => page.play(({ store }, person) => {
+        const { page } = store.pages(store.doc.people.find(({ id }) => id === person)).find(({ design }) => design.part === 'back')
+        return JSON.stringify(page.items.filter(({ kind }) => kind === 'code'))
+      }, person)
+      const back = () => page.run(`document.querySelector('[data-side=back]').closest('figure').querySelector('canvas').toDataURL()`)
+      const spoken = () => page.run(`document.querySelector('[data-side=back]').closest('figure').querySelector('canvas').getAttribute('aria-label')`)
+      await press(page, t.tabs.card)
+      const none = await back()
+      assert.equal(await page.run(`document.querySelector('[name=d-code]:checked').value`), 'none')
+      assert.equal(await code('p2'), '[]')
+      await page.play(({ desk }) => desk.handOut())
+      const once = await MB(page)
+      await show(page, { tab: 'card' })
+      await page.click(within(page, c.codes.web, '.d-slip'))
+      await settled(page)
+      assert.notEqual(await back(), none)
+      assert.equal(await code('p2'), await code('p4'), 'one back for everybody')
+      assert.equal(await spoken(), t.pictureOf.backWeb)
+      assert.ok(!(await slip()).includes(c.ownBack) && !(await slip()).includes(c.seen), 'an address of a website is no secret')
+      await page.click(within(page, c.codes.contact, '.d-slip'))
+      await settled(page)
+      assert.notEqual(await code('p2'), await code('p4'), 'each card has its own back')
+      assert.equal(await spoken(), t.pictureOf.backContact(lang === 'en' ? 'Huda Al-Warraq' : 'هدى الوراق'))
+      assert.ok((await slip()).includes(`${c.ownBack} ${c.seen}`))
+      await page.shot(`card-with-contact-${lang}`)
+      // Whoever makes it too small for a phone is told so in the same place
+      const { reason, help } = sentence({ code: 'code.small', field: 'card', sure: false })
+      await show(page, { part: { page: 'back', id: 'code' } })
+      for (let i = 0; i < 12; i++) await page.click(keyed('size−'))
+      await page.until(`document.querySelector('.d-remark')?.innerText === ${JSON.stringify(`${reason[lang]} ${help[lang]}`)}`)
+      await page.click(keyed('reset'))
+      await show(page, { part: undefined })
+      await page.play(({ desk }) => desk.handOut())
+      const each = await MB(page)
+      assert.ok(each > once * 1.2, `every back is a picture of its own, and the sheet says ${each} instead of ${once} MB`)
+      const size = (await download(page, { ...ONLY, cards: true }, t)).data.length / 1e6
+      assert.ok(Math.abs(size / each - 1) < 0.25, `the sheet has said ${each} MB, and the file has ${size.toFixed(1)}`)
+      await show(page, { tab: 'card' })
+      await page.click(within(page, c.codes.none, '.d-slip'))
+      await settled(page)
+      assert.equal(await back(), none, 'without a code it is the back of 1.0')
+
+      // Nobody has written down a web address
+      await page.click(keyed('d-code-web'))
+      await page.play(({ store }) => { const { web: _, ...office } = store.doc.office; store.change({ office }) })
+      await settled(page)
+      assert.equal(await page.run(`${keyed('d-code-web')}.disabled`), true)
+      assert.equal(await code('p2'), '[]', 'a code that leads nowhere')
+      assert.equal(await spoken(), t.pictureOf.back)
+      await page.shot(`card-without-web-${lang}`)
+      await page.run(`${keyed('no-web')}.focus()`)
+      assert.equal(await page.run('document.activeElement.innerText'), c.noWeb)
+      await page.key('Enter')
+      await settled(page)
+      assert.equal(await page.run('document.activeElement.dataset.key'), 'web', 'the sentence leads to the field')
+      const [top, bottom, high] = await page.run(`(({ top, bottom }) => [top, bottom, innerHeight])(document.activeElement.getBoundingClientRect())`)
+      assert.ok(top > 64 && bottom < high, 'and the field is in sight')
+      await page.type('ghaima.example.com')
+      await page.key('Tab')
+      await settled(page)
+      await show(page, { tab: 'card' })
+      assert.deepEqual(await page.run(`[${keyed('d-code-web')}.disabled, ${keyed('d-code-web')}.checked, !!${keyed('no-web')}]`), [false, true, false])
+      assert.notEqual(await code('p2'), '[]', 'the code is there as soon as there is an address')
+      await page.close()
+    }
+    console.log('The code on the back: what is in it, what it means, and the way to a missing web address.')
+  },
+
+  /** Three kinds of letters and three shapes. */
+  async letters({ open }) {
+    for (const [lang, t] of [['en', en], ['ar', ar]]) {
+      const page = await open({ lang }), g = t.slips.greeting, picture = () => page.run(`document.querySelector('.d-large canvas').toDataURL()`)
+      const isLoaded = family => page.run(`[...document.fonts].some(({ family, status }) => family.includes('${family}') && status === 'loaded')`)
+      const slip = name => within(page, name, '.d-slip')
+      await press(page, t.tabs.greeting)
+      const usual = await picture()
+      assert.ok(!await isLoaded('Kufi') && !await isLoaded('Ruqaa'), 'whoever keeps the usual letters loads no others')
+      const seen = new Set([usual])
+      for (const [kind, family] of [['kufi', 'Kufi'], ['hand', 'Ruqaa']]) {
+        await page.click(slip(g.kinds[kind]))
+        await page.until(`zumala.store.doc.settings.greeting.letters === '${kind}'`)
+        await settled(page)
+        assert.ok(await isLoaded(family))
+        seen.add(await picture())
+      }
+      assert.equal(seen.size, 3)
+      // Whoever is quicker than a font gets what was pressed last
+      await page.run(`{ const load = document.fonts.load.bind(document.fonts); document.fonts.load = async (...given) => { await new Promise(done => setTimeout(done, 300)); return load(...given) } }`)
+      await page.click(slip(g.kinds.kufi))
+      await page.click(slip(g.kinds.usual))
+      await page.run('new Promise(done => setTimeout(done, 700))')
+      assert.equal(await doc(page, 'settings.greeting.letters'), undefined)
+      assert.equal(await picture(), usual)
+
+      const sheet = async () => { await page.play(({ desk }) => desk.handOut()); await settled(page); const text = await said(page, '.d-sheet'); await show(page, { tab: 'greeting' }); return text }
+      for (const [shape, h] of [['chat', 1350], ['upright', 1920], ['square', 1080]]) {
+        await page.click(slip(g.shapes[shape]))
+        await settled(page)
+        const [w, high] = await page.run(`(({ width, height }) => [width, height])(document.querySelector('.d-large canvas'))`)
+        assert.ok(Math.abs(high / w - h / 1080) < 0.01, `${shape}: ${w} × ${high}`)
+        assert.ok((await said(page, '.d-foot')).includes(g.size(1080, h).replaceAll('\u00a0', ' ')))
+        assert.ok((await sheet()).includes(t.sheets.handout.greetings.p(30, 1080, h).replaceAll('\u00a0', ' ')), `the sheet says another size for ${shape}`)
+        const one = page.file()
+        await page.click(keyed('save'))
+        const { name, data } = await one, size = new DataView(data.buffer, data.byteOffset + 16, 8)
+        assert.deepEqual([size.getUint32(0), size.getUint32(4)], [1080, h])
+        assert.ok(!name.includes(FILE_NAMES[lang].chat), 'one shape alone needs no name for it')
+      }
+      await page.close()
+    }
+    console.log('Three kinds of letters and three shapes, from the press to the file.')
   },
 
   /** The ZIP with everything, opened with the tools of this computer. */
@@ -550,6 +793,21 @@ const CHAPTERS = {
       '06-cards': { tab: 'card', together: true }, '07-part': { tab: 'card', part: { page: 'front', id: 'nameAr' } }, '09-greeting': { tab: 'greeting' },
       '10-greetings': { tab: 'greeting', together: true }, '46-certificate': { tab: 'certificate' }, '21-hand-out': { sheet: 'handout' },
     }
+    /** What came with 1.1, each in the slip where it is chosen. */
+    const NEW = [
+      ['card-wide-with-contact', { tab: 'card' }, { card: { format: 'wide', code: 'contact' } }], ['card-with-website', { tab: 'card' }, { card: { code: 'web' } }],
+      ['card-upright-axis', { tab: 'card' }, { card: { look: 'axis', format: 'upright' } }],
+      ...['awning', 'lines', 'band', 'quiet'].map(look => [`look-${look}`, { slip: 'look' }, { card: { look }, signature: { look } }]),
+      ['greeting-chat', { tab: 'greeting' }, { greeting: { shape: 'chat' } }], ['greeting-kufi', { tab: 'greeting' }, { greeting: { letters: 'kufi' } }],
+      ['certificate-awning', { tab: 'certificate' }, { certificate: { look: 'awning', letters: 'kufi' } }],
+      ['hand-out-chat', { sheet: 'handout' }, { card: { format: 'wide', code: 'contact' }, greeting: { shape: 'chat' } }],
+    ]
+    const choose = (page, chosen) => page.play(async ({ store, files }, chosen) => {
+      await files['src/lib/browser.ts'].loadFonts('kufi')
+      const { settings } = store.doc
+      store.change({ settings: { ...settings, ...Object.fromEntries(Object.entries(chosen).map(([kind, next]) => [kind, { ...settings[kind], ...next }])) } })
+    }, chosen)
+    const toEnd = async page => { await page.run(`{ const slip = document.querySelector('.d-slip, .d-sheet'); slip.scrollTop = 1e6; scrollTo(0, 1e6) }`); await settled(page) }
     for (const lang of ['en', 'ar']) {
       const page = await open({ lang })
       const shoot = async (page, name, view) => {
@@ -559,6 +817,13 @@ const CHAPTERS = {
         await page.shot(`desk-${name}-${lang}`)
       }
       for (const [name, view] of Object.entries(STATES)) await shoot(page, name, view)
+      for (const [name, view, chosen] of NEW) {
+        await choose(page, chosen)
+        await shoot(page, name, view)
+        await toEnd(page)
+        await page.shot(`desk-${name}-end-${lang}`)
+        await page.play(({ store }) => store.undo())
+      }
       for (const look of ['picture', 'scene', 'words']) {
         await page.play(({ store }, look) => store.change({ settings: { ...store.doc.settings, greeting: { ...store.doc.settings.greeting, look } } }), look)
         await shoot(page, `09-greeting-${look}`, { tab: 'greeting' })
@@ -584,6 +849,15 @@ const CHAPTERS = {
         list: { place: 'list' }, all: { place: 'results' }, greeting: { tab: 'greeting' }, look: { slip: 'look' }, part: STATES['07-part'], cards: STATES['06-cards'],
         signature: { tab: 'signature' }, 'hand-out': { sheet: 'handout' },
       })) await shoot(phone, `30-phone-${name}`, view)
+      for (const [name, view, chosen] of NEW) {
+        await choose(phone, chosen)
+        await shoot(phone, `phone-${name}`, view)
+        await phone.run(`document.querySelector('.d-slip, .d-sheet').scrollIntoView()`)
+        await phone.shot(`desk-phone-${name}-slip-${lang}`)
+        await toEnd(phone)
+        await phone.shot(`desk-phone-${name}-end-${lang}`)
+        await phone.play(({ store }) => store.undo())
+      }
       const small = await open({ lang, w: 320, h: 568, mobile: true, scale: 2 }), tablet = await open({ lang, w: 820, h: 1180, scale: 1 })
       const low = await open({ lang, w: 1280, h: 720, scale: 1.5 })
       for (const [name, view] of Object.entries({ all: { place: 'results' }, greeting: { tab: 'greeting' }, card: { tab: 'card' }, look: { slip: 'look' }, 'hand-out': { sheet: 'handout' } })) {

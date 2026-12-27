@@ -26,19 +26,23 @@ export const other = (text: string, lang: Lang): HTMLElement => h('bdi', { lang,
 export const withFile = (text: string): Inside[] =>
   text.split(/\u2068(.*?)\u2069/).map((part, i) => (i % 2 ? h('bdi', { class: 'f-file-name' }, part) : part))
 
-/** One of several, each said in a word or two. The chosen one is marked in yellow. name: every choice on the page has its own. */
+/**
+ * One of several, each said in a word or two. The chosen one is marked in yellow. name: every choice on the page has its own.
+ * With true behind its word an option is grey: something is still missing for it.
+ */
 export function choice<Value extends string>(
   name: string,
   label: string,
-  options: readonly (readonly [Value, string])[],
+  options: readonly (readonly [value: Value, word: string, isGrey?: boolean])[],
   chosen: Value,
   act: (value: Value) => void,
 ): HTMLElement {
-  const button = (value: Value): HTMLElement =>
-    h('input', { type: 'radio', name, value, checked: value === chosen, 'data-key': `${name}-${value}`, onchange: () => act(value) })
+  const button = (value: Value, disabled = false): HTMLElement => h('input', {
+    type: 'radio', name, value, disabled, checked: value === chosen, 'data-key': `${name}-${value}`, onchange: () => act(value),
+  })
   return h('fieldset', { class: 'choice' },
     h('legend', {}, label),
-    h('div', { class: 'opts' }, ...options.map(([value, text]) => h('label', {}, button(value), h('span', {}, text)))))
+    h('div', { class: 'opts' }, ...options.map(([value, text, isGrey]) => h('label', {}, button(value, isGrey), h('span', {}, text)))))
 }
 
 /**

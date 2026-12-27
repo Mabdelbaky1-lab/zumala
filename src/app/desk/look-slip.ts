@@ -1,12 +1,12 @@
 // "Logo and colour": what is set once for everything that is made.
 import {
-  checkLogo, contrast, ListError, LOOKS, palette, sentence, TROUBLE, webFrom, whiteOn,
+  checkLogo, contrast, ListError, palette, sentence, TROUBLE, webFrom, whiteOn,
   type Office, type OfficeField, type Page, type Person,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { h, icon, note, paint, words, type Inside } from '../dom.ts'
 import type { Bench } from './bench.ts'
-import { changeSettings, field, hint, inOrder, remarks, tick, ticks, tiles, title, toggle, wouldBe } from './slip.ts'
+import { changeSettings, field, hint, inOrder, remarks, styles, tick, ticks, title, toggle } from './slip.ts'
 
 const COLOURS = ['#1c50a8', '#1d6b57', '#8a3b2b', '#e3a51d'] // blue, green, brick, gold
 const SECOND = 'd-second', DETAILS = 'd-details'
@@ -14,11 +14,6 @@ const SECOND = 'd-second', DETAILS = 'd-details'
 export function lookSlip(bench: Bench, person: Person): Inside[] {
   const { store, unfolded } = bench, { people, office, settings, sample } = store.doc, { lang } = store.view, t = words().slips.look
   const isNew = !sample && !office.officeAr?.trim() && !office.officeEn?.trim()
-  const looks = LOOKS.card.map(({ id, name }) => {
-    const { w, h: high } = LOOKS.card.find(look => look.id === id)!.pages[0]!, from = { ...settings, card: { ...settings.card, look: id } }
-    return [id, name[lang], wouldBe(bench, `look-${id}`, person, from, { kind: 'card', part: 'front' }, w < high ? 53 : 90)] as const
-  })
-  const look = settings.card.look as keyof typeof t.notes
   return [
     title(t.h, isNew ? t.setup(people.length) : t.sub),
     logo(bench),
@@ -27,9 +22,7 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
       ofLogo(store).length === 2 && hint(t.fromLogo),
       hint(whiteOn(contrast('#ffffff', settings.colour))[lang]),
       second(bench)),
-    tiles('d-look', t.style, 'three', looks, settings.card.look, look =>
-      changeSettings(store, { signature: { ...store.doc.settings.signature, look }, card: { ...store.doc.settings.card, look } }),
-    hint(t.notes[look] ?? '')),
+    styles(bench, person),
     h('div', { class: 'group' },
       h('h3', {}, t.company),
       ...inOrder(lang, officeField(bench, 'officeAr', t.nameAr, 'ar'), officeField(bench, 'officeEn', t.nameEn, 'en')),
@@ -42,6 +35,13 @@ export function lookSlip(bench: Bench, person: Person): Inside[] {
           officeField(bench, 'officePhone', t.phone, 'en'),
           ...inOrder(lang, officeField(bench, 'addressAr', t.addrAr, 'ar'), officeField(bench, 'addressEn', t.addrEn, 'en'))))),
   ]
+}
+
+/** Opens this slip where the web address is typed, for a piece that cannot do without one. */
+export function toWebAddress({ store, unfolded }: Bench): void {
+  unfolded.add(DETAILS)
+  store.show({ slip: 'look' })
+  document.querySelector<HTMLElement>('[data-key=web]')!.focus()
 }
 
 /** What is typed goes in as it is. It is tidied where it is printed. */

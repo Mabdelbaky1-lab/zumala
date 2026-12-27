@@ -169,15 +169,17 @@ legend, .group > h3 {
 .group > h3 { padding: 0 }
 .opts { display: flex; flex-wrap: wrap; gap: 2px; margin-inline-start: -9px }
 .opts label, .tiles label, .colours label { position: relative; cursor: pointer }
-.opts input, .tiles input, .colours input {
+.opts label input, .tiles label input, .colours label input {
   position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer
 }
+.opts :disabled { cursor: default }
 .opts span {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; min-height: 34px; padding: 0 9px; border-radius: 3px;
   font-weight: 500
 }
-.opts label:hover :not(:checked) + span { background: var(--bar) }
+.opts label:hover :not(:checked, :disabled) + span { background: var(--bar) }
 .opts :checked + span { font-weight: 600 }
+.opts :disabled + span { opacity: .55 }
 .opts :focus-visible + span, .tiles :focus-visible ~ .pic, .colours :focus-visible + i {
   outline: 3px solid var(--focus); outline-offset: 3px
 }

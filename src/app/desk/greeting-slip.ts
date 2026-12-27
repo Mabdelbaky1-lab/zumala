@@ -1,13 +1,14 @@
 // The settings of the greeting: for which day, how it looks, what it says.
 import {
-  changeWords, greetingWords, inDays, loadFonts, LOOKS, MOON, occasionOf, occasionsFrom, today, written,
+  changeWords, greetingWords, inDays, LOOKS, MOON, occasionOf, occasionsFrom, today, written,
   type Coming, type Person, type Phrase, type Phrases, type Settings, type Version,
 } from '../../lib/index.ts'
 import { choice, h, marker, words, type Inside } from '../dom.ts'
+import { lettersChoice } from '../letters-choice.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import {
-  button, changeSettings, comma, field, group, hiddenLink, hint, languageIn, languages, link, partTicks, remarks, tick, tiles, title,
+  button, changeSettings, comma, field, group, hiddenLink, hint, languageIn, languages, link, partTicks, remarks, ticks, tiles, title,
   toggle, usually, wouldBe,
 } from './slip.ts'
 
@@ -19,7 +20,7 @@ export function greetingSlip(bench: Bench, person: Person): Inside[] {
   const set = (next: Partial<Settings['greeting']>): void =>
     changeSettings(store, { greeting: { ...store.doc.settings.greeting, ...next } })
   const looks = LOOKS.greeting.map(({ id, name }) => [
-    id, name[lang], wouldBe(bench, `greeting-${id}`, person, { ...settings, greeting: { ...greeting, look: id } }, SQUARE, 66),
+    id, name[lang], wouldBe(bench, `greeting-${id}`, person, { ...settings, greeting: { ...greeting, look: id } }, SQUARE, { w: 66, h: 66 }),
   ] as const)
   const isOfTheDay = greeting.dayColours ?? design.dayColours ?? false
   return [
@@ -27,19 +28,15 @@ export function greetingSlip(bench: Bench, person: Person): Inside[] {
     occasions(bench, person, set),
     tiles('d-greeting', t.look, 'four', looks, design.id, look => set({ look })),
     phrases(bench, design.version, design.layers),
+    lettersChoice('d-letters', greeting.letters, letters => set({ letters })),
     ...remarks(store, ['words.long', 'parts.touch'], 'greeting'),
     h('div', { class: 'group' },
       choice('d-colours', t.colours, [['ours', t.ours], ['day', t.ofTheDay]], isOfTheDay ? 'day' : 'ours',
         of => set({ dayColours: of === 'day' })),
-      h('div', { class: 'ticks' },
-        tick('hand', t.hand, greeting.letters === 'hand', async on => {
-          const letters = on ? 'hand' : undefined
-          if (letters) await loadFonts(letters)
-          set({ letters })
-        }),
-        ...partTicks(store, design, [[['photo'], t.photo]]))),
+      ticks(...partTicks(store, design, [[['photo'], t.photo]]))),
     h('div', { class: 'group' },
-      choice('d-shape', t.shape, [['square', t.shapes.square], ['upright', t.shapes.upright]], greeting.shape, shape => set({ shape })),
+      choice('d-shape', t.shape, [['square', t.shapes.square], ['chat', t.shapes.chat], ['upright', t.shapes.upright]], greeting.shape,
+        shape => set({ shape })),
       hint(t.shapeNote)),
     languages(store, 'greeting', t.namesIn),
     hiddenLink(store, [design]),
@@ -62,7 +59,7 @@ function occasions(bench: Bench, person: Person, set: (next: Partial<Settings['g
         // The next one is no choice: when it is over, the one after it takes its place
         onchange: () => { unfolded.delete(DATE); set({ day: day === next ? undefined : day }) },
       }),
-      wouldBe(bench, `day-${day}`, person, { ...settings, greeting: { ...greeting, day } }, SQUARE, 40), said)
+      wouldBe(bench, `day-${day}`, person, { ...settings, greeting: { ...greeting, day } }, SQUARE, { w: 40, h: 40 }), said)
   }
   return group(t.occasion,
     h('div', { class: 'd-days' }, ...occasionsFrom(today(), greeting.dates).map(row)),

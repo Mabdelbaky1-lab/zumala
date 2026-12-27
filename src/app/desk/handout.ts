@@ -238,6 +238,7 @@ function whoIsNew({ bench: { store }, news, lang }: Context, piece: Piece): Insi
 
 function printed(context: Context): HTMLElement[] {
   const { bench: { store }, news, lang } = context, { people, settings } = store.doc, t = words().sheets.handout
+  const picture = store.designs().find(({ kind, part }) => kind === 'greeting' && part === settings.greeting.shape)!
   const { w, h: high } = store.designs().find(({ kind }) => kind === 'card')!, round = (n: number): number => Math.round(n * 10) / 10
   const cards = news ? news.card.length : people.length, greetings = news ? news.greeting.length : people.length
   const folders = news ? foldersFor(news).length : people.length, given = givenTo(people, store.doc.given)
@@ -247,7 +248,7 @@ function printed(context: Context): HTMLElement[] {
     entry(context, 'cards', t.cards.f, [whoIsNew(context, 'card'), t.cards.p(cards, round(w), round(high), settings.card.exact ?? false)],
       t.cards.where, last('card')),
     entry(context, 'greetings', nameOfEntry(context.bench, 'greetings')[1],
-      [whoIsNew(context, 'greeting'), t.greetings.p(greetings, 1080, settings.greeting.shape === 'square' ? 1080 : 1920)],
+      [whoIsNew(context, 'greeting'), t.greetings.p(greetings, picture.w, picture.h)],
       t.greetings.where, last('greeting')),
     entry(context, 'folders', t.folders.f(folders), [t.folders.p, isTooMuch && h('b', {}, t.folders.phone)], t.folders.where),
   ]

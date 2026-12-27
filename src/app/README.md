@@ -6,6 +6,7 @@
 - **`contract.ts`** says what the three parts offer each other: `frame` is the paper with the list, `desk` the results, `more` the certificates, the photo and the letters. Each part knows the store and this file, and nothing else of the others.
 - **How something changes.** A click calls `store.change()` or `store.show()`. The store tells everybody, and each part draws itself again from what it finds there. `viewAfter()` in the store decides what else opens or closes with it, in one place.
 - **`element.ts`**: `h()` builds an element, and text is only ever text. `fill()` puts the new elements into a place and leaves the control that has the focus on the page, with everything that is typed in it. What somebody types is told when the focus has left the field and arrived somewhere else.
+- **`gallery.ts`** paints the small pictures of looks and people between two turns of the page, and only when something under them has changed. **`letters-choice.ts`** is the choice of the large letters, for greetings and certificates.
 - **`texts.ts`** has every word in both languages. The type check finds one that is missing.
 - **`kept.ts`** keeps the list in this browser, `way-back.ts` leads the back button of a phone to the list, `src/sw.ts` lets the page work without the internet.
 

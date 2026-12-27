@@ -64,10 +64,27 @@ await onStage(async ({ open }) => {
     assert.equal((await printed(page, 'certificate')).signerEn, 'Huda Al-Warraq')
     await page.run(`(e => { e.value = '2027-01-05'; e.dispatchEvent(new Event('change')) })(${at('certificate-date')})`)
     assert.match((await printed(page, 'certificate')).afterEn, /on 5 January 2027/)
-    await page.click(slip(T.slips.look.styles.axis))
+    // Six styles, and three kinds of letters whose fonts come only when they are chosen
+    const { styles, notes } = T.slips.look, { kinds } = T.slips.greeting, look = () => page.run(`document.querySelector('.d-large canvas').toDataURL()`)
+    assert.deepEqual(await page.run(`[...document.querySelectorAll('[name=certificate-style]')].map(({ value }) => value)`), ['weave', 'axis', 'awning', 'lines', 'band', 'quiet'])
+    const seen = new Set([await look()])
+    for (const style of ['awning', 'lines', 'band', 'quiet', 'axis']) {
+      await page.click(slip(styles[style]))
+      assert.ok((await page.run(`${SLIP}.innerText`)).includes(notes[style === 'axis' ? 'weave' : style]), `the sentence about ${style}`)
+      seen.add(await look())
+      await page.until(`${at(`certificate-style-${style}`)}.nextSibling.querySelector('canvas')`)
+      if (style !== 'axis') await page.shot(`certificate-${style}-${lang}`)
+    }
+    assert.equal(seen.size, 6, 'each style is another certificate')
     await page.click(slip(T.slips.signature.en))
-    await page.click(slip(T.slips.greeting.hand))
-    await page.until(`${at('certificate-hand')}.checked && document.fonts.check('20px "Aref Ruqaa"')`)
+    for (const [kind, family] of [['kufi', 'Reem Kufi'], ['hand', 'Aref Ruqaa']]) {
+      const before = await look(), isThere = `[...document.fonts].some(({ family, status }) => family.includes('${family}') && status === 'loaded')`
+      assert.equal(await page.run(isThere), false)
+      await page.click(slip(kinds[kind]))
+      await page.until(`zumala.store.doc.settings.certificate.letters === '${kind}'`)
+      assert.ok(await page.run(isThere))
+      if (kind === 'kufi') assert.notEqual(await look(), before) // in English only these letters differ
+    }
     assert.partialDeepStrictEqual(await settingsOf(page, 'certificate'), {
       kind: 'finished', look: 'axis', version: 'en', letters: 'hand', signer: 'p2', date: '2027-01-05', people: ['p2', 'p4', 'p6'],
     })

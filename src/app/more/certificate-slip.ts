@@ -1,10 +1,12 @@
 // The slip of the certificates: what for, with which facts, signed by whom, and how they look. Who gets one is ticked in the list.
 import {
-  changeOf, changeParts, designsOf, detailsFor, forPerson, languageOf, layout, loadFonts, LONGEST_WORDS, LOOKS, nameOf, partsIn, signerOf, ticked,
+  changeOf, changeParts, designsOf, detailsFor, forPerson, languageOf, layout, LONGEST_WORDS, LOOKS, nameOf, partsIn, signerOf, ticked,
   today, written, type Lang, type Person, type Settings,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { choice, fill, h, paint, words } from '../dom.ts'
+import { gallery } from '../gallery.ts'
+import { lettersChoice } from '../letters-choice.ts'
 import { askedFor, hoursIn, withFact, type Fact } from './facts.ts'
 
 const optionsOf = <Key extends string>(texts: Record<Key, string>): [Key, string][] => Object.entries(texts) as [Key, string][]
@@ -19,7 +21,8 @@ export function certificateSlip(place: HTMLElement, store: Store): void {
       c.chosen(ticked(people, settings).length)),
     choice('certificate-kind', c.kind, optionsOf(c.kinds), certificate.kind, kind => set(store, { kind })),
     h('div', { class: 'group' }, ...factsAndDate(store), signer(store)),
-    style(store),
+    styles(store),
+    lettersChoice('certificate-letters', certificate.letters, letters => set(store, { letters })),
     choice('certificate-languages', s.languages, [['both', s.both], ['ar', s.ar], ['en', s.en]], certificate.version ?? usual,
       version => set(store, { version: version === usual ? undefined : version })), // the languages of the list are no choice of anybody
     hiddenParts(store)))
@@ -109,35 +112,33 @@ function signer(store: Store): HTMLElement {
 
 // ---- How it looks
 
-function style(store: Store): HTMLElement {
-  const { look: chosen, letters } = store.doc.settings.certificate, t = words()
+const BANDED = ['weave', 'axis'] // these two have the band of the name on a certificate, so one sentence is about both
+
+function styles(store: Store): HTMLElement {
+  const { look: chosen } = store.doc.settings.certificate, t = words().slips.look, noted = BANDED.includes(chosen) ? 'weave' : chosen
   return h('fieldset', { class: 'group' },
-    h('legend', {}, t.slips.look.style),
-    h('div', { class: 'tiles two m-styles' }, ...LOOKS.certificate.map(({ id }) => h('label', {},
+    h('legend', {}, t.style),
+    h('div', { class: 'tiles three m-styles' }, ...LOOKS.certificate.map(({ id, name }) => h('label', {},
       h('input', {
         type: 'radio', name: 'certificate-style', value: id, checked: id === chosen, 'data-key': `certificate-style-${id}`,
         onchange: () => set(store, { look: id }),
       }),
-      h('span', { class: 'pic', 'aria-hidden': 'true' }, inStyle(store, id)),
-      h('span', { class: 'word' }, t.slips.look.styles[id as 'weave' | 'axis'])))),
-    h('p', { class: 'hint' }, t.slips.look.notes.weave), // both have the band, and both tiles stand beside this sentence
-    h('div', { class: 'ticks' }, h('label', {}, h('input', {
-      type: 'checkbox', checked: letters === 'hand', 'data-key': 'certificate-hand',
-      onchange: async ({ target }) => {
-        const box = target as HTMLInputElement
-        if (box.checked) await loadFonts('hand').catch(() => {})
-        set(store, { letters: box.checked ? 'hand' : undefined }) // as it is now: it may have been pressed again in the meantime
-      },
-    }), t.slips.greeting.hand)))
+      inStyle(store, id),
+      h('span', { class: 'word' }, name[store.view.lang])))),
+    h('p', { class: 'hint' }, t.notes[noted as keyof typeof t.notes]))
 }
 
+const pictures = gallery()
 /** The certificate of the chosen person as it would be in this style, small. */
-function inStyle(store: Store, look: string): HTMLElement | false {
-  const { doc: { settings, office, people }, view, pictures } = store, person = people.find(({ id }) => id === view.person)
-  if (!person) return false
-  const designs = designsOf({ ...settings, certificate: { ...settings.certificate, look } }, office, people)
-  const design = designs.find(({ kind }) => kind === 'certificate')!
-  return paint(layout(forPerson(design, person), detailsFor(person, design, office), store.job().kit), pictures, 138, '')
+function inStyle(store: Store, look: string): HTMLElement {
+  const { doc: { settings, office, people }, view } = store, person = people.find(({ id }) => id === view.person)
+  const depends = [person, settings, office, people, store.pictures.get(office.logo ?? '')]
+  return pictures.place(look, depends, () => {
+    if (!person) return
+    const designs = designsOf({ ...settings, certificate: { ...settings.certificate, look } }, office, people)
+    const design = designs.find(({ kind }) => kind === 'certificate')!
+    return paint(layout(forPerson(design, person), detailsFor(person, design, office), store.job().kit), store.pictures, 120, '')
+  })
 }
 
 /** What somebody has hidden by hand on the certificate itself comes back here, because there it can no longer be pressed. */

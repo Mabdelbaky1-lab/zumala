@@ -1,11 +1,12 @@
 // What the slips with the settings are made of. A setting holds for everybody, so each of them changes the store and nothing else.
 import {
-  changeOf, changeParts, designsOf, languageOf, LONGEST_DETAIL, LONGEST_WORDS, pagesOf, partsIn, sentence,
+  changeOf, changeParts, designsOf, languageOf, LONGEST_DETAIL, LONGEST_WORDS, LOOKS, pagesOf, partsIn, sentence,
   type Design, type Lang, type Person, type Problem, type Settings, type Version,
 } from '../../lib/index.ts'
 import type { Store } from '../contract.ts'
 import { choice, fill, h, icon, paint, words, type IconName, type Inside } from '../dom.ts'
 import type { Bench } from './bench.ts'
+import { screenOf, within, type Size } from './room.ts'
 
 export const hint = (...inside: Inside[]): HTMLElement => h('p', { class: 'hint' }, ...inside)
 export const title = (name: string, sub?: string): HTMLElement => h('header', {}, h('h2', {}, name), sub !== undefined && hint(sub))
@@ -69,17 +70,36 @@ export function tiles<Id extends string>(
     picture, h('span', { class: 'word' }, word)))), ...below)
 }
 
-/** How a piece of this person would look with other settings. from: the name of the difference, because the settings are always new. */
+/**
+ * How a piece of this person would look with other settings, as large as its room allows. from: the name of the difference, because the
+ * settings are always new.
+ */
 export function wouldBe(
-  { store, tiles: gallery }: Bench, from: string, person: Person, settings: Settings, wanted: Pick<Design, 'kind' | 'part'>, width: number,
+  { store, tiles: gallery }: Bench, from: string, person: Person, settings: Settings, wanted: Pick<Design, 'kind' | 'part'>, room: Size,
 ): HTMLElement {
   const { doc: { people, office, settings: now }, pictures } = store
-  const depends = [person, now, office, languageOf(people), pictures.get(person.photo ?? ''), pictures.get(office.logo ?? ''), width]
+  const depends = [person, now, office, languageOf(people), pictures.get(person.photo ?? ''), pictures.get(office.logo ?? ''), room.w]
   return gallery.place(from, depends, () => {
     const designs = designsOf(settings, office, people).filter(({ kind, part }) => kind === wanted.kind && part === wanted.part)
     const [made] = pagesOf(person, { ...store.job(), designs })
-    return made && paint(made.page, pictures, width, '')
+    return made && paint(made.page, pictures, within(room, made.page).w, '')
   })
+}
+
+/**
+ * The seven styles. Each one holds for the signature and for the card, so both slips that offer it say the same. A card can lie down or
+ * stand, and the small pictures turn with it. On a phone they are one row that is pushed sideways.
+ */
+export function styles(bench: Bench, person: Person, ...below: Inside[]): HTMLElement {
+  const { store } = bench, { settings } = store.doc, { card } = settings, t = words().slips.look
+  const room = screenOf(innerWidth) === 'phone' ? { w: 82, h: 104 } : { w: 56, h: 72 }
+  const looks = LOOKS.card.map(({ id, name }) => {
+    const picture = wouldBe(bench, `look-${id}`, person, { ...settings, card: { ...card, look: id } }, { kind: 'card', part: 'front' }, room)
+    return [id, name[store.view.lang], picture] as const
+  })
+  const choose = (look: string): void =>
+    changeSettings(store, { signature: { ...store.doc.settings.signature, look }, card: { ...store.doc.settings.card, look } })
+  return tiles('d-look', t.style, 'd-styles', looks, card.look, choose, hint(t.notes[card.look as keyof typeof t.notes] ?? ''), ...below)
 }
 
 export const changeSettings = (store: Store, next: Partial<Settings>): void =>
@@ -138,11 +158,30 @@ export function remarks(store: Store, codes: readonly Problem['code'][], about: 
   const { doc: { people }, view: { lang } } = store
   return store.problems()
     .filter(({ code, field }) => codes.includes(code) && field === about)
-    .map(problem => h('p', { class: `d-remark${problem.sure ? ' wrong' : ''}` }, sentence(problem, people).reason[lang]))
+    .map(problem => {
+      const { reason, help } = sentence(problem, people)
+      return h('p', { class: `d-remark${problem.sure ? ' wrong' : ''}` }, reason[lang], help && ` ${help[lang]}`)
+    })
 }
 
-/** Gives the slip its content and a name. */
+/** Pushes a row sideways until this one stands in its middle, or as near to it as the row goes. */
+export function bringToMiddle(row: HTMLElement, one: HTMLElement | null): void {
+  const middle = (element: HTMLElement): number => element.getBoundingClientRect().left + element.offsetWidth / 2
+  if (one) row.scrollLeft += middle(one) - middle(row)
+}
+
+/**
+ * Gives the slip its content and a name. The row of the styles stays where somebody has pushed it, but a style that was not chosen in it,
+ * for example by Undo, comes into sight.
+ */
 export function drawSlip(slip: HTMLElement, name: string, ...inside: Inside[]): void {
+  const rowIn = (): HTMLElement | null => slip.querySelector('.d-styles')
+  const chosenIn = (row: HTMLElement | null): HTMLInputElement | null | undefined => row?.querySelector('input:checked')
+  const before = rowIn(), far = before?.scrollLeft, look = chosenIn(before)?.value
   slip.setAttribute('aria-label', name)
   fill(slip, ...inside)
+  const row = rowIn(), chosen = chosenIn(row)
+  if (!row || !chosen) return
+  if (chosen.value === look) row.scrollLeft = far!
+  else bringToMiddle(row, chosen)
 }

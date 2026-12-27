@@ -2,10 +2,11 @@
 import { foldersZip, fileName, nameOf, partName, type Person } from '../../lib/index.ts'
 import type { MountDesk, View } from '../contract.ts'
 import { escape, fill, h, words } from '../dom.ts'
+import { gallery } from '../gallery.ts'
 import { OPEN } from '../open.ts'
 import type { Bench } from './bench.ts'
 import { cardSlip } from './card-slip.ts'
-import { easel, gallery } from './easel.ts'
+import { easel } from './easel.ts'
 import { greetingSlip } from './greeting-slip.ts'
 import { chosenPanel, listenForGrips } from './grip.ts'
 import { handing } from './handout.ts'
@@ -17,7 +18,7 @@ import { ribbonView } from './ribbon-view.ts'
 import { screenOf, type Size } from './room.ts'
 import { saver } from './saving.ts'
 import { signatureSlip } from './signature-slip.ts'
-import { drawSlip } from './slip.ts'
+import { bringToMiddle, drawSlip } from './slip.ts'
 import { stripOf } from './strip.ts'
 import { headOf, whoOf } from './tabs.ts'
 import { together } from './together.ts'
@@ -54,10 +55,8 @@ export const mountDesk: MountDesk = (desk, store, others) => {
 
   function drawHead(): void {
     fill(head, ...headOf(store, files.work.label(), () => handOut()))
-    const tabs = head.querySelector<HTMLElement>('.d-tabs')!, tab = tabs.querySelector<HTMLElement>('[aria-selected=true]')
-    // On a phone the row is wider than the window, and the chosen tab has to be in sight
-    const middle = (one: HTMLElement): number => one.getBoundingClientRect().left + one.offsetWidth / 2
-    if (tab) tabs.scrollLeft += middle(tab) - middle(tabs)
+    const tabs = head.querySelector<HTMLElement>('.d-tabs')!
+    bringToMiddle(tabs, tabs.querySelector('[aria-selected=true]')) // on a phone the row is wider than the window
   }
 
   /** The room inside of the stage. */
@@ -80,7 +79,7 @@ export const mountDesk: MountDesk = (desk, store, others) => {
     const { slip: open, tab } = store.view, t = words().slips, now = `${open} ${tab}`
     if (open === 'look') drawSlip(slip, t.look.h, ...lookSlip(bench, person))
     if (open === 'greeting') drawSlip(slip, t.greeting.h, ...greetingSlip(bench, person))
-    if (open === 'card') drawSlip(slip, t.card.h, ...cardSlip(bench))
+    if (open === 'card') drawSlip(slip, t.card.h, ...cardSlip(bench, person))
     if (open === 'signature') drawSlip(slip, t.signature.h, ...signatureSlip(bench, person, place.picture))
     if (open === 'part') drawSlip(slip, partName(store.view.part!.id, store.view.lang, true), ...partSlip(bench, person))
     if (open === 'certificate' && OPEN.certificate) {
@@ -122,6 +121,7 @@ export const mountDesk: MountDesk = (desk, store, others) => {
 
     const screen = screenOf(innerWidth), isLook = view.slip === 'look' && screen !== 'desk'
     const hasRibbon = screen === 'desk' && view.tab === 'all' && innerHeight >= TALL
+    if (!slip.isConnected) fill(slip) // how far it was pushed is lost, so it begins again
     if (isLook) fill(desk, head, row, slip)
     else fill(desk, head, who, hasRibbon && woven, stage, !!view.slip && slip)
     drawHead()

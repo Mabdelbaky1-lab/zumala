@@ -11,6 +11,15 @@ const VIEWS = [
   ].map(([tab, page, id]) => ({ tab, part: { page, id } })),
   ...['handout', 'letters', 'privacy', 'about', 'remove'].map(sheet => ({ sheet })),
 ]
+/** The same slips with what an office can choose in them. doc: what is different then. */
+const CHOSEN = [
+  { slip: 'look', doc: { settings: { card: { look: 'quiet' }, signature: { look: 'quiet' } } } },
+  { tab: 'card', doc: { settings: { card: { look: 'lines', format: 'wide', code: 'contact' } } } },
+  { tab: 'card', doc: { settings: { card: { code: 'web' } }, office: { web: '' } } },
+  { tab: 'card', part: { page: 'back', id: 'code' }, doc: { settings: { card: { format: 'wide', code: 'contact' } } } },
+  { tab: 'greeting', doc: { settings: { greeting: { shape: 'chat', letters: 'kufi' } } } },
+  { tab: 'certificate', doc: { settings: { certificate: { look: 'awning', letters: 'kufi' } } } },
+]
 /** Two controls with one key: after a drawing or behind a closed sheet the focus could go to the wrong half of the page. */
 const SHARED = `[...document.querySelectorAll('[data-key]')].map(e => e.dataset.key).filter((key, i, all) => all.indexOf(key) !== i)`
 /**
@@ -54,6 +63,17 @@ export async function everyView(page, lookAt) {
     }, view)
     await page.run(DRAWN)
     await look(JSON.stringify(view))
+  }
+  for (const { doc, ...view } of CHOSEN) {
+    await page.play(({ store }, view, { settings = {}, office }) => {
+      const now = store.doc, chosen = Object.entries(settings).map(([kind, next]) => [kind, { ...now.settings[kind], ...next }])
+      store.show({ tab: 'all', place: 'list' })
+      store.change({ settings: { ...now.settings, ...Object.fromEntries(chosen) }, office: { ...now.office, ...office } })
+      store.show(view)
+    }, view, doc)
+    await page.run(DRAWN)
+    await look(JSON.stringify({ ...view, doc }))
+    await page.play(({ store }) => store.undo())
   }
   await page.play(({ desk }) => desk.handOut())
   await page.run(DRAWN)

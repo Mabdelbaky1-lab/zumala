@@ -12,10 +12,10 @@ import { matIn, placeOf, threeIn, within, type Screen, type Size } from './room.
 import type { Made } from './saving.ts'
 
 /** What a screen reader says instead of the picture. */
-export function spokenOf({ store }: Bench, { design: { kind, part } }: Piece, person: Person): string {
-  const { pictureOf, slips } = words(), name = nameOf(person, store.view.lang)
+export function spokenOf({ store }: Bench, { design: { kind, part, code }, page }: Piece, person: Person): string {
+  const { pictureOf, slips } = words(), name = nameOf(person, store.view.lang), hasCode = page.items.some(({ kind }) => kind === 'code')
   return kind === 'greeting' ? pictureOf.greeting(slips.greeting.occasions[store.coming().day], name)
-    : part === 'back' ? pictureOf.back
+    : part === 'back' ? !hasCode ? pictureOf.back : code === 'web' ? pictureOf.backWeb : pictureOf.backContact(name)
     : kind === 'certificate' ? OPEN.certificate ? pictureOf.certificate(name) : ''
     : pictureOf[kind === 'signature' ? 'signature' : 'front'](name)
 }

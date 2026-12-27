@@ -152,7 +152,8 @@
 .colours .any.d-on { border: 2px solid #fff; box-shadow: 0 0 0 2.5px var(--ink) }
 .d-slip .tiles .word { font-size: 13.5px }
 .d-slip .four canvas { width: 100% !important; height: auto !important }
-.d-slip .three .pic { aspect-ratio: 1; align-content: center }
+.d-code { margin-block-start: 10px }
+.d-styles .pic { aspect-ratio: 4 / 5; align-content: center }
 .d-days { display: grid }
 .d-days label {
   position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; align-items: center; min-height: 50px;
@@ -358,6 +359,12 @@
   .d-only-phone { display: inline-flex }
 }
 @media (max-width: 699px) {
+  /* One row to the edges of the window. The tile that is cut off there says that more follow. */
+  .d-slip .d-styles {
+    display: flex; gap: 10px; margin: -6px -18px; padding: 6px 18px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 18px;
+    scrollbar-width: none
+  }
+  .d-styles label { flex: 0 0 94px; scroll-snap-align: start }
   .d-long, .d-of { display: none }
   .d-short { display: inline }
   .desk:not(.d-all) .d-of { display: inline }
