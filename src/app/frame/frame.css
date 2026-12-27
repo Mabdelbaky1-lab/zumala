@@ -23,7 +23,7 @@
 /* The head of the list: its name, how many people, what is to fix */
 .f-head { display: flex; align-items: center; gap: 10px; min-height: 46px }
 .f-head h2 { display: flex; min-width: 0; font-size: 16px; line-height: 1.5 }
-.f-head h2 > span { overflow-x: clip; text-overflow: ellipsis; white-space: nowrap }
+.f-head h2 > span { min-width: 0; overflow-x: clip; text-overflow: ellipsis; white-space: nowrap }
 .f-count { color: var(--ink2); font-size: 14px; white-space: nowrap }
 .f-head .quiet { flex: none; padding: 0 }
 .f-head .quiet:last-child { margin-inline: -8px -8px }

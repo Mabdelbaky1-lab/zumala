@@ -554,6 +554,17 @@ await onStage(async ({ open }) => {
     await page.close()
   }
 })
+// ---- a long name of an office ends before the number of mistakes
+await onStage(async ({ open }) => {
+  for (const [lang, name] of [['en', 'Nakhla Clinic for Physiotherapy and Rehabilitation'], ['ar', 'عيادة نخلة للعلاج الطبيعي وإعادة التأهيل']]) {
+    const page = await open({ lang, w: 390, h: 844, mobile: true })
+    await page.play(({ store }, name) => store.change({ office: { ...store.doc.office, officeAr: name, officeEn: name } }), name)
+    await page.until(`document.querySelector('.f-head h2').textContent === ${JSON.stringify(name)}`)
+    assert.ok(await page.run(`(([a, b]) => a.right <= b.left || b.right <= a.left)(
+      ['.f-head h2 > span', '.f-fix'].map(one => document.querySelector(one).getBoundingClientRect()))`), `${lang}: the two lie on each other`)
+    await page.close()
+  }
+})
 // ---- without the letters and the certificates no word leads there
 await onStage(async ({ open }) => {
   const page = await open(), t = TEXTS.en
