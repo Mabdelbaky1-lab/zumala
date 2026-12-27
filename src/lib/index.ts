@@ -48,7 +48,7 @@ export {
   posterPages, posterPdf, PRINT_DPI, printPdf, signaturesOf, webPicturesZip,
 } from './handover.ts'
 export { messageFor } from './signature.ts'
-export { everyonePage } from './everyone.ts'
+export { everyonePage, phonesLeftOut } from './everyone.ts'
 export { calendarOf } from './calendar.ts'
 export { writeXlsx } from './xlsx.ts'
 export { isProject, openProject, saveProject } from './project.ts'

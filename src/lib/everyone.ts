@@ -9,7 +9,7 @@ import type { Picture } from './layout.ts'
 import type { Day } from './occasions.ts'
 import type { Mark } from './page.ts'
 import { nameOf, type Field, type Office, type Person } from './person.ts'
-import { isCut, readPhone } from './phone.ts'
+import { isCut, readPhone, type Country } from './phone.ts'
 import { EVERYONE } from './say.ts'
 import { byName } from './staff.ts'
 import { bare, type Both, type Lang } from './text.ts'
@@ -120,19 +120,32 @@ export async function everyonePage(
 
 // ---- what everybody may see
 
+/** Where a mobile number stands in some lists, other than in its own column. */
+const BESIDE: readonly Field[] = ['phone', 'ext', 'titleAr', 'titleEn', 'deptAr', 'deptEn']
+/**
+ * Can this be the mobile number of somebody, or hold one? Only what is surely a landline or a service number is none, or what is too short.
+ * "011 200 0001 / 0500000110", a number from abroad or one with a digit missing may be anything.
+ */
+function mayBeMobile(text: string, home?: Country): boolean {
+  if ((text.match(/\p{N}/gu) ?? []).length < 7) return false
+  const { state, kind } = readPhone(text, home)
+  return state !== 'example' && kind !== 'landline' && kind !== 'other'
+}
+/** Whose office phone stays out of the page together with the mobile numbers. */
+export const phonesLeftOut = (people: Person[], { home }: Office): Person[] => people.filter(({ phone = '' }) => mayBeMobile(phone, home))
+
 /** The name of the logo in the file. The one that it came with may tell something. */
 const LOGO = 'logo'
 
 /**
  * Whoever gets the file can look into it. So it holds the names and what is printed: never a photo or a staff number, and no mobile
- * number unless the office wants it, also when it stands in the column for the office phone. Nothing else may tell them either: a photo
+ * number unless the office wants it, also when it stands in the column for the office phone, see mayBeMobile(). Nothing else may tell them either: a photo
  * is called after its place, the list has the order of the alphabet, and our own ids, which say when somebody was added, stay here.
  */
 function onlyShared({ people, office, pictures, language }: Job, designs: Design[], mobiles: boolean, photos: boolean) {
   const never: Field[] = ['photo', 'number', ...(mobiles ? [] : ['mobile' as const])]
   const fields = [...new Set<Field>(['nameAr', 'nameEn', ...fieldsIn(designs)])].filter(field => !never.includes(field))
-  const isShared = (field: Field, text: string) =>
-    !isCut(text) && (field !== 'phone' || mobiles || readPhone(text, office.home).kind !== 'mobile')
+  const isShared = (field: Field, text: string) => !isCut(text) && (mobiles || !BESIDE.includes(field) || !mayBeMobile(text, office.home))
   const { pictureFolder: _folder, logo = '', ...details } = office, own = pictures.get(logo)
   const shared: Pictures = new Map(own ? [[LOGO, own]] : [])
   const list = byName(people, language).map((person, i): Person => {

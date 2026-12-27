@@ -468,8 +468,12 @@ try {
   // ---- Whoever gets the file can open it and look into it. What is not meant for everyone is not there, wherever it stood in the list.
 
   const HIDDEN = '052 2000 967', harmless = { phone: HIDDEN, photo: 'my-holiday.jpg', number: 'RY-0120' }
+  const beside = { // where a mobile number stands in real lists. In place of the own one it would even be in the signature.
+    p4: { phone: '011 200 0001 / 0522000110' }, p5: { phone: '0522000111 (mobile)' }, p6: { phone: '+91 98765 00001' }, p7: { phone: '052200011' },
+    p8: { ext: '0522000112' }, p9: { titleEn: 'Driver, 0522000113' }, p10: { phone: '011 200 0009' }, p11: { phone: '7771' }, p12: { phone: '9200 00001' },
+  }
   for (const web of [true, false]) {
-    const { bytes, people } = await make({ web, changes: { p3: harmless } }), text = bytes.toString()
+    const { bytes, people } = await make({ web, changes: { p3: harmless, ...beside } }), text = bytes.toString()
     const data = JSON.parse(/<script type="application\/json" id="data">(.*?)<\/script>/s.exec(text)[1])
     const words = quoted(data, (_, value) => (/^data:/.test(value) ? '(a picture)' : value))
     const digits = value => value.replace(/\D/g, '')
@@ -479,6 +483,11 @@ try {
       if (mobile) assert.ok(!digits(words).includes(digits(mobile).slice(-9)), `the mobile number of ${id} is in the file`)
       assert.ok(!words.includes(`"${id}"`), `our own number ${id}, which says when somebody was added, is in the file`)
     }
+    for (const part of ['0522000110', '0522000111', '9876500001', '052200011', '0522000112', '0522000113']) {
+      assert.ok(!digits(words).includes(part), `${part}, which may be a mobile number, is in the file`)
+    }
+    const phones = data.people.flatMap(({ phone }) => phone ?? [])
+    assert.ok(['011 200 0009', '7771', '9200 00001'].every(phone => phones.includes(phone)), 'a landline, an extension and a service number are')
     assert.ok(!digits(words).includes('522000967'), 'a mobile number that stood in the column for the office phone is in the file')
     assert.deepEqual(Object.keys(data.pictures).filter(name => data.pictures[name].data), ['logo'], 'only the logo is in the file')
     assert.ok(data.people.length === 30 && data.people.every(({ mobile }) => !mobile))
