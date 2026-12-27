@@ -113,7 +113,7 @@ function wideFront(style: Style): Look {
     text('nameEn', 'both', [from, y + 11, column, 5.6], ['$nameEn'], 'name', 4.2, 'ink', { ...low, ...end }),
     text('titleEn', 'both', [from, y + 18, column, 26.6 - y], ['$titleEn'], 'text', 2.6, 'soft', end),
     ...one('name', '', [from, y + 2, column, 12], 'name', 'name', 6, 'ink', alone),
-    ...one('title', '', [from, y + 15, column, 6.8], 'title', 'text', 2.9, 'soft'),
+    ...one('title', '', [from, y + 15, column, Math.min(6.8, 28.9 - y)], 'title', 'text', 2.9, 'soft'),
     ...numbered('!en', [from, 45.2, column]), ...numbered('en', [EDGE, 45.2, column]),
   ] }
 }

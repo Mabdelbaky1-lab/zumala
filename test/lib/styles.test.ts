@@ -92,6 +92,13 @@ test('the words "Staff no." stand beside the number in the languages of the card
   }
 })
 
+test('a job title that fills its room keeps clear of the line above the staff number', () => {
+  for (const id of STYLES) for (const look of cardsOf(id, 'front')) {
+    const lowest = Math.max(...look.layers.filter(({ id }) => id.startsWith('title')).map(({ box }) => box.y + box.h))
+    assert.ok(lowest + 0.5 < look.layers.find(({ id }) => id === 'rule')!.box.y, titleOf(look))
+  }
+})
+
 test('the name of the company stands beside its logo, but not when the logo has it already', () => {
   const office = { ...SAMPLE_OFFICE, logo: 'l' }
   const names = (look: string, format: 'upright' | 'wide', version: Version, nameInLogo: boolean) => {
