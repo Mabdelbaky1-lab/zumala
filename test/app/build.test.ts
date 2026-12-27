@@ -47,7 +47,7 @@ const SMALL: Record<string, string> = {
   'fonts/OFL-Some.txt': 'https://scripts.example/OFL',
   'public/icon.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
   'LICENSE': 'MIT',
-  'THIRD-PARTY.md': `${['One', 'Two', 'Three'].map(font => `| ${font} | Copyright 2026 ${font} | [OFL.txt](fonts/OFL.txt) |`).join('\n')}\n\n> Copyright of the code\n`,
+  'THIRD-PARTY.md': `${['One', 'Two', 'Three', 'Four'].map(font => `| ${font} | Copyright 2026 ${font} | [OFL.txt](fonts/OFL.txt) |`).join('\n')}\n\n> Copyright of the code\n`,
   'fonts/OFL-Readex-Pro.txt': 'SIL OPEN FONT LICENSE\n',
 }
 type Changes = Record<string, string | undefined>
@@ -146,7 +146,7 @@ test('a page that goes public has the lines for shared links, and everything tha
 
 test('the staff page carries the licences of what is inside, and the build stops when it could not', async () => {
   const staff = textOf(await built(), /^staff/)
-  for (const part of ['MIT', 'One: Copyright 2026 One', 'Three: Copyright 2026 Three', 'Copyright of the code', 'SIL OPEN FONT LICENSE']) assert.ok(staff.includes(part), part)
+  for (const part of ['MIT', 'One: Copyright 2026 One', 'Four: Copyright 2026 Four', 'Copyright of the code', 'SIL OPEN FONT LICENSE']) assert.ok(staff.includes(part), part)
   await stops({ 'THIRD-PARTY.md': 'Nothing is said here.' }, /THIRD-PARTY\.md/)
 })
 
@@ -262,7 +262,7 @@ test('every font file is asked for only when one of its letters is on the page',
   })
   assert.deepEqual(wrongIn('U+0600-06FF, U+0750, U+10EC9-10EE, 600-6FF'), ['U+10EC9-10EE', '600-6FF'])
   const faces = read('fonts/', /^fonts\.css$/)[0]![1].match(/@font-face\{[^}]+\}/g)!
-  assert.equal(faces.length, 8)
+  assert.equal(faces.length, 10)
   for (const face of faces) assert.deepEqual(wrongIn(/unicode-range:([^;}]+)/.exec(face)![1]!), [], /url\([^)]+\)/.exec(face)![0])
 })
 

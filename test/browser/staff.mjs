@@ -402,6 +402,24 @@ try {
   slow.closeAllConnections()
   console.log('On a slow line the names come before the fonts.')
 
+  // ---- Other letters on the greeting: their font is in the file, and nobody else has to carry it
+
+  const fontsIn = ({ bytes }) => [...new Set([...bytes.toString().matchAll(/@font-face\{font-family:"([^"]+)"/g)].map(([, name]) => name))].sort()
+  assert.deepEqual(fontsIn(usual), ['Alyamama', 'Readex Pro'])
+  for (const [letters, font] of [['hand', 'Aref Ruqaa'], ['kufi', 'Reem Kufi']]) {
+    const made = await make({ letters, inMail: [] }), page = await open(made.file)
+    assert.deepEqual(fontsIn(made), ['Alyamama', font, 'Readex Pro'].sort())
+    await page.own('Huda Al-Warraq')
+    const file = page.file()
+    await page.click(button('Save picture'))
+    const { data } = await file
+    assert.ok(samePicture(data, Buffer.from(made.greeting, 'base64')), `a colleague gets the greeting in ${font} that the office has seen`)
+    assert.ok(!samePicture(data, Buffer.from(usual.greeting, 'base64')), `${font} looks like the usual letters`)
+    assert.deepEqual(page.log, [])
+    await page.close()
+  }
+  console.log('Handwritten letters and Kufi lie in the file only when the office has chosen them.')
+
   // ---- A preview that runs no scripts, and a browser that is too old, say what to do
 
   const bothSay = ({ ar, en }) => [['ar', ar], ['en', en]]

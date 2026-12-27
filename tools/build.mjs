@@ -42,7 +42,7 @@ async function noticeOf(root) {
   const fonts = [...others.matchAll(/^\| ([^|]+) \| (Copyright [^|]+) \| \[OFL/gm)].map(([, name, right]) => `${name}: ${right}`)
   const code = [...others.matchAll(/^> ?(.*)$/gm)].map(([, line]) => line).join('\n')
   const text = licence.slice(licence.indexOf('SIL OPEN FONT LICENSE'))
-  if (fonts.length !== 3 || !code.startsWith('Copyright') || !text.startsWith('SIL')) throw new Error('THIRD-PARTY.md has another form, so the staff page could not name its fonts and code')
+  if (fonts.length !== 4 || !code.startsWith('Copyright') || !text.startsWith('SIL')) throw new Error('THIRD-PARTY.md has another form, so the staff page could not name its fonts and code')
   return ['This page was made with Zumala.', own, 'It contains code that follows the QR Code generator library:', code,
     'and these fonts, each under the licence below:', fonts.join('\n'), text]
     .join('\n\n').replace(/https?:\/\//g, '').replace(/^-{3,}$/gm, '').replaceAll('--', '-')

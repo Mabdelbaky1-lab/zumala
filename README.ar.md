@@ -116,7 +116,7 @@ npm run finished
 
 ## الترخيص
 
-[رخصة MIT](LICENSE). وخطوط Readex Pro وAlyamama وAref Ruqaa برخصة SIL Open Font License، وفي [THIRD-PARTY.md](THIRD-PARTY.md) كل ما صنعه غيرنا. وكل الأشخاص والشركات والأرقام في الأمثلة وفي هذه الصور من الخيال.
+[رخصة MIT](LICENSE). وخطوط Readex Pro وAlyamama وAref Ruqaa وReem Kufi برخصة SIL Open Font License، وفي [THIRD-PARTY.md](THIRD-PARTY.md) كل ما صنعه غيرنا. وكل الأشخاص والشركات والأرقام في الأمثلة وفي هذه الصور من الخيال.
 
 ساعدت أدوات الذكاء الاصطناعي في إنجاز هذا العمل.
 

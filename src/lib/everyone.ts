@@ -13,6 +13,7 @@ import { isCut, readPhone, type Country } from './phone.ts'
 import { EVERYONE } from './say.ts'
 import { byName } from './staff.ts'
 import { bare, type Both, type Lang } from './text.ts'
+import { cutsOf } from './type.ts'
 import { letters, letterSign, nameSign, weave } from './weave.ts'
 
 /** The data inside the file. everyone-page.ts shows it, and lays out every page anew with the same code. */
@@ -105,7 +106,8 @@ export async function everyonePage(
     ...(addresses && { addresses: Object.fromEntries(addresses) }),
   }
   const { icon, logo, style } = await clothes(office, pictures, palette(colour, second), designs.some(({ plate }) => plate))
-  const faces = await Promise.all(fonts.map(async ({ family, weight, range = 'U+0-10FFFF', data }) => {
+  const needed = cutsOf(data.greetings[0]?.letters).map(({ family }) => family.split(',')[0]) // nobody carries letters that are not on the page
+  const faces = await Promise.all(fonts.filter(({ family }) => needed.includes(family)).map(async ({ family, weight, range = 'U+0-10FFFF', data }) => {
     const rules = [
       `font-family:"${family.replace(/["\\]/g, '')}"`,
       `font-weight:${weight.replace(/[^\d ]/g, '')}`,

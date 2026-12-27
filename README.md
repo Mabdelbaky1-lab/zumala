@@ -110,6 +110,6 @@ Version 1.1: cards upright or wide, a code to scan on the back, a third size for
 
 ## Licence
 
-[MIT](LICENSE). The fonts Readex Pro, Alyamama and Aref Ruqaa are under the SIL Open Font License, and [THIRD-PARTY.md](THIRD-PARTY.md) names everything that others have made. All people, companies and numbers in the samples and in these pictures are invented.
+[MIT](LICENSE). The fonts Readex Pro, Alyamama, Aref Ruqaa and Reem Kufi are under the SIL Open Font License, and [THIRD-PARTY.md](THIRD-PARTY.md) names everything that others have made. All people, companies and numbers in the samples and in these pictures are invented.
 
 AI tools helped in the process.
