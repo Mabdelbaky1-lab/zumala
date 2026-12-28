@@ -105,11 +105,16 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     draw()
     toRow(store.view.person)
   }
-  function toRow(id: string): void {
+  function toRow(id: string, bringing = true): void {
     const row = list.row(id)
     row?.focus({ preventScroll: true })
-    row?.scrollIntoView({ block: 'nearest' })
+    if (bringing) row?.scrollIntoView({ block: 'nearest' })
     if (!row) paper.querySelector<HTMLElement>('.f-note button, [data-key=add-row]')?.focus()
+  }
+  const isSeen = (element: HTMLElement): boolean => {
+    const { top, bottom } = element.getBoundingClientRect()
+    const room = roomy.matches ? list.place.getBoundingClientRect() : { top: 0, bottom: innerHeight }
+    return bottom > room.top && top < room.bottom
   }
   /** Brings the whole box into sight, or at least its beginning with the row above it, and puts the cursor into its first field. */
   function toBox(find = 'input, .button.main'): void {
@@ -504,10 +509,10 @@ export const mountFrame: MountFrame = (paper, store, others) => {
     if (open?.does === 'fix') {
       const { problem: { person, code, field } } = open
       if (!store.problems().some(one => one.person === person && one.code === code && one.field === field)) {
-        const held = box?.element.contains(document.activeElement)
+        const held = box?.element.contains(document.activeElement), seen = !!box && isSeen(box.element)
         open = box = undefined
         draw()
-        if (held) toRow(store.view.person)
+        if (held) toRow(store.view.person, seen) // whoever has scrolled on is not pulled back
         return
       }
     }

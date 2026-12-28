@@ -555,6 +555,34 @@ await onStage(async ({ open }) => {
     await page.until(`document.querySelector('[data-id=p700]')`)
     await page.close()
   }
+  // ---- whoever has scrolled on stays there when the mistake in the open box is settled from elsewhere: by a step back, by another tab, or
+  // because a long list is still being looked through on a slow computer
+  {
+    const page = await open()
+    await page.play(({ store }) => {
+      const [some] = store.doc.people, [firstEn, lastEn] = ['Sami Huda Omar Lina Faris Maha Badr Reem Nasser Salma', 'Haddad Najjar Attar Khalil Saleh Mansour Farah Hamdan Zaki Rashed Amin Nasr Kamal Sabri'].map(one => one.split(' '))
+      const [firstAr, lastAr] = ['سامي هدى عمر لينا فارس مها بدر ريم ناصر سلمى', 'حداد نجار عطار خليل صالح منصور فرح حمدان زكي راشد أمين نصر كمال صبري'].map(one => one.split(' '))
+      const name = (first, last, i) => `${first[i % 10]} ${last[Math.floor(i / 10)]}`
+      store.change({
+        people: Array.from({ length: 140 }, (_, i) => ({
+          ...some, id: `p${i + 1}`, number: String(1000 + i), mobile: `052200${String(i).padStart(4, '0')}`, email: `n${i}@example.com`,
+          nameEn: name(firstEn, lastEn, i), nameAr: i === 29 ? '' : name(firstAr, lastAr, i),
+        })),
+      })
+    })
+    await page.until(`zumala.store.problems().some(({ person, field }) => person === 'p30' && field === 'nameAr')`)
+    await page.run(`(() => { for (let i = 0; i < 9 && zumala.store.view.person !== 'p30'; i++) zumala.frame.nextProblem() })()`)
+    assert.ok(await page.run(`document.querySelector('.f-box')?.contains(document.activeElement)`), 'the box of the mistake is open')
+    await page.run(`document.querySelector('.f-rows').scrollTop = 1e6`)
+    const far = await page.run(`document.querySelector('.f-rows').scrollTop`)
+    await page.play(({ store }) => store.change({
+      people: store.doc.people.map(one => (one.id === 'p30' ? { ...one, nameAr: 'سلمى عطار' } : one)),
+    }))
+    await page.until(`!document.querySelector('.f-box')`)
+    const now = await page.run(`document.querySelector('.f-rows').scrollTop`)
+    assert.ok(far > 2000 && Math.abs(now - far) < 300, `the list stays where it was: ${far}, ${now}`)
+    await page.close()
+  }
 })
 // ---- a long name of an office ends before the number of mistakes, and a usual one has its room, also on the narrowest paper
 await onStage(async ({ open }) => {
